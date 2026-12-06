@@ -39,6 +39,20 @@ async function shot(name) {
   return page.screenshot({ path: `${SHOTS}/${name}.png` });
 }
 
+// Colour of one pixel of a screenshot, decoded in the page.
+async function pixel(png, x, y) {
+  return page.evaluate(async ({ b64, x, y }) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + b64;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    return Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
+  }, { b64: png.toString('base64'), x, y });
+}
+
 async function waitForReady() {
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
 }
@@ -61,8 +75,13 @@ try {
   await sleep(3_000);
   await page.keyboard.press('Enter');
   await sleep(15_000);
+  // In a level the HUD shows the red health bar and blue shield bar along the
+  // bottom (positions for the 1280x800 viewport).
   const level = await shot('2-in-game');
-  check(level.length > 150_000, `level rendered (${level.length} byte screenshot)`);
+  const [r1, g1, b1] = await pixel(level, 560, 781);
+  const [r2, g2, b2] = await pixel(level, 920, 781);
+  check(r1 > 80 && r1 > 2 * g1 && r1 > 2 * b1 && b2 > 60 && b2 > r2 + 40,
+    `level running with HUD (health bar rgb ${r1},${g1},${b1}; shield bar rgb ${r2},${g2},${b2})`);
 
   // Walk forward a moment; the engine must keep running.
   await page.keyboard.down('w');

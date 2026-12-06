@@ -39,7 +39,8 @@ Or build the same image CI deploys: `docker build -t marathon-web .` and
 ## Test
 
 `web/test/smoke.mjs` plays the build in headless Chromium: the page loads, the
-main menu renders, audio runs, a new game starts, walking changes the view, and
+main menu renders, audio runs, a new game starts with the HUD showing, walking
+changes the view, and
 preferences survive a reload, with no page errors.
 
 ```sh
