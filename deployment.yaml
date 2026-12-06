@@ -1,0 +1,30 @@
+# Non-secret deployment details for the web build. Live infrastructure is the
+# source of truth: update this file whenever it changes.
+app: marathon-web
+description: Marathon Infinity (Aleph One) in the browser, a static site
+repository: https://github.com/kriogenx0/marathon-web
+branch: main
+
+image:
+  name: ghcr.io/kriogenx0/marathon-web
+  tags: [latest, "sha-<commit>"]   # sha tag for traceability and rollback
+  built_by: .github/workflows/web.yml (Dockerfile)
+
+container:
+  port: 80                 # nginx, static files only
+  health_check:
+    path: /healthz
+    expect: 200
+  persistent_storage: none  # saves live in each player's browser (IndexedDB)
+  env: none                # no runtime environment variables
+
+deploy:
+  platform: Coolify on a DigitalOcean VPS
+  trigger: GitHub Actions calls the Coolify API after tests and the image push
+  github_actions:
+    secrets: [COOLIFY_TOKEN]
+    variables: [COOLIFY_URL, COOLIFY_APP_UUID, SITE_URL]
+  # Not set up yet. Fill in once the Coolify app exists:
+  coolify_app_uuid: null
+  coolify_server_uuid: null
+  domain: null

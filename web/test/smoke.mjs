@@ -1,0 +1,87 @@
+// Browser smoke test for the web build: loads the page, starts the engine,
+// reaches the main menu, starts a new game and checks the game is running,
+// audio is playing and saved settings survive a reload.
+//
+//   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
+//
+// Needs the playwright package and a Chromium (npx playwright install chromium),
+// or CHROME_PATH pointing at an installed Chrome.
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+
+const URL = process.argv[2] || 'http://127.0.0.1:8080/';
+const SHOTS = process.env.SHOT_DIR || 'smoke-screenshots';
+mkdirSync(SHOTS, { recursive: true });
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined,
+  args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
+});
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+
+const problems = [];
+page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+page.on('console', (m) => {
+  if (m.type() === 'error' && !/favicon/.test(m.text())) problems.push(`console error: ${m.text()}`);
+});
+page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} ${r.failure()?.errorText}`));
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failed = false;
+function check(ok, what) {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+  if (!ok) failed = true;
+}
+
+// A screenshot of a black or blank canvas compresses to almost nothing; a
+// rendered menu or level does not.
+async function shot(name) {
+  return page.screenshot({ path: `${SHOTS}/${name}.png` });
+}
+
+async function waitForReady() {
+  await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
+}
+
+try {
+  await page.goto(URL);
+  await waitForReady();
+  check(true, 'engine and game data downloaded');
+
+  await page.click('#play');
+  await sleep(12_000);
+  const menu = await shot('1-main-menu');
+  check(menu.length > 150_000, `main menu rendered (${menu.length} byte screenshot)`);
+
+  const audio = await page.evaluate(() => Module.SDL2?.audioContext?.state ?? 'none');
+  check(audio === 'running', `audio running (${audio})`);
+
+  // "Begin New Game", then accept the default difficulty.
+  await page.mouse.click(380, 323);
+  await sleep(3_000);
+  await page.keyboard.press('Enter');
+  await sleep(15_000);
+  const level = await shot('2-in-game');
+  check(level.length > 150_000, `level rendered (${level.length} byte screenshot)`);
+
+  // Walk forward a moment; the engine must keep running.
+  await page.keyboard.down('w');
+  await sleep(1_500);
+  await page.keyboard.up('w');
+  const moved = await shot('3-after-move');
+  check(!moved.equals(level), 'view changed after walking forward');
+  check(!(await page.evaluate(() => ABORT)), 'engine still running after input');
+
+  // Preferences are written to ~/.alephone and kept in IndexedDB.
+  await page.evaluate(() => new Promise((r) => FS.syncfs(false, r)));
+  await page.reload();
+  await waitForReady();
+  const files = await page.evaluate(() => FS.readdir('/home/web_user/.alephone'));
+  check(files.some((f) => /Preferences/.test(f)), `preferences kept after reload (${files.join(', ')})`);
+} catch (e) {
+  check(false, `exception: ${e.message}`);
+}
+
+check(problems.length === 0, `no page errors${problems.length ? ':\n  ' + problems.join('\n  ') : ''}`);
+await browser.close();
+process.exit(failed ? 1 : 0);

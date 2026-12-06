@@ -1,5 +1,9 @@
 # Aleph One
 
+> **This fork runs Marathon Infinity in the web browser.** See
+> [web/README.md](web/README.md) for the WebAssembly build, tests and
+> deployment. Everything below is upstream's README.
+
 Aleph One is the open source continuation of Bungie™’s _Marathon® 2_ and _Marathon Infinity_ game engines. Aleph One plays _Marathon_, _Marathon 2_, _Marathon Infinity_, and third-party content on a variety of platforms.
 
 Aleph One is available under the terms of the [GNU General Public License (GPL 3)](http://www.gnu.org/licenses/gpl-3.0.html)

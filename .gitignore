@@ -36,3 +36,8 @@ lib*.a
 .vscode/
 .cache/
 compile_commands.json
+
+# WebAssembly build (web/)
+!/web/Makefile
+/build-web/
+.env

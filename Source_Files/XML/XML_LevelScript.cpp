@@ -211,8 +211,13 @@ void ResetLevelScript()
 	// For whatever previous music had been playing...
 	Music::instance()->Fade(0, MACHINE_TICKS_PER_SECOND/2, MusicPlayer::FadeType::Sinusoidal);
 
+	// Yield while waiting: the fade advances in the audio callback,
+	// which can't run during a busy loop on single-threaded platforms.
 	while (Music::instance()->Playing())
+	{
 		Music::instance()->Idle();
+		yield();
+	}
 	
 	// If no scripts were loaded or none of them had music specified,
 	// then don't play any music

@@ -40,6 +40,9 @@ ALEPHVERSION.H
 #define A1_DISPLAY_PLATFORM "macOS"
 #define A1_UPDATE_PLATFORM "macosx"
 #endif
+#elif defined (__EMSCRIPTEN__)
+#define A1_DISPLAY_PLATFORM "Web"
+#define A1_UPDATE_PLATFORM "web"
 #elif defined (linux)
 #define A1_DISPLAY_PLATFORM "Linux"
 #define A1_UPDATE_PLATFORM "source"

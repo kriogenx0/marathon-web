@@ -1,0 +1,180 @@
+# Marathon Infinity in the browser.
+#
+# On every push and pull request: runs Aleph One's native unit tests on Linux,
+# builds the WebAssembly Docker image, starts it and plays it in headless
+# Chromium (web/test/smoke.mjs). On main it then publishes the image to GHCR as
+# ghcr.io/<owner>/<repo>:latest and :sha-<commit> and asks Coolify to deploy
+# it. The server never builds anything.
+#
+# Deploying needs, in Settings > Secrets and variables > Actions: the secret
+# COOLIFY_TOKEN (a Coolify API token with deploy rights) and the variables
+# COOLIFY_URL and COOLIFY_APP_UUID (the Coolify app running this image). Until
+# they are set the image is still published and the deploy job only warns.
+name: Web build, test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configure
+        uses: ./.github/actions/configure-linux
+        with:
+          configure_options: --with-catch2
+      - name: Build
+        run: make -j "$(nproc)"
+      - name: Install
+        run: sudo make install
+      - name: Run tests
+        uses: ./.github/actions/run-tests
+        with:
+          test_application_path: /usr/local/bin/alephone_tests
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: image-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+
+      # Only the scenario the site plays.
+      - name: Fetch the Marathon Infinity data
+        run: git submodule update --init --depth 1 "data/Scenarios/Marathon Infinity"
+
+      - uses: docker/setup-buildx-action@v3
+
+      # GHCR names must be lowercase.
+      - name: Image name
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: smoke:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start the image
+        run: |
+          docker run -d --name smoke -p 8080:80 smoke:latest
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/healthz >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs smoke
+          echo "::error::The image did not answer on /healthz"
+          exit 1
+
+      - name: Check the served files
+        run: |
+          set -euo pipefail
+          for f in / alephone.js alephone.wasm game.data game.data.js favicon.ico; do
+            curl -fsS -o /dev/null "http://127.0.0.1:8080/$f"
+          done
+          curl -fsSI http://127.0.0.1:8080/alephone.wasm | grep -qi 'content-type: application/wasm'
+          curl -fsSI -H 'Accept-Encoding: gzip' http://127.0.0.1:8080/game.data | grep -qi 'content-encoding: gzip'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the browser test
+        working-directory: web/test
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Play it in a browser
+        working-directory: web/test
+        run: node smoke.mjs http://127.0.0.1:8080/
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screenshots
+          path: web/test/smoke-screenshots/
+          if-no-files-found: ignore
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Same build as above, so it comes from the cache.
+      - name: Publish the image
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.name.outputs.image }}:latest
+            ${{ steps.name.outputs.image }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+
+  deploy:
+    needs: [native-tests, image]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Deploy on Coolify
+        run: |
+          set -euo pipefail
+          if [ -z "$COOLIFY_URL" ] || [ -z "$COOLIFY_APP_UUID" ] || [ -z "$COOLIFY_TOKEN" ]; then
+            echo "::warning::Image published, not deployed: set COOLIFY_TOKEN, COOLIFY_URL and COOLIFY_APP_UUID."
+            exit 0
+          fi
+          api() { curl -fsS --max-time 30 -H "Authorization: Bearer $COOLIFY_TOKEN" -H "Content-Type: application/json" "$@"; }
+          id=$(api -X POST "$COOLIFY_URL/api/v1/deploy" -d "{\"uuid\":\"$COOLIFY_APP_UUID\",\"force\":false}" | jq -r '.deployments[0].deployment_uuid')
+          echo "Coolify deployment $id"
+          for i in $(seq 1 60); do
+            status=$(api "$COOLIFY_URL/api/v1/deployments/$id" | jq -r '.status')
+            echo "$status"
+            case "$status" in
+              finished) break ;;
+              failed|cancelled*) echo "::error::Coolify deployment $status"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          [ "$status" = finished ] || { echo "::error::Timed out waiting for Coolify"; exit 1; }
+
+      - name: Check the live site
+        if: env.SITE_URL != ''
+        run: |
+          set -euo pipefail
+          curl -fsS "$SITE_URL/healthz"
+          curl -fsS -o /dev/null "$SITE_URL/alephone.wasm"

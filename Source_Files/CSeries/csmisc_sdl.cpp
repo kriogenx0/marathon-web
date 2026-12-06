@@ -30,6 +30,10 @@
 #include <thread>
 #include "Logging.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 static const auto epoch = std::chrono::steady_clock::now();
 
 /* a knob to play the game in "slow motion" to debug timing sensitive features.
@@ -53,7 +57,13 @@ uint64_t machine_tick_count(void)
 
 void sleep_for_machine_ticks(uint32 ticks)
 {
+#ifdef __EMSCRIPTEN__
+	// A browser tab has one thread: sleeping must hand control back to the
+	// page (Asyncify) so it can draw, play audio and deliver input.
+	emscripten_sleep(ticks*TIME_SKEW);
+#else
 	std::this_thread::sleep_for(std::chrono::milliseconds(ticks*TIME_SKEW));
+#endif
 }
 
 /*
@@ -62,6 +72,11 @@ void sleep_for_machine_ticks(uint32 ticks)
 
 void sleep_until_machine_tick_count(uint64_t ticks)
 {
+#ifdef __EMSCRIPTEN__
+	const uint64_t now = machine_tick_count();
+	emscripten_sleep(ticks > now ? static_cast<unsigned int>((ticks - now) * TIME_SKEW) : 0);
+	return;
+#endif
 	std::this_thread::sleep_until(std::chrono::steady_clock::time_point(std::chrono::milliseconds(ticks*TIME_SKEW)));
 }
 
@@ -70,7 +85,11 @@ void sleep_until_machine_tick_count(uint64_t ticks)
  */
 void yield(void)
 {
+#ifdef __EMSCRIPTEN__
+	emscripten_sleep(0);
+#else
 	std::this_thread::yield();
+#endif
 }
 
 /*

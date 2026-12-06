@@ -3493,8 +3493,13 @@ void interface_fade_out(
 		
 		if(fade_music) 
 		{
+			// Yield while waiting: the fade advances in the audio callback,
+			// which can't run during a busy loop on single-threaded platforms.
 			while(Music::instance()->Playing()) 
+			{
 				Music::instance()->Idle();
+				yield();
+			}
 
 			/* and give up the memory */
 			Music::instance()->Pause();

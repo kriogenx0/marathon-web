@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marathon Infinity</title>
+<style>
+  :root { color-scheme: dark; --fg: #d8e6d0; --dim: #7f9478; --accent: #9fe870; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--fg);
+    font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas#canvas { display: block; width: 100%; height: 100%; object-fit: contain;
+    image-rendering: pixelated; outline: none; background: #000; }
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #0b1608 0%, #000 70%); }
+  #card { max-width: 34rem; padding: 2rem; text-align: center; }
+  h1 { font-size: 1.6rem; letter-spacing: .25em; margin: 0 0 .25rem; color: var(--accent); }
+  .sub { color: var(--dim); margin: 0 0 1.5rem; }
+  button { font: inherit; color: #000; background: var(--accent); border: 0; padding: .7rem 1.6rem;
+    cursor: pointer; letter-spacing: .1em; }
+  button:disabled { background: #3a4a33; color: #8a9a83; cursor: progress; }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  #status { min-height: 1.5em; margin-top: 1rem; color: var(--dim); }
+  #status.error { color: #ff8a7a; }
+  progress { width: 100%; height: .4rem; margin-top: .75rem; accent-color: var(--accent); }
+  .help { margin-top: 1.5rem; font-size: .8rem; color: var(--dim); text-align: left; }
+  .help kbd { color: var(--fg); }
+  .credit { margin-top: 1rem; font-size: .7rem; color: #56664f; }
+  .credit a { color: inherit; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
+<div id="overlay" role="dialog" aria-labelledby="title">
+  <div id="card">
+    <h1 id="title">MARATHON INFINITY</h1>
+    <p class="sub">Bungie's 1996 shooter, running on Aleph One in your browser</p>
+    <button id="play" disabled>LOADING…</button>
+    <progress id="progress" max="1" value="0" aria-label="Download progress"></progress>
+    <div id="status" role="status" aria-live="polite">Downloading the engine and game data…</div>
+    <div class="help">
+      Click the game to capture the mouse, <kbd>Esc</kbd> releases it.
+      Move <kbd>W A S D</kbd>, fire with the mouse, <kbd>Tab</kbd> for the map,
+      <kbd>Space</kbd> to use switches. Saved games stay in this browser.
+    </div>
+    <div class="credit">
+      Marathon® is a trademark of Bungie, Inc. Game data released for free by Bungie.
+      Engine: <a href="https://alephone.lhowon.org/" target="_blank" rel="noopener">Aleph One</a> (GPL).
+      <a href="https://github.com/kriogenx0/marathon-web" target="_blank" rel="noopener">Source</a>.
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const HOME = '/home/web_user';
+  const playButton = document.getElementById('play');
+  const statusEl = document.getElementById('status');
+  const progressEl = document.getElementById('progress');
+  const overlay = document.getElementById('overlay');
+  const canvas = document.getElementById('canvas');
+
+  let runtimeReady = false;
+  let storageReady = false;
+
+  function setStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('error', !!isError);
+  }
+
+  function fail(message) {
+    setStatus(message, true);
+    playButton.disabled = true;
+    playButton.textContent = 'ERROR';
+    overlay.hidden = false;
+  }
+
+  function maybeReady() {
+    if (!runtimeReady || !storageReady) return;
+    playButton.disabled = false;
+    playButton.textContent = 'PLAY';
+    progressEl.hidden = true;
+    setStatus('Ready.');
+    playButton.focus();
+  }
+
+  // Saved games and preferences live in ~/.alephone; keep them in IndexedDB.
+  let syncing = false;
+  function persist() {
+    if (!runtimeReady || syncing) return;
+    syncing = true;
+    FS.syncfs(false, (err) => {
+      syncing = false;
+      if (err) console.warn('Could not save to browser storage', err);
+    });
+  }
+  window.marathonPersist = persist;
+
+  window.Module = {
+    canvas,
+    arguments: ['/game'],
+    preRun: [() => {
+      FS.mkdirTree(HOME);
+      FS.mount(IDBFS, {}, HOME);
+      addRunDependency('idbfs');
+      FS.syncfs(true, (err) => {
+        if (err) console.warn('Could not read browser storage', err);
+        storageReady = true;
+        removeRunDependency('idbfs');
+        maybeReady();
+      });
+    }],
+    onRuntimeInitialized() { runtimeReady = true; maybeReady(); },
+    setStatus(text) {
+      const m = /\((\d+)\/(\d+)\)/.exec(text || '');
+      if (m) {
+        progressEl.value = Number(m[1]) / Math.max(1, Number(m[2]));
+        setStatus(`Downloading… ${(Number(m[1]) / 1048576).toFixed(0)} of ${(Number(m[2]) / 1048576).toFixed(0)} MB`);
+      }
+    },
+    print: (t) => console.log(t),
+    printErr: (t) => console.warn(t),
+    onAbort(what) { fail('The game stopped: ' + what); },
+    quit(status) { persist(); overlay.hidden = false; setStatus('The game has quit. Reload to play again.'); },
+  };
+
+  window.addEventListener('error', (e) => {
+    if (!runtimeReady) fail('Could not load the game: ' + (e.message || 'unknown error'));
+  });
+
+  playButton.addEventListener('click', () => {
+    overlay.hidden = true;
+    canvas.focus();
+    // Audio can only start after a click, so the engine starts here.
+    try { Module.callMain(Module.arguments); } catch (e) {
+      if (e !== 'unwind' && !(e && e.name === 'ExitStatus')) { console.error(e); fail(String(e)); }
+    }
+  });
+
+  setInterval(persist, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+  window.addEventListener('pagehide', persist);
+})();
+</script>
+<script src="game.data.js"></script>
+<script src="alephone.js"></script>
+</body>
+</html>
