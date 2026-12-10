@@ -50,7 +50,8 @@ node smoke.mjs http://localhost:8080/
 
 CI (`.github/workflows/web.yml`) runs Aleph One's native unit tests on Linux,
 builds the Docker image, runs the smoke test against it, publishes it to GHCR
-and deploys it with Coolify. Upstream's native release builds
+and deploys it with Coolify to https://marathon.dancepartygames.com (details
+in `deployment.yaml`). Upstream's native release builds
 (`ci-build.yml`) run on demand only.
 
 ## How the port works

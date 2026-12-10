@@ -21,10 +21,23 @@ container:
 deploy:
   platform: Coolify on a DigitalOcean VPS
   trigger: GitHub Actions calls the Coolify API after tests and the image push
-  github_actions:
+  github_actions:          # values: COOLIFY_URL=https://coolify.homecloud.one, COOLIFY_APP_UUID=zujilnxfuhhcnxfsdarcxizu, SITE_URL=https://marathon.dancepartygames.com
     secrets: [COOLIFY_TOKEN]
     variables: [COOLIFY_URL, COOLIFY_APP_UUID, SITE_URL]
-  # Not set up yet. Fill in once the Coolify app exists:
-  coolify_app_uuid: null
-  coolify_server_uuid: null
-  domain: null
+  coolify:
+    url: https://coolify.homecloud.one
+    project: Dance Party Games (1ahqixizazy6ji68mxcukvbr), environment production
+    server: little-pilot (21f29fugzomepxxsfxs2gmkx), 134.199.239.22
+    destination_uuid: hzfn1pzkrh4rxszrrq2kcg7t
+    app_name: marathon-web
+    app_uuid: zujilnxfuhhcnxfsdarcxizu
+    build_pack: dockerimage   # pulls the public GHCR image, never builds on the VPS
+    image_tag: latest         # set a sha-<commit> tag in Coolify to roll back
+  domain: marathon.dancepartygames.com
+  url: https://marathon.dancepartygames.com
+  https: Let's Encrypt via Coolify's proxy
+
+dns:
+  provider: DigitalOcean DNS (zone dancepartygames.com)
+  records:
+    - {type: A, name: marathon, data: 134.199.239.22, ttl: 300, id: 1901593876}
