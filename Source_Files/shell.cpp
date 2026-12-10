@@ -774,6 +774,10 @@ void main_event_loop(void)
 		}
 
 
+#ifdef __EMSCRIPTEN__
+		mouse_web_idle();
+#endif
+
 		execute_timer_tasks(machine_tick_count());
 		idle_game_state(machine_tick_count());
 		if (ingame_dialog_active() && game_state == _game_in_progress)

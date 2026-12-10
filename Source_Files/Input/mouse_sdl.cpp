@@ -36,6 +36,13 @@
 #include "preferences.h"
 #include "screen.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/em_asm.h>
+#include <emscripten/html5.h>
+#include "interface.h"
+#include "sdl_dialogs.h"
+#endif
+
 // Global variables
 static bool mouse_active = false;
 static uint8 button_mask = 0;		// Mask of enabled buttons
@@ -53,7 +60,13 @@ void enter_mouse(short type)
 	if (type != _keyboard_or_game_pad) {
 		MainScreenCenterMouse();
 		
+#ifdef __EMSCRIPTEN__
+		// Browsers can't warp the cursor, so SDL's warp emulation of relative
+		// mode never captures it: use pointer lock, which SDL requests here.
+		SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_MODE_WARP, "0");
+#else
 		SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_MODE_WARP, input_preferences->raw_mouse_input ? "0" : "1");
+#endif
 		SDL_SetRelativeMouseMode(SDL_TRUE);
 		mouse_active = true;
 		mouselook_delta = {0, 0};
@@ -184,8 +197,62 @@ void mouse_scroll(bool up)
 		snapshot_delta_scrollwheel -= 1;
 }
 
+#ifdef __EMSCRIPTEN__
+static bool pointer_locked()
+{
+	EmscriptenPointerlockChangeEvent status;
+	return emscripten_get_pointerlock_status(&status) == EMSCRIPTEN_RESULT_SUCCESS && status.isActive;
+}
+
+/*
+ *  Browser pointer lock. Without it, motion is the cursor's position on the
+ *  canvas, so the view would follow the cursor and stop at the canvas edge
+ *  instead of turning the player. The browser releases the lock on Escape
+ *  (the page never sees that key), so losing it pauses the game and the page
+ *  shows the controls; clicking the game resumes it and locks again.
+ */
+
+void mouse_web_idle()
+{
+	static bool was_locked = false;
+	static int shown = -1;
+
+	// Not mouse_active: pausing turns mouse control off until the game resumes.
+	const bool in_game = input_preferences->input_device == _mouse_yaw_pitch && get_game_state() == _game_in_progress;
+	const bool locked = in_game && pointer_locked();
+
+	if (in_game && locked != was_locked)
+	{
+		if (locked)
+		{
+			if (!get_keyboard_controller_status() && !ingame_dialog_active())
+				resume_game();
+		}
+		else if (get_keyboard_controller_status())
+		{
+			pause_game();
+		}
+	}
+	was_locked = locked;
+
+	// 0: nothing, 1: "click to aim" hint, 2: paused with the controls
+	int show = 0;
+	if (in_game && !locked && !ingame_dialog_active())
+		show = get_keyboard_controller_status() ? 1 : 2;
+	if (show != shown)
+	{
+		shown = show;
+		EM_ASM({ if (window.marathonMouseState) window.marathonMouseState($0); }, show);
+	}
+}
+#endif
+
 void mouse_moved(int delta_x, int delta_y)
 {
+#ifdef __EMSCRIPTEN__
+	if (!pointer_locked())
+		return;
+#endif
 	snapshot_delta_x += delta_x;
 	snapshot_delta_y += delta_y;
 }

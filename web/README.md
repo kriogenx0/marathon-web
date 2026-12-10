@@ -40,8 +40,9 @@ Or build the same image CI deploys: `docker build -t marathon-web .` and
 
 `web/test/smoke.mjs` plays the build in headless Chromium: the page loads, the
 main menu renders, audio runs, a new game starts with the HUD showing, walking
-changes the view, and
-preferences survive a reload, with no page errors.
+changes the view, the mouse turns the player, releasing the mouse pauses the
+game with the controls shown, and preferences survive a reload, with no page
+errors.
 
 ```sh
 cd web/test && npm ci && npx playwright install chromium
@@ -74,6 +75,11 @@ Engine changes for the browser:
   fade advances in the audio callback, which can't run inside a busy loop on a
   single thread.
 - `Misc/alephversion.h`: platform name "Web".
+- `Input/mouse_sdl.cpp`, `shell.cpp`: mouse look uses pointer lock (SDL's
+  warp emulation can't capture a browser cursor), motion without the lock is
+  ignored so the view never follows the cursor, and losing the lock (the
+  browser takes Escape for that) pauses the game while `shell.html` shows the
+  controls; clicking the game resumes it.
 
 ## Updating from upstream
 

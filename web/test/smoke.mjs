@@ -1,6 +1,7 @@
 // Browser smoke test for the web build: loads the page, starts the engine,
 // reaches the main menu, starts a new game and checks the game is running,
-// audio is playing and saved settings survive a reload.
+// audio is playing, the mouse turns the player, releasing the mouse pauses
+// with the controls shown, and saved settings survive a reload.
 //
 //   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
 //
@@ -90,6 +91,38 @@ try {
   const moved = await shot('3-after-move');
   check(!moved.equals(level), 'view changed after walking forward');
   check(!(await page.evaluate(() => ABORT)), 'engine still running after input');
+
+  // Mouse look: with the pointer captured, horizontal motion turns the player
+  // and the view stays turned. Headless Chromium reports no movementX for
+  // synthetic mouse moves under pointer lock, so the events are dispatched.
+  const ui = () => page.evaluate(() => ({
+    locked: document.pointerLockElement === document.getElementById('canvas'),
+    paused: !document.getElementById('pause').hidden,
+  }));
+  await page.mouse.click(640, 300);
+  await sleep(1_500);
+  check((await ui()).locked, 'clicking the game captures the mouse');
+  const viewArea = { x: 0, y: 0, width: 1280, height: 520 };
+  const beforeTurn = await page.screenshot({ clip: viewArea });
+  for (let i = 0; i < 40; i++) {
+    await page.evaluate(() => document.getElementById('canvas').dispatchEvent(
+      new MouseEvent('mousemove', { movementX: 12, clientX: 640, clientY: 300, bubbles: true })));
+    await sleep(15);
+  }
+  await sleep(1_500);
+  const afterTurn = await page.screenshot({ clip: viewArea, path: `${SHOTS}/4-after-turn.png` });
+  check(!afterTurn.equals(beforeTurn), 'moving the mouse sideways turns the player');
+
+  // Escape releases the pointer lock in the browser: the game pauses and shows
+  // the controls, and clicking the game resumes it.
+  await page.evaluate(() => document.exitPointerLock());
+  await sleep(1_000);
+  await shot('5-paused');
+  check((await ui()).paused, 'releasing the mouse pauses the game and shows the controls');
+  await page.mouse.click(640, 300);
+  await sleep(1_500);
+  const resumed = await ui();
+  check(resumed.locked && !resumed.paused, 'clicking the game resumes it and captures the mouse');
 
   // Preferences are written to ~/.alephone and kept in IndexedDB.
   await page.evaluate(() => new Promise((r) => FS.syncfs(false, r)));

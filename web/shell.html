@@ -27,10 +27,45 @@
   .help kbd { color: var(--fg); }
   .credit { margin-top: 1rem; font-size: .7rem; color: #56664f; }
   .credit a { color: inherit; }
+  /* In-game panels never take clicks: a click goes to the game, which resumes and captures the mouse. */
+  #pause { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .78); pointer-events: none; }
+  #pause .panel { max-width: 36rem; padding: 1.5rem 2rem; border: 1px solid #2c3a27; background: #050a04; }
+  #pause h2 { margin: 0 0 .25rem; font-size: 1.3rem; letter-spacing: .25em; color: var(--accent); text-align: center; }
+  #pause .resume { margin: 0 0 1rem; text-align: center; color: var(--fg); }
+  .controls { display: grid; grid-template-columns: auto auto; gap: .2rem 1.5rem; font-size: .85rem; }
+  .controls dt { color: var(--dim); }
+  .controls dd { margin: 0; }
+  .controls kbd { color: var(--fg); }
+  #aimhint { position: fixed; top: .75rem; left: 50%; transform: translateX(-50%); padding: .35rem .9rem;
+    background: rgba(0, 0, 0, .75); border: 1px solid #2c3a27; font-size: .8rem; pointer-events: none; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <div id="stage"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
+<div id="aimhint" role="status" hidden>Click the game to aim with the mouse</div>
+<div id="pause" role="dialog" aria-labelledby="pause-title" hidden>
+  <div class="panel">
+    <h2 id="pause-title">PAUSED</h2>
+    <p class="resume">Click the game to resume</p>
+    <dl class="controls">
+      <dt>Turn and aim</dt><dd>Mouse</dd>
+      <dt>Move, sidestep</dt><dd><kbd>W</kbd> <kbd>S</kbd>, <kbd>A</kbd> <kbd>D</kbd></dd>
+      <dt>Fire</dt><dd>Left click or <kbd>Space</kbd></dd>
+      <dt>Second trigger</dt><dd>Right click or <kbd>Shift</kbd></dd>
+      <dt>Use switches, doors</dt><dd><kbd>Tab</kbd></dd>
+      <dt>Change weapon</dt><dd>Mouse wheel or <kbd>R</kbd> <kbd>F</kbd></dd>
+      <dt>Run</dt><dd>Hold <kbd>Ctrl</kbd></dd>
+      <dt>Glance left, right</dt><dd><kbd>Q</kbd> <kbd>E</kbd></dd>
+      <dt>Turn, look with keys</dt><dd>Arrow keys</dd>
+      <dt>Recenter view</dt><dd><kbd>V</kbd></dd>
+      <dt>Map, zoom</dt><dd><kbd>M</kbd>, <kbd>=</kbd> <kbd>-</kbd></dd>
+      <dt>Inventory</dt><dd><kbd>[</kbd> <kbd>]</kbd></dd>
+      <dt>Game menu (save, settings, quit)</dt><dd><kbd>Esc</kbd> while paused</dd>
+    </dl>
+  </div>
+</div>
 <div id="overlay" role="dialog" aria-labelledby="title">
   <div id="card">
     <h1 id="title">MARATHON INFINITY</h1>
@@ -39,9 +74,9 @@
     <progress id="progress" max="1" value="0" aria-label="Download progress"></progress>
     <div id="status" role="status" aria-live="polite">Downloading the engine and game data…</div>
     <div class="help">
-      Click the game to capture the mouse, <kbd>Esc</kbd> releases it.
-      Move <kbd>W A S D</kbd>, fire with the mouse, <kbd>Tab</kbd> for the map,
-      <kbd>Space</kbd> to use switches. Saved games stay in this browser.
+      Click the game to capture the mouse and aim; <kbd>Esc</kbd> pauses and shows the controls.
+      Move <kbd>W A S D</kbd>, fire with the mouse, <kbd>Tab</kbd> to use switches and doors,
+      <kbd>M</kbd> for the map. Saved games stay in this browser.
     </div>
     <div class="credit">
       Marathon® is a trademark of Bungie, Inc. Game data released for free by Bungie.
@@ -94,6 +129,21 @@
     });
   }
   window.marathonPersist = persist;
+
+  // Called by the engine (Input/mouse_sdl.cpp) as the browser's mouse capture
+  // changes in a game: 0 captured or not in a game, 1 running without
+  // capture, 2 paused after Escape released it.
+  const pauseEl = document.getElementById('pause');
+  const aimHint = document.getElementById('aimhint');
+  window.marathonMouseState = (state) => {
+    aimHint.hidden = state !== 1;
+    pauseEl.hidden = state !== 2;
+    if (state === 2) {
+      // A fullscreen canvas would hide the panel; Escape usually leaves fullscreen anyway.
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      persist();
+    }
+  };
 
   window.Module = {
     canvas,
