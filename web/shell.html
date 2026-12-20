@@ -68,6 +68,27 @@
   @media (orientation: landscape) { #touch .tip.portrait { display: none; } }
   .touch-help { display: none; }
   @media (pointer: coarse) { .touch-help { display: block; } }
+  /* The main menu: the engine's menu items as large buttons. */
+  #mainmenu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow-y: auto;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: radial-gradient(ellipse at center, rgba(11, 22, 8, .94) 0%, rgba(0, 0, 0, .97) 70%); }
+  #mainmenu .panel { width: min(100%, 26rem); padding: 1.5rem; box-sizing: border-box; text-align: center; }
+  #mainmenu h2 { margin: 0 0 1.25rem; font-size: 1.4rem; letter-spacing: .25em; color: var(--accent); }
+  #mainmenu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  #mainmenu button { width: 100%; min-height: 3rem; padding: .6rem 1rem; color: var(--fg); background: rgba(0, 0, 0, .5);
+    border: 1px solid #2c3a27; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+  #mainmenu button .note { color: var(--dim); font-size: .75rem; letter-spacing: .05em; }
+  #mainmenu button:hover, #mainmenu button:focus-visible { border-color: var(--accent); background: #0d1a09; }
+  #mainmenu button.primary { color: #000; background: var(--accent); border-color: var(--accent); }
+  #mainmenu button.primary:hover, #mainmenu button.primary:focus-visible { background: #b8f590; }
+  #mainmenu .secondary { margin-top: .6rem; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  #mainmenu .secondary button { justify-content: center; text-align: center; font-size: .85rem; }
+  @media (max-height: 30rem) and (orientation: landscape) {
+    #mainmenu .panel { width: min(100%, 40rem); padding: 1rem; }
+    #mainmenu h2 { margin-bottom: .75rem; font-size: 1.1rem; }
+    #mainmenu ul.main { grid-template-columns: 1fr 1fr; }
+    #mainmenu button { min-height: 2.75rem; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -106,6 +127,25 @@
     </dl>
   </div>
 </div>
+<nav id="mainmenu" aria-labelledby="mainmenu-title" hidden>
+  <div class="panel">
+    <h2 id="mainmenu-title">MARATHON INFINITY</h2>
+    <ul class="main">
+      <li><button type="button" class="primary" data-item="1">NEW GAME</button></li>
+      <li><button type="button" data-item="2">LOAD GAME <span class="note">saved in this browser</span></button></li>
+      <li><button type="button" data-item="5">PREFERENCES <span class="note">graphics, sound, controls</span></button></li>
+      <li><button type="button" data-item="3">HOST NETWORK GAME</button></li>
+      <li><button type="button" data-item="4">JOIN NETWORK GAME</button></li>
+      <li><button type="button" data-item="6">REPLAY LAST FILM</button></li>
+      <li><button type="button" data-item="7">SAVE LAST FILM</button></li>
+      <li><button type="button" data-item="8">REPLAY SAVED FILM</button></li>
+    </ul>
+    <div class="secondary">
+      <button type="button" data-item="9">CREDITS</button>
+      <button type="button" data-item="13">ABOUT</button>
+    </div>
+  </div>
+</nav>
 <div id="overlay" role="dialog" aria-labelledby="title">
   <div id="card">
     <h1 id="title">MARATHON INFINITY</h1>
@@ -232,6 +272,37 @@
   }
 
   window.marathonPlaying = (isPlaying) => { playing = isPlaying; updateTouchUI(); };
+
+  // Main menu. The engine (Input/mouse_sdl.cpp) reports which of its main
+  // menu items work while the menu shows (a mask of 1 << item, 0 when it
+  // doesn't), and runs the item a button names.
+  const mainMenu = document.getElementById('mainmenu');
+  const menuButtons = [...mainMenu.querySelectorAll('button[data-item]')];
+  window.marathonMainMenu = (items) => {
+    const wasHidden = mainMenu.hidden;
+    for (const b of menuButtons) {
+      b.hidden = !(items & (1 << Number(b.dataset.item)));
+      if (b.parentElement.tagName === 'LI') b.parentElement.hidden = b.hidden;
+    }
+    mainMenu.hidden = !items;
+    if (items && wasHidden) (menuButtons.find((b) => !b.hidden) || mainMenu).focus({ preventScroll: true });
+    if (!items && mainMenu.contains(document.activeElement)) canvas.focus();
+  };
+  mainMenu.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-item]');
+    if (btn) call('marathon_menu_command', Number(btn.dataset.item));
+  });
+  // Keys on the menu stay with the buttons; the engine's own menu is hidden.
+  mainMenu.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const shown = menuButtons.filter((b) => !b.hidden);
+    const i = shown.indexOf(document.activeElement);
+    const next = e.key === 'ArrowDown' ? i + 1 : i - 1;
+    shown[(next + shown.length) % shown.length]?.focus();
+  });
+  mainMenu.addEventListener('keyup', (e) => e.stopPropagation());
 
   // A touch anywhere turns the controls on; using a real mouse turns them off.
   window.addEventListener('pointerdown', (e) => {
