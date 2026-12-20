@@ -14,10 +14,16 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
   browser's virtual file system, mounted on IndexedDB and synced every 10 s,
   when the tab is hidden and when it closes.
 - The 58 MB of game data downloads once and is then cached in IndexedDB.
+- Touch screens: while the player is in control, an overlay gives a movement
+  stick (left half; push to the edge to run), drag to turn and look (right
+  half), and buttons for fire, second trigger, use, previous and next weapon,
+  map and the game menu. Menus and dialogs take taps. A mouse click switches
+  back to mouse controls.
 
 Not yet: network play (browsers have no UDP/TCP sockets; the network code is
 compiled in but finds no sockets), the OpenGL renderer (the engine uses
-desktop OpenGL, not WebGL), film export, and touch controls.
+desktop OpenGL, not WebGL), film export, and typing text (such as saved game
+names) on a phone without a keyboard.
 
 ## Build
 
@@ -80,6 +86,11 @@ Engine changes for the browser:
   ignored so the view never follows the cursor, and losing the lock (the
   browser takes Escape for that) pauses the game while `shell.html` shows the
   controls; clicking the game resumes it.
+- `Input/mouse_sdl.cpp`, `Misc/vbl.cpp`: touch controls. The page calls the
+  exported `marathon_touch_buttons`, `marathon_touch_look` and
+  `marathon_touch_menu`; held buttons become action flags (independent of key
+  bindings) and drags feed mouse look without pointer lock. The engine tells
+  the page when the player is in control with `window.marathonPlaying`.
 
 ## Updating from upstream
 

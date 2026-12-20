@@ -1,7 +1,8 @@
 // Browser smoke test for the web build: loads the page, starts the engine,
 // reaches the main menu, starts a new game and checks the game is running,
 // audio is playing, the mouse turns the player, releasing the mouse pauses
-// with the controls shown, and saved settings survive a reload.
+// with the controls shown, saved settings survive a reload, and on a touch
+// screen the on-screen controls appear, walk and turn the player.
 //
 //   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
 //
@@ -130,6 +131,44 @@ try {
   await waitForReady();
   const files = await page.evaluate(() => FS.readdir('/home/web_user/.alephone'));
   check(files.some((f) => /Preferences/.test(f)), `preferences kept after reload (${files.join(', ')})`);
+
+  // Touch controls, in a touch-screen browser: tapping the menu starts a
+  // game, the overlay appears, the movement stick walks and dragging turns.
+  const phone = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+  const tp = await phone.newPage();
+  tp.on('pageerror', (e) => problems.push(`touch page error: ${e.message}`));
+  await tp.goto(URL);
+  await tp.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
+  await tp.tap('#play');
+  await sleep(12_000);
+  await tp.touchscreen.tap(380, 323);
+  await sleep(3_000);
+  await tp.keyboard.press('Enter');
+  await sleep(15_000);
+  check(await tp.evaluate(() => !document.getElementById('touch').hidden), 'touch controls shown in a game on a touch screen');
+  await tp.screenshot({ path: `${SHOTS}/6-touch-controls.png` });
+  // Synthetic touches, as Playwright has no multi-touch drag.
+  const touchDrag = (x0, y0, dx, dy, steps, holdMs) => tp.evaluate(async ({ x0, y0, dx, dy, steps, holdMs }) => {
+    const el = document.getElementById('touch');
+    const ev = (type, x, y) => el.dispatchEvent(new PointerEvent(type, {
+      pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    ev('pointerdown', x0, y0);
+    for (let i = 1; i <= steps; i++) { ev('pointermove', x0 + dx * i / steps, y0 + dy * i / steps); await new Promise((r) => setTimeout(r, 15)); }
+    await new Promise((r) => setTimeout(r, holdMs));
+    ev('pointerup', x0 + dx, y0 + dy);
+  }, { x0, y0, dx, dy, steps, holdMs });
+  const touchView = { x: 0, y: 0, width: 1280, height: 520 };
+  let before = await tp.screenshot({ clip: touchView });
+  await touchDrag(200, 400, 0, -70, 5, 1_500);
+  await sleep(500);
+  check(!(await tp.screenshot({ clip: touchView })).equals(before), 'the touch stick walks forward');
+  before = await tp.screenshot({ clip: touchView });
+  await touchDrag(800, 300, 250, 0, 25, 0);
+  await sleep(1_000);
+  const turned = await tp.screenshot({ clip: touchView, path: `${SHOTS}/7-touch-turn.png` });
+  check(!turned.equals(before), 'dragging on the right half turns the player');
+  check(!(await tp.evaluate(() => ABORT)), 'engine still running after touch input');
+  await phone.close();
 } catch (e) {
   check(false, `exception: ${e.message}`);
 }
