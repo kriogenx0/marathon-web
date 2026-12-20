@@ -397,15 +397,15 @@
   touchEl.addEventListener('pointercancel', release);
   touchEl.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // The engine asks for fullscreen on the canvas, which would hide the touch
-  // controls (a canvas can't hold them). On a touch screen the page goes
+  // The engine asks for fullscreen on the canvas, which would hide the main
+  // menu and touch controls (a canvas can't hold them). The page goes
   // fullscreen instead; the canvas already fills it.
   for (const name of ['requestFullscreen', 'webkitRequestFullscreen']) {
     const original = canvas[name];
     if (!original) continue;
     canvas[name] = function (...args) {
       const el = document.documentElement;
-      return touchMode && el[name] ? el[name](...args) : original.apply(this, args);
+      return el[name] ? el[name](...args) : original.apply(this, args);
     };
   }
 
