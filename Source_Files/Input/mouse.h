@@ -41,6 +41,7 @@ void mouse_scroll(bool up);
 void mouse_moved(int delta_x, int delta_y);
 #ifdef __EMSCRIPTEN__
 void mouse_web_idle();
+uint32 mouse_web_touch_flags();
 #endif
 
 #define NUM_SDL_REAL_MOUSE_BUTTONS 5

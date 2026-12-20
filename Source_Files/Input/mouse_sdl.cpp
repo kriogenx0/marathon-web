@@ -38,8 +38,10 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/em_asm.h>
+#include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 #include "interface.h"
+#include "interface_menus.h"
 #include "sdl_dialogs.h"
 #endif
 
@@ -198,6 +200,71 @@ void mouse_scroll(bool up)
 }
 
 #ifdef __EMSCRIPTEN__
+/*
+ *  Touch controls (web/shell.html). The page reports held buttons as a mask
+ *  of the bits below and finger drags as look motion; both act like the
+ *  keyboard and mouse but don't depend on key bindings or pointer lock.
+ */
+
+enum {
+	_touch_forward = 1 << 0,
+	_touch_backward = 1 << 1,
+	_touch_sidestep_left = 1 << 2,
+	_touch_sidestep_right = 1 << 3,
+	_touch_run = 1 << 4,
+	_touch_fire = 1 << 5,
+	_touch_fire2 = 1 << 6,
+	_touch_action = 1 << 7,
+	_touch_next_weapon = 1 << 8,
+	_touch_previous_weapon = 1 << 9,
+	_touch_map = 1 << 10,
+};
+
+static uint32 touch_buttons = 0;
+static bool touch_menu_requested = false;
+
+extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_buttons(uint32 buttons)
+{
+	touch_buttons = buttons;
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_look(int delta_x, int delta_y)
+{
+	if (!mouse_active)
+		return;
+	snapshot_delta_x += delta_x;
+	snapshot_delta_y += delta_y;
+}
+
+// Opens the game menu (save, settings, quit) as Escape does, from the main
+// loop: a dialog can't start inside a browser event handler.
+extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_menu()
+{
+	touch_menu_requested = true;
+}
+
+uint32 mouse_web_touch_flags()
+{
+	static const struct { uint32 button, flag; } map[] = {
+		{_touch_forward, _moving_forward},
+		{_touch_backward, _moving_backward},
+		{_touch_sidestep_left, _sidestepping_left},
+		{_touch_sidestep_right, _sidestepping_right},
+		{_touch_run, _run_dont_walk},
+		{_touch_fire, _left_trigger_state},
+		{_touch_fire2, _right_trigger_state},
+		{_touch_action, _action_trigger_state},
+		{_touch_next_weapon, _cycle_weapons_forward},
+		{_touch_previous_weapon, _cycle_weapons_backward},
+		{_touch_map, _toggle_map},
+	};
+	uint32 flags = 0;
+	for (const auto& m : map)
+		if (touch_buttons & m.button)
+			flags |= m.flag;
+	return flags;
+}
+
 static bool pointer_locked()
 {
 	EmscriptenPointerlockChangeEvent status;
@@ -234,6 +301,24 @@ void mouse_web_idle()
 		}
 	}
 	was_locked = locked;
+
+	// Touch controls show only while the player is in control; menus, dialogs
+	// and pauses take taps on the game itself.
+	const bool playing = get_game_state() == _game_in_progress && get_keyboard_controller_status() && !ingame_dialog_active();
+	static int shown_playing = -1;
+	if (playing != shown_playing)
+	{
+		shown_playing = playing;
+		EM_ASM({ if (window.marathonPlaying) window.marathonPlaying(!!$0); }, playing);
+	}
+	if (!playing)
+		touch_buttons = 0;
+	if (touch_menu_requested)
+	{
+		touch_menu_requested = false;
+		if (playing)
+			do_menu_item_command(mGame, iGameMenu, false);
+	}
 
 	// 0: nothing, 1: "click to aim" hint, 2: paused with the controls
 	int show = 0;

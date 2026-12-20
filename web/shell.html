@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marathon Infinity</title>
 <style>
   :root { color-scheme: dark; --fg: #d8e6d0; --dim: #7f9478; --accent: #9fe870; }
@@ -39,12 +39,52 @@
   .controls kbd { color: var(--fg); }
   #aimhint { position: fixed; top: .75rem; left: 50%; transform: translateX(-50%); padding: .35rem .9rem;
     background: rgba(0, 0, 0, .75); border: 1px solid #2c3a27; font-size: .8rem; pointer-events: none; }
+  /* Touch controls: shown only on touch screens while the player is in control. */
+  #touch { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #touch .stick { position: absolute; width: 7.5rem; height: 7.5rem; margin: -3.75rem 0 0 -3.75rem;
+    border: 2px solid rgba(159, 232, 112, .35); border-radius: 50%; background: rgba(0, 0, 0, .25); pointer-events: none; }
+  #touch .stick::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3rem; height: 3rem;
+    margin: -1.5rem 0 0 -1.5rem; border-radius: 50%; background: rgba(159, 232, 112, .45);
+    transform: translate(var(--kx, 0px), var(--ky, 0px)); }
+  #touch .stick.idle { opacity: .5; }
+  #touch .tb { position: absolute; display: flex; align-items: center; justify-content: center;
+    width: 3.4rem; height: 3.4rem; padding: 0; border: 2px solid rgba(159, 232, 112, .45); border-radius: 50%;
+    background: rgba(0, 0, 0, .35); color: var(--fg); font: 600 .7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .05em; cursor: default; }
+  #touch .tb.down { background: rgba(159, 232, 112, .55); color: #000; }
+  #touch .fire { width: 5.2rem; height: 5.2rem; font-size: .85rem;
+    right: calc(1.25rem + env(safe-area-inset-right)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+  #touch .fire2 { right: calc(7rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  #touch .use { right: calc(6.5rem + env(safe-area-inset-right)); bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
+  #touch .next { right: calc(1.25rem + env(safe-area-inset-right)); bottom: calc(7.4rem + env(safe-area-inset-bottom)); }
+  #touch .prev { right: calc(5rem + env(safe-area-inset-right)); bottom: calc(9.6rem + env(safe-area-inset-bottom)); }
+  #touch .map, #touch .menu { width: 3rem; height: 2.2rem; border-radius: .4rem; top: calc(.75rem + env(safe-area-inset-top)); }
+  #touch .menu { right: calc(1rem + env(safe-area-inset-right)); }
+  #touch .map { right: calc(4.5rem + env(safe-area-inset-right)); }
+  #touch .tip { position: absolute; left: 50%; top: calc(.75rem + env(safe-area-inset-top)); transform: translateX(-50%);
+    padding: .3rem .8rem; background: rgba(0, 0, 0, .7); font-size: .75rem; color: var(--dim); pointer-events: none;
+    white-space: nowrap; }
+  @media (orientation: landscape) { #touch .tip.portrait { display: none; } }
+  .touch-help { display: none; }
+  @media (pointer: coarse) { .touch-help { display: block; } }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <div id="stage"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
 <div id="aimhint" role="status" hidden>Click the game to aim with the mouse</div>
+<div id="touch" aria-label="Touch controls" hidden>
+  <div class="stick idle" aria-hidden="true"></div>
+  <button type="button" class="tb fire" data-bits="32" aria-label="Fire">FIRE</button>
+  <button type="button" class="tb fire2" data-bits="64" aria-label="Second trigger">ALT</button>
+  <button type="button" class="tb use" data-bits="128" aria-label="Use switches and doors">USE</button>
+  <button type="button" class="tb next" data-bits="256" aria-label="Next weapon">WPN&#9656;</button>
+  <button type="button" class="tb prev" data-bits="512" aria-label="Previous weapon">&#9666;WPN</button>
+  <button type="button" class="tb map" data-bits="1024" aria-label="Map">MAP</button>
+  <button type="button" class="tb menu" aria-label="Game menu">&#9776;</button>
+  <div class="tip portrait">Turn your device sideways for a bigger view</div>
+</div>
 <div id="pause" role="dialog" aria-labelledby="pause-title" hidden>
   <div class="panel">
     <h2 id="pause-title">PAUSED</h2>
@@ -77,6 +117,11 @@
       Click the game to capture the mouse and aim; <kbd>Esc</kbd> pauses and shows the controls.
       Move <kbd>W A S D</kbd>, fire with the mouse, <kbd>Tab</kbd> to use switches and doors,
       <kbd>M</kbd> for the map. Saved games stay in this browser.
+    </div>
+    <div class="help touch-help">
+      On a touch screen: drag on the left half to walk and sidestep (push to the edge to run),
+      drag on the right half to turn and look, and use the buttons to fire, use switches and doors,
+      change weapons and open the map. &#9776; opens the game menu. Tap menus to choose.
     </div>
     <div class="credit">
       Marathon® is a trademark of Bungie, Inc. Game data released for free by Bungie.
@@ -136,7 +181,7 @@
   const pauseEl = document.getElementById('pause');
   const aimHint = document.getElementById('aimhint');
   window.marathonMouseState = (state) => {
-    aimHint.hidden = state !== 1;
+    aimHint.hidden = state !== 1 || touchMode;
     pauseEl.hidden = state !== 2;
     if (state === 2) {
       // A fullscreen canvas would hide the panel; Escape usually leaves fullscreen anyway.
@@ -144,6 +189,149 @@
       persist();
     }
   };
+
+  // Touch controls. The engine (Input/mouse_sdl.cpp) reports when the player
+  // is in control; then, on a touch screen, an overlay takes the touches: the
+  // left half is a movement stick, the right half turns and looks, and the
+  // buttons map to game actions. Menus and dialogs get taps on the game.
+  const touchEl = document.getElementById('touch');
+  const stickEl = touchEl.querySelector('.stick');
+  const TOUCH = { forward: 1, backward: 2, left: 4, right: 8, run: 16 };
+  const LOOK_SCALE = 0.6;          // look units per CSS pixel dragged
+  let touchMode = matchMedia('(pointer: coarse)').matches;
+  let playing = false;
+  let stickBits = 0;
+  const heldButtons = new Map();   // pointerId -> bits of a held button
+  const drags = new Map();         // pointerId -> {kind, x, y, ox, oy}
+
+  function call(name, ...args) {
+    const f = Module['_' + name];
+    if (runtimeReady && f) f(...args);
+  }
+
+  function sendButtons() {
+    let bits = stickBits;
+    for (const b of heldButtons.values()) bits |= b;
+    call('marathon_touch_buttons', bits);
+  }
+
+  function updateTouchUI() {
+    const show = touchMode && playing;
+    if (touchEl.hidden === !show) return;
+    touchEl.hidden = !show;
+    if (!show) {
+      heldButtons.clear();
+      drags.clear();
+      stickBits = 0;
+      touchEl.querySelectorAll('.down').forEach((b) => b.classList.remove('down'));
+      resetStick();
+      sendButtons();
+    } else {
+      aimHint.hidden = true;
+    }
+  }
+
+  window.marathonPlaying = (isPlaying) => { playing = isPlaying; updateTouchUI(); };
+
+  // A touch anywhere turns the controls on; using a real mouse turns them off.
+  window.addEventListener('pointerdown', (e) => {
+    const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+    if (touch !== touchMode) { touchMode = touch; updateTouchUI(); }
+  }, true);
+
+  function stickRadius() { return stickEl.offsetWidth / 2 || 60; }
+
+  function resetStick() {
+    stickEl.classList.add('idle');
+    stickEl.style.left = 'calc(6rem + env(safe-area-inset-left))';
+    stickEl.style.top = 'calc(100% - 6rem - env(safe-area-inset-bottom))';
+    stickEl.style.setProperty('--kx', '0px');
+    stickEl.style.setProperty('--ky', '0px');
+  }
+  resetStick();
+
+  function moveStick(d, x, y) {
+    const r = stickRadius();
+    let dx = x - d.ox, dy = y - d.oy;
+    const len = Math.hypot(dx, dy);
+    if (len > r) { dx *= r / len; dy *= r / len; }
+    stickEl.style.setProperty('--kx', dx + 'px');
+    stickEl.style.setProperty('--ky', dy + 'px');
+    const nx = dx / r, ny = dy / r, dead = 0.3;
+    stickBits = (ny < -dead ? TOUCH.forward : 0) | (ny > dead ? TOUCH.backward : 0) |
+      (nx < -dead ? TOUCH.left : 0) | (nx > dead ? TOUCH.right : 0) |
+      (len >= r * 0.9 ? TOUCH.run : 0);
+    sendButtons();
+  }
+
+  function look(d, x, y) {
+    const dx = Math.round((x - d.x) * LOOK_SCALE), dy = Math.round((y - d.y) * LOOK_SCALE);
+    if (dx || dy) {
+      call('marathon_touch_look', dx, dy);
+      // Keep the remainder so slow drags still turn.
+      d.x += dx / LOOK_SCALE;
+      d.y += dy / LOOK_SCALE;
+    }
+  }
+
+  touchEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    touchEl.setPointerCapture(e.pointerId);
+    const btn = e.target.closest('.tb');
+    if (btn) {
+      btn.classList.add('down');
+      if (btn.classList.contains('menu')) {
+        call('marathon_touch_menu');
+        drags.set(e.pointerId, { kind: 'button', btn });
+        return;
+      }
+      heldButtons.set(e.pointerId, Number(btn.dataset.bits));
+      sendButtons();
+      // The fire buttons also aim: slide the thumb while holding them.
+      if (btn.classList.contains('fire') || btn.classList.contains('fire2'))
+        drags.set(e.pointerId, { kind: 'look', x: e.clientX, y: e.clientY, btn });
+      else
+        drags.set(e.pointerId, { kind: 'button', btn });
+      return;
+    }
+    if (e.clientX < window.innerWidth / 2 && ![...drags.values()].some((d) => d.kind === 'stick')) {
+      stickEl.classList.remove('idle');
+      stickEl.style.left = e.clientX + 'px';
+      stickEl.style.top = e.clientY + 'px';
+      drags.set(e.pointerId, { kind: 'stick', ox: e.clientX, oy: e.clientY });
+      moveStick(drags.get(e.pointerId), e.clientX, e.clientY);
+    } else {
+      drags.set(e.pointerId, { kind: 'look', x: e.clientX, y: e.clientY });
+    }
+  });
+
+  touchEl.addEventListener('pointermove', (e) => {
+    const d = drags.get(e.pointerId);
+    if (!d) return;
+    e.preventDefault();
+    if (d.kind === 'stick') moveStick(d, e.clientX, e.clientY);
+    else if (d.kind === 'look') look(d, e.clientX, e.clientY);
+  });
+
+  function release(e) {
+    const d = drags.get(e.pointerId);
+    drags.delete(e.pointerId);
+    if (d && d.btn) d.btn.classList.remove('down');
+    if (d && d.kind === 'stick') { stickBits = 0; resetStick(); }
+    if (heldButtons.delete(e.pointerId) || (d && d.kind === 'stick')) sendButtons();
+  }
+  touchEl.addEventListener('pointerup', release);
+  touchEl.addEventListener('pointercancel', release);
+  touchEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Phones: play fullscreen and sideways where the browser allows it.
+  function enterTouchFullscreen() {
+    const el = document.documentElement;
+    if (!el.requestFullscreen || document.fullscreenElement) return;
+    el.requestFullscreen({ navigationUI: 'hide' })
+      .then(() => screen.orientation?.lock?.('landscape'))
+      .catch(() => {});
+  }
 
   window.Module = {
     canvas,
@@ -179,6 +367,7 @@
 
   playButton.addEventListener('click', () => {
     overlay.hidden = true;
+    if (touchMode) enterTouchFullscreen();
     canvas.focus();
     // Audio can only start after a click, so the engine starts here.
     try { Module.callMain(Module.arguments); } catch (e) {

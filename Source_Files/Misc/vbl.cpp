@@ -1254,6 +1254,10 @@ uint32 parse_keymap(void)
 					flags |= standard_key_definitions[i].action_flag;
 			}
 		}
+#ifdef __EMSCRIPTEN__
+		// On-screen touch controls in the browser
+		flags |= mouse_web_touch_flags();
+#endif
 		
       // Post-process the keymap
 		struct special_flag_data *special = special_flags;
