@@ -56,7 +56,12 @@ void Rasterizer_Shader_Class::SetView(view_data& view) {
 		view_width = view.screen_width;
 		view_height = view.screen_height;
 		swapper.reset();
+#ifndef __EMSCRIPTEN__
+		// In the browser the frame is drawn straight to the screen: gl4es's
+		// framebuffer emulation never fills the offscreen buffer's texture on
+		// WebGL, so copying it to the screen showed a black world.
 		swapper.reset(new FBOSwapper(view_width * MainScreenPixelScale(), view_height * MainScreenPixelScale(), false));
+#endif
 	}
 	
 	float aspect = view.screen_width / float(view.screen_height);
@@ -142,6 +147,8 @@ void Rasterizer_Shader_Class::setupGL()
 void Rasterizer_Shader_Class::Begin()
 {
 	Rasterizer_OGL_Class::Begin();
+	if (!swapper)
+		return;
 	swapper->activate();
 	if (smear_the_void)
 		swapper->current_contents().draw_full();
@@ -149,17 +156,19 @@ void Rasterizer_Shader_Class::Begin()
 
 void Rasterizer_Shader_Class::End()
 {
-	swapper->deactivate();
-	swapper->swap();
-	
-	float gamma_adj = get_actual_gamma_adjust(graphics_preferences->screen_mode.gamma_level);
-	if (gamma_adj < 0.99f || gamma_adj > 1.01f) {
-		Shader *s = Shader::get(Shader::S_Gamma);
-		s->enable();
-		s->setFloat(Shader::U_GammaAdjust, gamma_adj);
+	if (swapper) {
+		swapper->deactivate();
+		swapper->swap();
+
+		float gamma_adj = get_actual_gamma_adjust(graphics_preferences->screen_mode.gamma_level);
+		if (gamma_adj < 0.99f || gamma_adj > 1.01f) {
+			Shader *s = Shader::get(Shader::S_Gamma);
+			s->enable();
+			s->setFloat(Shader::U_GammaAdjust, gamma_adj);
+		}
+		swapper->draw();
+		Shader::disable();
 	}
-	swapper->draw();
-	Shader::disable();
 	
 	SetForeground();
 	glColor3f(0, 0, 0);
