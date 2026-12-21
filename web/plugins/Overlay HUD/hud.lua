@@ -129,6 +129,26 @@ local function draw_health(x, y)
   end
 end
 
+-- The compass lights up corners of the motion sensor, as on the classic one.
+local function draw_compass(x, y, s)
+  local c = Player.compass
+  local k = math.max(4, math.floor(s / 5))
+  local t = math.max(2, math.floor(2 * layout.u))
+  local corners = {
+    {c.nw, x, y, 1, 1}, {c.ne, x + s, y, -1, 1},
+    {c.sw, x, y + s, 1, -1}, {c.se, x + s, y + s, -1, -1},
+  }
+  for _, q in ipairs(corners) do
+    if q[1] then
+      local cx, cy, dx, dy = q[2], q[3], q[4], q[5]
+      local hx = dx > 0 and cx or cx - k
+      local vy = dy > 0 and cy or cy - k
+      Screen.fill_rect(hx, dy > 0 and cy or cy - t, k, t, COLORS.compass)
+      Screen.fill_rect(dx > 0 and cx or cx - t, vy, t, k, COLORS.compass)
+    end
+  end
+end
+
 local function draw_sensor(cx, cy)
   local L = layout
   local s = L.sensor
@@ -158,26 +178,6 @@ local function draw_sensor(cx, cy)
       color = {color[1] * k, color[2] * k, color[3] * k}
     end
     Screen.fill_rect(bx - bs / 2, by - bs / 2, bs, bs, color)
-  end
-end
-
--- The compass lights up corners of the motion sensor, as on the classic one.
-local function draw_compass(x, y, s)
-  local c = Player.compass
-  local k = math.max(4, math.floor(s / 5))
-  local t = math.max(2, math.floor(2 * layout.u))
-  local corners = {
-    {c.nw, x, y, 1, 1}, {c.ne, x + s, y, -1, 1},
-    {c.sw, x, y + s, 1, -1}, {c.se, x + s, y + s, -1, -1},
-  }
-  for _, q in ipairs(corners) do
-    if q[1] then
-      local cx, cy, dx, dy = q[2], q[3], q[4], q[5]
-      local hx = dx > 0 and cx or cx - k
-      local vy = dy > 0 and cy or cy - k
-      Screen.fill_rect(hx, dy > 0 and cy or cy - t, k, t, COLORS.compass)
-      Screen.fill_rect(dx > 0 and cx or cx - t, vy, t, k, COLORS.compass)
-    end
   end
 end
 
