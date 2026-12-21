@@ -1,0 +1,5 @@
+<plugin name="HD Textures" version="1.0"
+        description="AI-upscaled (2x) walls, skies and sprites for the OpenGL renderer"
+        minimum_version="20150620">
+  <mml file="textures.mml"/>
+</plugin>

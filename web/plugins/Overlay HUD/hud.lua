@@ -1,0 +1,185 @@
+-- Overlay HUD for the browser build.
+--
+-- The game view fills the whole screen and a compact HUD is drawn over its
+-- bottom edge: health and oxygen bars on the left, a motion sensor in the
+-- middle, and the current weapon's ammo on the right. Everything is drawn
+-- with solid rectangles and text, so it works in the software renderer
+-- (which ignores alpha) as well as OpenGL.
+
+Triggers = {}
+
+local SHIELD_STEP = 150      -- one health bar's worth of suit energy
+local OXYGEN_MAX = 10800
+local SENSOR_RANGE = 8       -- world units the motion sensor reaches
+
+local COLORS = {
+  shield = { {0.85, 0.15, 0.10}, {0.95, 0.80, 0.15}, {0.70, 0.30, 0.95} },
+  oxygen = {0.25, 0.65, 1.0},
+  empty = {0.10, 0.10, 0.12},
+  outline = {0, 0, 0},
+  text = {0.85, 0.95, 0.85},
+  dim = {0.45, 0.55, 0.45},
+  sensor = {0.20, 0.55, 0.25},
+  blip = {
+    ["friend"] = {0.35, 1.0, 0.35},
+    ["alien"] = {1.0, 0.30, 0.25},
+    ["hostile player"] = {1.0, 0.85, 0.20},
+  },
+}
+
+local layout = {}
+
+local function layout_screen()
+  local w, h = Screen.width, Screen.height
+  local u = math.max(1, h / 480)   -- one unit at 640x480
+  local margin = math.floor(10 * u)
+  local bar_h = math.floor(9 * u)
+  local sensor = math.floor(70 * u)
+
+  layout = {
+    u = u,
+    margin = margin,
+    bar_w = math.floor(math.min(180 * u, w * 0.3)),
+    bar_h = bar_h,
+    oxy_h = math.max(2, math.floor(bar_h / 2)),
+    sensor = sensor,
+    font = Fonts.new{file = "mono", size = math.max(10, math.floor(13 * u)), style = 1},
+    small = Fonts.new{file = "mono", size = math.max(8, math.floor(10 * u))},
+  }
+
+  -- The 3D view, map and terminals all get the whole screen.
+  Screen.world_rect.x, Screen.world_rect.y = 0, 0
+  Screen.world_rect.width, Screen.world_rect.height = w, h
+  Screen.map_rect.x, Screen.map_rect.y = 0, 0
+  Screen.map_rect.width, Screen.map_rect.height = w, h
+
+  -- Terminals keep their 640x320 shape, scaled to fit.
+  local tw = math.min(w, h * 2)
+  local th = math.floor(tw / 2)
+  Screen.term_rect.width, Screen.term_rect.height = tw, th
+  Screen.term_rect.x = math.floor((w - tw) / 2)
+  Screen.term_rect.y = math.floor((h - th) / 2)
+
+  -- Keep chat and on-screen messages clear of the HUD strip.
+  Screen.text_margins.left = margin
+  Screen.text_margins.right = margin
+  Screen.text_margins.top = margin
+  Screen.text_margins.bottom = sensor + 2 * margin
+end
+
+function Triggers.init()
+  layout_screen()
+end
+
+function Triggers.resize()
+  layout_screen()
+end
+
+local function bar(x, y, w, h, fraction, color)
+  Screen.fill_rect(x - 1, y - 1, w + 2, h + 2, COLORS.outline)
+  Screen.fill_rect(x, y, w, h, COLORS.empty)
+  local fill = math.floor(w * math.max(0, math.min(1, fraction)))
+  if fill > 0 then
+    Screen.fill_rect(x, y, fill, h, color)
+  end
+end
+
+local function draw_health(x, y)
+  local L = layout
+  local life = math.max(0, Player.life)
+  -- Each 150 points of energy is one layer: red, then yellow, then purple.
+  local layer = math.min(3, math.floor(life / SHIELD_STEP))
+  local rest = life - layer * SHIELD_STEP
+  if layer >= 3 then rest = SHIELD_STEP end
+
+  Screen.fill_rect(x - 1, y - 1, L.bar_w + 2, L.bar_h + 2, COLORS.outline)
+  if layer > 0 then
+    Screen.fill_rect(x, y, L.bar_w, L.bar_h, COLORS.shield[layer])
+  else
+    Screen.fill_rect(x, y, L.bar_w, L.bar_h, COLORS.empty)
+  end
+  if layer < 3 and rest > 0 then
+    Screen.fill_rect(x, y, math.floor(L.bar_w * rest / SHIELD_STEP), L.bar_h,
+                     COLORS.shield[layer + 1])
+  end
+end
+
+local function draw_sensor(cx, cy)
+  local L = layout
+  local s = L.sensor
+  local x, y = cx - s / 2, cy - s / 2
+  local ms = Player.motion_sensor
+  if not ms.active then return end
+
+  Screen.frame_rect(x, y, s, s, COLORS.outline, 3)
+  Screen.frame_rect(x + 1, y + 1, s - 2, s - 2, COLORS.sensor, 1)
+  -- Centre mark: where the player stands, facing up.
+  local d = math.max(2, math.floor(2 * L.u))
+  Screen.fill_rect(cx - d / 2, cy - d / 2, d, d, COLORS.text)
+
+  local half = s / 2 - 3
+  local bs = math.max(3, math.floor(4 * L.u))
+  for i = 0, #ms.blips - 1 do
+    local b = ms.blips[i]
+    -- 0 degrees is to the player's right, 90 is behind them.
+    local a = math.rad(b.direction)
+    local r = math.min(1, b.distance / SENSOR_RANGE) * half
+    local bx = cx + math.cos(a) * r
+    local by = cy + math.sin(a) * r
+    local color = COLORS.blip[b.type.mnemonic] or COLORS.text
+    if b.intensity > 0 then
+      local k = 1 - b.intensity / 6
+      color = {color[1] * k, color[2] * k, color[3] * k}
+    end
+    Screen.fill_rect(bx - bs / 2, by - bs / 2, bs, bs, color)
+  end
+end
+
+local function draw_weapon(right, bottom)
+  local L = layout
+  local weapon = Player.weapons.current
+  if not weapon then return end
+
+  local name = weapon.name or ""
+  local nw, nh = L.font:measure_text(name)
+  local y = bottom - nh
+
+  local trigger = weapon.primary
+  if trigger and trigger.ammo_type then
+    local reserve = Player.items[trigger.ammo_type].count
+    local ammo = string.format("%d", trigger.rounds)
+    local extra = string.format(" x%d", reserve)
+    local aw, ah = L.font:measure_text(ammo)
+    local ew = L.small:measure_text(extra)
+    L.small:draw_text(extra, right - ew, bottom - ah + (ah - L.small.line_height), COLORS.dim)
+    L.font:draw_text(ammo, right - ew - aw, bottom - ah, COLORS.text)
+    y = bottom - ah - nh
+  end
+
+  local second = weapon.secondary
+  if second and second.ammo_type and trigger and second.ammo_type ~= trigger.ammo_type then
+    local s = string.format("%d x%d", second.rounds, Player.items[second.ammo_type].count)
+    local sw, sh = L.small:measure_text(s)
+    y = y - sh
+    L.small:draw_text(s, right - sw, y + nh, COLORS.dim)
+  end
+
+  L.font:draw_text(name, right - nw, y, COLORS.text)
+end
+
+function Triggers.draw()
+  if Player.dead then return end
+  local L = layout
+  local w, h = Screen.width, Screen.height
+  local bottom = h - L.margin
+
+  -- Health bar, with oxygen as a thin bar beneath it.
+  local x = L.margin
+  local oy = bottom - L.oxy_h
+  local hy = oy - 3 - L.bar_h
+  draw_health(x, hy)
+  bar(x, oy, L.bar_w, L.oxy_h, Player.oxygen / OXYGEN_MAX, COLORS.oxygen)
+
+  draw_sensor(math.floor(w / 2), bottom - L.sensor / 2)
+  draw_weapon(w - L.margin, bottom)
+end

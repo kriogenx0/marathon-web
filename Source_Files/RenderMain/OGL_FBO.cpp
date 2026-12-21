@@ -29,6 +29,16 @@
 #include "OGL_Render.h"
 #include "OGL_Textures.h"
 
+#ifdef __EMSCRIPTEN__
+// WebGL has no rectangle textures: use a 2D texture (not mipmapped, clamped,
+// as WebGL requires for sizes that aren't powers of two) with 0..1 coordinates.
+#define FBO_TEXTURE_TARGET GL_TEXTURE_2D
+static const bool kNormalizedCoords = true;
+#else
+#define FBO_TEXTURE_TARGET GL_TEXTURE_RECTANGLE_ARB
+static const bool kNormalizedCoords = false;
+#endif
+
 std::vector<FBO *> FBO::active_chain;
 
 FBO::FBO(GLuint w, GLuint h, bool srgb) : _h(h), _w(w), _srgb(srgb) {
@@ -41,11 +51,22 @@ FBO::FBO(GLuint w, GLuint h, bool srgb) : _h(h), _w(w), _srgb(srgb) {
 	glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, _depthBuffer);
 	
 	glGenTextures(1, &texID);
-	glBindTexture(GL_TEXTURE_RECTANGLE_ARB, texID);
-	glTexImage2D(GL_TEXTURE_RECTANGLE_ARB, 0, srgb ? GL_SRGB : GL_RGB8, _w, _h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
-	glTexParameteri(GL_TEXTURE_RECTANGLE_ARB, GL_TEXTURE_MAG_FILTER, TxtrTypeInfoList[OGL_Txtr_HUD].NearFilter);
-	glTexParameteri(GL_TEXTURE_RECTANGLE_ARB, GL_TEXTURE_MIN_FILTER, TxtrTypeInfoList[OGL_Txtr_HUD].FarFilter);
-	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_TEXTURE_RECTANGLE_ARB, texID, 0);
+	glBindTexture(FBO_TEXTURE_TARGET, texID);
+#ifdef __EMSCRIPTEN__
+	// WebGL 1 needs the internal format to match the pixel format.
+	glTexImage2D(FBO_TEXTURE_TARGET, 0, GL_RGB, _w, _h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+#else
+	glTexImage2D(FBO_TEXTURE_TARGET, 0, srgb ? GL_SRGB : GL_RGB8, _w, _h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+#endif
+	glTexParameteri(FBO_TEXTURE_TARGET, GL_TEXTURE_MAG_FILTER, TxtrTypeInfoList[OGL_Txtr_HUD].NearFilter);
+#ifdef __EMSCRIPTEN__
+	glTexParameteri(FBO_TEXTURE_TARGET, GL_TEXTURE_MIN_FILTER, TxtrTypeInfoList[OGL_Txtr_HUD].NearFilter);
+	glTexParameteri(FBO_TEXTURE_TARGET, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(FBO_TEXTURE_TARGET, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+#else
+	glTexParameteri(FBO_TEXTURE_TARGET, GL_TEXTURE_MIN_FILTER, TxtrTypeInfoList[OGL_Txtr_HUD].FarFilter);
+#endif
+	glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, FBO_TEXTURE_TARGET, texID, 0);
 	assert(glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT) == GL_FRAMEBUFFER_COMPLETE_EXT);
 	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 }
@@ -86,10 +107,13 @@ void FBO::deactivate() {
 }
 
 void FBO::draw() {
-	glBindTexture(GL_TEXTURE_RECTANGLE_ARB, texID);
-	glEnable(GL_TEXTURE_RECTANGLE_ARB);
-	OGL_RenderTexturedRect(0, 0, _w, _h, 0, _h, _w, 0);
-	glDisable(GL_TEXTURE_RECTANGLE_ARB);
+	glBindTexture(FBO_TEXTURE_TARGET, texID);
+	glEnable(FBO_TEXTURE_TARGET);
+	if (kNormalizedCoords)
+		OGL_RenderTexturedRect(0, 0, _w, _h, 0, 1, 1, 0);
+	else
+		OGL_RenderTexturedRect(0, 0, _w, _h, 0, _h, _w, 0);
+	glDisable(FBO_TEXTURE_TARGET);
 }
 
 void FBO::prepare_drawing_mode(bool blend) {
@@ -189,13 +213,15 @@ void FBOSwapper::blend_multisample(FBO& other) {
 	
 	// set up FBO passed in as texture #1
 	glActiveTextureARB(GL_TEXTURE1_ARB);
-	glBindTexture(GL_TEXTURE_RECTANGLE_ARB, other.texID);
-	glEnable(GL_TEXTURE_RECTANGLE_ARB);
+	glBindTexture(FBO_TEXTURE_TARGET, other.texID);
+	glEnable(FBO_TEXTURE_TARGET);
 	glActiveTextureARB(GL_TEXTURE0_ARB);
 	
 	glClientActiveTextureARB(GL_TEXTURE1_ARB);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-	GLint multi_coordinates[8] = { 0, GLint(other._h), GLint(other._w), GLint(other._h), GLint(other._w), 0, 0, 0 };
+	const GLint mw = kNormalizedCoords ? 1 : GLint(other._w);
+	const GLint mh = kNormalizedCoords ? 1 : GLint(other._h);
+	GLint multi_coordinates[8] = { 0, mh, mw, mh, mw, 0, 0, 0 };
 	glTexCoordPointer(2, GL_INT, 0, multi_coordinates);
 	glClientActiveTextureARB(GL_TEXTURE0_ARB);
 	
@@ -203,7 +229,7 @@ void FBOSwapper::blend_multisample(FBO& other) {
 	
 	// tear down multitexture stuff
 	glActiveTextureARB(GL_TEXTURE1_ARB);
-	glDisable(GL_TEXTURE_RECTANGLE_ARB);
+	glDisable(FBO_TEXTURE_TARGET);
 	glActiveTextureARB(GL_TEXTURE0_ARB);
 	
 	glClientActiveTextureARB(GL_TEXTURE1_ARB);

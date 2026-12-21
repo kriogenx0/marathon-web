@@ -217,7 +217,7 @@ void RenderRasterize_Shader::render_tree() {
 
 	if (current_player->infravision_duration == 0 &&
 		TEST_FLAG(Get_OGL_ConfigureData().Flags, OGL_Flag_Blur) &&
-		blur.get())
+		blur.get() && RasPtr->swapper)
 	{
 		blur->begin();
 		RenderRasterizerClass::render_tree(kGlow);

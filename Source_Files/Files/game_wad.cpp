@@ -1433,6 +1433,54 @@ void get_current_saved_game_name(FileSpecifier& File)
 	File = revert_game_data.SavedGame;
 }
 
+#ifdef __EMSCRIPTEN__
+/*
+ *  Browser resume (web/shell.html): the page saves the game whenever it is
+ *  left and reloads that save when it opens again. Dying must still go back
+ *  to the player's own last save or the level start, not to that save, so
+ *  the revert target is kept and stored beside it.
+ */
+
+static const char kRevertStateMagic[4] = {'A', '1', 'R', 'V'};
+
+bool save_resume_game(FileSpecifier& File, std::string& revert_state)
+{
+	const revert_game_info kept = revert_game_data;
+	const bool success = save_game_file(File, "", "");
+	revert_game_data = kept;
+
+	// The structs are plain data; their sizes guard against a later build
+	// with a different layout reading them.
+	const uint32 sizes[3] = {sizeof(game_data), sizeof(player_start_data), sizeof(entry_point)};
+	revert_state.assign(kRevertStateMagic, sizeof(kRevertStateMagic));
+	revert_state.append(reinterpret_cast<const char*>(sizes), sizeof(sizes));
+	revert_state.push_back(kept.game_is_from_disk ? 1 : 0);
+	revert_state.append(reinterpret_cast<const char*>(&kept.game_information), sizeof(game_data));
+	revert_state.append(reinterpret_cast<const char*>(&kept.player_start), sizeof(player_start_data));
+	revert_state.append(reinterpret_cast<const char*>(&kept.entry_point), sizeof(entry_point));
+	revert_state.append(kept.SavedGame.GetPath());
+	return success;
+}
+
+bool restore_resume_revert(const std::string& revert_state)
+{
+	const uint32 sizes[3] = {sizeof(game_data), sizeof(player_start_data), sizeof(entry_point)};
+	const size_t fixed = sizeof(kRevertStateMagic) + sizeof(sizes) + 1 + sizes[0] + sizes[1] + sizes[2];
+	if (revert_state.size() < fixed ||
+		revert_state.compare(0, sizeof(kRevertStateMagic), kRevertStateMagic, sizeof(kRevertStateMagic)) != 0 ||
+		memcmp(revert_state.data() + sizeof(kRevertStateMagic), sizes, sizeof(sizes)) != 0)
+		return false;
+
+	const char* p = revert_state.data() + sizeof(kRevertStateMagic) + sizeof(sizes);
+	revert_game_data.game_is_from_disk = *p++ != 0;
+	memcpy(&revert_game_data.game_information, p, sizeof(game_data)); p += sizeof(game_data);
+	memcpy(&revert_game_data.player_start, p, sizeof(player_start_data)); p += sizeof(player_start_data);
+	memcpy(&revert_game_data.entry_point, p, sizeof(entry_point));
+	revert_game_data.SavedGame = FileSpecifier(revert_state.substr(fixed));
+	return true;
+}
+#endif
+
 /* The current mapfile should be set to the save game file... */
 bool save_game_file(FileSpecifier& File, const std::string& metadata, const std::string& imagedata)
 {

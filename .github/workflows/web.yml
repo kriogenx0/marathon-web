@@ -114,6 +114,21 @@ jobs:
           path: web/test/smoke-screenshots/
           if-no-files-found: ignore
 
+      # The built site, so a branch build can be tried in a browser without
+      # rebuilding the engine (not needed on main, which publishes the image).
+      - name: Copy out the built site
+        if: always() && github.ref != 'refs/heads/main'
+        run: docker cp smoke:/usr/share/nginx/html site && rm -f site/*.gz
+
+      - name: Keep the built site
+        if: always() && github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Log in to GHCR
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v3

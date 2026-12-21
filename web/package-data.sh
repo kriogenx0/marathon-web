@@ -31,6 +31,11 @@ done
 # Scenario files on top, without the submodule's git metadata.
 tar -C "$SCENARIO" --exclude=.git --exclude=.github -cf - . | tar -C "$STAGE" -xf -
 
+# Browser-only plugins (the full-screen overlay HUD) go in the Plugins folder
+# the engine scans in each data directory.
+mkdir -p "$STAGE/Plugins"
+cp -R "$ROOT"/web/plugins/* "$STAGE/Plugins/"
+
 # Emscripten's file packager: on PATH in emsdk, or next to emcc.
 if command -v file_packager >/dev/null 2>&1; then
   PACKAGER=(file_packager)

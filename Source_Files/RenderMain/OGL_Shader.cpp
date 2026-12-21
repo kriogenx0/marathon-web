@@ -31,7 +31,13 @@
 #ifdef HAVE_OPENGL
 
 // gl_clipvertex puts Radeons into software mode on Mac
-#if (defined(__APPLE__) && defined(__MACH__))
+#if defined(__EMSCRIPTEN__)
+// WebGL (through gl4es) has no user clip planes or gl_ClipVertex.
+static bool DisableClipVertex()
+{
+	return true;
+}
+#elif (defined(__APPLE__) && defined(__MACH__))
 static bool DisableClipVertex()
 {
     const GLubyte* renderer = glGetString(GL_RENDERER);

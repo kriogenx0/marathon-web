@@ -1,7 +1,8 @@
 // Browser smoke test for the web build: loads the page, starts the engine,
 // shows the main menu, opens and closes preferences, starts a new game and checks the game is running,
 // audio is playing, the mouse turns the player, releasing the mouse pauses
-// with the controls shown, saved settings survive a reload, and on a touch
+// with the controls shown, saved settings survive a reload, reloading
+// continues the game in progress, and on a touch
 // screen the on-screen controls appear, walk and turn the player.
 //
 //   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
@@ -22,8 +23,11 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 
 const problems = [];
+// The engine's own log (renderer setup, GL errors), shown if a check fails.
+const engineLog = [];
 page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
 page.on('console', (m) => {
+  engineLog.push(`${m.type()}: ${m.text()}`);
   if (m.type() === 'error' && !/favicon/.test(m.text())) problems.push(`console error: ${m.text()}`);
 });
 page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} ${r.failure()?.errorText}`));
@@ -91,13 +95,14 @@ try {
   check(await page.isHidden('#mainmenu'), 'the menu hides once a game starts');
   await page.keyboard.press('Enter');
   await sleep(15_000);
-  // In a level the HUD shows the red health bar and blue shield bar along the
-  // bottom (positions for the 1280x800 viewport).
+  // In a level the game view fills the screen and the overlay HUD
+  // (web/plugins/Overlay HUD) draws a red health bar with a blue oxygen bar
+  // under it in the bottom-left corner (positions for the 1280x800 viewport).
   const level = await shot('2-in-game');
-  const [r1, g1, b1] = await pixel(level, 560, 781);
-  const [r2, g2, b2] = await pixel(level, 920, 781);
-  check(r1 > 80 && r1 > 2 * g1 && r1 > 2 * b1 && b2 > 60 && b2 > r2 + 40,
-    `level running with HUD (health bar rgb ${r1},${g1},${b1}; shield bar rgb ${r2},${g2},${b2})`);
+  const [r1, g1, b1] = await pixel(level, 150, 766);
+  const [r2, g2, b2] = await pixel(level, 150, 780);
+  check(r1 > 150 && r1 > 2 * g1 && r1 > 2 * b1 && b2 > 150 && b2 > r2 + 80,
+    `level running with overlay HUD (health bar rgb ${r1},${g1},${b1}; oxygen bar rgb ${r2},${g2},${b2})`);
 
   // Walk forward a moment; the engine must keep running.
   await page.keyboard.down('w');
@@ -146,6 +151,29 @@ try {
   const files = await page.evaluate(() => FS.readdir('/home/web_user/.alephone'));
   check(files.some((f) => /Preferences/.test(f)), `preferences kept after reload (${files.join(', ')})`);
 
+  // The reload left a game in progress, so the page offers to continue it
+  // and goes straight back into the level.
+  const offer = await page.evaluate(() => ({
+    button: document.getElementById('play').textContent,
+    kept: Object.keys(localStorage).filter((k) => k.startsWith('marathon.resume.')).sort().join(', '),
+    size: (localStorage.getItem('marathon.resume.game') || '').length,
+  }));
+  check(offer.button === 'CONTINUE' && offer.kept === 'marathon.resume.game, marathon.resume.revert',
+    `reload offers to continue the game (button ${offer.button}; kept ${offer.kept || 'nothing'}, ${offer.size} chars)`);
+  await page.click('#play');
+  await sleep(15_000);
+  // It comes back paused, waiting for a click on the game.
+  await shot('6-continued-paused');
+  const pausedOnContinue = (await ui()).paused;
+  await page.mouse.click(640, 300);
+  await sleep(1_500);
+  const continued = await shot('6-continued');
+  // The overlay HUD's health and oxygen bars, as checked after starting the level.
+  const [cr1, cg1, cb1] = await pixel(continued, 150, 766);
+  const [cr2, cg2, cb2] = await pixel(continued, 150, 780);
+  check(cr1 > 150 && cr1 > 2 * cg1 && cr1 > 2 * cb1 && cb2 > 150 && cb2 > cr2 + 80,
+    `continuing goes straight back into the level, ${pausedOnContinue ? 'paused until a click' : 'running'} (health bar rgb ${cr1},${cg1},${cb1}; oxygen bar rgb ${cr2},${cg2},${cb2})`);
+
   // Touch controls, in a touch-screen browser: tapping the menu starts a
   // game, the overlay appears, the movement stick walks and dragging turns.
   const phone = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
@@ -160,7 +188,7 @@ try {
   await tp.keyboard.press('Enter');
   await sleep(15_000);
   check(await tp.evaluate(() => !document.getElementById('touch').hidden), 'touch controls shown in a game on a touch screen');
-  await tp.screenshot({ path: `${SHOTS}/6-touch-controls.png` });
+  await tp.screenshot({ path: `${SHOTS}/7-touch-controls.png` });
   // Synthetic touches, as Playwright has no multi-touch drag.
   const touchDrag = (x0, y0, dx, dy, steps, holdMs) => tp.evaluate(async ({ x0, y0, dx, dy, steps, holdMs }) => {
     const el = document.getElementById('touch');
@@ -179,7 +207,7 @@ try {
   before = await tp.screenshot({ clip: touchView });
   await touchDrag(800, 300, 250, 0, 25, 0);
   await sleep(1_000);
-  const turned = await tp.screenshot({ clip: touchView, path: `${SHOTS}/7-touch-turn.png` });
+  const turned = await tp.screenshot({ clip: touchView, path: `${SHOTS}/8-touch-turn.png` });
   check(!turned.equals(before), 'dragging on the right half turns the player');
   check(!(await tp.evaluate(() => ABORT)), 'engine still running after touch input');
   await phone.close();
@@ -189,4 +217,5 @@ try {
 
 check(problems.length === 0, `no page errors${problems.length ? ':\n  ' + problems.join('\n  ') : ''}`);
 await browser.close();
+if (failed) console.log(`\nEngine log (last 80 lines):\n  ${engineLog.slice(-80).join('\n  ')}`);
 process.exit(failed ? 1 : 0);

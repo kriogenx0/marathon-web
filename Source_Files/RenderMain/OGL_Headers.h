@@ -40,6 +40,11 @@
 #define GL_GLEXT_PROTOTYPES 1
 #endif
 
+#ifdef __EMSCRIPTEN__
+// gl4es's headers rename every GL call to its gl4es_ implementation; including
+// them first stops SDL_opengl.h from declaring the plain names (web/Makefile).
+#include <GL/gl.h>
+#endif
 #include <SDL2/SDL_opengl.h>
 
 #if defined (__APPLE__) && defined(__MACH__)
