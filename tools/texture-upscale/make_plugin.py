@@ -1,0 +1,62 @@
+"""Turn upscaled textures into an Aleph One high-res texture plugin.
+
+usage: make_plugin.py UPSCALED_DIR PLUGIN_DIR [SCALE]
+
+UPSCALED_DIR holds cNN_bNNN.png files from upscale.py (4x). They are resized
+to SCALE times the original size (default 2, which keeps the download small)
+and listed in an MML file that the OpenGL renderer loads. Opaque textures are
+saved as JPEG (about a quarter the size of PNG); ones with transparency stay
+PNG. Landscapes
+(collections 27-30) are stored sideways in the Shapes file, so they are
+turned upright here.
+"""
+import glob
+import os
+import re
+import sys
+
+from PIL import Image
+
+LANDSCAPES = {27, 28, 29, 30}
+MODEL_SCALE = 4
+
+
+def main(src, plugin, scale=2):
+    tex_dir = os.path.join(plugin, "textures")
+    os.makedirs(tex_dir, exist_ok=True)
+    entries = []
+    for path in sorted(glob.glob(os.path.join(src, "c*_b*.png"))):
+        name = os.path.basename(path)
+        m = re.match(r"c(\d+)_b(\d+)\.png$", name)
+        if not m:
+            continue
+        coll, bitmap = int(m.group(1)), int(m.group(2))
+        im = Image.open(path)
+        if scale != MODEL_SCALE:
+            size = (im.width * scale // MODEL_SCALE, im.height * scale // MODEL_SCALE)
+            im = im.resize(size, Image.LANCZOS)
+        if coll in LANDSCAPES:
+            im = im.transpose(Image.Transpose.ROTATE_90)
+        if im.mode != "RGBA" or im.getchannel("A").getextrema()[0] == 255:
+            name = name[:-4] + ".jpg"
+            im.convert("RGB").save(os.path.join(tex_dir, name), quality=90, subsampling=0)
+        else:
+            im.save(os.path.join(tex_dir, name))
+        entries.append(f'    <texture coll="{coll}" bitmap="{bitmap}" '
+                       f'normal_image="textures/{name}"/>')
+
+    with open(os.path.join(plugin, "textures.mml"), "w") as f:
+        f.write("<marathon>\n  <opengl>\n")
+        f.write("\n".join(entries))
+        f.write("\n  </opengl>\n</marathon>\n")
+    with open(os.path.join(plugin, "Plugin.xml"), "w") as f:
+        f.write(f'<plugin name="HD Textures" version="1.0"\n'
+                f'        description="AI-upscaled ({scale}x) walls and landscapes for the OpenGL renderer"\n'
+                f'        minimum_version="20150620">\n'
+                f'  <mml file="textures.mml"/>\n'
+                f'</plugin>\n')
+    print(f"{len(entries)} textures -> {plugin}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2)

@@ -16,7 +16,8 @@ OPT ?= -O2
 CC := emcc
 CXX := em++
 
-SRCS := $(shell python3 web/sources.py)
+# gl4es_arb.c: ARB/EXT GL names forwarded to gl4es (see that file).
+SRCS := $(shell python3 web/sources.py) web/gl4es_arb.c
 OBJS := $(patsubst %,$(OBJ)/%.o,$(SRCS))
 
 SRC_DIRS := CSeries Files GameWorld Input Lua Misc ModelView Network \
@@ -24,7 +25,7 @@ SRC_DIRS := CSeries Files GameWorld Input Lua Misc ModelView Network \
 # gl4es's desktop GL headers come before Emscripten's GLES-only <GL/gl.h>.
 INCLUDES := -I web -I $(DEPS)/include/gl4es -I Source_Files $(addprefix -I Source_Files/,$(SRC_DIRS)) -I $(DEPS)/include
 
-PORTS := -sUSE_SDL=2 -sUSE_SDL_TTF=2 -sUSE_SDL_IMAGE=2 '-sSDL2_IMAGE_FORMATS=["png"]' \
+PORTS := -sUSE_SDL=2 -sUSE_SDL_TTF=2 -sUSE_SDL_IMAGE=2 '-sSDL2_IMAGE_FORMATS=["png","jpg"]' \
          -sUSE_ZLIB=1 -sUSE_LIBPNG=1 -sUSE_OGG=1 -sUSE_VORBIS=1
 
 DEFS := -DHAVE_CONFIG_H -DASIO_DISABLE_THREADS -DBOOST_FILESYSTEM_STATIC_LINK=1

@@ -43,7 +43,7 @@ echo "== Emscripten ports (SDL2, ogg, vorbis, ...)"
 # Compiling a tiny file with every port flag fetches and builds them once.
 printf 'int main(){return 0;}\n' > "$SRC/ports.c"
 emcc "$SRC/ports.c" -o "$SRC/ports.js" -sUSE_SDL=2 -sUSE_SDL_TTF=2 -sUSE_SDL_IMAGE=2 \
-  '-sSDL2_IMAGE_FORMATS=["png"]' -sUSE_ZLIB=1 -sUSE_LIBPNG=1 -sUSE_OGG=1 -sUSE_VORBIS=1
+  '-sSDL2_IMAGE_FORMATS=["png","jpg"]' -sUSE_ZLIB=1 -sUSE_LIBPNG=1 -sUSE_OGG=1 -sUSE_VORBIS=1
 SYSROOT="$(em-config CACHE)/sysroot"
 
 echo "== OpenAL Soft $OPENAL_TAG"
@@ -160,7 +160,8 @@ if [ ! -d "$SRC/glu/.git" ]; then
 fi
 mkdir -p "$SRC/glu/build-wasm"
 for f in mipmap project; do
-  emcc $COMMON_FLAGS -w -I"$DEPS/include/gl4es" -I"$SRC/glu/include" -I"$SRC/glu/src/include" \
+  # gl4es's gl.h first, so GLU gets the same renamed (mglu*, gl4es_gl*) names the engine uses.
+  emcc $COMMON_FLAGS -w -I"$DEPS/include/gl4es" -I"$SRC/glu/include" -I"$SRC/glu/src/include" -include GL/gl.h \
     -c "$SRC/glu/src/libutil/$f.c" -o "$SRC/glu/build-wasm/$f.o"
 done
 rm -f "$DEPS/lib/libglu.a"
