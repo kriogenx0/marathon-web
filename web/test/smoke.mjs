@@ -154,10 +154,11 @@ try {
   await page.mouse.click(640, 300);
   await sleep(1_500);
   const continued = await shot('6-continued');
-  const [cr1, cg1, cb1] = await pixel(continued, 560, 781);
-  const [cr2, cg2, cb2] = await pixel(continued, 920, 781);
-  check(cr1 > 80 && cr1 > 2 * cg1 && cr1 > 2 * cb1 && cb2 > 60 && cb2 > cr2 + 40,
-    `continuing goes straight back into the level, ${pausedOnContinue ? 'paused until a click' : 'running'} (health bar rgb ${cr1},${cg1},${cb1}; shield bar rgb ${cr2},${cg2},${cb2})`);
+  // The overlay HUD's health and oxygen bars, as checked after starting the level.
+  const [cr1, cg1, cb1] = await pixel(continued, 150, 766);
+  const [cr2, cg2, cb2] = await pixel(continued, 150, 780);
+  check(cr1 > 150 && cr1 > 2 * cg1 && cr1 > 2 * cb1 && cb2 > 150 && cb2 > cr2 + 80,
+    `continuing goes straight back into the level, ${pausedOnContinue ? 'paused until a click' : 'running'} (health bar rgb ${cr1},${cg1},${cb1}; oxygen bar rgb ${cr2},${cg2},${cb2})`);
 
   // Touch controls, in a touch-screen browser: tapping the menu starts a
   // game, the overlay appears, the movement stick walks and dragging turns.
