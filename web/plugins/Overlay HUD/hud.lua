@@ -37,17 +37,18 @@ local layout = {}
 -- collection, scaled to the current screen and cached.
 local weapon_pictures = {}
 
-local function weapon_picture(index)
+-- Scaled to `w` x `h` if given, else by the screen scale.
+local function weapon_picture(index, w, h)
   -- Unused slots are -1 (NONE), which Shapes.new rejects with an error.
   if index == nil or index < 0 then return nil end
-  local key = index .. "@" .. layout.u
+  local key = index .. "@" .. layout.u .. ":" .. tostring(w) .. "x" .. tostring(h)
   if weapon_pictures[key] == nil then
     local ok, shape = pcall(Shapes.new, {collection = Collections["interface"],
                                          texture_index = index, type = TextureTypes["interface"]})
     if not ok then shape = nil end
     if shape then
       local k = 0.8 * layout.u
-      shape:rescale(math.floor(shape.unscaled_width * k), math.floor(shape.unscaled_height * k))
+      shape:rescale(w or math.floor(shape.unscaled_width * k), h or math.floor(shape.unscaled_height * k))
     end
     weapon_pictures[key] = shape or false
   end
@@ -238,11 +239,13 @@ local function draw_ammo_graphic(trigger, right, bottom)
   local k = 0.8 * L.u
   local bullets = trigger.bullet_display
   if bullets and bullets.across and bullets.across > 0 then
-    local full = weapon_picture(bullets.texture_index)
-    local empty = weapon_picture(bullets.empty_texture_index)
+    -- The classic panel spaces bullets by width x height; draw each icon at
+    -- exactly that size so the row ends where it should.
+    local bw = math.max(1, math.floor(bullets.width * k))
+    local bh = math.max(1, math.floor(bullets.height * k))
+    local full = weapon_picture(bullets.texture_index, bw, bh)
+    local empty = weapon_picture(bullets.empty_texture_index, bw, bh)
     if not full then return 0, 0 end
-    local bw = math.floor(bullets.width * k)
-    local bh = math.floor(bullets.height * k)
     local across, down = bullets.across, math.max(1, bullets.down or 1)
     local w, h = across * bw, down * bh
     local x0, y0 = right - w, bottom - h
