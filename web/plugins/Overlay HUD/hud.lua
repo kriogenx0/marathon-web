@@ -33,11 +33,12 @@ local COLORS = {
 
 local layout = {}
 
--- The classic HUD's weapon pictures, from the Interface collection, scaled
--- to the current screen and cached.
+-- The classic HUD's weapon pictures and bullet icons, from the Interface
+-- collection, scaled to the current screen and cached.
 local weapon_pictures = {}
 
 local function weapon_picture(index)
+  if index == nil then return nil end
   local key = index .. "@" .. layout.u
   if weapon_pictures[key] == nil then
     local shape = Shapes.new{collection = Collections["interface"],
@@ -227,6 +228,40 @@ local function draw_inventory(right, top)
   end
 end
 
+-- One trigger's loaded ammo as the classic HUD drew it: a grid of bullet
+-- icons (filled, then empty), or an energy bar. Drawn with its right edge at
+-- `right` and bottom at `bottom`; returns its width and height.
+local function draw_ammo_graphic(trigger, right, bottom)
+  local L = layout
+  local k = 0.8 * L.u
+  local bullets = trigger.bullet_display
+  if bullets and bullets.across and bullets.across > 0 then
+    local full = weapon_picture(bullets.texture_index)
+    local empty = weapon_picture(bullets.empty_texture_index)
+    if not full then return 0, 0 end
+    local bw = math.floor(bullets.width * k)
+    local bh = math.floor(bullets.height * k)
+    local across, down = bullets.across, math.max(1, bullets.down or 1)
+    local w, h = across * bw, down * bh
+    local x0, y0 = right - w, bottom - h
+    for n = 0, across * down - 1 do
+      local col, row = n % across, math.floor(n / across)
+      if bullets.right_to_left then col = across - 1 - col end
+      local icon = n < trigger.rounds and full or empty
+      if icon then icon:draw(x0 + col * bw, y0 + row * bh) end
+    end
+    return w, h
+  end
+  local energy = trigger.energy_display
+  if energy and energy.maximum and energy.maximum > 0 then
+    local w = math.floor(energy.width * k)
+    local h = math.max(3, math.floor(energy.height * k))
+    bar(right - w, bottom - h, w, h, trigger.rounds / energy.maximum, COLORS.oxygen)
+    return w, h
+  end
+  return 0, 0
+end
+
 local function draw_weapon(right, bottom)
   local L = layout
   local weapon = Player.weapons.current
@@ -246,6 +281,9 @@ local function draw_weapon(right, bottom)
     L.small:draw_text(extra, right - ew, bottom - ah + (ah - L.small.line_height), COLORS.dim)
     L.font:draw_text(ammo, right - ew - aw, bottom - ah, COLORS.text)
     y = bottom - ah - nh
+    -- The classic bullet icons or energy bar, left of the count.
+    local gw, gh = draw_ammo_graphic(trigger, right - ew - aw - math.floor(8 * L.u), bottom - math.floor(2 * L.u))
+    if gh > ah then y = bottom - gh - nh end
   end
 
   local second = weapon.secondary
