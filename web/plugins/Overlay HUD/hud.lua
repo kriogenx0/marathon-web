@@ -3,7 +3,9 @@
 -- The game view fills the whole screen and a compact HUD is drawn over its
 -- bottom edge: health and oxygen bars on the left, a motion sensor in the
 -- middle, and the current weapon's picture (the classic HUD's own art) and
--- ammo on the right. Everything is drawn
+-- ammo on the right. Changes to the inventory pop up a short list in the
+-- top-right corner, and the motion sensor's corners light up as the compass.
+-- Everything is drawn
 -- with solid rectangles and text, so it works in the software renderer
 -- (which ignores alpha) as well as OpenGL.
 
@@ -21,6 +23,7 @@ local COLORS = {
   text = {0.85, 0.95, 0.85},
   dim = {0.45, 0.55, 0.45},
   sensor = {0.20, 0.55, 0.25},
+  compass = {0.55, 1.0, 0.55},
   blip = {
     ["friend"] = {0.35, 1.0, 0.35},
     ["alien"] = {1.0, 0.30, 0.25},
@@ -132,6 +135,7 @@ local function draw_sensor(cx, cy)
 
   Screen.frame_rect(x, y, s, s, COLORS.outline, 3)
   Screen.frame_rect(x + 1, y + 1, s - 2, s - 2, COLORS.sensor, 1)
+  draw_compass(x + 1, y + 1, s - 2)
   -- Centre mark: where the player stands, facing up.
   local d = math.max(2, math.floor(2 * L.u))
   Screen.fill_rect(cx - d / 2, cy - d / 2, d, d, COLORS.text)
@@ -151,6 +155,75 @@ local function draw_sensor(cx, cy)
       color = {color[1] * k, color[2] * k, color[3] * k}
     end
     Screen.fill_rect(bx - bs / 2, by - bs / 2, bs, bs, color)
+  end
+end
+
+-- The compass lights up corners of the motion sensor, as on the classic one.
+local function draw_compass(x, y, s)
+  local c = Player.compass
+  local k = math.max(4, math.floor(s / 5))
+  local t = math.max(2, math.floor(2 * layout.u))
+  local corners = {
+    {c.nw, x, y, 1, 1}, {c.ne, x + s, y, -1, 1},
+    {c.sw, x, y + s, 1, -1}, {c.se, x + s, y + s, -1, -1},
+  }
+  for _, q in ipairs(corners) do
+    if q[1] then
+      local cx, cy, dx, dy = q[2], q[3], q[4], q[5]
+      local hx = dx > 0 and cx or cx - k
+      local vy = dy > 0 and cy or cy - k
+      Screen.fill_rect(hx, dy > 0 and cy or cy - t, k, t, COLORS.compass)
+      Screen.fill_rect(dx > 0 and cx or cx - t, vy, t, k, COLORS.compass)
+    end
+  end
+end
+
+-- Inventory: the current section's items, shown for a few seconds whenever
+-- the section or what the player carries changes (the classic panel showed
+-- it all the time).
+local INVENTORY_SECONDS = 5
+local inventory = {signature = nil, shown_at = -1000}
+
+local function inventory_lines()
+  local current = Player.inventory_sections.current
+  local lines, signature = {}, current and tostring(current.index) or ""
+  for i = 0, #Player.items - 1 do
+    local item = Player.items[i]
+    local section = item.inventory_section
+    if item.count > 0 then
+      signature = signature .. ":" .. i .. "=" .. item.count
+      if current and section and section.index == current.index then
+        if item.count > 1 then
+          lines[#lines + 1] = string.format("%d %s", item.count, item.plural or item.singular or "")
+        else
+          lines[#lines + 1] = item.singular or ""
+        end
+      end
+    end
+  end
+  return lines, signature, current
+end
+
+local function draw_inventory(right, top)
+  local L = layout
+  local lines, signature, current = inventory_lines()
+  if signature ~= inventory.signature then
+    -- No pop-up when a level starts, only on later changes.
+    if inventory.signature ~= nil then inventory.shown_at = Game.ticks end
+    inventory.signature = signature
+  end
+  if Game.ticks - inventory.shown_at > INVENTORY_SECONDS * 30 or #lines == 0 then return end
+
+  local title = current and current.name or ""
+  local lh = L.small.line_height
+  local y = top
+  local tw = L.small:measure_text(title)
+  L.small:draw_text(title, right - tw, y, COLORS.dim)
+  y = y + lh
+  for _, line in ipairs(lines) do
+    local w = L.small:measure_text(line)
+    L.small:draw_text(line, right - w, y, COLORS.text)
+    y = y + lh
   end
 end
 
@@ -206,4 +279,7 @@ function Triggers.draw()
 
   draw_sensor(math.floor(w / 2), bottom - L.sensor / 2)
   draw_weapon(w - L.margin, bottom)
+  if not Screen.term_active and not Screen.map_active then
+    draw_inventory(w - L.margin, L.margin)
+  end
 end
