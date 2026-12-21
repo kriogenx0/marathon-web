@@ -153,6 +153,10 @@ extern TP2PerfGlobals perf_globals;
 #include "shell_options.h"
 #include "OpenALManager.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#endif
+
 #define PL_MPEG_IMPLEMENTATION
 #include "pl_mpeg.h"
 
@@ -782,6 +786,15 @@ bool join_networked_resume_game()
 
 extern bool load_and_start_game(FileSpecifier& File);
 
+#ifdef __EMSCRIPTEN__
+// web/shell.html writes and reads these paths too.
+static const char kWebResumeGame[] = "/resume/game.sgaA";
+static const char kWebResumeRevert[] = "/resume/revert";
+static void web_resume_restore_revert();
+// True while the world is mid-update; the page can save it at any other time.
+static bool web_world_updating = false;
+#endif
+
 // ZZZ: changes to use generalized game startup support
 // This will be used only on the machine that picked "Continue Saved Game".
 bool load_and_start_game(FileSpecifier& File)
@@ -922,8 +935,79 @@ bool load_and_start_game(FileSpecifier& File)
 		show_cursor();
 	}
 
+#ifdef __EMSCRIPTEN__
+	if (success && File == FileSpecifier(kWebResumeGame))
+		web_resume_restore_revert();
+#endif
+
 	return success;
 }
+
+#ifdef __EMSCRIPTEN__
+/*
+ *  Browser resume (web/shell.html). When the page is left (reload, closed or
+ *  hidden tab) it calls marathon_resume_save(), keeps the two files in the
+ *  browser's storage, and on the next visit puts them back and starts the
+ *  engine with the saved game.
+ */
+
+static std::string read_whole_file(const char* path)
+{
+	std::string data;
+	if (FILE* f = fopen(path, "rb"))
+	{
+		char buffer[4096];
+		size_t n;
+		while ((n = fread(buffer, 1, sizeof(buffer), f)) > 0)
+			data.append(buffer, n);
+		fclose(f);
+	}
+	return data;
+}
+
+static void web_resume_restore_revert()
+{
+	if (!restore_resume_revert(read_whole_file(kWebResumeRevert)))
+		set_saved_game_name_to_default();
+}
+
+// 1: saved; 0: no single-player game to save (the page forgets the old one);
+// -1: can't save just now, such as while a level loads.
+extern "C" EMSCRIPTEN_KEEPALIVE int marathon_resume_save()
+{
+	switch (game_state.state)
+	{
+		case _game_in_progress:
+			break;
+		case _change_level:
+		case _display_chapter_heading:
+		case _revert_game:
+			return -1;	// still in the game, between levels
+		default:
+			return 0;
+	}
+	if (game_state.user != _single_player || game_is_networked || dynamic_world->player_count != 1)
+		return 0;
+	// The page's events run only while the engine waits for the browser,
+	// which mostly happens as a finished frame is shown; the world is then
+	// between ticks. Loading a level or a dialog can wait mid-update.
+	if (web_world_updating)
+		return -1;
+
+	FileSpecifier file(kWebResumeGame);
+	std::string revert_state;
+	if (!save_resume_game(file, revert_state))
+	{
+		clear_game_error();
+		return -1;
+	}
+	FILE* f = fopen(kWebResumeRevert, "wb");
+	if (!f)
+		return -1;
+	const bool written = fwrite(revert_state.data(), 1, revert_state.size(), f) == revert_state.size();
+	return fclose(f) == 0 && written ? 1 : -1;
+}
+#endif
 
 extern bool handle_open_replay(FileSpecifier& File);
 
@@ -1214,7 +1298,13 @@ bool idle_game_state(uint64_t time)
 	{
 		// ZZZ change: update_world() whether or not get_keyboard_controller_status() is true
 		// This way we won't fill up queues and stall netgames if one player switches out for a bit.
+#ifdef __EMSCRIPTEN__
+		web_world_updating = true;
 		std::pair<bool, int16> theUpdateResult= update_world();
+		web_world_updating = false;
+#else
+		std::pair<bool, int16> theUpdateResult= update_world();
+#endif
 		short ticks_elapsed= theUpdateResult.second;
 		bool redraw = false;
 
@@ -3810,6 +3900,10 @@ size_t should_restore_game_networked(FileSpecifier& file)
 	size_t theResult = saved_game_was_networked(file);
 	if (theResult != UNONE)
 		return theResult;
+#ifdef __EMSCRIPTEN__
+	// A browser can't host or join network games, so don't ask.
+	return 0;
+#endif
 	
         dialog d;
 

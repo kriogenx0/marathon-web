@@ -20,6 +20,8 @@
     cursor: pointer; letter-spacing: .1em; }
   button:disabled { background: #3a4a33; color: #8a9a83; cursor: progress; }
   button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .link { margin-top: .75rem; padding: .2rem .4rem; background: none; color: var(--dim);
+    text-decoration: underline; letter-spacing: 0; font-size: .8rem; }
   #status { min-height: 1.5em; margin-top: 1rem; color: var(--dim); }
   #status.error { color: #ff8a7a; }
   progress { width: 100%; height: .4rem; margin-top: .75rem; accent-color: var(--accent); }
@@ -111,6 +113,7 @@
     <h1 id="title">MARATHON INFINITY</h1>
     <p class="sub">Bungie's 1996 shooter, running on Aleph One in your browser</p>
     <button id="play" disabled>LOADING…</button>
+    <div><button id="fresh" class="link" type="button" hidden>Start from the main menu instead</button></div>
     <progress id="progress" max="1" value="0" aria-label="Download progress"></progress>
     <div id="status" role="status" aria-live="polite">Downloading the engine and game data…</div>
     <div class="help">
@@ -156,11 +159,78 @@
 
   function maybeReady() {
     if (!runtimeReady || !storageReady) return;
+    const resume = savedResume();
     playButton.disabled = false;
-    playButton.textContent = 'PLAY';
+    playButton.textContent = resume ? 'CONTINUE' : 'PLAY';
+    freshButton.hidden = !resume;
     progressEl.hidden = true;
-    setStatus('Ready.');
+    setStatus(resume ? 'Ready to continue where you left off.' : 'Ready.');
     playButton.focus();
+  }
+
+  // Leaving the page (reloading, closing or hiding the tab) saves the game in
+  // progress, and the next visit continues it. The engine writes the save to
+  // RESUME_DIR (Misc/interface.cpp); localStorage keeps it because, unlike
+  // IndexedDB, it is written before the page goes away.
+  const RESUME_DIR = '/resume';
+  const RESUME_FILES = { game: 'game.sgaA', revert: 'revert' };
+  const RESUME_KEY = 'marathon.resume.';
+  const freshButton = document.getElementById('fresh');
+  let started = false;
+
+  function toBase64(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function fromBase64(text) {
+    const s = atob(text), bytes = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+    return bytes;
+  }
+
+  function savedResume() {
+    try {
+      const saved = {};
+      for (const name in RESUME_FILES) {
+        saved[name] = localStorage.getItem(RESUME_KEY + name);
+        if (!saved[name]) return null;
+      }
+      return saved;
+    } catch { return null; }
+  }
+  function forgetResume() {
+    try { for (const name in RESUME_FILES) localStorage.removeItem(RESUME_KEY + name); } catch {}
+  }
+
+  function saveForResume() {
+    if (!started || !Module._marathon_resume_save) return;
+    let result;
+    try { result = Module._marathon_resume_save(); } catch (e) { console.warn('Could not save the game in progress', e); return; }
+    if (result === 0) forgetResume();         // no game in progress
+    if (result !== 1) return;                  // -1: busy (a level loading), keep the last save
+    try {
+      for (const name in RESUME_FILES)
+        localStorage.setItem(RESUME_KEY + name, toBase64(FS.readFile(`${RESUME_DIR}/${RESUME_FILES[name]}`)));
+    } catch (e) {
+      console.warn('Could not keep the game in progress for next time', e);
+      forgetResume();
+    }
+  }
+  window.marathonSaveForResume = saveForResume;
+
+  // Puts a kept game where the engine can open it and returns its path.
+  function restoreResume() {
+    const saved = savedResume();
+    if (!saved) return null;
+    try {
+      for (const name in RESUME_FILES) FS.writeFile(`${RESUME_DIR}/${RESUME_FILES[name]}`, fromBase64(saved[name]));
+      return `${RESUME_DIR}/${RESUME_FILES.game}`;
+    } catch (e) {
+      console.warn('Could not restore the game in progress', e);
+      forgetResume();
+      return null;
+    }
   }
 
   // Saved games and preferences live in ~/.alephone; keep them in IndexedDB.
@@ -352,6 +422,7 @@
     arguments: ['/game'],
     preRun: [() => {
       FS.mkdirTree(HOME);
+      FS.mkdirTree(RESUME_DIR);
       FS.mount(IDBFS, {}, HOME);
       addRunDependency('idbfs');
       FS.syncfs(true, (err) => {
@@ -372,26 +443,36 @@
     print: (t) => console.log(t),
     printErr: (t) => console.warn(t),
     onAbort(what) { fail('The game stopped: ' + what); },
-    quit(status) { persist(); overlay.hidden = false; setStatus('The game has quit. Reload to play again.'); },
+    quit(status) { started = false; forgetResume(); persist(); overlay.hidden = false; setStatus('The game has quit. Reload to play again.'); },
   };
 
   window.addEventListener('error', (e) => {
     if (!runtimeReady) fail('Could not load the game: ' + (e.message || 'unknown error'));
   });
 
-  playButton.addEventListener('click', () => {
+  function start(resume) {
     overlay.hidden = true;
     if (touchMode) enterTouchFullscreen();
     canvas.focus();
+    // The engine opens a saved game given after the data directory.
+    const resumePath = resume ? restoreResume() : null;
+    if (!resume) forgetResume();
+    started = true;
     // Audio can only start after a click, so the engine starts here.
-    try { Module.callMain(Module.arguments); } catch (e) {
+    try { Module.callMain(resumePath ? [...Module.arguments, resumePath] : Module.arguments); } catch (e) {
       if (e !== 'unwind' && !(e && e.name === 'ExitStatus')) { console.error(e); fail(String(e)); }
     }
-  });
+  }
+  playButton.addEventListener('click', () => start(true));
+  freshButton.addEventListener('click', () => start(false));
 
+  function leaving() {
+    saveForResume();
+    persist();
+  }
   setInterval(persist, 10000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
-  window.addEventListener('pagehide', persist);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); });
+  window.addEventListener('pagehide', leaving);
 })();
 </script>
 <script src="game.data.js"></script>
