@@ -38,16 +38,23 @@ local layout = {}
 local weapon_pictures = {}
 
 -- Scaled to `w` x `h` if given, else by the screen scale.
-local function weapon_picture(index, w, h)
+local function weapon_picture(index, w, h, traced)
   -- Unused slots are -1 (NONE), which Shapes.new rejects with an error.
   if index == nil or index < 0 then return nil end
-  local key = index .. "@" .. layout.u .. ":" .. tostring(w) .. "x" .. tostring(h)
+  local key = index .. (traced and "v" or "") .. "@" .. layout.u .. ":" .. tostring(w) .. "x" .. tostring(h)
   if weapon_pictures[key] == nil then
-    local ok, shape = pcall(Shapes.new, {collection = Collections["interface"],
-                                         texture_index = index, type = TextureTypes["interface"]})
+    -- Prefer the retraced (vector-style) version shipped with this plugin;
+    -- fall back to the game's own bitmap when there isn't one.
+    local ok, shape = false, nil
+    if traced then ok, shape = pcall(Images.new, {path = "weapons/" .. index .. ".png"}) end
+    local k = 0.8 * layout.u
+    if ok and shape then k = k / 4 end   -- traced pictures are drawn at 4x
+    if not ok or not shape then
+      ok, shape = pcall(Shapes.new, {collection = Collections["interface"],
+                                     texture_index = index, type = TextureTypes["interface"]})
+    end
     if not ok then shape = nil end
     if shape then
-      local k = 0.8 * layout.u
       shape:rescale(w or math.floor(shape.unscaled_width * k), h or math.floor(shape.unscaled_height * k))
     end
     weapon_pictures[key] = shape or false
@@ -301,7 +308,7 @@ local function draw_weapon(right, bottom)
 
   L.font:draw_text(name, right - nw, y, COLORS.text)
 
-  local picture = weapon.shape and weapon_picture(weapon.shape.texture_index)
+  local picture = weapon.shape and weapon_picture(weapon.shape.texture_index, nil, nil, true)
   if picture then
     picture:draw(right - picture.width, y - picture.height - math.floor(4 * L.u))
   end
