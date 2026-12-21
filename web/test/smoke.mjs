@@ -94,7 +94,10 @@ try {
   const weapon = await page.evaluate(() => {
     const el = document.getElementById('hudweapon');
     const r = el.getBoundingClientRect();
-    return { shown: !el.hidden && !!el.querySelector('svg'), x: r.left, y: r.top, w: r.width, h: r.height };
+    // A fullscreen canvas would hide everything the page draws over it.
+    const fs = document.fullscreenElement;
+    return { shown: !el.hidden && !!el.querySelector('svg') && fs !== document.getElementById('canvas'),
+             x: r.left, y: r.top, w: r.width, h: r.height, fullscreen: fs ? (fs.id || fs.tagName) : null };
   });
   check(weapon.shown && weapon.w > 40 && weapon.h > 20 && weapon.x > 640 && weapon.y > 400,
     `vector weapon picture over the HUD (${JSON.stringify(weapon)})`);
