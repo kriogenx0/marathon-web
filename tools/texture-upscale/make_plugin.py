@@ -6,7 +6,7 @@ UPSCALED_DIR holds cNN_bNNN.png files from upscale.py (4x). They are resized
 to SCALE times the original size (default 2, which keeps the download small)
 and listed in an MML file that the OpenGL renderer loads. Opaque textures are
 saved as JPEG (about a quarter the size of PNG); ones with transparency stay
-PNG. Landscapes
+PNG with a 256-colour palette. Landscapes
 (collections 27-30) are stored sideways in the Shapes file, so they are
 turned upright here.
 """
@@ -18,6 +18,7 @@ import sys
 from PIL import Image
 
 LANDSCAPES = {27, 28, 29, 30}
+WALLS = {17, 18, 19, 20, 21}
 MODEL_SCALE = 4
 
 
@@ -52,8 +53,14 @@ def main(src, plugin, scale=2):
             name = name[:-4] + ".jpg"
             im.convert("RGB").save(os.path.join(tex_dir, name), quality=90, subsampling=0)
         else:
-            im.save(os.path.join(tex_dir, name))
-        entries.append(f'    <texture coll="{coll}" bitmap="{bitmap}" '
+            # 256-colour palette (the originals had fewer): about a quarter the size.
+            im = im.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE,
+                                             dither=Image.Dither.NONE)
+            im.save(os.path.join(tex_dir, name), optimize=True)
+        # Sprites were upscaled from their first colour table; other tables
+        # (recoloured enemy variants, team colours) keep the original art.
+        clut = "" if coll in WALLS or coll in LANDSCAPES else ' clut="0"'
+        entries.append(f'    <texture coll="{coll}"{clut} bitmap="{bitmap}" '
                        f'normal_image="textures/{name}"/>')
 
     with open(os.path.join(plugin, "textures.mml"), "w") as f:
@@ -62,7 +69,7 @@ def main(src, plugin, scale=2):
         f.write("\n  </opengl>\n</marathon>\n")
     with open(os.path.join(plugin, "Plugin.xml"), "w") as f:
         f.write(f'<plugin name="HD Textures" version="1.0"\n'
-                f'        description="AI-upscaled ({scale}x) walls and landscapes for the OpenGL renderer"\n'
+                f'        description="AI-upscaled ({scale}x) walls, skies and sprites for the OpenGL renderer"\n'
                 f'        minimum_version="20150620">\n'
                 f'  <mml file="textures.mml"/>\n'
                 f'</plugin>\n')
