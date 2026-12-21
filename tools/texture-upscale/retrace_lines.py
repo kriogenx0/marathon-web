@@ -1,5 +1,7 @@
 """Retrace the HUD's green 1-px weapon pictures (Shapes collection 0) as uniform,
-anti-aliased vector-style strokes. usage: retrace_lines.py IN.png OUT.png [SCALE]
+anti-aliased vector-style strokes.
+usage: retrace_lines.py IN.png OUT.png [SCALE]   (raster)
+       retrace_lines.py --svg IN.png OUT.svg       (vector)
 Needs scikit-image. Input comes from extract_shapes.py SHAPES OUT 0."""
 import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -84,5 +86,64 @@ def main(src, dst, scale=4):
     base = base*(1-a) + np.array([120, 255, 150])*a
     Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).save(dst)
 
+
+# ---- vector (SVG) output -------------------------------------------------
+
+def rdp(pts, eps):
+    """Ramer-Douglas-Peucker simplification, so paths stay small."""
+    if len(pts) < 3: return pts
+    a, b = pts[0], pts[-1]
+    ab = b - a; n = np.hypot(*ab)
+    v = pts - a
+    d = (np.abs(ab[0]*v[:, 1] - ab[1]*v[:, 0]) / n) if n else np.hypot(v[:, 0], v[:, 1])
+    i = int(np.argmax(d))
+    if d[i] <= eps: return np.vstack([a, b])
+    return np.vstack([rdp(pts[:i+1], eps)[:-1], rdp(pts[i:], eps)])
+
+def path_data(mask):
+    thick = binary_opening(mask, np.ones((7, 7), bool))
+    lines = mask & ~binary_dilation(thick, np.ones((3, 3), bool))
+    d = []
+    for path in chains(skeletonize(lines)):
+        pts = rdp(smooth(path), 0.08)
+        d.append('M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in pts))
+    return ' '.join(d), thick
+
+def solid_rects(mask):
+    res, open_ = [], {}
+    for y in range(mask.shape[0] + 1):
+        runs = set()
+        if y < mask.shape[0]:
+            row = np.concatenate([[0], mask[y].astype(int), [0]])
+            e = np.flatnonzero(np.diff(row))
+            runs = set(zip(e[0::2].tolist(), e[1::2].tolist()))
+        for r in list(open_):
+            if r not in runs:
+                y0 = open_.pop(r); res.append((r[0], y0, r[1] - r[0], y - y0))
+        for r in runs:
+            open_.setdefault(r, y)
+    return res
+
+def svg(src):
+    g = np.array(Image.open(src).convert('RGB'))[:, :, 1].astype(int)
+    h, w = g.shape
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">',
+             f'<rect width="{w}" height="{h}" fill="#001400"/>']
+    for mask, colour, glow in (((g > 30) & (g <= 100), '#00460a', False), (g > 100, '#78ff96', True)):
+        d, thick = path_data(mask)
+        blocks = ''.join(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx=".4"/>'
+                         for x, y, bw, bh in solid_rects(thick))
+        lines = f'<path d="{d}" fill="none" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>' if d else ''
+        attrs = f' stroke="{colour}" fill="{colour}"'
+        if glow:
+            parts.append(f'<g{attrs} opacity=".55" style="filter:blur(.9px)">{lines}{blocks}</g>')
+        parts.append(f'<g{attrs}>{lines}{blocks}</g>')
+    parts.append('</svg>')
+    return ''.join(parts)
+
+
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 4)
+    if sys.argv[1] == '--svg':  # retrace_lines.py --svg IN.png OUT.svg
+        open(sys.argv[3], 'w').write(svg(sys.argv[2]))
+    else:
+        main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 4)

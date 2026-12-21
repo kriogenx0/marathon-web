@@ -9,6 +9,8 @@
   html, body { margin: 0; height: 100%; background: #000; color: var(--fg);
     font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #hudweapon { position: fixed; pointer-events: none; }
+  #hudweapon svg { display: block; width: 100%; height: 100%; }
   canvas#canvas { display: block; width: 100%; height: 100%; object-fit: contain;
     image-rendering: pixelated; outline: none; background: #000; }
   #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -75,6 +77,7 @@
 </head>
 <body>
 <div id="stage"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
+<div id="hudweapon" aria-hidden="true" hidden></div>
 <div id="aimhint" role="status" hidden>Click the game to aim with the mouse</div>
 <div id="touch" aria-label="Touch controls" hidden>
   <div class="stick idle" aria-hidden="true"></div>
@@ -301,7 +304,32 @@
     }
   }
 
-  window.marathonPlaying = (isPlaying) => { playing = isPlaying; updateTouchUI(); };
+  window.marathonPlaying = (isPlaying) => {
+    playing = isPlaying; updateTouchUI();
+    if (!isPlaying) window.marathonHudWeapon(-1);
+  };
+
+  // The overlay HUD hands its weapon picture here so the page can draw the
+  // vector version (hud-weapons.js) over the canvas, sharp at any size.
+  // Coordinates are canvas pixels; the canvas is letterboxed by object-fit.
+  const hudWeapon = document.getElementById('hudweapon');
+  let hudWeaponIndex = -1;
+  window.marathonHudWeapon = (index, x, y, w, h) => {
+    const art = window.MARATHON_HUD_WEAPONS && window.MARATHON_HUD_WEAPONS[index];
+    if (!art || index < 0) { hudWeapon.hidden = true; hudWeaponIndex = -1; return false; }
+    if (index !== hudWeaponIndex) { hudWeapon.innerHTML = art; hudWeaponIndex = index; }
+    const canvas = document.getElementById('canvas');
+    const r = canvas.getBoundingClientRect();
+    const k = Math.min(r.width / canvas.width, r.height / canvas.height);
+    const ox = r.left + (r.width - canvas.width * k) / 2;
+    const oy = r.top + (r.height - canvas.height * k) / 2;
+    Object.assign(hudWeapon.style, {
+      left: (ox + x * k) + 'px', top: (oy + y * k) + 'px',
+      width: (w * k) + 'px', height: (h * k) + 'px',
+    });
+    hudWeapon.hidden = false;
+    return true;
+  };
 
   // A touch anywhere turns the controls on; using a real mouse turns them off.
   window.addEventListener('pointerdown', (e) => {
@@ -475,6 +503,7 @@
   window.addEventListener('pagehide', leaving);
 })();
 </script>
+<script src="hud-weapons.js"></script>
 <script src="game.data.js"></script>
 <script src="alephone.js"></script>
 </body>

@@ -38,6 +38,12 @@ local layout = {}
 local weapon_pictures = {}
 
 -- Scaled to `w` x `h` if given, else by the screen scale.
+-- Browser build only: Screen.web_weapon hands the picture to the page.
+local function web_weapon(index, x, y, w, h)
+  if not Screen.web_weapon then return false end
+  return Screen.web_weapon(index, x or 0, y or 0, w or 0, h or 0)
+end
+
 local function weapon_picture(index, w, h, traced)
   -- Unused slots are -1 (NONE), which Shapes.new rejects with an error.
   if index == nil or index < 0 then return nil end
@@ -308,14 +314,25 @@ local function draw_weapon(right, bottom)
 
   L.font:draw_text(name, right - nw, y, COLORS.text)
 
-  local picture = weapon.shape and weapon_picture(weapon.shape.texture_index, nil, nil, true)
-  if picture then
-    picture:draw(right - picture.width, y - picture.height - math.floor(4 * L.u))
+  local index = weapon.shape and weapon.shape.texture_index
+  -- Size and place the picture from the game's own bitmap.
+  local original = weapon_picture(index)
+  if not original then
+    web_weapon(-1)
+    return
+  end
+  local px = right - original.width
+  local py = y - original.height - math.floor(4 * L.u)
+  -- In the browser the page draws a vector version on top; otherwise
+  -- (or if it has none for this weapon) draw the bitmap here.
+  if not web_weapon(index, px, py, original.width, original.height) then
+    local picture = weapon_picture(index, original.width, original.height, true) or original
+    picture:draw(px, py)
   end
 end
 
 function Triggers.draw()
-  if Player.dead then return end
+  if Player.dead then web_weapon(-1) return end
   local L = layout
   local w, h = Screen.width, Screen.height
   local bottom = h - L.margin

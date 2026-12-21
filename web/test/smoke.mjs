@@ -89,6 +89,15 @@ try {
   const [r2, g2, b2] = await pixel(level, 150, 780);
   check(r1 > 150 && r1 > 2 * g1 && r1 > 2 * b1 && b2 > 150 && b2 > r2 + 80,
     `level running with overlay HUD (health bar rgb ${r1},${g1},${b1}; oxygen bar rgb ${r2},${g2},${b2})`);
+  // The page draws the weapon picture as vector art (web/hud-weapons.js)
+  // over the canvas, in the bottom-right corner.
+  const weapon = await page.evaluate(() => {
+    const el = document.getElementById('hudweapon');
+    const r = el.getBoundingClientRect();
+    return { shown: !el.hidden && !!el.querySelector('svg'), x: r.left, y: r.top, w: r.width, h: r.height };
+  });
+  check(weapon.shown && weapon.w > 40 && weapon.h > 20 && weapon.x > 640 && weapon.y > 400,
+    `vector weapon picture over the HUD (${JSON.stringify(weapon)})`);
 
   // Walk forward a moment; the engine must keep running.
   await page.keyboard.down('w');
