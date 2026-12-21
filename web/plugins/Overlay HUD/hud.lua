@@ -38,11 +38,13 @@ local layout = {}
 local weapon_pictures = {}
 
 local function weapon_picture(index)
-  if index == nil then return nil end
+  -- Unused slots are -1 (NONE), which Shapes.new rejects with an error.
+  if index == nil or index < 0 then return nil end
   local key = index .. "@" .. layout.u
   if weapon_pictures[key] == nil then
-    local shape = Shapes.new{collection = Collections["interface"],
-                             texture_index = index, type = TextureTypes["interface"]}
+    local ok, shape = pcall(Shapes.new, {collection = Collections["interface"],
+                                         texture_index = index, type = TextureTypes["interface"]})
+    if not ok then shape = nil end
     if shape then
       local k = 0.8 * layout.u
       shape:rescale(math.floor(shape.unscaled_width * k), math.floor(shape.unscaled_height * k))
