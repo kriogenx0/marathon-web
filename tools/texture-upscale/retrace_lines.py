@@ -127,8 +127,8 @@ def solid_rects(mask):
 def svg(src):
     g = np.array(Image.open(src).convert('RGB'))[:, :, 1].astype(int)
     h, w = g.shape
-    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">',
-             f'<rect width="{w}" height="{h}" fill="#001400"/>']
+    # No background: only the line art sits over the game view.
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" overflow="visible">']
     for mask, colour, glow in (((g > 30) & (g <= 100), '#00460a', False), (g > 100, '#78ff96', True)):
         d, thick = path_data(mask)
         blocks = ''.join(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx=".4"/>'
