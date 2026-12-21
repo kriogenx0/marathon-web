@@ -144,11 +144,16 @@ try {
     `reload offers to continue the game (button ${offer.button}; kept ${offer.kept || 'nothing'}, ${offer.size} chars)`);
   await page.click('#play');
   await sleep(15_000);
+  // It comes back paused, waiting for a click on the game.
+  await shot('6-continued-paused');
+  const pausedOnContinue = (await ui()).paused;
+  await page.mouse.click(640, 300);
+  await sleep(1_500);
   const continued = await shot('6-continued');
   const [cr1, cg1, cb1] = await pixel(continued, 560, 781);
   const [cr2, cg2, cb2] = await pixel(continued, 920, 781);
   check(cr1 > 80 && cr1 > 2 * cg1 && cr1 > 2 * cb1 && cb2 > 60 && cb2 > cr2 + 40,
-    `continuing goes straight back into the level (health bar rgb ${cr1},${cg1},${cb1}; shield bar rgb ${cr2},${cg2},${cb2})`);
+    `continuing goes straight back into the level, ${pausedOnContinue ? 'paused until a click' : 'running'} (health bar rgb ${cr1},${cg1},${cb1}; shield bar rgb ${cr2},${cg2},${cb2})`);
 
   // Touch controls, in a touch-screen browser: tapping the menu starts a
   // game, the overlay appears, the movement stick walks and dragging turns.
