@@ -690,6 +690,10 @@ short get_level_number_from_user(void)
 	return level;
 }
 
+#ifdef __EMSCRIPTEN__
+extern bool web_main_loop_waiting; // Misc/interface.cpp
+#endif
+
 const uint32 TICKS_BETWEEN_EVENT_POLL = 16; // 60 Hz
 void main_event_loop(void)
 {
@@ -798,7 +802,13 @@ void main_event_loop(void)
 
 			if (desired_elapsed_machine_ticks - elapsed_machine_ticks > desired_elapsed_machine_ticks / 3)
 			{
+#ifdef __EMSCRIPTEN__
+				web_main_loop_waiting = true;
 				sleep_for_machine_ticks(1);
+				web_main_loop_waiting = false;
+#else
+				sleep_for_machine_ticks(1);
+#endif
 			}
 		}
 		else if (game_state != _game_in_progress)

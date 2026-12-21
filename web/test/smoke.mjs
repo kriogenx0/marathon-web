@@ -1,7 +1,8 @@
 // Browser smoke test for the web build: loads the page, starts the engine,
 // reaches the main menu, starts a new game and checks the game is running,
 // audio is playing, the mouse turns the player, releasing the mouse pauses
-// with the controls shown, saved settings survive a reload, and on a touch
+// with the controls shown, saved settings survive a reload, reloading
+// continues the game in progress, and on a touch
 // screen the on-screen controls appear, walk and turn the player.
 //
 //   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
@@ -132,6 +133,23 @@ try {
   const files = await page.evaluate(() => FS.readdir('/home/web_user/.alephone'));
   check(files.some((f) => /Preferences/.test(f)), `preferences kept after reload (${files.join(', ')})`);
 
+  // The reload left a game in progress, so the page offers to continue it
+  // and goes straight back into the level.
+  const offer = await page.evaluate(() => ({
+    button: document.getElementById('play').textContent,
+    kept: Object.keys(localStorage).filter((k) => k.startsWith('marathon.resume.')).sort().join(', '),
+    size: (localStorage.getItem('marathon.resume.game') || '').length,
+  }));
+  check(offer.button === 'CONTINUE' && offer.kept === 'marathon.resume.game, marathon.resume.revert',
+    `reload offers to continue the game (button ${offer.button}; kept ${offer.kept || 'nothing'}, ${offer.size} chars)`);
+  await page.click('#play');
+  await sleep(15_000);
+  const continued = await shot('6-continued');
+  const [cr1, cg1, cb1] = await pixel(continued, 560, 781);
+  const [cr2, cg2, cb2] = await pixel(continued, 920, 781);
+  check(cr1 > 80 && cr1 > 2 * cg1 && cr1 > 2 * cb1 && cb2 > 60 && cb2 > cr2 + 40,
+    `continuing goes straight back into the level (health bar rgb ${cr1},${cg1},${cb1}; shield bar rgb ${cr2},${cg2},${cb2})`);
+
   // Touch controls, in a touch-screen browser: tapping the menu starts a
   // game, the overlay appears, the movement stick walks and dragging turns.
   const phone = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
@@ -146,7 +164,7 @@ try {
   await tp.keyboard.press('Enter');
   await sleep(15_000);
   check(await tp.evaluate(() => !document.getElementById('touch').hidden), 'touch controls shown in a game on a touch screen');
-  await tp.screenshot({ path: `${SHOTS}/6-touch-controls.png` });
+  await tp.screenshot({ path: `${SHOTS}/7-touch-controls.png` });
   // Synthetic touches, as Playwright has no multi-touch drag.
   const touchDrag = (x0, y0, dx, dy, steps, holdMs) => tp.evaluate(async ({ x0, y0, dx, dy, steps, holdMs }) => {
     const el = document.getElementById('touch');
@@ -165,7 +183,7 @@ try {
   before = await tp.screenshot({ clip: touchView });
   await touchDrag(800, 300, 250, 0, 25, 0);
   await sleep(1_000);
-  const turned = await tp.screenshot({ clip: touchView, path: `${SHOTS}/7-touch-turn.png` });
+  const turned = await tp.screenshot({ clip: touchView, path: `${SHOTS}/8-touch-turn.png` });
   check(!turned.equals(before), 'dragging on the right half turns the player');
   check(!(await tp.evaluate(() => ABORT)), 'engine still running after touch input');
   await phone.close();

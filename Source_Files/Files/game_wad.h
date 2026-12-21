@@ -40,6 +40,11 @@ Aug 12, 2000 (Loren Petrich):
 class FileSpecifier;
 
 bool save_game_file(FileSpecifier& File, const std::string& metadata, const std::string& imagedata);
+#ifdef __EMSCRIPTEN__
+// Browser resume save; the revert target is returned to store beside it.
+bool save_resume_game(FileSpecifier& File, std::string& revert_state);
+bool restore_resume_revert(const std::string& revert_state);
+#endif
 struct wad_data *build_meta_game_wad(const std::string& metadata, const std::string& imagedata, struct wad_header *header, int32 *length);
 
 bool export_level(FileSpecifier& File);
