@@ -791,6 +791,8 @@ extern bool load_and_start_game(FileSpecifier& File);
 static const char kWebResumeGame[] = "/resume/game.sgaA";
 static const char kWebResumeRevert[] = "/resume/revert";
 static void web_resume_restore_revert();
+// True while the world is mid-update; the page can save it at any other time.
+static bool web_world_updating = false;
 #endif
 
 // ZZZ: changes to use generalized game startup support
@@ -949,10 +951,6 @@ bool load_and_start_game(FileSpecifier& File)
  *  engine with the saved game.
  */
 
-// Set by main_event_loop() while it waits between frames: the world is then
-// between ticks, so the page can save it from an event handler.
-bool web_main_loop_waiting = false;
-
 static std::string read_whole_file(const char* path)
 {
 	std::string data;
@@ -977,10 +975,23 @@ static void web_resume_restore_revert()
 // -1: can't save just now, such as while a level loads.
 extern "C" EMSCRIPTEN_KEEPALIVE int marathon_resume_save()
 {
-	if (game_state.state != _game_in_progress || game_state.user != _single_player ||
-		game_is_networked || dynamic_world->player_count != 1)
+	switch (game_state.state)
+	{
+		case _game_in_progress:
+			break;
+		case _change_level:
+		case _display_chapter_heading:
+		case _revert_game:
+			return -1;	// still in the game, between levels
+		default:
+			return 0;
+	}
+	if (game_state.user != _single_player || game_is_networked || dynamic_world->player_count != 1)
 		return 0;
-	if (!web_main_loop_waiting)
+	// The page's events run only while the engine waits for the browser,
+	// which mostly happens as a finished frame is shown; the world is then
+	// between ticks. Loading a level or a dialog can wait mid-update.
+	if (web_world_updating)
 		return -1;
 
 	FileSpecifier file(kWebResumeGame);
@@ -1287,7 +1298,13 @@ bool idle_game_state(uint64_t time)
 	{
 		// ZZZ change: update_world() whether or not get_keyboard_controller_status() is true
 		// This way we won't fill up queues and stall netgames if one player switches out for a bit.
+#ifdef __EMSCRIPTEN__
+		web_world_updating = true;
 		std::pair<bool, int16> theUpdateResult= update_world();
+		web_world_updating = false;
+#else
+		std::pair<bool, int16> theUpdateResult= update_world();
+#endif
 		short ticks_elapsed= theUpdateResult.second;
 		bool redraw = false;
 
