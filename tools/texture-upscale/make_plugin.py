@@ -21,6 +21,14 @@ LANDSCAPES = {27, 28, 29, 30}
 MODEL_SCALE = 4
 
 
+def pow2(n):
+    """Nearest power of two to n."""
+    p = 1
+    while p * 2 <= n:
+        p *= 2
+    return p * 2 if n - p > p * 2 - n else p
+
+
 def main(src, plugin, scale=2):
     tex_dir = os.path.join(plugin, "textures")
     os.makedirs(tex_dir, exist_ok=True)
@@ -37,6 +45,9 @@ def main(src, plugin, scale=2):
             im = im.resize(size, Image.LANCZOS)
         if coll in LANDSCAPES:
             im = im.transpose(Image.Transpose.ROTATE_90)
+            # WebGL 1 can't repeat (wrap) a texture whose sides aren't powers
+            # of two and draws it black, so stretch the panorama to one.
+            im = im.resize((pow2(im.width), pow2(im.height)), Image.LANCZOS)
         if im.mode != "RGBA" or im.getchannel("A").getextrema()[0] == 255:
             name = name[:-4] + ".jpg"
             im.convert("RGB").save(os.path.join(tex_dir, name), quality=90, subsampling=0)
