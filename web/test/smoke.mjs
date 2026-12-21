@@ -22,8 +22,11 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 
 const problems = [];
+// The engine's own log (renderer setup, GL errors), shown if a check fails.
+const engineLog = [];
 page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
 page.on('console', (m) => {
+  engineLog.push(`${m.type()}: ${m.text()}`);
   if (m.type() === 'error' && !/favicon/.test(m.text())) problems.push(`console error: ${m.text()}`);
 });
 page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} ${r.failure()?.errorText}`));
@@ -176,4 +179,5 @@ try {
 
 check(problems.length === 0, `no page errors${problems.length ? ':\n  ' + problems.join('\n  ') : ''}`);
 await browser.close();
+if (failed) console.log(`\nEngine log (last 80 lines):\n  ${engineLog.slice(-80).join('\n  ')}`);
 process.exit(failed ? 1 : 0);
