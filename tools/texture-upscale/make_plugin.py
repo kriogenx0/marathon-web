@@ -1,6 +1,6 @@
 """Turn upscaled textures into an Aleph One high-res texture plugin.
 
-usage: make_plugin.py UPSCALED_DIR PLUGIN_DIR [SCALE]
+usage: make_plugin.py UPSCALED_DIR PLUGIN_DIR [SCALE [ORIGINALS_DIR]]
 
 UPSCALED_DIR holds cNN_bNNN.png files from upscale.py (4x). They are resized
 to SCALE times the original size (default 2, which keeps the download small)
@@ -19,6 +19,9 @@ from PIL import Image
 
 LANDSCAPES = {27, 28, 29, 30}
 WALLS = {17, 18, 19, 20, 21}
+# Star fields: one-pixel stars on black. AI upscaling and smooth resizing
+# wash them out, so these are scaled from the original with nearest-neighbour.
+STARFIELDS = {30}
 MODEL_SCALE = 4
 
 
@@ -30,7 +33,7 @@ def pow2(n):
     return p * 2 if n - p > p * 2 - n else p
 
 
-def main(src, plugin, scale=2):
+def main(src, plugin, scale=2, orig=None):
     tex_dir = os.path.join(plugin, "textures")
     os.makedirs(tex_dir, exist_ok=True)
     entries = []
@@ -41,15 +44,21 @@ def main(src, plugin, scale=2):
             continue
         coll, bitmap = int(m.group(1)), int(m.group(2))
         im = Image.open(path)
-        if scale != MODEL_SCALE:
+        if coll in STARFIELDS and orig:
+            im = Image.open(os.path.join(orig, name))
+            im = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+        elif scale != MODEL_SCALE:
             size = (im.width * scale // MODEL_SCALE, im.height * scale // MODEL_SCALE)
             im = im.resize(size, Image.LANCZOS)
         if coll in LANDSCAPES:
             im = im.transpose(Image.Transpose.ROTATE_90)
             # WebGL 1 can't repeat (wrap) a texture whose sides aren't powers
             # of two and draws it black, so stretch the panorama to one.
-            im = im.resize((pow2(im.width), pow2(im.height)), Image.LANCZOS)
-        if im.mode != "RGBA" or im.getchannel("A").getextrema()[0] == 255:
+            resample = Image.NEAREST if coll in STARFIELDS else Image.LANCZOS
+            im = im.resize((pow2(im.width), pow2(im.height)), resample)
+        if coll in STARFIELDS:
+            im.convert("RGB").save(os.path.join(tex_dir, name), optimize=True)  # JPEG blurs the stars away
+        elif im.mode != "RGBA" or im.getchannel("A").getextrema()[0] == 255:
             name = name[:-4] + ".jpg"
             im.convert("RGB").save(os.path.join(tex_dir, name), quality=90, subsampling=0)
         else:
@@ -77,4 +86,5 @@ def main(src, plugin, scale=2):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2)
+    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2,
+         sys.argv[4] if len(sys.argv) > 4 else None)
