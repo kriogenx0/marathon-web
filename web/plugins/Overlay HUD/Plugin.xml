@@ -1,0 +1,4 @@
+<plugin name="Overlay HUD" version="1.0"
+        description="Full-screen game view with a compact HUD drawn over it (browser build)"
+        minimum_version="20150620" hud_lua="hud.lua">
+</plugin>
