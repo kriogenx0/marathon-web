@@ -2,7 +2,8 @@
 --
 -- The game view fills the whole screen and a compact HUD is drawn over its
 -- bottom edge: health and oxygen bars on the left, a motion sensor in the
--- middle, and the current weapon's ammo on the right. Everything is drawn
+-- middle, and the current weapon's picture (the classic HUD's own art) and
+-- ammo on the right. Everything is drawn
 -- with solid rectangles and text, so it works in the software renderer
 -- (which ignores alpha) as well as OpenGL.
 
@@ -28,6 +29,24 @@ local COLORS = {
 }
 
 local layout = {}
+
+-- The classic HUD's weapon pictures, from the Interface collection, scaled
+-- to the current screen and cached.
+local weapon_pictures = {}
+
+local function weapon_picture(index)
+  local key = index .. "@" .. layout.u
+  if weapon_pictures[key] == nil then
+    local shape = Shapes.new{collection = Collections["interface"],
+                             texture_index = index, type = TextureTypes["interface"]}
+    if shape then
+      local k = 0.8 * layout.u
+      shape:rescale(math.floor(shape.unscaled_width * k), math.floor(shape.unscaled_height * k))
+    end
+    weapon_pictures[key] = shape or false
+  end
+  return weapon_pictures[key] or nil
+end
 
 local function layout_screen()
   local w, h = Screen.width, Screen.height
@@ -165,6 +184,11 @@ local function draw_weapon(right, bottom)
   end
 
   L.font:draw_text(name, right - nw, y, COLORS.text)
+
+  local picture = weapon.shape and weapon_picture(weapon.shape.texture_index)
+  if picture then
+    picture:draw(right - picture.width, y - picture.height - math.floor(4 * L.u))
+  end
 end
 
 function Triggers.draw()
