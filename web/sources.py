@@ -3,7 +3,7 @@
 
 Reads the same automake lists the native build uses (Source_Files/**/Makefile.am),
 so upstream additions are picked up automatically. Conditional blocks are
-resolved for the browser: no OpenGL, Steam, zzip, Windows or standalone hub,
+resolved for the browser: OpenGL (on WebGL through gl4es), no Steam, zzip, Windows or standalone hub,
 and the dummy network layer instead of the real one.
 """
 import pathlib
@@ -15,7 +15,7 @@ SRC = ROOT / "Source_Files"
 
 # automake conditionals as the browser build sees them
 CONDITIONS = {
-    "MAKE_OPENGL": False,
+    "MAKE_OPENGL": True,
     "BUILD_ZZIP_RWOPS": False,
     "MAKE_WINDOWS": False,
     "STEAM": False,

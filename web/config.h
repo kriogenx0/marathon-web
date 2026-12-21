@@ -21,4 +21,7 @@
 #define HAVE_OPENAL 1
 #define HAVE_PNG 1
 
+/* OpenGL renderer, running on WebGL through gl4es (web/build-deps.sh) */
+#define HAVE_OPENGL 1
+
 #endif

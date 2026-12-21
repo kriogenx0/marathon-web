@@ -29,6 +29,9 @@
 #include "cseries.h"
 
 #include <math.h>
+#ifdef __EMSCRIPTEN__
+#include <gl4esinit.h>
+#endif
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -984,6 +987,10 @@ static void change_screen_mode(int width, int height, int depth, bool nogl, bool
 		if (!context_created) {
 			SDL_GL_CreateContext(main_screen);
 			context_created = true;
+#ifdef __EMSCRIPTEN__
+			// gl4es translates the engine's desktop OpenGL into WebGL calls.
+			initialize_gl4es();
+#endif
 		}
 #if defined (__WIN32__) && (HAVE_OPENGL)
 		glewInit();

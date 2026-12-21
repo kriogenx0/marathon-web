@@ -21,7 +21,8 @@ OBJS := $(patsubst %,$(OBJ)/%.o,$(SRCS))
 
 SRC_DIRS := CSeries Files GameWorld Input Lua Misc ModelView Network \
             Network/Metaserver Videos RenderMain RenderOther Sound XML TCPMess
-INCLUDES := -I web -I Source_Files $(addprefix -I Source_Files/,$(SRC_DIRS)) -I $(DEPS)/include
+# gl4es's desktop GL headers come before Emscripten's GLES-only <GL/gl.h>.
+INCLUDES := -I web -I $(DEPS)/include/gl4es -I Source_Files $(addprefix -I Source_Files/,$(SRC_DIRS)) -I $(DEPS)/include
 
 PORTS := -sUSE_SDL=2 -sUSE_SDL_TTF=2 -sUSE_SDL_IMAGE=2 '-sSDL2_IMAGE_FORMATS=["png"]' \
          -sUSE_ZLIB=1 -sUSE_LIBPNG=1 -sUSE_OGG=1 -sUSE_VORBIS=1
@@ -47,7 +48,8 @@ LDFLAGS := $(OPT) $(EXCEPTIONS) $(PORTS) \
   -sEXPORTED_RUNTIME_METHODS=FS,callMain,UTF8ToString \
   -sENVIRONMENT=web -lidbfs.js \
   $(DEPS)/lib/libopenal.a $(DEPS)/lib/libsndfile.a $(DEPS)/lib/libFLAC.a \
-  $(DEPS)/lib/libopus.a $(DEPS)/lib/libboost_filesystem.a
+  $(DEPS)/lib/libopus.a $(DEPS)/lib/libboost_filesystem.a \
+  $(DEPS)/lib/libglu.a $(DEPS)/lib/libgl4es.a -sFULL_ES2=1 -lGL
 
 $(OUT)/alephone.js: $(OBJS)
 	@echo "Linking $@"

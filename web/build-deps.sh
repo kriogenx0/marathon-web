@@ -8,6 +8,9 @@
 #                         (plus FLAC 1.4.3 and Opus 1.5.2, which it requires for that)
 #   Boost 1.86          - headers, plus the compiled Boost.Filesystem
 #   asio 1.30.2         - headers (network code; no sockets in a browser)
+#   gl4es               - desktop OpenGL 2.1 on top of WebGL, so Aleph One's
+#                         OpenGL renderer (HD textures, smooth filtering) runs,
+#                         plus the parts of its GLU the engine calls
 #
 # SDL2, SDL2_ttf, SDL2_image, zlib, libpng, ogg and vorbis come from
 # Emscripten's own ports. Needs emcc, emcmake, cmake, git, curl, tar.
@@ -23,6 +26,8 @@ SNDFILE_TAG=1.2.2
 FLAC_TAG=1.4.3
 OPUS_TAG=v1.5.2
 ASIO_TAG=asio-1-30-2
+GL4ES_COMMIT=afa2a3466a91b6e84c284e95e7586107c4cbd869
+GLU_COMMIT=2fed2bda2b725d2b9e32c435b48d5141cc95827f
 BOOST_VERSION=1.86.0
 
 # Everything links into one module built with JS exceptions (see web/Makefile).
@@ -130,5 +135,35 @@ done
 wait
 rm -f "$DEPS/lib/libboost_filesystem.a"
 emar rcs "$DEPS/lib/libboost_filesystem.a" "$SRC"/boost-fs/*.o
+
+echo "== gl4es ${GL4ES_COMMIT:0:12}"
+if [ ! -d "$SRC/gl4es/.git" ]; then
+  git init -q "$SRC/gl4es"
+  git -C "$SRC/gl4es" fetch -q --depth 1 https://github.com/ptitSeb/gl4es.git "$GL4ES_COMMIT"
+  git -C "$SRC/gl4es" -c advice.detachedHead=false checkout -q FETCH_HEAD
+fi
+emcmake cmake -S "$SRC/gl4es" -B "$SRC/gl4es/build-wasm" \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="$COMMON_FLAGS" \
+  -DNOX11=ON -DNOEGL=ON -DSTATICLIB=ON -DGL4ES_AS_LIB=ON -DDEFAULT_ES=2 > /dev/null  # WebGL is GLES 2
+cmake --build "$SRC/gl4es/build-wasm" -j "$JOBS" --target GL
+cp "$(find "$SRC/gl4es" -name libGL.a | head -1)" "$DEPS/lib/libgl4es.a"
+rm -rf "$DEPS/include/gl4es"
+mkdir -p "$DEPS/include/gl4es"
+cp -R "$SRC/gl4es/include/GL" "$SRC/gl4es/include/KHR" "$SRC/gl4es/include/gl4esinit.h" "$DEPS/include/gl4es/"
+
+# Aleph One calls gluPerspective, gluScaleImage and gluBuild2DMipmaps.
+echo "== GLU ${GLU_COMMIT:0:12}"
+if [ ! -d "$SRC/glu/.git" ]; then
+  git init -q "$SRC/glu"
+  git -C "$SRC/glu" fetch -q --depth 1 https://github.com/ptitSeb/GLU.git "$GLU_COMMIT"
+  git -C "$SRC/glu" -c advice.detachedHead=false checkout -q FETCH_HEAD
+fi
+mkdir -p "$SRC/glu/build-wasm"
+for f in mipmap project; do
+  emcc $COMMON_FLAGS -w -I"$DEPS/include/gl4es" -I"$SRC/glu/include" -I"$SRC/glu/src/include" \
+    -c "$SRC/glu/src/libutil/$f.c" -o "$SRC/glu/build-wasm/$f.o"
+done
+rm -f "$DEPS/lib/libglu.a"
+emar rcs "$DEPS/lib/libglu.a" "$SRC"/glu/build-wasm/*.o
 
 echo "Dependencies installed in $DEPS"
