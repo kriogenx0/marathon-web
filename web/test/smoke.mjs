@@ -187,6 +187,14 @@ try {
   await sleep(15_000);
   check(await tp.evaluate(() => !document.getElementById('touch').hidden), 'touch controls shown in a game on a touch screen');
   await tp.screenshot({ path: `${SHOTS}/7-touch-controls.png` });
+  // On touch screens the vector gun sits at the bottom centre (the motion
+  // sensor moves to the top left, clear of the stick and buttons).
+  const tgun = await tp.evaluate(() => {
+    const el = document.getElementById('hudweapon'); const r = el.getBoundingClientRect();
+    return { shown: !el.hidden, cx: r.left + r.width / 2, bottom: r.bottom, vw: innerWidth, vh: innerHeight };
+  });
+  check(tgun.shown && Math.abs(tgun.cx - tgun.vw / 2) < tgun.vw * 0.05 && tgun.bottom > tgun.vh * 0.85,
+    `vector gun at the bottom centre on a touch screen (${JSON.stringify(tgun)})`);
   // Synthetic touches, as Playwright has no multi-touch drag.
   const touchDrag = (x0, y0, dx, dy, steps, holdMs) => tp.evaluate(async ({ x0, y0, dx, dy, steps, holdMs }) => {
     const el = document.getElementById('touch');

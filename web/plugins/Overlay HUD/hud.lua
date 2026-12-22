@@ -280,7 +280,23 @@ local function draw_ammo_graphic(trigger, right, bottom)
   return 0, 0
 end
 
-local function draw_weapon(right, bottom)
+local function touch_layout()
+  return Screen.web_touch == true
+end
+
+-- A small, faint crosshair: four short ticks around the centre with a gap.
+local function draw_crosshair(cx, cy)
+  local u = layout.u
+  local gap, len = math.floor(3 * u), math.floor(4 * u)
+  local t = math.max(1, math.floor(u * 0.75))
+  local c = {0.75, 1, 0.75, 0.45}
+  Screen.fill_rect(cx - gap - len, cy - t / 2, len, t, c)
+  Screen.fill_rect(cx + gap, cy - t / 2, len, t, c)
+  Screen.fill_rect(cx - t / 2, cy - gap - len, t, len, c)
+  Screen.fill_rect(cx - t / 2, cy + gap, t, len, c)
+end
+
+local function draw_weapon(right, bottom, picture_at)
   local L = layout
   local weapon = Player.weapons.current
   if not weapon then return end
@@ -323,6 +339,10 @@ local function draw_weapon(right, bottom)
   end
   local px = right - original.width
   local py = y - original.height - math.floor(4 * L.u)
+  if picture_at then   -- touch screens: centred at the bottom of the screen
+    px = math.floor(picture_at.cx - original.width / 2)
+    py = picture_at.bottom - original.height
+  end
   -- In the browser the page draws a vector version on top; otherwise
   -- (or if it has none for this weapon) draw the bitmap here.
   if not web_weapon(index, px, py, original.width, original.height) then
@@ -344,8 +364,22 @@ function Triggers.draw()
   draw_health(x, hy)
   bar(x, oy, L.bar_w, L.oxy_h, Player.oxygen / OXYGEN_MAX, COLORS.oxygen)
 
-  draw_sensor(math.floor(w / 2), bottom - L.sensor / 2)
-  draw_weapon(w - L.margin, bottom)
+  local touch = touch_layout()
+  -- Keep on-screen messages (top left) clear of the sensor on touch screens.
+  Screen.text_margins.top = touch and (L.sensor + 2 * L.margin) or L.margin
+  if touch then
+    -- Touch screens: the stick and buttons own the bottom corners, so the
+    -- motion sensor moves to the top left and the gun to the bottom centre.
+    draw_sensor(L.margin + L.sensor / 2, L.margin + L.sensor / 2)
+    draw_weapon(w - L.margin, bottom, {cx = math.floor(w / 2), bottom = bottom})
+  else
+    draw_sensor(math.floor(w / 2), bottom - L.sensor / 2)
+    draw_weapon(w - L.margin, bottom)
+  end
+  if not Screen.term_active and not Screen.map_active then
+    local wr = Screen.world_rect
+    draw_crosshair(math.floor(wr.x + wr.width / 2), math.floor(wr.y + wr.height / 2))
+  end
   if not Screen.term_active and not Screen.map_active then
     draw_inventory(w - L.margin, L.margin)
   end

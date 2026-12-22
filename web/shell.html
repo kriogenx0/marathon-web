@@ -272,6 +272,8 @@
   const TOUCH = { forward: 1, backward: 2, left: 4, right: 8, run: 16 };
   const LOOK_SCALE = 0.6;          // look units per CSS pixel dragged
   let touchMode = matchMedia('(pointer: coarse)').matches;
+  // Read by the HUD (Screen.web_touch) to lay itself out around the controls.
+  Object.defineProperty(window, 'marathonTouchMode', { get: () => touchMode });
   let playing = false;
   let stickBits = 0;
   const heldButtons = new Map();   // pointerId -> bits of a held button
@@ -314,15 +316,19 @@
   // Coordinates are canvas pixels; the canvas is letterboxed by object-fit.
   const hudWeapon = document.getElementById('hudweapon');
   let hudWeaponIndex = -1;
-  window.marathonHudWeapon = (index, x, y, w, h) => {
+  window.marathonHudWeapon = (index, x, y, w, h, sw, sh) => {
     const art = window.MARATHON_HUD_WEAPONS && window.MARATHON_HUD_WEAPONS[index];
     if (!art || index < 0) { hudWeapon.hidden = true; hudWeaponIndex = -1; return false; }
     if (index !== hudWeaponIndex) { hudWeapon.innerHTML = art; hudWeaponIndex = index; }
     const canvas = document.getElementById('canvas');
     const r = canvas.getBoundingClientRect();
-    const k = Math.min(r.width / canvas.width, r.height / canvas.height);
-    const ox = r.left + (r.width - canvas.width * k) / 2;
-    const oy = r.top + (r.height - canvas.height * k) / 2;
+    // HUD coordinates span sw x sh, which on high-DPI screens is smaller
+    // than the canvas's pixel size; map through the drawn (letterboxed) area.
+    const fit = Math.min(r.width / canvas.width, r.height / canvas.height);
+    const dw = canvas.width * fit, dh = canvas.height * fit;
+    const k = dw / (sw || canvas.width);
+    const ox = r.left + (r.width - dw) / 2;
+    const oy = r.top + (r.height - dh) / 2;
     Object.assign(hudWeapon.style, {
       left: (ox + x * k) + 'px', top: (oy + y * k) + 'px',
       width: (w * k) + 'px', height: (h * k) + 'px',
