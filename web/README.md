@@ -8,15 +8,19 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
 
 ## What works
 
-- Single-player: menus, chapter screens, music and sound, and the software
-  renderer, verified up to starting and moving through the first level.
+- Single-player: menus, chapter screens, music and sound, and the OpenGL
+  renderer on WebGL (through gl4es), verified up to starting and moving through
+  the first level.
+- 3D weapons in the player's hands (`plugins/3D Weapons`; models made by
+  `tools/weapons3d`). A weapon without a model, or the plugin switched off in
+  the engine's plugin list, shows the original sprites.
 - Saved games, quick saves, films and preferences live in `~/.alephone` in the
   browser's virtual file system, mounted on IndexedDB and synced every 10 s,
   when the tab is hidden and when it closes.
 - Opened from https://dancepartygames.com, the game in progress and the saved
   games follow the player to any device (see "Saved progress on Dance Party
   Games").
-- The 58 MB of game data downloads once and is then cached in IndexedDB.
+- The 73 MB of game data downloads once and is then cached in IndexedDB.
 - Touch screens: while the player is in control, an overlay gives a movement
   stick (left half; push to the edge to run), drag to turn and look (right
   half), and buttons for fire, second trigger, use, previous and next weapon,
@@ -24,8 +28,7 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
   back to mouse controls.
 
 Not yet: network play (browsers have no UDP/TCP sockets; the network code is
-compiled in but finds no sockets), the OpenGL renderer (the engine uses
-desktop OpenGL, not WebGL), film export, and typing text (such as saved game
+compiled in but finds no sockets), film export, and typing text (such as saved game
 names) on a phone without a keyboard.
 
 ## Build
@@ -55,7 +58,7 @@ loads its picture of the game from there, so keep the names when replacing them.
 ## Test
 
 `web/test/smoke.mjs` plays the build in headless Chromium: the page loads, the
-main menu renders, audio runs, a new game starts with the HUD showing, walking
+main menu renders, audio runs, a new game starts with the HUD and a 3D weapon showing, walking
 changes the view, the mouse turns the player, releasing the mouse pauses the
 game with the controls shown, and preferences survive a reload, with no page
 errors.
@@ -102,6 +105,10 @@ Engine changes for the browser:
   `marathon_touch_menu`; held buttons become action flags (independent of key
   bindings) and drags feed mouse look without pointer lock. The engine tells
   the page when the player is in control with `window.marathonPlaying`.
+
+- `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
+  3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.
+  `GameWorld/weapons.cpp` passes it how far each weapon's animation is.
 
 ## Saved progress on Dance Party Games
 

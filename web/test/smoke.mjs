@@ -1,8 +1,8 @@
 // Browser smoke test for the web build: loads the page, starts the engine,
 // reaches the main menu, starts a new game and checks the game is running,
-// audio is playing, the mouse turns the player, releasing the mouse pauses
-// with the controls shown, saved settings survive a reload, reloading
-// continues the game in progress, and on a touch
+// the weapon in hand is a 3D model, audio is playing, the mouse turns the
+// player, releasing the mouse pauses with the controls shown, saved settings
+// survive a reload, reloading continues the game in progress, and on a touch
 // screen the on-screen controls appear, walk and turn the player.
 //
 //   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
@@ -21,6 +21,20 @@ const browser = await chromium.launch({
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+
+// The engine's largest indexed draw: only the 3D weapon models
+// (web/plugins/3D Weapons) send thousands of vertices at once.
+await page.addInitScript(() => {
+  window.largestDraw = 0;
+  for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    if (!type) continue;
+    const draw = type.prototype.drawElements;
+    type.prototype.drawElements = function (mode, count, ...rest) {
+      window.largestDraw = Math.max(window.largestDraw, count);
+      return draw.call(this, mode, count, ...rest);
+    };
+  }
+});
 
 const problems = [];
 // The engine's own log (renderer setup, GL errors), shown if a check fails.
@@ -89,6 +103,8 @@ try {
   const [r2, g2, b2] = await pixel(level, 150, 780);
   check(r1 > 150 && r1 > 2 * g1 && r1 > 2 * b1 && b2 > 150 && b2 > r2 + 80,
     `level running with overlay HUD (health bar rgb ${r1},${g1},${b1}; oxygen bar rgb ${r2},${g2},${b2})`);
+  const largestDraw = await page.evaluate(() => window.largestDraw);
+  check(largestDraw > 5_000, `weapon in hand drawn as a 3D model (largest draw ${largestDraw} indices)`);
   // The page draws the weapon picture as vector art (web/hud-weapons.js)
   // over the canvas, in the bottom-right corner.
   const weapon = await page.evaluate(() => {

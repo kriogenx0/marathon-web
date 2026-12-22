@@ -90,7 +90,11 @@ const char* Shader::_uniform_names[NUMBER_OF_UNIFORM_LOCATIONS] =
 	"logicalHeight",
 	"pixelWidth",
 	"pixelHeight",
-	"fogMode"
+	"fogMode",
+	"light",
+	"fire",
+	"effect",
+	"tint"
 };
 
 const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] = 
@@ -116,7 +120,8 @@ const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] =
 	"gamma",
 	"landscape_sphere",
 	"landscape_sphere_bloom",
-	"landscape_sphere_infravision"
+	"landscape_sphere_infravision",
+	"weapon_model"
 };
 
 
@@ -348,6 +353,11 @@ void Shader::setFloat(UniformName name, float f) {
 void Shader::setMatrix4(UniformName name, float *f) {
 
 	glUniformMatrix4fvARB(getUniformLocation(name), 1, false, f);
+}
+
+void Shader::setVector4(UniformName name, const float *f) {
+
+	glUniform4fvARB(getUniformLocation(name), 1, f);
 }
 
 Shader::~Shader() {
@@ -583,6 +593,13 @@ void initDefaultPrograms() {
 	defaultVertexPrograms["landscape_sphere_infravision"] = defaultVertexPrograms["landscape_sphere"];
 	defaultFragmentPrograms["landscape_sphere_infravision"] =
 		#include "Shaders/landscape_sphere_infravision.frag"
+	;
+
+	defaultVertexPrograms["weapon_model"] =
+		#include "Shaders/weapon_model.vert"
+	;
+	defaultFragmentPrograms["weapon_model"] =
+		#include "Shaders/weapon_model.frag"
 	;
 }
 
