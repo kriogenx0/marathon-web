@@ -86,7 +86,8 @@ jobs:
       - name: Check the served files
         run: |
           set -euo pipefail
-          for f in / hub.js alephone.js alephone.wasm game.data game.data.js favicon.ico; do
+          for f in / hub.js alephone.js alephone.wasm game.data game.data.js favicon.ico \
+                   dpg/screenshot-640.webp dpg/screenshot-640.jpg dpg/screenshot-1280.webp dpg/screenshot-1280.jpg; do
             curl -fsS -o /dev/null "http://127.0.0.1:8080/$f"
           done
           curl -fsSI http://127.0.0.1:8080/alephone.wasm | grep -qi 'content-type: application/wasm'

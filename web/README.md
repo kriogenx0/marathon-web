@@ -46,6 +46,12 @@ cd build-web && python3 -m http.server 8080   # open http://localhost:8080/
 Or build the same image CI deploys: `docker build -t marathon-web .` and
 `docker run -p 8080:80 marathon-web`.
 
+## Screenshots for dancepartygames.com
+
+`web/dpg/` is served at `/dpg/`: `screenshot-640` and `screenshot-1280`, each as
+`.webp` and `.jpg` (16:10, 640x400 and 1280x800). The Dance Party Games site
+loads its picture of the game from there, so keep the names when replacing them.
+
 ## Test
 
 `web/test/smoke.mjs` plays the build in headless Chromium: the page loads, the
