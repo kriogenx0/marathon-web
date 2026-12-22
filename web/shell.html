@@ -36,6 +36,8 @@
   progress { width: 100%; height: .4rem; margin-top: .75rem; accent-color: var(--accent); }
   .help { margin-top: 1.5rem; font-size: .8rem; color: var(--dim); text-align: left; }
   .help kbd { color: var(--fg); }
+  .help .controls { font-size: inherit; }
+  .help + .help { margin-top: 1rem; }
   .credit { margin-top: 1rem; font-size: .7rem; color: #56664f; }
   .credit a { color: inherit; }
   /* In-game panels never take clicks: a click goes to the game, which resumes and captures the mouse. */
@@ -92,7 +94,7 @@
     white-space: nowrap; }
   @media (orientation: landscape) { #touch .tip.portrait { display: none; } }
   .touch-help { display: none; }
-  @media (pointer: coarse) { .touch-help { display: block; } }
+  @media (pointer: coarse) { .touch-help { display: block; } .desk-help { display: none; } }
   /* The main menu: the engine's menu items as large buttons, covering its own menu. */
   #mainmenu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow-y: auto;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -186,16 +188,26 @@
     <div><button id="fresh" class="link" type="button" hidden>Start from the main menu instead</button></div>
     <progress id="progress" max="1" value="0" aria-label="Download progress"></progress>
     <div id="status" role="status" aria-live="polite">Downloading the engine and game data…</div>
-    <div class="help">
-      Click the game to capture the mouse and aim; <kbd>Esc</kbd> pauses and shows the controls.
-      Move <kbd>W A S D</kbd>, fire with the mouse, <kbd>Tab</kbd> to use switches and doors,
-      <kbd>M</kbd> for the map. <span id="where-saved">Saved games stay in this browser.</span>
+    <div class="help desk-help">
+      <dl class="controls">
+        <dt>Aim (click the game first)</dt><dd>Mouse</dd>
+        <dt>Move, sidestep</dt><dd><kbd>W</kbd> <kbd>S</kbd>, <kbd>A</kbd> <kbd>D</kbd></dd>
+        <dt>Fire</dt><dd>Left click</dd>
+        <dt>Use switches, doors</dt><dd><kbd>Tab</kbd></dd>
+        <dt>Map</dt><dd><kbd>M</kbd></dd>
+        <dt>Pause, show all controls</dt><dd><kbd>Esc</kbd></dd>
+      </dl>
     </div>
     <div class="help touch-help">
-      On a touch screen: drag on the left half to walk and sidestep (push to the edge to run),
-      drag on the right half to turn and look, and use the buttons to fire, use switches and doors,
-      change weapons and open the map. &#9776; opens the game menu. Tap menus to choose.
+      <dl class="controls">
+        <dt>Walk, sidestep</dt><dd>Drag on the left half (to the edge to run)</dd>
+        <dt>Turn, look</dt><dd>Drag on the right half</dd>
+        <dt>Fire, use, weapons, map</dt><dd>On-screen buttons</dd>
+        <dt>Game menu</dt><dd>&#9776;</dd>
+        <dt>Menus</dt><dd>Tap to choose</dd>
+      </dl>
     </div>
+    <p class="help" id="where-saved">Saved games stay in this browser.</p>
     <div class="credit">
       Marathon® is a trademark of Bungie, Inc. Game data released for free by Bungie.
       Engine: <a href="https://alephone.lhowon.org/" target="_blank" rel="noopener">Aleph One</a> (GPL).
