@@ -20,6 +20,7 @@
 #include "OGL_Faders.h"
 #include "OGL_Textures.h"
 #include "OGL_Shader.h"
+#include "WeaponModels.h"
 #include "ChaseCam.h"
 #include "preferences.h"
 #include "screen.h"
@@ -1271,6 +1272,7 @@ void RenderRasterize_Shader::render_viewer_sprite_layer(RenderStep renderStep)
            should initially be passed a count of zero.  it returns the weapon’s texture and
            enough information to draw it correctly. */
 	count= 0;
+	BeginWeaponModels();
 	while (get_weapon_display_information(&count, &display_data))
 	{
 		/* fetch relevant shape data */
@@ -1320,6 +1322,11 @@ void RenderRasterize_Shader::render_viewer_sprite_layer(RenderStep renderStep)
 
                 /* make the weapon reflect the owner’s transfer mode */
 		instantiate_rectangle_transfer_mode(view, &rect, display_data.transfer_mode, display_data.transfer_phase);
+
+		const WeaponModelLighting lighting = {
+			PIN(rect.ambient_shade/float(FIXED_ONE), 0.f, 1.f), weaponFlare, selfLuminosity, renderStep == kGlow
+		};
+		if (RenderWeaponModel(*view, display_data, rect, count - 1, lighting)) continue;
 
                 render_viewer_sprite(rect, renderStep);
         }

@@ -1,0 +1,402 @@
+"""The weapons, gloves and shell casings, modelled after the original sprites.
+
+usage: models.py OUT_DIR [NAME ...]      (needs numpy, scikit-image, fast-simplification)
+
+Each function returns the parts of one model: name -> pieces, or a flash.
+How the parts are placed and move is in "web/plugins/3D Weapons/weapons.mml".
+"""
+import os
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+
+from sdf import (Material, Piece, both, box, build_part, bump, cone, cut, cyl, ellipsoid,
+                 flash_quad, loft, place, torus, union, write_model)
+
+M = Material
+STEEL = M((74, 80, 94), metal=.75, gloss=.62, kind=M.METAL)
+DARK = M((34, 36, 42), metal=.55, gloss=.45, kind=M.METAL)
+BLACK = M((13, 13, 15), metal=.2, gloss=.35, kind=M.PLAIN)
+BRIGHT = M((176, 180, 188), metal=.9, gloss=.8, kind=M.METAL)
+COWL = M((70, 73, 75), metal=.7, gloss=.68, kind=M.METAL)
+WOOD = M((112, 52, 18), gloss=.5, kind=M.WOOD)
+REDWOOD = M((92, 24, 12), gloss=.5, kind=M.WOOD)
+CERAMIC = M((190, 192, 196), metal=.12, gloss=.65, kind=M.METAL)
+CERAMIC_DARK = M((120, 122, 128), metal=.2, gloss=.55, kind=M.METAL)
+LAUNCHER = M((92, 97, 98), metal=.55, gloss=.5, kind=M.METAL)
+TEAL = M((66, 80, 92), metal=.7, gloss=.62, kind=M.METAL)
+BRASS = M((196, 150, 62), metal=.95, gloss=.75, kind=M.METAL)
+GLASS = M((30, 62, 52), metal=.4, gloss=1.0, kind=M.PLAIN)
+GLOVE = M((36, 33, 34), gloss=.26, kind=M.LEATHER)
+GLOVE_PAD = M((58, 30, 26), gloss=.3, kind=M.LEATHER)
+SLEEVE = M((62, 84, 58), gloss=.18, kind=M.CLOTH)
+SHELL = M((132, 14, 78), metal=.25, gloss=.6, kind=M.LEATHER)      # alien weapon
+SHELL_DARK = M((78, 6, 50), metal=.25, gloss=.5, kind=M.LEATHER)
+HIDE = M((206, 188, 22), metal=.1, gloss=.55, kind=M.LEATHER)
+
+
+def lamp(rgb, glow=1.0):
+    return M(rgb, gloss=.9, glow=glow)
+
+
+# ---- hands ----
+
+def forearm(a, b, ra, rb, seed=0.0):
+    """Rolled-up combat sleeve from wrist a to elbow b."""
+    a, b = np.array(a, np.float32), np.array(b, np.float32)
+    d = (b - a) / np.linalg.norm(b - a)
+    side = np.cross(d, [0, 1, 0]).astype(np.float32)
+    side /= np.linalg.norm(side)
+    up = np.cross(side, d)
+
+    def folds(p):
+        q = p - a
+        t, s, u = q @ d, q @ side, q @ up
+        ang = np.arctan2(u, s)
+        w = np.sin(t * .075 + 1.7 * np.sin(ang + seed) + seed) * 3.2
+        w += np.sin(t * .031 - 2 * ang + seed * 2) * 4.5
+        w += np.sin(t * .16 + 3 * ang + 1.3 * np.sin(t * .05)) * 1.6
+        return w
+    return bump(cone(a, b, ra, rb), folds)
+
+
+def fingers(chains, k=5.0):
+    segs = []
+    for pts, r in chains:
+        for i in range(len(pts) - 1):
+            segs.append(cone(pts[i], pts[i + 1], r * (1 - .05 * i), r * (1 - .05 * (i + 1))))
+    # Fingers stay separate from one another; segments of one blend.
+    per, i = [], 0
+    for pts, r in chains:
+        per.append(union(*segs[i:i + len(pts) - 1], k=4))
+        i += len(pts) - 1
+    return union(*per, k=k)
+
+
+def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
+    """Right hand closed round an upright handle at the origin, seen from behind."""
+    r = radius
+    ch = []
+    for i, y in enumerate((52, 10, -31, -69)):
+        o = (0, 2, 0, -8)[i]
+        ch.append(([(r + 24, y, 34), (r + 20, y - 2, -24), (r - 8, y - 4, -r - 30 - o),
+                    (-r + 2, y - 5, -r - 24 - o), (-r - 19, y - 6, -8)],
+                   (21, 22, 21, 18.5)[i]))
+    digits = fingers(ch, k=3)
+    palm = union(box((27, 66, 36), (r + 4, -8, 46), r=24), ellipsoid((40, 56, 36), (6, 2, 62)), k=18)
+    if thumb:
+        digits = union(digits, cone((14, 26, 84), (-30, 58, 62), 27, 23),
+                       cone((-30, 58, 62), (-r - 14, 72, 6), 23, 19),
+                       cone((-r - 14, 72, 6), (-r - 12, 76, -36), 19, 16), k=9)
+    wrist = np.array([r + 22, -58, 104])
+    w2 = wrist + (np.array(elbow) - wrist) * .16
+    glove = union(digits, palm, cone((r + 2, -14, 62), wrist, 50, 40), cone(wrist, w2, 40, 42), k=12)
+    cuff = place(torus(44, 8), at=wrist + (np.array(elbow) - wrist) * .13,
+                 **_aim(np.array(elbow) - wrist))
+    s0 = wrist + (np.array(elbow) - wrist) * .2
+    knuckles = union(*[ellipsoid((13, 17, 20), (r + 38, y, 24)) for y in (50, 9, -31, -68)])
+    # Padded plates over the finger segments, the back of the hand and the thumb.
+    plates = union(*[place(box((9, 14, 21), r=6), at=(r + 41, y - 1, 2)) for y in (51, 9, -32)],
+                   place(box((8, 13, 18), r=6), at=(r + 38, -70, 2)),
+                   place(box((11, 58, 26), r=9), at=(r + 34, -10, 62), ry=16))
+    strap = place(union(torus(43, 7), box((13, 11, 9), (30, 32, 0), r=3)), at=wrist, **_aim(np.array(elbow) - wrist))
+    return [Piece(glove, GLOVE, 3.2, .2), Piece(knuckles, GLOVE_PAD, 3, .2),
+            Piece(plates, GLOVE_PAD, 2.8, .2), Piece(strap, GLOVE_PAD, 3, .2),
+            Piece(cuff, GLOVE_PAD, 3.2, .2),
+            Piece(forearm(s0, elbow, 48, 74, seed), SLEEVE, 4.5, .3)]
+
+
+def _aim(d):
+    """Rotation that turns the z axis towards d."""
+    d = np.asarray(d, float) / np.linalg.norm(d)
+    return dict(rx=float(np.degrees(np.arctan2(-d[1], np.hypot(d[0], d[2])))),
+                ry=float(np.degrees(np.arctan2(d[0], d[2]))))
+
+
+def moved(pieces, **kw):
+    return [Piece(place(p.shape, **kw), p.material, p.voxel, p.keep) for p in pieces]
+
+
+def flash(size, center):
+    return ("flash", size, center)
+
+
+# ---- weapons ----
+
+def magnum():
+    body = [
+        Piece(cut(box((37, 34, 205), (0, 92, -150), r=8), box((50, 30, 130), (0, 62, -270), r=4)), DARK),
+        Piece(cyl(17, -390, -200, (0, 98)), DARK),                                     # barrel lug
+        Piece(union(*[box((22, 4, 6), (0, 82, z), r=2) for z in range(-380, -200, 22)]), BLACK, 2.5),
+        Piece(place(box((25, 78, 32), r=12), at=(0, 6, 12), rx=-10), BLACK),            # grip
+        Piece(torus(30, 6, (0, 48, -78), axis=0), DARK),                              # trigger guard
+        Piece(union(box((8, 22, 20), (0, 172, -300), r=4), box((8, 22, 20), (0, 172, -190), r=4)), DARK),
+        # Telescopic sight.
+        Piece(cut(union(cyl(33, -300, -190, (0, 214), r=5), cyl(41, -400, -296, (0, 214), r=6),
+                        cyl(40, -196, -120, (0, 214), r=6), k=8),
+                  cyl(33, -140, -100, (0, 214), r=1)), DARK, 2.6),
+        Piece(ellipsoid((33, 33, 8), (0, 214, -138)), GLASS),
+        Piece(union(cyl(14, 244, 268, (0, -248), axis=1), cyl(14, 26, 54, (214, -248), axis=0)), DARK, 2.5),
+    ]
+    slide = [
+        Piece(cut(union(box((42, 34, 214), (0, 132, -168), r=11), cyl(40, -382, 44, (0, 128), r=8), k=6),
+                  box((30, 26, 52), (36, 154, -110), r=3),
+                  *[box((3.5, 26, 4), (s * 43, 134, z), r=1) for s in (-1, 1) for z in range(-20, 40, 14)]),
+              STEEL, 2.6, .25),
+        Piece(box((20, 17, 48), (12, 142, -110), r=4), STEEL),                       # chamber
+        Piece(cut(box((26, 10, 9), (0, 172, 26), r=3), box((7, 9, 20), (0, 182, 26), r=1)), BLACK, 2.2),
+        Piece(union(box((8, 20, 9), (0, 138, 56), r=4), cone((0, 150, 54), (0, 162, 74), 8, 7)), DARK, 2.4),
+    ]
+    mag = [
+        Piece(box((18, 74, 27), (0, 0, 0), r=5), DARK),
+        Piece(box((22, 7, 32), (0, -76, 0), r=4), STEEL),
+        Piece(union(cyl(10, -26, 8, (0, 80), r=2), ellipsoid((9.5, 9.5, 20), (0, 80, -24))), BRASS, 2),
+    ]
+    return {"body": body + grip_hand(), "slide": slide, "mag": mag,
+            "offhand": moved(grip_hand(elbow=(150, -330, 330), radius=22, seed=2), mirror=True),
+            "flash": flash(230, (0, 132, -420))}
+
+
+def shotgun():
+    barrels = union(cyl(39, -640, -20, (-41, 128), r=4), cyl(39, -640, -20, (41, 128), r=4))
+    bores = union(cyl(30, -700, -560, (-41, 128), r=1), cyl(30, -700, -560, (41, 128), r=1))
+    gun = [
+        Piece(cut(barrels, bores), STEEL, 3.2, .22),
+        Piece(union(cyl(30.5, -600, -560, (-41, 128)), cyl(30.5, -600, -560, (41, 128))), BLACK),
+        Piece(box((11, 9, 300), (0, 160, -330), r=4), DARK),
+        Piece(union(torus(39, 5, (-41, 128, -632)), torus(39, 5, (41, 128, -632))), BRIGHT, 2.4),
+        Piece(union(box((50, 26, 130), (22, 150, -170), r=8)), STEEL),                 # loading block
+        Piece(union(loft([(-120, 84, 70, 172), (0, 86, 62, 178), (20, 82, 66, 172)], power=2.6),
+                    ellipsoid((85, 57, 72), (0, 120, 16)), k=12), STEEL, 3, .25),      # receiver
+        Piece(cut(union(box((88, 40, 165), (0, 92, -330), r=22)), box((60, 60, 200), (0, 158, -330), r=4)), WOOD),
+        Piece(union(cone((0, 80, 30), (0, -6, 58), 34, 31), cone((0, -6, 58), (0, -110, 92), 31, 40), k=14), REDWOOD),
+        Piece(union(cone((0, 60, -40), (0, 4, -66), 7, 7), cone((0, 4, -66), (0, -74, -62), 7, 7),
+                    cone((0, -74, -62), (0, -96, -20), 7, 7), k=5), BRIGHT, 2.4),      # lever
+        Piece(union(cone((-86, 124, -30), (-98, 112, 6), 9, 7), ellipsoid((12, 12, 14), (-100, 112, 12))), BRIGHT, 2.4),
+        Piece(union(box((9, 9, 34), (0, 176, -6), r=4), cone((0, 172, 34), (0, 186, 62), 8, 7), k=5), DARK, 2.4),   # hammer
+    ]
+    return {"gun": gun, "hand": moved(grip_hand(radius=32, seed=1), at=(0, -8, 52), rx=-14),
+            "flash": flash(330, (0, 128, -700))}
+
+
+def rifle():
+    cowl = loft([(-640, 26, 96, 176), (-600, 62, 60, 212), (-500, 98, 34, 250), (-340, 120, 20, 272),
+                 (-160, 128, 14, 274), (10, 122, 16, 258)], r=6, power=2.3)
+    spine = loft([(-655, 10, 150, 192), (-600, 18, 180, 232), (-500, 24, 220, 270), (-340, 27, 240, 292),
+                  (-150, 27, 240, 290)], r=5, power=2.4)
+    groove = [box((3.5, 60, 300), (s * 40, 262, -420), r=2) for s in (-1, 1)]
+    well = loft([(-250, 34, 200, 330), (-205, 62, 190, 330), (-120, 72, 180, 330), (60, 74, 170, 330)], power=3)
+    body = [
+        Piece(cut(union(cut(cowl, *groove), spine, k=4), well, k=5), COWL, 4, .2),
+        Piece(loft([(-236, 34, 150, 214), (-200, 54, 150, 246), (-110, 62, 140, 256), (40, 62, 130, 236)],
+                   r=5, power=2.6), WOOD, 3.4, .2),
+        Piece(loft([(-20, 100, 30, 210), (40, 128, 6, 214), (110, 132, -14, 196), (190, 112, -30, 160),
+                    (230, 60, 0, 110)], r=8, power=2.2), COWL, 4, .2),                # stock hump
+        Piece(torus(62, 6, (0, 150, 34)), BRIGHT, 3),
+        Piece(box((104, 52, 290), (0, 34, -230), r=16), DARK, 4),                     # lower receiver
+        Piece(cut(cyl(40, -720, -300, (0, 18), r=5), cyl(29, -760, -640, (0, 18), r=1)), STEEL, 3.4),   # grenade tube
+        Piece(cyl(29.5, -690, -650, (0, 18)), BLACK),
+        Piece(cut(cyl(20, -740, -600, (0, 122), r=3), cyl(11, -760, -700, (0, 122), r=1)), DARK, 3),
+        Piece(box((13, 60, 40), (0, -40, -80), r=6), BLACK),
+        # Side lamp.
+        Piece(cut(union(cyl(44, -120, 0, (-146, 72), r=12), cone((-100, 72, -60), (-140, 72, -60), 26, 26)),
+                  cyl(32, -14, 20, (-146, 72), r=2)), STEEL, 3),
+        Piece(ellipsoid((30, 30, 13), (-146, 72, -10)), lamp((225, 232, 240), .55)),
+        Piece(union(*[box((3, 14, 26), (s * 103, 60, z), r=2) for s in (-1, 1) for z in (-420, -360, -300)]), BLACK),
+    ]
+    grip = [Piece(place(box((26, 74, 32), r=13), at=(0, -78, 30), rx=-12), BLACK)]
+    mag = [
+        Piece(loft([(-52, 26, -110, 96), (-20, 29, -118, 96), (44, 29, -118, 96), (54, 25, -112, 96)], r=5, power=5), COWL),
+        Piece(union(*[box((31, 4, 40), (0, y, 0), r=2) for y in (-84, -58, -32)]), DARK, 2.6),
+        Piece(union(cyl(11, 0, 38, (0, 104), r=2), cone((0, 104, 0), (0, 104, -34), 10, 3)), BRASS, 2),
+    ]
+    return {"body": body + grip + moved(grip_hand(elbow=(230, -340, 320)), at=(0, -80, 26), rx=-12),
+            "mag": mag,
+            "offhand": moved(grip_hand(elbow=(120, -340, 330), radius=30, seed=3), at=(0, -60, 4), mirror=True),
+            "flash": flash(330, (0, 122, -780))}
+
+
+def fusion():
+    shell = cut(union(box((64, 52, 190), (0, 130, -130), r=16), box((56, 30, 24), (0, 122, 66), r=14), k=16),
+                box((2.4, 80, 260), (0, 182, -100), r=1),
+                box((80, 3, 3), (0, 180, 22), r=1), box((11, 16, 62), (26, 182, -92), r=4))
+    body = [
+        Piece(shell, CERAMIC, 2.8, .24),
+        Piece(union(box((72, 28, 60), (0, 132, -60), r=12), box((70, 22, 46), (0, 132, -210), r=12)), CERAMIC, 3),
+        Piece(box((46, 34, 150), (0, 70, -120), r=12), CERAMIC_DARK),
+        Piece(union(cyl(44, -370, -300, (0, 128), r=10), cyl(34, -420, -350, (0, 128), r=8)), CERAMIC_DARK, 3),
+        Piece(union(*[torus(39, 7, (0, 128, z)) for z in (-338, -364, -390)]), BRIGHT, 2.6),
+        Piece(union(*[box((9, 9, 26), (s * 34, 184, -290), r=4) for s in (-1, 1)]), DARK, 2.6),
+        Piece(place(box((27, 98, 34), r=12), at=(0, -14, 20), rx=-10), CERAMIC),
+        Piece(torus(30, 6, (0, 40, -70), axis=0), CERAMIC_DARK),
+        Piece(box((9, 5, 58), (26, 178, -92), r=2), lamp((120, 150, 235), .5), 2.2),
+    ] + grip_hand(seed=4)
+    return {"body": body,
+            "coil": [Piece(cyl(24, -432, -330, (0, 128), r=8), lamp((60, 200, 255), .8)),
+                     Piece(ellipsoid((8, 8, 8), (26, 184, 4)), lamp((90, 170, 255), .9), 1.6)],
+            "charge": [Piece(ellipsoid((9, 9, 9), (26, 186, 4)), lamp((255, 40, 20), 1), 1.6)],
+            "flash": flash(270, (0, 128, -450))}
+
+
+def launcher():
+    tube = cut(cyl(150, -760, 330, (0, 190), r=8), cyl(126, 180, 400, (0, 190), r=2),
+               cyl(126, -900, -640, (0, 190), r=2))
+    body = [
+        Piece(tube, LAUNCHER, 6, .16),
+        Piece(union(cyl(127, 170, 190, (0, 190)), cyl(127, -660, -640, (0, 190))), BLACK, 6, .2),
+        Piece(union(torus(152, 20, (0, 190, 318)), torus(152, 15, (0, 190, 60)), torus(152, 15, (0, 190, -240)),
+                    torus(150, 20, (0, 190, -745))), COWL, 4.5, .16),
+        # Two rockets' rear ends in the breech.
+        Piece(union(cyl(54, 160, 214, (-58, 222), r=10), cyl(54, 160, 214, (58, 158), r=10)), DARK, 4),
+        Piece(union(torus(38, 6, (-58, 222, 214)), torus(38, 6, (58, 158, 214))), BRIGHT, 3),
+        Piece(union(box((30, 24, 460), (0, 340, -200), r=8)), DARK, 4.5),
+        Piece(loft([(-250, 78, -70, 60), (-120, 96, -90, 70), (120, 100, -96, 70), (170, 84, -76, 60)], r=10, power=4),
+              LAUNCHER, 4.5, .2),
+        Piece(union(*[box((104, 5, 90), (0, y, 0), r=2) for y in (-58, -30, -2)]), DARK, 3.5),
+        Piece(union(box((26, 34, 34), (118, -30, 40), r=7), box((16, 48, 14), (138, -34, 40), r=5)), BRIGHT, 3),
+        Piece(cone((-20, -80, 60), (-60, -420, 180), 52, 46), COWL, 4.5),              # shoulder rest
+        Piece(place(box((28, 90, 34), r=13), at=(120, -140, 40), rx=-8), BLACK),
+        # Sight.
+        Piece(cut(box((44, 38, 60), (138, 330, -160), r=8), box((32, 26, 90), (138, 330, -160), r=4)), DARK, 3),
+        Piece(box((33, 27, 3), (138, 330, -190), r=1), GLASS, 2.6),
+    ] + moved(grip_hand(elbow=(240, -300, 280), seed=5), at=(120, -120, 40), rx=-8)
+    return {"body": body, "flash": flash(520, (0, 190, -840))}
+
+
+def flamethrower():
+    body = [
+        Piece(union(ellipsoid((132, 122, 190), (0, 92, -120)), loft([(-460, 40, 60, 140), (-380, 66, 40, 170),
+              (-220, 104, 10, 200), (-120, 110, 0, 204)], power=2.2), k=30), DARK, 4.5, .2),
+        Piece(union(loft([(-300, 34, 100, 206), (-160, 44, 100, 232), (-40, 46, 100, 226), (40, 34, 100, 190)],
+                         r=6, power=3)), COWL, 3.6, .2),                              # top plate
+        Piece(loft([(-20, 74, 40, 176), (50, 80, 30, 162), (92, 52, 50, 130)], r=8, power=2.4), COWL, 3.6),
+        Piece(cut(cyl(36, -620, -420, (0, 100), r=5), cyl(25, -700, -560, (0, 100), r=1)), STEEL, 3.2),
+        Piece(cyl(25.5, -600, -570, (0, 100)), BLACK),
+        Piece(union(torus(40, 7, (0, 100, -600)), torus(40, 7, (0, 100, -540)), torus(40, 7, (0, 100, -480))), DARK, 3),
+        Piece(cyl(10, -640, -300, (0, 40), r=4), BRIGHT, 2.8),                        # pilot pipe
+        # Pressure gauge.
+        Piece(place(cut(cyl(38, -16, 14, r=5), cyl(30, 6, 30, r=1)), at=(92, 196, -40), rx=-38, ry=8), BRIGHT, 2.4),
+        Piece(place(cyl(30, -4, 7, r=1), at=(92, 196, -40), rx=-38, ry=8), lamp((235, 235, 230), .22), 2.4),
+        Piece(place(both(cyl(26, 4, 9, r=1), box((30, 30, 30), (30, 24, 0), r=1)), at=(92, 196, -40), rx=-38, ry=8),
+              lamp((225, 30, 16), .35), 2),
+        Piece(place(cone((0, 0, 9), (-16, 14, 9), 2.6, 1.6), at=(92, 196, -40), rx=-38, ry=8), BLACK, 1.2, .5),
+        # Fuel bottle and hose.
+        Piece(cyl(46, -120, 64, (-168, 26), r=26), CERAMIC, 3.4),
+        Piece(cyl(48, -70, -20, (-168, 26), r=5), DARK, 3.4),
+        Piece(union(cone((-168, 26, -110), (-150, 40, -190), 13, 13), cone((-150, 40, -190), (-80, 60, -230), 13, 13), k=8), BLACK, 3),
+        Piece(place(box((27, 84, 32), r=13), at=(20, -50, 60), rx=-10), BLACK),
+    ] + moved(grip_hand(elbow=(260, -300, 300), seed=6), at=(20, -34, 60), rx=-10) \
+      + moved(grip_hand(elbow=(60, -420, 60), radius=44, seed=7), at=(-168, 10, -20), rx=-62, rz=20, mirror=True)
+    return {"body": body,
+            "pilot": [Piece(ellipsoid((9, 9, 24), (0, 46, -652)), lamp((90, 150, 255), 1), 2)],
+            "flash": flash(330, (0, 100, -660))}
+
+
+def alien():
+    def ridges(p):
+        return 7 * np.sin(p[:, 2] * .12 + .02 * np.abs(p[:, 0])) * np.clip((p[:, 1] - 60) / 80, 0, 1)
+
+    def scales(p):
+        return 3.5 * np.sin(p[:, 2] * .06 + p[:, 1] * .05) * np.sin(p[:, 1] * .08)
+    side = loft([(-420, 26, 20, 120), (-340, 56, -20, 190), (-160, 78, -70, 214), (60, 86, -130, 196),
+                 (240, 80, -170, 120)], r=8, power=2.5)
+    body = [
+        Piece(bump(union(place(side, at=(-122, 20, 0), ry=-7), place(side, at=(122, 20, 0), ry=7)), scales), SHELL, 5, .2),
+        Piece(bump(loft([(-560, 16, 120, 176), (-480, 48, 70, 214), (-300, 84, 40, 250), (-120, 92, 30, 250),
+                         (20, 84, 30, 226)], power=2.1), ridges), SHELL, 4, .3),
+        Piece(loft([(-150, 40, 110, 238), (-90, 84, 60, 256), (40, 104, 0, 240), (200, 118, -80, 190),
+                    (300, 112, -120, 130)], r=8, power=2.4), HIDE, 4.5, .2),
+        Piece(box((150, 60, 180), (0, -40, 40), r=30), SHELL_DARK, 6),
+        Piece(union(cone((-60, 60, -380), (-34, 110, -600), 26, 8), cone((60, 60, -380), (34, 110, -600), 26, 8)), SHELL_DARK, 3.4),
+        Piece(union(*[ellipsoid((13, 13, 18), (s * 122, 226, z)) for s in (-1, 1) for z in (-180, -110, -40)]), HIDE, 3),
+    ]
+    return {"body": body,
+            "core": [Piece(ellipsoid((24, 24, 60), (0, 120, -550)), lamp((255, 150, 30), .7), 3)],
+            "flash": flash(400, (0, 120, -620))}
+
+
+def smg():
+    ring = union(torus(50, 6, (0, 304, -300)), cone((0, 262, -300), (0, 296, -300), 5, 4))
+    body = [
+        Piece(ring, DARK, 2.4, .25),
+        Piece(union(cyl(34, -330, -140, (0, 214), r=8), cyl(42, -300, -262, (0, 222), r=8), k=8), TEAL, 3),
+        Piece(union(loft([(-560, 62, 60, 176), (-480, 84, 46, 206), (-330, 88, 40, 212)], r=6, power=2.1)), DARK, 4),   # shroud
+        Piece(cut(cyl(30, -640, -500, (0, 126), r=4), cyl(17, -700, -600, (0, 126), r=1)), STEEL, 3),
+        Piece(union(cyl(80, -350, 40, (0, 140), r=16)), TEAL, 4, .2),                 # upper cylinder
+        Piece(torus(68, 4, (0, 140, 40)), DARK, 3),
+        Piece(cyl(14, 34, 48, (0, 140), r=4), BRIGHT, 2.8),
+        Piece(box((34, 40, 130), (22, 40, -110), r=12), BLACK, 4),                    # cradle the drum slides over
+        Piece(union(cone((-60, 60, -80), (-150, -70, 70), 34, 40), cone((-150, -70, 70), (-190, -220, 150), 40, 46), k=16), DARK, 4),
+        Piece(cone((-88, 150, -120), (-128, 168, -84), 12, 12), BRIGHT, 2.6),
+        Piece(place(box((27, 80, 32), r=13), at=(20, -140, 40), rx=-10), BLACK),
+    ] + moved(grip_hand(elbow=(260, -300, 300), seed=8), at=(20, -130, 40), rx=-10)
+    drum = [Piece(cyl(112, -300, 96, r=20), TEAL, 4.2, .2),
+            Piece(torus(96, 4, (0, 0, 96)), DARK, 3),
+            Piece(cyl(18, 90, 106, r=5), BRIGHT, 2.8),
+            Piece(union(*[box((5, 6, 170), (113 * np.cos(a), 113 * np.sin(a), -110), r=2.5)
+                          for a in np.radians((-20, 5, 30, 150, 175, 200))]), STEEL, 3)]
+    return {"body": body, "drum": drum,
+            "offhand": moved(grip_hand(elbow=(240, 220, 440), radius=44, thumb=False, seed=9), at=(-66, -62, -60), rx=80, rz=-20, mirror=True),
+            "flash": flash(300, (0, 126, -690))}
+
+
+def fist():
+    """Left fist, knuckles forward, with a spiked knuckleduster (mirrored for the right)."""
+    ch = []
+    for i, x in enumerate((-60, -21, 19, 57)):
+        r = (19, 21.5, 22, 20)[i]
+        d = (-10, 2, 4, -4)[i]
+        ch.append(([(x, 26, 0), (x, 24, -70 - d), (x + 1, -26, -88 - d), (x + 2, -48, -44), (x + 2, -34, -14)], r))
+    glove = union(fingers(ch, k=3), box((74, 34, 66), (0, 4, 22), r=26),
+                  cone((70, -8, 30), (72, -36, -40), 25, 21), cone((72, -36, -40), (22, -58, -76), 21, 18),
+                  cone((0, 0, 60), (-6, -4, 128), 50, 43), k=11)
+    duster = union(cone((-80, 28, -76), (78, 28, -82), 11, 11), cone((-80, 28, -76), (-92, 0, -30), 9, 9),
+                   cone((78, 28, -82), (92, 0, -36), 9, 9), k=6)
+    studs = union(*[cone((x, 32, -86 - d), (x, 38, -122 - d), 13, 4) for x, d in ((-60, -8), (-21, 2), (19, 4), (57, -2))])
+    arm = np.array([-10, -4, 128]), np.array([-190, -230, 1080])
+    band = place(union(cyl(53, -16, 16, r=5)), at=(-14, -10, 146), **_aim(arm[1] - arm[0]))
+    return {"body": [Piece(glove, GLOVE, 3.2, .22), Piece(duster, BRIGHT, 2.6), Piece(studs, BRIGHT, 2.2, .3),
+                     Piece(box((66, 7, 34), (0, 38, 14), r=6), GLOVE_PAD),
+                     Piece(union(*[box((13, 7, 15), (x, 43, -36), r=5) for x in (-60, -21, 19, 57)]), GLOVE_PAD),
+                     Piece(band, BRIGHT, 3),
+                     Piece(place(torus(54, 4), at=(-14, -10, 146), **_aim(arm[1] - arm[0])), DARK, 2.6),
+                     Piece(forearm((-20, -20, 176), arm[1], 52, 96, 2.2), SLEEVE, 4.5, .3)]}
+
+
+def casing(length, radius):
+    def make():
+        h = length / 2
+        return {"body": [Piece(cut(union(cyl(radius, -h, h, r=2), cyl(radius * 1.12, h - 5, h, r=1.5)),
+                                   cyl(radius * .8, -h - 20, h * .6, r=1), cyl(radius * .3, h - 2, h + 9, r=.5),
+                                   torus(radius * 1.05, 2.2, (0, 0, h - 8))), BRASS, 1.8, .3)]}
+    return make
+
+
+MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
+          "flamethrower": flamethrower, "alien": alien, "shotgun": shotgun, "smg": smg,
+          "magnum_casing": casing(62, 17), "rifle_casing": casing(108, 20), "smg_casing": casing(56, 18)}
+
+
+def build(name, out):
+    start = time.time()
+    model = MODELS[name]()
+    parts, tris = [], 0
+    for part, spec in model.items():
+        if isinstance(spec, tuple):
+            groups, idx = flash_quad(*spec[1:])
+            parts.append((part, True, groups, idx))
+        else:
+            groups, idx = build_part(spec)
+            parts.append((part, False, groups, idx))
+            tris += len(idx)
+    size = write_model(os.path.join(out, name + ".a1w"), parts)
+    return f"{name}: {tris} triangles, {size // 1024} KB, {time.time() - start:.0f} s"
+
+
+if __name__ == "__main__":
+    names = sys.argv[2:] or list(MODELS)
+    with ProcessPoolExecutor(4) as pool:
+        for line in pool.map(build, names, [sys.argv[1]] * len(names)):
+            print(line, flush=True)

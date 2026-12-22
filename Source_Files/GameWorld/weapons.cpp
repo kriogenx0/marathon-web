@@ -1437,6 +1437,8 @@ bool get_weapon_display_information(
 				else
 					frame= GET_SEQUENCE_FRAME(weapon->triggers[which_trigger].sequence);
 
+				const short sequence_phase = GET_SEQUENCE_PHASE(weapon->triggers[which_trigger].sequence);
+
 				if (type==_weapon_type)
 				{
 					/* Go to the next frame for automatics.. */
@@ -1458,6 +1460,11 @@ bool get_weapon_display_information(
 				data->collection= BUILD_COLLECTION(definition->collection, 0);
 				data->shape_index = shape_index;
 				data->low_level_shape_index= high_level_data->low_level_shape_indexes[frame];
+				// For 3D weapon models: how far the animation is
+				data->Frame = frame;
+				data->NextFrame = (frame + 1 < high_level_data->frames_per_view) ? frame + 1 : 0;
+				data->Phase = (type==_weapon_type) ? sequence_phase : 0;
+				data->Ticks = high_level_data->ticks_per_frame;
 				data->vertical_positioning_mode= _position_center;
 				data->horizontal_positioning_mode= _position_center;
 				data->vertical_position= height;
@@ -1497,11 +1504,6 @@ bool get_weapon_display_information(
 					data->transfer_mode= owner_transfer_data.transfer_mode;
 					data->transfer_phase= owner_transfer_data.transfer_phase;
 					
-					// LP: model animation data
-					data->Frame = owner_transfer_data.Frame;
-					data->NextFrame = owner_transfer_data.NextFrame;
-					data->Phase = owner_transfer_data.Phase;
-					data->Ticks = owner_transfer_data.Ticks;
 				}
 			} 
 			else if(type==_shell_casing_type)

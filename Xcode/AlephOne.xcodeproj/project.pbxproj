@@ -107,6 +107,7 @@
 		4F556AD22F3940D400C9207C /* network_games.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55681C2F3940D400C9207C /* network_games.cpp */; };
 		4F556AD32F3940D400C9207C /* OGL_Render.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55685D2F3940D400C9207C /* OGL_Render.cpp */; };
 		4F556AD42F3940D400C9207C /* OGL_Shader.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5568612F3940D400C9207C /* OGL_Shader.cpp */; };
+		4FA3D0000000000000000001 /* WeaponModels.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FA3D0000000000000000002 /* WeaponModels.cpp */; };
 		4F556AD52F3940D400C9207C /* cspaths.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4F5566F12F3940D400C9207C /* cspaths.mm */; };
 		4F556AD62F3940D400C9207C /* OGL_LoadScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55689F2F3940D400C9207C /* OGL_LoadScreen.cpp */; };
 		4F556AD72F3940D400C9207C /* ldo.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567662F3940D400C9207C /* ldo.c */; };
@@ -408,6 +409,7 @@
 		4F556C062F3940D400C9207C /* game_window.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F55688B2F3940D400C9207C /* game_window.h */; };
 		4F556C072F3940D400C9207C /* MessageHandler.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568DC2F3940D400C9207C /* MessageHandler.h */; };
 		4F556C082F3940D400C9207C /* OGL_Shader.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568602F3940D400C9207C /* OGL_Shader.h */; };
+		4FA3D0000000000000000003 /* WeaponModels.h in Headers */ = {isa = PBXBuildFile; fileRef = 4FA3D0000000000000000004 /* WeaponModels.h */; };
 		4F556C092F3940D400C9207C /* ActionQueues.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567AD2F3940D400C9207C /* ActionQueues.h */; };
 		4F556C0A2F3940D400C9207C /* StreamPlayer.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568D32F3940D400C9207C /* StreamPlayer.h */; };
 		4F556C0B2F3940D400C9207C /* AStream.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5566FD2F3940D400C9207C /* AStream.h */; };
@@ -661,6 +663,7 @@
 		4F9CAFB92F39442500F91C02 /* game_window.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F55688B2F3940D400C9207C /* game_window.h */; };
 		4F9CAFBA2F39442500F91C02 /* MessageHandler.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568DC2F3940D400C9207C /* MessageHandler.h */; };
 		4F9CAFBB2F39442500F91C02 /* OGL_Shader.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568602F3940D400C9207C /* OGL_Shader.h */; };
+		4FA3D0000000000000000005 /* WeaponModels.h in Headers */ = {isa = PBXBuildFile; fileRef = 4FA3D0000000000000000004 /* WeaponModels.h */; };
 		4F9CAFBC2F39442500F91C02 /* ActionQueues.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567AD2F3940D400C9207C /* ActionQueues.h */; };
 		4F9CAFBD2F39442500F91C02 /* StreamPlayer.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568D32F3940D400C9207C /* StreamPlayer.h */; };
 		4F9CAFBE2F39442500F91C02 /* AStream.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5566FD2F3940D400C9207C /* AStream.h */; };
@@ -826,6 +829,7 @@
 		4F9CB05F2F39442500F91C02 /* network_games.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55681C2F3940D400C9207C /* network_games.cpp */; };
 		4F9CB0602F39442500F91C02 /* OGL_Render.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55685D2F3940D400C9207C /* OGL_Render.cpp */; };
 		4F9CB0612F39442500F91C02 /* OGL_Shader.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5568612F3940D400C9207C /* OGL_Shader.cpp */; };
+		4FA3D0000000000000000006 /* WeaponModels.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FA3D0000000000000000002 /* WeaponModels.cpp */; };
 		4F9CB0622F39442500F91C02 /* cspaths.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4F5566F12F3940D400C9207C /* cspaths.mm */; };
 		4F9CB0632F39442500F91C02 /* OGL_LoadScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55689F2F3940D400C9207C /* OGL_LoadScreen.cpp */; };
 		4F9CB0642F39442500F91C02 /* ldo.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567662F3940D400C9207C /* ldo.c */; };
@@ -1633,7 +1637,9 @@
 		4F55685E2F3940D400C9207C /* OGL_Setup.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OGL_Setup.h; sourceTree = "<group>"; };
 		4F55685F2F3940D400C9207C /* OGL_Setup.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OGL_Setup.cpp; sourceTree = "<group>"; };
 		4F5568602F3940D400C9207C /* OGL_Shader.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OGL_Shader.h; sourceTree = "<group>"; };
+		4FA3D0000000000000000004 /* WeaponModels.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WeaponModels.h; sourceTree = "<group>"; };
 		4F5568612F3940D400C9207C /* OGL_Shader.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OGL_Shader.cpp; sourceTree = "<group>"; };
+		4FA3D0000000000000000002 /* WeaponModels.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WeaponModels.cpp; sourceTree = "<group>"; };
 		4F5568622F3940D400C9207C /* OGL_Subst_Texture_Def.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OGL_Subst_Texture_Def.h; sourceTree = "<group>"; };
 		4F5568632F3940D400C9207C /* OGL_Subst_Texture_Def.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OGL_Subst_Texture_Def.cpp; sourceTree = "<group>"; };
 		4F5568642F3940D400C9207C /* OGL_Texture_Def.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OGL_Texture_Def.h; sourceTree = "<group>"; };
@@ -2735,7 +2741,9 @@
 				4F55685E2F3940D400C9207C /* OGL_Setup.h */,
 				4F55685F2F3940D400C9207C /* OGL_Setup.cpp */,
 				4F5568602F3940D400C9207C /* OGL_Shader.h */,
+				4FA3D0000000000000000004 /* WeaponModels.h */,
 				4F5568612F3940D400C9207C /* OGL_Shader.cpp */,
+				4FA3D0000000000000000002 /* WeaponModels.cpp */,
 				4F5568622F3940D400C9207C /* OGL_Subst_Texture_Def.h */,
 				4F5568632F3940D400C9207C /* OGL_Subst_Texture_Def.cpp */,
 				4F5568642F3940D400C9207C /* OGL_Texture_Def.h */,
@@ -3253,6 +3261,7 @@
 				4F9CAFB92F39442500F91C02 /* game_window.h in Headers */,
 				4F9CAFBA2F39442500F91C02 /* MessageHandler.h in Headers */,
 				4F9CAFBB2F39442500F91C02 /* OGL_Shader.h in Headers */,
+				4FA3D0000000000000000005 /* WeaponModels.h in Headers */,
 				4F9CAFBC2F39442500F91C02 /* ActionQueues.h in Headers */,
 				4F9CAFBD2F39442500F91C02 /* StreamPlayer.h in Headers */,
 				4F9CAFBE2F39442500F91C02 /* AStream.h in Headers */,
@@ -3513,6 +3522,7 @@
 				4F556C062F3940D400C9207C /* game_window.h in Headers */,
 				4F556C072F3940D400C9207C /* MessageHandler.h in Headers */,
 				4F556C082F3940D400C9207C /* OGL_Shader.h in Headers */,
+				4FA3D0000000000000000003 /* WeaponModels.h in Headers */,
 				4F556C092F3940D400C9207C /* ActionQueues.h in Headers */,
 				4F556C0A2F3940D400C9207C /* StreamPlayer.h in Headers */,
 				4F556C0B2F3940D400C9207C /* AStream.h in Headers */,
@@ -4310,6 +4320,7 @@
 				4F556AD22F3940D400C9207C /* network_games.cpp in Sources */,
 				4F556AD32F3940D400C9207C /* OGL_Render.cpp in Sources */,
 				4F556AD42F3940D400C9207C /* OGL_Shader.cpp in Sources */,
+				4FA3D0000000000000000001 /* WeaponModels.cpp in Sources */,
 				4F556AD52F3940D400C9207C /* cspaths.mm in Sources */,
 				4F556AD62F3940D400C9207C /* OGL_LoadScreen.cpp in Sources */,
 				4F556AD72F3940D400C9207C /* ldo.c in Sources */,
@@ -4549,6 +4560,7 @@
 				4F9CB05F2F39442500F91C02 /* network_games.cpp in Sources */,
 				4F9CB0602F39442500F91C02 /* OGL_Render.cpp in Sources */,
 				4F9CB0612F39442500F91C02 /* OGL_Shader.cpp in Sources */,
+				4FA3D0000000000000000006 /* WeaponModels.cpp in Sources */,
 				4F9CB0622F39442500F91C02 /* cspaths.mm in Sources */,
 				4F9CB0632F39442500F91C02 /* OGL_LoadScreen.cpp in Sources */,
 				4F9CB0642F39442500F91C02 /* ldo.c in Sources */,
