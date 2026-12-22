@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: true # the replays run on the three scenarios
       - name: Configure
         uses: ./.github/actions/configure-linux
         with:
@@ -35,10 +37,34 @@ jobs:
         run: make -j "$(nproc)"
       - name: Install
         run: sudo make install
-      - name: Run tests
-        uses: ./.github/actions/run-tests
-        with:
-          test_application_path: /usr/local/bin/alephone_tests
+      - name: Run unit tests
+        run: alephone_tests --allow-running-no-tests '~[Replay]'
+      # The same replays as .github/actions/run-tests, but all at once: each is
+      # a separate single-threaded run. Each gets its own home directory, so
+      # they don't share preferences.
+      - name: Run the replays
+        run: |
+          games=("Marathon" "Marathon 2" "Marathon Infinity")
+          pids=()
+          for game in "${games[@]}"; do
+            mkdir -p "$RUNNER_TEMP/$game"
+            HOME="$RUNNER_TEMP/$game" alephone_tests "$PWD/data/Scenarios/$game" \
+              --replay-directory "$PWD/tests/replays/$game" '[Replay]' > "$RUNNER_TEMP/$game.log" 2>&1 &
+            pids+=($!)
+          done
+          failed=0
+          for i in "${!games[@]}"; do
+            code=0
+            wait "${pids[$i]}" || code=$?
+            echo "::group::${games[$i]} (exit code $code)"
+            cat "$RUNNER_TEMP/${games[$i]}.log"
+            echo "::endgroup::"
+            if [ "$code" != 0 ]; then
+              echo "::error::The ${games[$i]} replays failed"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
   image:
     runs-on: ubuntu-24.04
@@ -134,6 +160,14 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # TEMPORARY: checks on a branch that the publish step's rebuild is cached.
+      - name: Rebuild after the tests
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+
       - name: Log in to GHCR
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
@@ -142,7 +176,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Same build as above, so it comes from the cache.
+      # Same build as above, so it comes from the cache. That needs the files the
+      # browser tests write (web/test) to stay in .dockerignore.
       - name: Publish the image
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/build-push-action@v6
