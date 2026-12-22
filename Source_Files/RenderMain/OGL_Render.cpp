@@ -158,6 +158,7 @@ May 3, 2003 (Br'fin (Jeremy Parsons))
 #include "ViewControl.h"
 #include "OGL_Faders.h"
 #include "ModelRenderer.h"
+#include "WeaponModels.h"
 #include "Logging.h"
 #include "screen.h"
 #include "OGL_Shader.h"
@@ -640,6 +641,7 @@ bool OGL_StopRun()
 	
 	OGL_StopTextures();
 	Shader::unloadAll();
+	UnloadWeaponModels();
 	
 	Wanting_sRGB = false;
 	

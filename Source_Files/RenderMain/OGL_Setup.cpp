@@ -78,6 +78,7 @@ Feb 5, 2002 (Br'fin (Jeremy Parsons)):
 
 #include "OGL_Headers.h"
 #include "OGL_Shader.h"
+#include "WeaponModels.h"
 
 #endif
 
@@ -469,6 +470,7 @@ void reset_mml_opengl()
 	reset_mml_opengl_texture();
 	reset_mml_opengl_model();
 	reset_mml_opengl_shader();
+	reset_mml_opengl_weapon_models();
 	
 	if (OriginalFogData) {
 		for (unsigned i = 0; i < OGL_NUMBER_OF_FOG_TYPES; i++)
@@ -506,6 +508,11 @@ void parse_mml_opengl(const InfoTree& root)
 			parse_mml_opengl_model(v.second);
 		else if (v.first == "model_clear")
 			parse_mml_opengl_model_clear(v.second);
+	}
+	
+	for (const InfoTree &weapon : root.children_named("weapon_model"))
+	{
+		parse_mml_opengl_weapon_model(weapon);
 	}
 	
 	for (const InfoTree &shader : root.children_named("shader"))
