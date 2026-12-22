@@ -15,7 +15,7 @@ container:
   health_check:
     path: /healthz
     expect: 200
-  persistent_storage: none  # saves live in each player's browser (IndexedDB)
+  persistent_storage: none  # saves live in each player's browser (IndexedDB) and, from the hub, on dancepartygames.com
   env: none                # no runtime environment variables
 
 deploy:
