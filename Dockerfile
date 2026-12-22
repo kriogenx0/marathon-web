@@ -21,7 +21,8 @@ RUN test -f "data/Scenarios/Marathon Infinity/Map.sceA" \
  && mkdir -p /out \
  && cp web/shell.html /out/index.html \
  && cp Resources/Windows/marathon-infinity.ico /out/favicon.ico \
- && cp web/hud-weapons.js /out/ \
+ && cp web/hud-weapons.js web/hub.js /out/ \
+ && cp -R web/dpg /out/dpg \
  && cp build-web/alephone.js build-web/alephone.wasm build-web/game.data build-web/game.data.js /out/ \
  && gzip -9 -k /out/hud-weapons.js /out/alephone.js /out/alephone.wasm /out/game.data /out/game.data.js
 

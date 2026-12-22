@@ -2,7 +2,7 @@
 #
 # On every push and pull request: runs Aleph One's native unit tests on Linux,
 # builds the WebAssembly Docker image, starts it and plays it in headless
-# Chromium (web/test/smoke.mjs). On main it then publishes the image to GHCR as
+# Chromium (web/test/smoke.mjs, web/test/hub.mjs). On main it then publishes the image to GHCR as
 # ghcr.io/<owner>/<repo>:latest and :sha-<commit> and asks Coolify to deploy
 # it. The server never builds anything.
 #
@@ -86,7 +86,8 @@ jobs:
       - name: Check the served files
         run: |
           set -euo pipefail
-          for f in / alephone.js alephone.wasm game.data game.data.js favicon.ico; do
+          for f in / hub.js alephone.js alephone.wasm game.data game.data.js favicon.ico \
+                   dpg/screenshot-640.webp dpg/screenshot-640.jpg dpg/screenshot-1280.webp dpg/screenshot-1280.jpg; do
             curl -fsS -o /dev/null "http://127.0.0.1:8080/$f"
           done
           curl -fsSI http://127.0.0.1:8080/alephone.wasm | grep -qi 'content-type: application/wasm'
@@ -105,6 +106,10 @@ jobs:
       - name: Play it in a browser
         working-directory: web/test
         run: node smoke.mjs http://127.0.0.1:8080/
+
+      - name: Check saved progress on Dance Party Games
+        working-directory: web/test
+        run: node hub.mjs http://127.0.0.1:8080/
 
       - name: Keep the screenshots
         if: always()
