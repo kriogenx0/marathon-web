@@ -63,6 +63,12 @@
     background: rgba(0, 0, 0, .35); color: var(--fg); font: 600 .7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     letter-spacing: .05em; cursor: default; }
   #touch .tb.down { background: rgba(159, 232, 112, .55); color: #000; }
+  /* Icons: drawn with the button's text colour, so they invert when pressed. */
+  #touch .tb svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  #touch .tb svg .fill { fill: currentColor; stroke: none; }
+  #touch .weapons .tb svg { width: 80%; height: 60%; }
+  #touch .map svg, #touch .menu svg { width: 60%; height: 70%; }
   #touch .fire { width: 5.2rem; height: 5.2rem; font-size: .85rem;
     right: calc(1.25rem + env(safe-area-inset-right)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
   #touch .fire2 { right: calc(7rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); }
@@ -93,15 +99,15 @@
 <div id="aimhint" role="status" hidden>Click the game to aim with the mouse</div>
 <div id="touch" aria-label="Touch controls" hidden>
   <div class="stick idle" aria-hidden="true"></div>
-  <button type="button" class="tb fire" data-bits="32" aria-label="Fire">FIRE</button>
-  <button type="button" class="tb fire2" data-bits="64" aria-label="Second trigger">ALT</button>
-  <button type="button" class="tb use" data-bits="128" aria-label="Use switches and doors">USE</button>
+  <button type="button" class="tb fire" data-bits="32" aria-label="Fire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1" class="fill"/></svg></button>
+  <button type="button" class="tb fire2" data-bits="64" aria-label="Second trigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z" class="fill"/></svg></button>
+  <button type="button" class="tb use" data-bits="128" aria-label="Use switches and doors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L9 15"/></svg></button>
   <div class="weapons" role="group" aria-label="Change weapon">
-    <button type="button" class="tb" data-bits="512" aria-label="Previous weapon">&#9664; WPN</button>
-    <button type="button" class="tb" data-bits="256" aria-label="Next weapon">WPN &#9654;</button>
+    <button type="button" class="tb" data-bits="512" aria-label="Previous weapon"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M8 6 2 12l6 6"/><g transform="translate(12 0)"><path d="M3 8h16v4h-6l-1 2h-3l-1 5H5l1-7H3z" class="fill"/></g></svg></button>
+    <button type="button" class="tb" data-bits="256" aria-label="Next weapon"><svg viewBox="0 0 36 24" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M3 8h16v4h-6l-1 2h-3l-1 5H5l1-7H3z" class="fill"/></g><path d="m28 6 6 6-6 6"/></svg></button>
   </div>
-  <button type="button" class="tb map" data-bits="1024" aria-label="Map">MAP</button>
-  <button type="button" class="tb menu" aria-label="Game menu">&#9776;</button>
+  <button type="button" class="tb map" data-bits="1024" aria-label="Map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+  <button type="button" class="tb menu" aria-label="Game menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="tip portrait">Turn your device sideways for a bigger view</div>
 </div>
 <div id="pause" role="dialog" aria-labelledby="pause-title" hidden>
