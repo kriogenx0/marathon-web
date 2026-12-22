@@ -216,6 +216,13 @@ try {
   const turned = await tp.screenshot({ clip: touchView, path: `${SHOTS}/8-touch-turn.png` });
   check(!turned.equals(before), 'dragging on the right half turns the player');
   check(!(await tp.evaluate(() => ABORT)), 'engine still running after touch input');
+  // Browser gestures stay off: a double tap doesn't zoom the page.
+  await tp.touchscreen.tap(900, 200);
+  await sleep(80);
+  await tp.touchscreen.tap(900, 200);
+  await sleep(800);
+  const zoom = await tp.evaluate(() => window.visualViewport.scale);
+  check(zoom === 1, `double tap doesn't zoom the page (scale ${zoom})`);
   await phone.close();
 } catch (e) {
   check(false, `exception: ${e.message}`);
