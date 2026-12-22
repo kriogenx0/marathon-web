@@ -2,13 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Marathon Infinity</title>
 <style>
   :root { color-scheme: dark; --fg: #d8e6d0; --dim: #7f9478; --accent: #9fe870; }
+  /* A game, not a document: no pinch or double-tap zoom, pull-to-refresh,
+     text selection or long-press menus to get in the way of touch play. */
+  html, body { touch-action: none; overscroll-behavior: none; overflow: hidden;
+    -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  /* On every element: iOS Safari doesn't carry these down from body to
+     everything (SVG, canvas), and shows its selection loupe on a long press. */
+  *, *::before, *::after { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   html, body { margin: 0; height: 100%; background: #000; color: var(--fg);
     font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #hudweapon { position: fixed; pointer-events: none; }
+  #hudweapon svg { display: block; width: 100%; height: 100%; }
   canvas#canvas { display: block; width: 100%; height: 100%; object-fit: contain;
     image-rendering: pixelated; outline: none; background: #000; }
   #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -41,9 +50,11 @@
   .controls kbd { color: var(--fg); }
   #aimhint { position: fixed; top: .75rem; left: 50%; transform: translateX(-50%); padding: .35rem .9rem;
     background: rgba(0, 0, 0, .75); border: 1px solid #2c3a27; font-size: .8rem; pointer-events: none; }
+  #notice { position: fixed; bottom: .75rem; left: 50%; transform: translateX(-50%); max-width: calc(100% - 1.5rem);
+    box-sizing: border-box; padding: .35rem .9rem; background: rgba(0, 0, 0, .85); border: 1px solid #6b3a33;
+    color: #ff8a7a; font-size: .8rem; text-align: center; pointer-events: none; }
   /* Touch controls: shown only on touch screens while the player is in control. */
-  #touch { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none;
-    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #touch { position: fixed; inset: 0; }
   #touch .stick { position: absolute; width: 7.5rem; height: 7.5rem; margin: -3.75rem 0 0 -3.75rem;
     border: 2px solid rgba(159, 232, 112, .35); border-radius: 50%; background: rgba(0, 0, 0, .25); pointer-events: none; }
   #touch .stick::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3rem; height: 3rem;
@@ -55,12 +66,24 @@
     background: rgba(0, 0, 0, .35); color: var(--fg); font: 600 .7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     letter-spacing: .05em; cursor: default; }
   #touch .tb.down { background: rgba(159, 232, 112, .55); color: #000; }
+  /* Icons: drawn with the button's text colour, so they invert when pressed. */
+  #touch .tb svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  #touch .tb svg .fill { fill: currentColor; stroke: none; }
+  #touch .weapons .tb svg { width: 80%; height: 60%; }
+  #touch .map svg, #touch .menu svg { width: 60%; height: 70%; }
   #touch .fire { width: 5.2rem; height: 5.2rem; font-size: .85rem;
     right: calc(1.25rem + env(safe-area-inset-right)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
   #touch .fire2 { right: calc(7rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); }
   #touch .use { right: calc(6.5rem + env(safe-area-inset-right)); bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
-  #touch .next { right: calc(1.25rem + env(safe-area-inset-right)); bottom: calc(7.4rem + env(safe-area-inset-bottom)); }
-  #touch .prev { right: calc(5rem + env(safe-area-inset-right)); bottom: calc(9.6rem + env(safe-area-inset-bottom)); }
+  /* Previous and next weapon: one segmented control above the fire cluster. */
+  #touch .weapons { position: absolute; display: flex; width: 7.6rem; height: 2.6rem;
+    right: calc(1.25rem + env(safe-area-inset-right)); bottom: calc(9.6rem + env(safe-area-inset-bottom));
+    border: 2px solid rgba(159, 232, 112, .45); border-radius: 1.3rem; overflow: hidden; background: rgba(0, 0, 0, .35); }
+  #touch .weapons .tb { position: static; flex: 1; width: auto; height: 100%; border: 0; border-radius: 0;
+    background: transparent; font-size: .65rem; }
+  #touch .weapons .tb + .tb { border-left: 2px solid rgba(159, 232, 112, .45); }
+  #touch .weapons .tb.down { background: rgba(159, 232, 112, .55); }
   #touch .map, #touch .menu { width: 3rem; height: 2.2rem; border-radius: .4rem; top: calc(.75rem + env(safe-area-inset-top)); }
   #touch .menu { right: calc(1rem + env(safe-area-inset-right)); }
   #touch .map { right: calc(4.5rem + env(safe-area-inset-right)); }
@@ -83,8 +106,10 @@
   #mainmenu button:hover, #mainmenu button:focus-visible { border-color: var(--accent); background: #0d1a09; }
   #mainmenu button.primary { color: #000; background: var(--accent); border-color: var(--accent); }
   #mainmenu button.primary:hover, #mainmenu button.primary:focus-visible { background: #b8f590; }
-  #mainmenu .secondary { margin-top: .6rem; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-  #mainmenu .secondary button { justify-content: center; text-align: center; font-size: .85rem; }
+  #mainmenu .secondary, #mainmenu .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6rem; }
+  #mainmenu .secondary { margin-top: .6rem; }
+  #mainmenu .pair { grid-column: 1 / -1; }
+  #mainmenu .secondary button, #mainmenu .pair button { justify-content: center; text-align: center; font-size: .85rem; }
   @media (max-height: 30rem) and (orientation: landscape) {
     #mainmenu .panel { width: min(100%, 40rem); padding: 1rem; }
     #mainmenu h2 { margin-bottom: .75rem; font-size: 1.1rem; }
@@ -95,17 +120,20 @@
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
+<div id="stage"><canvas id="canvas" tabindex="-1"></canvas></div>
+<div id="hudweapon" aria-hidden="true" hidden></div>
 <div id="aimhint" role="status" hidden>Click the game to aim with the mouse</div>
 <div id="touch" aria-label="Touch controls" hidden>
   <div class="stick idle" aria-hidden="true"></div>
-  <button type="button" class="tb fire" data-bits="32" aria-label="Fire">FIRE</button>
-  <button type="button" class="tb fire2" data-bits="64" aria-label="Second trigger">ALT</button>
-  <button type="button" class="tb use" data-bits="128" aria-label="Use switches and doors">USE</button>
-  <button type="button" class="tb next" data-bits="256" aria-label="Next weapon">WPN&#9656;</button>
-  <button type="button" class="tb prev" data-bits="512" aria-label="Previous weapon">&#9666;WPN</button>
-  <button type="button" class="tb map" data-bits="1024" aria-label="Map">MAP</button>
-  <button type="button" class="tb menu" aria-label="Game menu">&#9776;</button>
+  <button type="button" class="tb fire" data-bits="32" aria-label="Fire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1" class="fill"/></svg></button>
+  <button type="button" class="tb fire2" data-bits="64" aria-label="Second trigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z" class="fill"/></svg></button>
+  <button type="button" class="tb use" data-bits="128" aria-label="Use switches and doors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L9 15"/></svg></button>
+  <div class="weapons" role="group" aria-label="Change weapon">
+    <button type="button" class="tb" data-bits="512" aria-label="Previous weapon"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M8 6 2 12l6 6"/><g transform="translate(12 0)"><path d="M3 8h16v4h-6l-1 2h-3l-1 5H5l1-7H3z" class="fill"/></g></svg></button>
+    <button type="button" class="tb" data-bits="256" aria-label="Next weapon"><svg viewBox="0 0 36 24" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M3 8h16v4h-6l-1 2h-3l-1 5H5l1-7H3z" class="fill"/></g><path d="m28 6 6 6-6 6"/></svg></button>
+  </div>
+  <button type="button" class="tb map" data-bits="1024" aria-label="Map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+  <button type="button" class="tb menu" aria-label="Game menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="tip portrait">Turn your device sideways for a bigger view</div>
 </div>
 <div id="pause" role="dialog" aria-labelledby="pause-title" hidden>
@@ -136,8 +164,10 @@
       <li><button type="button" class="primary" data-item="1">NEW GAME</button></li>
       <li><button type="button" data-item="2">LOAD GAME <span class="note">saved in this browser</span></button></li>
       <li><button type="button" data-item="5">PREFERENCES <span class="note">graphics, sound, controls</span></button></li>
-      <li><button type="button" data-item="3">HOST NETWORK GAME</button></li>
-      <li><button type="button" data-item="4">JOIN NETWORK GAME</button></li>
+      <li class="pair">
+        <button type="button" data-item="3">HOST NETWORK GAME</button>
+        <button type="button" data-item="4">JOIN NETWORK GAME</button>
+      </li>
       <li><button type="button" data-item="6">REPLAY LAST FILM</button></li>
       <li><button type="button" data-item="7">SAVE LAST FILM</button></li>
       <li><button type="button" data-item="8">REPLAY SAVED FILM</button></li>
@@ -159,7 +189,7 @@
     <div class="help">
       Click the game to capture the mouse and aim; <kbd>Esc</kbd> pauses and shows the controls.
       Move <kbd>W A S D</kbd>, fire with the mouse, <kbd>Tab</kbd> to use switches and doors,
-      <kbd>M</kbd> for the map. Saved games stay in this browser.
+      <kbd>M</kbd> for the map. <span id="where-saved">Saved games stay in this browser.</span>
     </div>
     <div class="help touch-help">
       On a touch screen: drag on the left half to walk and sidestep (push to the edge to run),
@@ -173,9 +203,12 @@
     </div>
   </div>
 </div>
+<div id="notice" role="status" hidden></div>
+<script src="hub.js"></script>
 <script>
 (function () {
   const HOME = '/home/web_user';
+  const hub = window.marathonHub;   // saved progress on Dance Party Games (hub.js)
   const playButton = document.getElementById('play');
   const statusEl = document.getElementById('status');
   const progressEl = document.getElementById('progress');
@@ -184,6 +217,7 @@
 
   let runtimeReady = false;
   let storageReady = false;
+  let hubReady = !hub.on;
 
   function setStatus(text, isError) {
     statusEl.textContent = text;
@@ -199,6 +233,7 @@
 
   function maybeReady() {
     if (!runtimeReady || !storageReady) return;
+    if (!hubReady) { setStatus('Loading your saved progress…'); return; }
     const resume = savedResume();
     playButton.disabled = false;
     playButton.textContent = resume ? 'CONTINUE' : 'PLAY';
@@ -214,44 +249,47 @@
   // IndexedDB, it is written before the page goes away.
   const RESUME_DIR = '/resume';
   const RESUME_FILES = { game: 'game.sgaA', revert: 'revert' };
-  const RESUME_KEY = 'marathon.resume.';
+  // People share browsers: on the hub, the browser's copy is kept under the
+  // player's id, or only in memory when there is none.
+  const RESUME_KEY = hub.on ? `marathon.player.${hub.player}.resume.` : 'marathon.resume.';
+  const memory = new Map();
+  const kept = hub.on && !hub.player ? {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: (key) => memory.delete(key),
+  } : localStorage;
   const freshButton = document.getElementById('fresh');
   let started = false;
+  let continuing = false;     // a kept game is opening: until it runs, "no game" isn't news
+  let resumeFiles = null;     // the game in progress as last saved, by name
 
-  function toBase64(bytes) {
-    let s = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    return btoa(s);
-  }
-  function fromBase64(text) {
-    const s = atob(text), bytes = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
-    return bytes;
-  }
+  const { toBase64, fromBase64 } = hub;
 
   function savedResume() {
     try {
       const saved = {};
       for (const name in RESUME_FILES) {
-        saved[name] = localStorage.getItem(RESUME_KEY + name);
+        saved[name] = kept.getItem(RESUME_KEY + name);
         if (!saved[name]) return null;
       }
       return saved;
     } catch { return null; }
   }
   function forgetResume() {
-    try { for (const name in RESUME_FILES) localStorage.removeItem(RESUME_KEY + name); } catch {}
+    try { for (const name in RESUME_FILES) kept.removeItem(RESUME_KEY + name); } catch {}
   }
 
   function saveForResume() {
     if (!started || !Module._marathon_resume_save) return;
     let result;
     try { result = Module._marathon_resume_save(); } catch (e) { console.warn('Could not save the game in progress', e); return; }
-    if (result === 0) forgetResume();         // no game in progress
+    if (result === 0 && !continuing) { forgetResume(); resumeFiles = null; }   // no game in progress
     if (result !== 1) return;                  // -1: busy (a level loading), keep the last save
+    continuing = false;
     try {
-      for (const name in RESUME_FILES)
-        localStorage.setItem(RESUME_KEY + name, toBase64(FS.readFile(`${RESUME_DIR}/${RESUME_FILES[name]}`)));
+      resumeFiles = {};
+      for (const name in RESUME_FILES) resumeFiles[name] = FS.readFile(`${RESUME_DIR}/${RESUME_FILES[name]}`);
+      for (const name in RESUME_FILES) kept.setItem(RESUME_KEY + name, toBase64(resumeFiles[name]));
     } catch (e) {
       console.warn('Could not keep the game in progress for next time', e);
       forgetResume();
@@ -264,13 +302,94 @@
     const saved = savedResume();
     if (!saved) return null;
     try {
-      for (const name in RESUME_FILES) FS.writeFile(`${RESUME_DIR}/${RESUME_FILES[name]}`, fromBase64(saved[name]));
+      resumeFiles = {};
+      for (const name in RESUME_FILES) {
+        resumeFiles[name] = fromBase64(saved[name]);
+        FS.writeFile(`${RESUME_DIR}/${RESUME_FILES[name]}`, resumeFiles[name]);
+      }
       return `${RESUME_DIR}/${RESUME_FILES.game}`;
     } catch (e) {
       console.warn('Could not restore the game in progress', e);
+      resumeFiles = null;
       forgetResume();
       return null;
     }
+  }
+
+  // Dance Party Games keeps the game in progress and as many saved games as
+  // fit: first the one the player goes back to when they die, then the newest.
+  const SAVES = `${HOME}/.alephone`;
+  const HUB_EVERY = 30000;
+  const HUB_KEY = RESUME_KEY + 'savedAt';   // the hub save this browser's copy goes with
+
+  function hubFiles() {
+    const files = [];
+    let target = null;
+    if (resumeFiles) {
+      files.push({ name: hub.RESUME + 'game', bytes: resumeFiles.game, game: true });
+      files.push({ name: hub.RESUME + 'revert', bytes: resumeFiles.revert });
+      target = hub.revertTarget(resumeFiles.revert);
+    }
+    const saves = [];
+    const find = (name) => {
+      if (!FS.analyzePath(`${SAVES}/${name}`).exists) return;
+      const stat = FS.stat(`${SAVES}/${name}`);
+      if (FS.isDir(stat.mode)) {
+        for (const file of FS.readdir(`${SAVES}/${name}`)) if (file !== '.' && file !== '..') find(`${name}/${file}`);
+      } else if (name.endsWith('.sgaA')) {
+        saves.push({ name, game: true, time: stat.mtime.getTime() });
+      }
+    };
+    hub.SAVE_DIRS.forEach(find);
+    const isTarget = (save) => target === `${SAVES}/${save.name}`;
+    saves.sort((a, b) => isTarget(b) - isTarget(a) || b.time - a.time);
+    for (const save of saves) files.push({ ...save, bytes: FS.readFile(`${SAVES}/${save.name}`) });
+    return files;
+  }
+
+  function saveToHub() {
+    if (!hub.on || !started) return;
+    hub.save(hubFiles, (savedAt) => {
+      notice('');
+      try { kept.setItem(HUB_KEY, savedAt); } catch {}
+    }).catch((e) => { console.warn('Could not save to Dance Party Games', e); notice(e.message); });
+  }
+
+  // Puts the hub's save in place of this browser's copy, unless that copy is
+  // of the same save and so has everything in it, and maybe a little more.
+  async function loadFromHub() {
+    try {
+      const { files, savedAt } = await hub.load();
+      if (files && kept.getItem(HUB_KEY) !== savedAt) {
+        forgetResume();
+        for (const { name, time, bytes } of files) {
+          if (name.startsWith(hub.RESUME)) {
+            kept.setItem(RESUME_KEY + name.slice(hub.RESUME.length), toBase64(bytes));
+            continue;
+          }
+          FS.mkdirTree(`${SAVES}/${name}`.replace(/\/[^/]*$/, ''));
+          FS.writeFile(`${SAVES}/${name}`, bytes);
+          if (time) FS.utime(`${SAVES}/${name}`, time, time);
+        }
+        kept.setItem(HUB_KEY, savedAt);
+        persist();
+      }
+      document.getElementById('where-saved').textContent = 'Your progress is saved to Dance Party Games.';
+    } catch (e) {
+      console.warn('Could not load progress from Dance Party Games', e);
+      notice(e.message);
+    }
+    hubReady = true;
+    maybeReady();
+  }
+
+  const noticeEl = document.getElementById('notice');
+  let noticeTimer = 0;
+  function notice(text) {
+    clearTimeout(noticeTimer);
+    noticeEl.textContent = text;
+    noticeEl.hidden = !text;
+    if (text) noticeTimer = setTimeout(() => { noticeEl.hidden = true; }, 10000);
   }
 
   // Saved games and preferences live in ~/.alephone; keep them in IndexedDB.
@@ -296,7 +415,7 @@
     if (state === 2) {
       // A fullscreen canvas would hide the panel; Escape usually leaves fullscreen anyway.
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      persist();
+      leaving();
     }
   };
 
@@ -307,8 +426,12 @@
   const touchEl = document.getElementById('touch');
   const stickEl = touchEl.querySelector('.stick');
   const TOUCH = { forward: 1, backward: 2, left: 4, right: 8, run: 16 };
-  const LOOK_SCALE = 0.6;          // look units per CSS pixel dragged
+  // Look units per CSS pixel dragged. Turning is faster than looking up and
+  // down: a phone is short, and a half-screen swipe should turn about 180°.
+  const LOOK_SCALE_X = 1.2, LOOK_SCALE_Y = 0.6;
   let touchMode = matchMedia('(pointer: coarse)').matches;
+  // Read by the HUD (Screen.web_touch) to lay itself out around the controls.
+  Object.defineProperty(window, 'marathonTouchMode', { get: () => touchMode });
   let playing = false;
   let stickBits = 0;
   const heldButtons = new Map();   // pointerId -> bits of a held button
@@ -341,7 +464,36 @@
     }
   }
 
-  window.marathonPlaying = (isPlaying) => { playing = isPlaying; updateTouchUI(); };
+  window.marathonPlaying = (isPlaying) => {
+    playing = isPlaying; updateTouchUI();
+    if (!isPlaying) window.marathonHudWeapon(-1);
+  };
+
+  // The overlay HUD hands its weapon picture here so the page can draw the
+  // vector version (hud-weapons.js) over the canvas, sharp at any size.
+  // Coordinates are canvas pixels; the canvas is letterboxed by object-fit.
+  const hudWeapon = document.getElementById('hudweapon');
+  let hudWeaponIndex = -1;
+  window.marathonHudWeapon = (index, x, y, w, h, sw, sh) => {
+    const art = window.MARATHON_HUD_WEAPONS && window.MARATHON_HUD_WEAPONS[index];
+    if (!art || index < 0) { hudWeapon.hidden = true; hudWeaponIndex = -1; return false; }
+    if (index !== hudWeaponIndex) { hudWeapon.innerHTML = art; hudWeaponIndex = index; }
+    const canvas = document.getElementById('canvas');
+    const r = canvas.getBoundingClientRect();
+    // HUD coordinates span sw x sh, which on high-DPI screens is smaller
+    // than the canvas's pixel size; map through the drawn (letterboxed) area.
+    const fit = Math.min(r.width / canvas.width, r.height / canvas.height);
+    const dw = canvas.width * fit, dh = canvas.height * fit;
+    const k = dw / (sw || canvas.width);
+    const ox = r.left + (r.width - dw) / 2;
+    const oy = r.top + (r.height - dh) / 2;
+    Object.assign(hudWeapon.style, {
+      left: (ox + x * k) + 'px', top: (oy + y * k) + 'px',
+      width: (w * k) + 'px', height: (h * k) + 'px',
+    });
+    hudWeapon.hidden = false;
+    return true;
+  };
 
   // Main menu. The engine (Input/mouse_sdl.cpp) reports which of its main
   // menu items work while the menu shows (a mask of 1 << item, 0 when it
@@ -350,10 +502,8 @@
   const menuButtons = [...mainMenu.querySelectorAll('button[data-item]')];
   window.marathonMainMenu = (items) => {
     const wasHidden = mainMenu.hidden;
-    for (const b of menuButtons) {
-      b.hidden = !(items & (1 << Number(b.dataset.item)));
-      if (b.parentElement.tagName === 'LI') b.parentElement.hidden = b.hidden;
-    }
+    for (const b of menuButtons) b.hidden = !(items & (1 << Number(b.dataset.item)));
+    for (const li of mainMenu.querySelectorAll('li')) li.hidden = [...li.children].every((b) => b.hidden);
     mainMenu.hidden = !items;
     if (items && wasHidden) (menuButtons.find((b) => !b.hidden) || mainMenu).focus({ preventScroll: true });
     if (!items && mainMenu.contains(document.activeElement)) canvas.focus();
@@ -406,14 +556,19 @@
   }
 
   function look(d, x, y) {
-    const dx = Math.round((x - d.x) * LOOK_SCALE), dy = Math.round((y - d.y) * LOOK_SCALE);
+    const dx = Math.round((x - d.x) * LOOK_SCALE_X), dy = Math.round((y - d.y) * LOOK_SCALE_Y);
     if (dx || dy) {
       call('marathon_touch_look', dx, dy);
       // Keep the remainder so slow drags still turn.
-      d.x += dx / LOOK_SCALE;
-      d.y += dy / LOOK_SCALE;
+      d.x += dx / LOOK_SCALE_X;
+      d.y += dy / LOOK_SCALE_Y;
     }
   }
+
+  // Holding a finger on the controls is normal play, but iOS Safari treats a
+  // long touch as a text selection and shows its magnifier. Cancelling the
+  // touch (pointer events still arrive) stops that and the callout menu.
+  touchEl.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 
   touchEl.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -465,11 +620,10 @@
   }
   touchEl.addEventListener('pointerup', release);
   touchEl.addEventListener('pointercancel', release);
-  touchEl.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // The engine asks for fullscreen on the canvas, which would hide the main
-  // menu and touch controls (a canvas can't hold them). The page goes
-  // fullscreen instead; the canvas already fills it.
+  // The engine asks for fullscreen on the canvas, which would hide everything
+  // the page draws over it (main menu, touch controls, the vector weapon
+  // picture). The page goes fullscreen instead; the canvas already fills it.
   for (const name of ['requestFullscreen', 'webkitRequestFullscreen']) {
     const original = canvas[name];
     if (!original) continue;
@@ -478,6 +632,17 @@
       return el[name] ? el[name](...args) : original.apply(this, args);
     };
   }
+
+  // iOS Safari ignores user-scalable=no and can still pinch-zoom despite
+  // touch-action, so stop its gesture events and multi-finger page moves.
+  // The touch overlay handles its own fingers with pointer events.
+  for (const type of ['gesturestart', 'gesturechange', 'gestureend'])
+    document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1 || e.scale !== undefined && e.scale !== 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Phones: play fullscreen and sideways where the browser allows it.
   function enterTouchFullscreen() {
@@ -492,9 +657,18 @@
     canvas,
     arguments: ['/game'],
     preRun: [() => {
-      FS.mkdirTree(HOME);
       FS.mkdirTree(RESUME_DIR);
-      FS.mount(IDBFS, {}, HOME);
+      if (hub.on) {
+        // Each player on the hub has a home of their own in this browser.
+        const home = `/home/${hub.player ? 'player-' + hub.player.replace(/[^\w-]/g, '') : 'guest'}`;
+        FS.mkdirTree(home);
+        if (FS.analyzePath(HOME).exists) FS.rmdir(HOME);
+        FS.symlink(home, HOME);
+        if (hub.player) FS.mount(IDBFS, {}, home);
+      } else {
+        FS.mkdirTree(HOME);
+        FS.mount(IDBFS, {}, HOME);
+      }
       addRunDependency('idbfs');
       FS.syncfs(true, (err) => {
         if (err) console.warn('Could not read browser storage', err);
@@ -503,7 +677,12 @@
         maybeReady();
       });
     }],
-    onRuntimeInitialized() { runtimeReady = true; maybeReady(); },
+    onRuntimeInitialized() {
+      // The game data and the browser's storage are in place by now.
+      runtimeReady = true;
+      maybeReady();
+      if (hub.on) loadFromHub();
+    },
     setStatus(text) {
       const m = /\((\d+)\/(\d+)\)/.exec(text || '');
       if (m) {
@@ -514,7 +693,7 @@
     print: (t) => console.log(t),
     printErr: (t) => console.warn(t),
     onAbort(what) { fail('The game stopped: ' + what); },
-    quit(status) { started = false; forgetResume(); persist(); overlay.hidden = false; setStatus('The game has quit. Reload to play again.'); },
+    quit(status) { forgetResume(); resumeFiles = null; persist(); saveToHub(); started = false; overlay.hidden = false; setStatus('The game has quit. Reload to play again.'); },
   };
 
   window.addEventListener('error', (e) => {
@@ -528,6 +707,7 @@
     // The engine opens a saved game given after the data directory.
     const resumePath = resume ? restoreResume() : null;
     if (!resume) forgetResume();
+    continuing = !!resumePath;
     started = true;
     // Audio can only start after a click, so the engine starts here.
     try { Module.callMain(resumePath ? [...Module.arguments, resumePath] : Module.arguments); } catch (e) {
@@ -540,12 +720,17 @@
   function leaving() {
     saveForResume();
     persist();
+    saveToHub();
   }
   setInterval(persist, 10000);
+  // The hub's page can't hear a frame that is already closing, so on the hub
+  // the game in progress is also saved while it's played.
+  if (hub.on) setInterval(() => { if (started && !document.hidden) { saveForResume(); saveToHub(); } }, HUB_EVERY);
   document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); });
   window.addEventListener('pagehide', leaving);
 })();
 </script>
+<script src="hud-weapons.js"></script>
 <script src="game.data.js"></script>
 <script src="alephone.js"></script>
 </body>

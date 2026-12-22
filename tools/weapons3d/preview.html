@@ -1,0 +1,108 @@
+<!doctype html><meta charset="utf-8"><title>3D weapons preview</title>
+<style>body{margin:0;background:#345}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// Draws the models with the engine's own shaders and weapons.mml, the way
+// RenderMain/WeaponModels.cpp does. window.draw(options) renders one picture.
+const ROOT = '/web/plugins/3D Weapons/', SHADERS = '/Source_Files/RenderMain/Shaders/weapon_model.';
+const get = async (u) => { const r = await fetch(u); if (!r.ok) throw Error(u); return r; };
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: true });
+const D = 1200; // WEAPON_DISTANCE in WeaponModels.cpp
+
+const strip = (s) => s.replace(/^R"\(/, '').replace(/\)"\s*$/, '');
+const [vs, fs] = await Promise.all(['vert', 'frag'].map(async (x) => strip(await (await get(SHADERS + x)).text())));
+const head = 'precision highp float;\n';
+const vsrc = head + 'attribute vec4 aV; attribute vec3 aN; attribute vec4 aC, aT; uniform mat4 uMV, uP; uniform mat3 uN;\n' +
+  vs.replace(/gl_ModelViewProjectionMatrix/g, '(uP*uMV)').replace(/gl_ModelViewMatrix/g, 'uMV').replace(/gl_NormalMatrix/g, 'uN')
+    .replace(/gl_Vertex/g, 'aV').replace(/gl_Normal/g, 'aN').replace(/gl_MultiTexCoord0/g, 'aT').replace(/gl_Color/g, 'aC');
+const prog = gl.createProgram();
+for (const [t, s] of [[gl.VERTEX_SHADER, vsrc], [gl.FRAGMENT_SHADER, head + fs]]) {
+  const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
+  if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o));
+  gl.attachShader(prog, o);
+}
+gl.linkProgram(prog); gl.useProgram(prog);
+const U = (n) => gl.getUniformLocation(prog, n);
+
+async function loadModel(url) {
+  const b = await (await get(url)).arrayBuffer(), d = new DataView(b), parts = [];
+  let o = 8;
+  for (let i = 0; i < d.getUint32(4, true); i++) {
+    const name = String.fromCharCode(...new Uint8Array(b, o, 16)).replace(/\0.*/, '');
+    const flags = d.getUint32(o + 16, true), nv = d.getUint32(o + 20, true), ni = d.getUint32(o + 24, true); o += 28;
+    const f = new Float32Array(nv * 14); // interleaved floats, as the engine unpacks them
+    for (let v = 0; v < nv; v++) { const q = o + v * 18, r = v * 14;
+      for (let j = 0; j < 3; j++) { f[r + j] = d.getInt16(q + j * 2, true) / 16; f[r + 3 + j] = d.getInt8(q + 6 + j) / 127; }
+      for (let j = 0; j < 4; j++) { f[r + 6 + j] = d.getUint8(q + 10 + j) / 255; f[r + 10 + j] = d.getUint8(q + 14 + j) / (j < 3 ? 255 : 1); } }
+    o += nv * 18;
+    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, b.slice(o, o + ni * 2), gl.STATIC_DRAW); o += ni * 2;
+    parts.push({ name, flags, ni, vb, ib });
+  }
+  return parts;
+}
+
+const mml = new DOMParser().parseFromString(await (await get(ROOT + 'weapons.mml')).text(), 'text/xml');
+if (mml.querySelector('parsererror')) throw Error(mml.querySelector('parsererror').textContent);
+const num = (e, a, d = 0) => (e?.hasAttribute(a) ? parseFloat(e.getAttribute(a)) : d);
+const FIELDS = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, scale: 1, glow: 1 };
+const pose = (e) => Object.fromEntries(Object.entries(FIELDS).map(([k, d]) => [k, num(e, k, d)]));
+
+const mul = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
+const T = (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+const S = (x, y, z) => new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]);
+const R = (deg, ax) => { const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+  return new Float32Array(ax === 0 ? [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1] : ax === 1 ? [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1] : [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); };
+const posed = (m, p, rest, pivot) => [T(p.x + rest[0] + pivot[0], p.y + rest[1] + pivot[1], p.z + rest[2] + pivot[2]),
+  R(p.yaw, 1), R(p.pitch, 0), R(p.roll, 2), S(p.scale, p.scale, p.scale), T(-pivot[0], -pivot[1], -pivot[2])].reduce(mul, m);
+
+function evaluate(def, sequence, part, t, hidden) {
+  const keys = [...def.querySelectorAll(`key[sequence="${sequence}"][part="${part}"]`)].map((e) => ({ f: num(e, 'frame'), p: pose(e) }));
+  if (!keys.length) return hidden ? null : pose(null);
+  if (hidden && (t < keys[0].f || t > keys.at(-1).f)) return null;
+  let i = 0; while (i < keys.length - 1 && keys[i + 1].f <= t) i++;
+  const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
+  let u = b.f > a.f ? Math.min(Math.max((t - a.f) / (b.f - a.f), 0), 1) : 0; u = u * u * (3 - 2 * u);
+  return Object.fromEntries(Object.keys(FIELDS).map((k) => [k, a.p[k] + (b.p[k] - a.p[k]) * u]));
+}
+
+const cache = {};
+window.draw = async ({ file, sequence, t = 0, w = 800, h = 640, height = 1.0667, width = 0.5, light = 0.8, orbit = null, mirror = false, bg = [0.2, 0.22, 0.27], zoom = 1, clear = true, view = null, yaw = 0 }) => {
+  if (clear) { canvas.width = w; canvas.height = h; gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  gl.viewport(...(view || [0, 0, w, h]));
+  gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
+  const def = [...mml.querySelectorAll('weapon_model')].find((e) => e.getAttribute('file').includes('/' + file + '.'));
+  const parts = cache[file] ||= await loadModel(ROOT + def.getAttribute('file'));
+  const vw = view ? view[2] : w, vh = view ? view[3] : h, n = 50, f = 6000, k = D / 512 * zoom;
+  const P = new Float32Array([k * vh / vw, 0, 0, 0, 0, k, 0, 0, 0, 0, -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0]);
+  let m = orbit ? [T(0, 0, -D), R(orbit[1], 0), R(orbit[0], 1), T(...(orbit[2] || [0, -80, 200]))].reduce(mul)
+    : [T((width - .5) * 1024 * vw / vh, (.5 - height) * 1024, -D), S(mirror ? -1 : 1, 1, 1)].reduce(mul);
+  const partDef = (nm) => [...def.children].find((e) => e.tagName === 'part' && e.getAttribute('name') === nm);
+  const xyz = (e, p) => [num(e, p + 'x'), num(e, p + 'y'), num(e, p + 'z')];
+  if (!orbit) m = posed(m, pose(def), [0, 0, 0], [0, 0, 0]);
+  const all = partDef('all');
+  m = posed(m, evaluate(def, sequence, 'all', t, false), xyz(all, ''), xyz(all, 'pivot_'));
+  const poses = parts.map((p) => evaluate(def, sequence, p.name, t, partDef(p.name)?.getAttribute('hidden') === 'true'));
+  const fire = Math.max(0, ...parts.map((p, i) => (p.flags & 1 && poses[i] ? poses[i].glow : 0)));
+  gl.uniformMatrix4fv(U('uP'), false, P);
+  for (const [n, v] of Object.entries({ light, fire, yaw, pitch: 0, time: 1.3 + t, effect: 0 })) gl.uniform1f(U(n), v);
+  gl.uniform4f(U('tint'), 1, 1, 1, 1);
+  for (const additive of [0, 1]) parts.forEach((p, i) => {
+    if ((p.flags & 1) !== additive || !poses[i]) return;
+    const d = partDef(p.name), mv = posed(m, poses[i], xyz(d, ''), xyz(d, 'pivot_'));
+    gl.uniformMatrix4fv(U('uMV'), false, mv);
+    const s = 1 / Math.hypot(mv[0], mv[1], mv[2]);
+    gl.uniformMatrix3fv(U('uN'), false, [0, 1, 2, 4, 5, 6, 8, 9, 10].map((q) => mv[q] * s));
+    gl.uniform1f(U('glow'), poses[i].glow);
+    if (additive) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, p.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.ib);
+    const F = (n, c, off) => { const l = gl.getAttribLocation(prog, n); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, gl.FLOAT, false, 56, off); };
+    F('aV', 3, 0); F('aN', 3, 12); F('aC', 4, 24); F('aT', 4, 40);
+    if (additive) gl.uniform4f(U('tint'), num(d, 'red', 1), num(d, 'green', .72), num(d, 'blue', .2), 1);
+    gl.drawElements(gl.TRIANGLES, p.ni, gl.UNSIGNED_SHORT, 0);
+  });
+  gl.depthMask(true);
+};
+window.ready = true;
+</script>

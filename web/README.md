@@ -8,12 +8,19 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
 
 ## What works
 
-- Single-player: menus, chapter screens, music and sound, and the software
-  renderer, verified up to starting and moving through the first level.
+- Single-player: menus, chapter screens, music and sound, and the OpenGL
+  renderer on WebGL (through gl4es), verified up to starting and moving through
+  the first level.
+- 3D weapons in the player's hands (`plugins/3D Weapons`; models made by
+  `tools/weapons3d`). A weapon without a model, or the plugin switched off in
+  the engine's plugin list, shows the original sprites.
 - Saved games, quick saves, films and preferences live in `~/.alephone` in the
   browser's virtual file system, mounted on IndexedDB and synced every 10 s,
   when the tab is hidden and when it closes.
-- The 58 MB of game data downloads once and is then cached in IndexedDB.
+- Opened from https://dancepartygames.com, the game in progress and the saved
+  games follow the player to any device (see "Saved progress on Dance Party
+  Games").
+- The 73 MB of game data downloads once and is then cached in IndexedDB.
 - Touch screens: while the player is in control, an overlay gives a movement
   stick (left half; push to the edge to run), drag to turn and look (right
   half), and buttons for fire, second trigger, use, previous and next weapon,
@@ -21,8 +28,7 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
   back to mouse controls.
 
 Not yet: network play (browsers have no UDP/TCP sockets; the network code is
-compiled in but finds no sockets), the OpenGL renderer (the engine uses
-desktop OpenGL, not WebGL), film export, and typing text (such as saved game
+compiled in but finds no sockets), film export, and typing text (such as saved game
 names) on a phone without a keyboard.
 
 ## Build
@@ -36,16 +42,23 @@ web/build-deps.sh                 # once, ~5 min: OpenAL Soft, libsndfile, Boost
 make -f web/Makefile -j4          # engine -> build-web/alephone.{js,wasm}
 web/package-data.sh               # game data -> build-web/game.data{,.js}
 cp web/shell.html build-web/index.html
+cp web/hub.js web/hud-weapons.js build-web/
 cd build-web && python3 -m http.server 8080   # open http://localhost:8080/
 ```
 
 Or build the same image CI deploys: `docker build -t marathon-web .` and
 `docker run -p 8080:80 marathon-web`.
 
+## Screenshots for dancepartygames.com
+
+`web/dpg/` is served at `/dpg/`: `screenshot-640` and `screenshot-1280`, each as
+`.webp` and `.jpg` (16:10, 640x400 and 1280x800). The Dance Party Games site
+loads its picture of the game from there, so keep the names when replacing them.
+
 ## Test
 
 `web/test/smoke.mjs` plays the build in headless Chromium: the page loads, the
-main menu renders, audio runs, a new game starts with the HUD showing, walking
+main menu renders, audio runs, a new game starts with the HUD and a 3D weapon showing, walking
 changes the view, the mouse turns the player, releasing the mouse pauses the
 game with the controls shown, and preferences survive a reload, with no page
 errors.
@@ -53,6 +66,7 @@ errors.
 ```sh
 cd web/test && npm ci && npx playwright install chromium
 node smoke.mjs http://localhost:8080/
+node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
 ```
 
 CI (`.github/workflows/web.yml`) runs Aleph One's native unit tests on Linux,
@@ -91,6 +105,34 @@ Engine changes for the browser:
   `marathon_touch_menu`; held buttons become action flags (independent of key
   bindings) and drags feed mouse look without pointer lock. The engine tells
   the page when the player is in control with `window.marathonPlaying`.
+
+- `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
+  3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.
+  `GameWorld/weapons.cpp` passes it how far each weapon's animation is.
+
+## Saved progress on Dance Party Games
+
+The hub opens the game in a frame with `?dpg=…&dpg_player=<id>` and keeps one
+save per player, up to 64 KB of JSON
+([developer guide](https://dancepartygames.com/developers), "Save progress").
+`web/hub.js` packs and sends the save; `shell.html` decides what goes in it.
+
+- **What is saved:** the game in progress, the saved game the player goes back
+  to when they die, then the newest other saved games that fit. Preferences
+  stay in the browser. The hub shows the level's name as the progress line.
+- **When:** every 30 s while playing, and when the game pauses, the tab is
+  hidden or the game quits. The hub can't hear a frame that is already closing,
+  so closing the page can lose up to 30 s on other devices.
+- **Size:** a save is about 330 to 620 KB, nearly all of it the level, which
+  `Map.sceA` already has. Each save is XORed with its level's records in the
+  map and gzipped: 8 KB for the first level, 18 KB for the biggest. A save
+  therefore needs the same `Map.sceA`; its checksum is stored and checked.
+- **Loading:** the hub's save replaces the browser's copy unless that copy is
+  of the same save. Until the hub's save has been read, and if it can't be,
+  nothing is sent, so it is never replaced unseen.
+- **Shared browsers:** on the hub, the browser's copy (localStorage and
+  IndexedDB) is kept per `dpg_player`, and only in memory without one. Progress
+  made at marathon.dancepartygames.com directly stays separate.
 
 ## Updating from upstream
 

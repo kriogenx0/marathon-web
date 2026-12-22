@@ -41,3 +41,4 @@ compile_commands.json
 !/web/Makefile
 /build-web/
 .env
+__pycache__/

@@ -53,6 +53,9 @@ LUA_HUD_OBJECTS.CPP
 #include "OGL_Setup.h"
 
 #include <algorithm>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #include <cmath>
 #include <unordered_map>
 
@@ -2731,6 +2734,34 @@ int Lua_Screen_Frame_Rect(lua_State *L)
 	return 0;
 }
 
+#ifdef __EMSCRIPTEN__
+// Browser build: hand a HUD picture to the page, which draws it as vector
+// art over the canvas. Screen.web_weapon(index, x, y, w, h) in HUD (Screen)
+// coordinates, which on high-DPI screens differ from canvas pixels;
+// index < 0 hides it. Returns true when the page has art for that index.
+int Lua_Screen_Web_Weapon(lua_State *L)
+{
+	int index = static_cast<int>(luaL_optnumber(L, 1, -1));
+	double x = luaL_optnumber(L, 2, 0), y = luaL_optnumber(L, 3, 0);
+	double w = luaL_optnumber(L, 4, 0), h = luaL_optnumber(L, 5, 0);
+	double sw = alephone::Screen::instance()->window_width();
+	double sh = alephone::Screen::instance()->window_height();
+	int shown = EM_ASM_INT({
+		return window.marathonHudWeapon ? (window.marathonHudWeapon($0, $1, $2, $3, $4, $5, $6) ? 1 : 0) : 0;
+	}, index, x, y, w, h, sw, sh);
+	lua_pushboolean(L, shown);
+	return 1;
+}
+
+// Browser build: true while the page shows its touch controls, so the HUD
+// can lay itself out around them.
+int Lua_Screen_Get_Web_Touch(lua_State *L)
+{
+	lua_pushboolean(L, EM_ASM_INT({ return window.marathonTouchMode ? 1 : 0; }));
+	return 1;
+}
+#endif
+
 const luaL_Reg Lua_Screen_Get[] = {
 {"width", Lua_Screen_Get_Width},
 {"height", Lua_Screen_Get_Height},
@@ -2751,6 +2782,10 @@ const luaL_Reg Lua_Screen_Get[] = {
 {"clear_mask", L_TableFunction<Lua_Screen_Clear_Mask>},
 {"fill_rect", L_TableFunction<Lua_Screen_Fill_Rect>},
 {"frame_rect", L_TableFunction<Lua_Screen_Frame_Rect>},
+#ifdef __EMSCRIPTEN__
+{"web_weapon", L_TableFunction<Lua_Screen_Web_Weapon>},
+{"web_touch", Lua_Screen_Get_Web_Touch},
+#endif
 {0, 0}
 };
 

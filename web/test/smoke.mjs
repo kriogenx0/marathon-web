@@ -1,8 +1,9 @@
 // Browser smoke test for the web build: loads the page, starts the engine,
-// shows the main menu, opens and closes preferences, starts a new game and checks the game is running,
-// audio is playing, the mouse turns the player, releasing the mouse pauses
-// with the controls shown, saved settings survive a reload, reloading
-// continues the game in progress, and on a touch
+// shows the main menu, opens and closes preferences, starts a new game and
+// checks the game is running, the weapon in hand is a 3D model, audio is
+// playing, the mouse turns the player, releasing the mouse pauses with the
+// controls shown, saved settings survive a reload, reloading continues the
+// game in progress, and on a touch
 // screen the on-screen controls appear, walk and turn the player.
 //
 //   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
@@ -21,6 +22,20 @@ const browser = await chromium.launch({
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+
+// The engine's largest indexed draw: only the 3D weapon models
+// (web/plugins/3D Weapons) send thousands of vertices at once.
+await page.addInitScript(() => {
+  window.largestDraw = 0;
+  for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    if (!type) continue;
+    const draw = type.prototype.drawElements;
+    type.prototype.drawElements = function (mode, count, ...rest) {
+      window.largestDraw = Math.max(window.largestDraw, count);
+      return draw.call(this, mode, count, ...rest);
+    };
+  }
+});
 
 const problems = [];
 // The engine's own log (renderer setup, GL errors), shown if a check fails.
@@ -103,6 +118,20 @@ try {
   const [r2, g2, b2] = await pixel(level, 150, 780);
   check(r1 > 150 && r1 > 2 * g1 && r1 > 2 * b1 && b2 > 150 && b2 > r2 + 80,
     `level running with overlay HUD (health bar rgb ${r1},${g1},${b1}; oxygen bar rgb ${r2},${g2},${b2})`);
+  const largestDraw = await page.evaluate(() => window.largestDraw);
+  check(largestDraw > 5_000, `weapon in hand drawn as a 3D model (largest draw ${largestDraw} indices)`);
+  // The page draws the weapon picture as vector art (web/hud-weapons.js)
+  // over the canvas, in the bottom-right corner.
+  const weapon = await page.evaluate(() => {
+    const el = document.getElementById('hudweapon');
+    const r = el.getBoundingClientRect();
+    // A fullscreen canvas would hide everything the page draws over it.
+    const fs = document.fullscreenElement;
+    return { shown: !el.hidden && !!el.querySelector('svg') && fs !== document.getElementById('canvas'),
+             x: r.left, y: r.top, w: r.width, h: r.height, fullscreen: fs ? (fs.id || fs.tagName) : null };
+  });
+  check(weapon.shown && weapon.w > 40 && weapon.h > 20 && weapon.x > 640 && weapon.y > 400,
+    `vector weapon picture over the HUD (${JSON.stringify(weapon)})`);
 
   // Walk forward a moment; the engine must keep running.
   await page.keyboard.down('w');
@@ -189,6 +218,14 @@ try {
   await sleep(15_000);
   check(await tp.evaluate(() => !document.getElementById('touch').hidden), 'touch controls shown in a game on a touch screen');
   await tp.screenshot({ path: `${SHOTS}/7-touch-controls.png` });
+  // On touch screens the vector gun sits at the bottom centre (the motion
+  // sensor moves to the top left, clear of the stick and buttons).
+  const tgun = await tp.evaluate(() => {
+    const el = document.getElementById('hudweapon'); const r = el.getBoundingClientRect();
+    return { shown: !el.hidden, cx: r.left + r.width / 2, bottom: r.bottom, vw: innerWidth, vh: innerHeight };
+  });
+  check(tgun.shown && Math.abs(tgun.cx - tgun.vw / 2) < tgun.vw * 0.05 && tgun.bottom > tgun.vh * 0.85,
+    `vector gun at the bottom centre on a touch screen (${JSON.stringify(tgun)})`);
   // Synthetic touches, as Playwright has no multi-touch drag.
   const touchDrag = (x0, y0, dx, dy, steps, holdMs) => tp.evaluate(async ({ x0, y0, dx, dy, steps, holdMs }) => {
     const el = document.getElementById('touch');
@@ -210,6 +247,13 @@ try {
   const turned = await tp.screenshot({ clip: touchView, path: `${SHOTS}/8-touch-turn.png` });
   check(!turned.equals(before), 'dragging on the right half turns the player');
   check(!(await tp.evaluate(() => ABORT)), 'engine still running after touch input');
+  // Browser gestures stay off: a double tap doesn't zoom the page.
+  await tp.touchscreen.tap(900, 200);
+  await sleep(80);
+  await tp.touchscreen.tap(900, 200);
+  await sleep(800);
+  const zoom = await tp.evaluate(() => window.visualViewport.scale);
+  check(zoom === 1, `double tap doesn't zoom the page (scale ${zoom})`);
   await phone.close();
 } catch (e) {
   check(false, `exception: ${e.message}`);

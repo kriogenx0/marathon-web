@@ -2,7 +2,10 @@
 --
 -- The game view fills the whole screen and a compact HUD is drawn over its
 -- bottom edge: health and oxygen bars on the left, a motion sensor in the
--- middle, and the current weapon's ammo on the right. Everything is drawn
+-- middle, and the current weapon's picture (the classic HUD's own art) and
+-- ammo on the right. Changes to the inventory pop up a short list in the
+-- top-right corner, and the motion sensor's corners light up as the compass.
+-- Everything is drawn
 -- with solid rectangles and text, so it works in the software renderer
 -- (which ignores alpha) as well as OpenGL.
 
@@ -20,6 +23,8 @@ local COLORS = {
   text = {0.85, 0.95, 0.85},
   dim = {0.45, 0.55, 0.45},
   sensor = {0.20, 0.55, 0.25},
+  sensor_bg = {0.02, 0.07, 0.03, 1},
+  compass = {0.55, 1.0, 0.55},
   blip = {
     ["friend"] = {0.35, 1.0, 0.35},
     ["alien"] = {1.0, 0.30, 0.25},
@@ -28,6 +33,41 @@ local COLORS = {
 }
 
 local layout = {}
+
+-- The classic HUD's weapon pictures and bullet icons, from the Interface
+-- collection, scaled to the current screen and cached.
+local weapon_pictures = {}
+
+-- Scaled to `w` x `h` if given, else by the screen scale.
+-- Browser build only: Screen.web_weapon hands the picture to the page.
+local function web_weapon(index, x, y, w, h)
+  if not Screen.web_weapon then return false end
+  return Screen.web_weapon(index, x or 0, y or 0, w or 0, h or 0)
+end
+
+local function weapon_picture(index, w, h, traced)
+  -- Unused slots are -1 (NONE), which Shapes.new rejects with an error.
+  if index == nil or index < 0 then return nil end
+  local key = index .. (traced and "v" or "") .. "@" .. layout.u .. ":" .. tostring(w) .. "x" .. tostring(h)
+  if weapon_pictures[key] == nil then
+    -- Prefer the retraced (vector-style) version shipped with this plugin;
+    -- fall back to the game's own bitmap when there isn't one.
+    local ok, shape = false, nil
+    if traced then ok, shape = pcall(Images.new, {path = "weapons/" .. index .. ".png"}) end
+    local k = 0.8 * layout.u
+    if ok and shape then k = k / 4 end   -- traced pictures are drawn at 4x
+    if not ok or not shape then
+      ok, shape = pcall(Shapes.new, {collection = Collections["interface"],
+                                     texture_index = index, type = TextureTypes["interface"]})
+    end
+    if not ok then shape = nil end
+    if shape then
+      shape:rescale(w or math.floor(shape.unscaled_width * k), h or math.floor(shape.unscaled_height * k))
+    end
+    weapon_pictures[key] = shape or false
+  end
+  return weapon_pictures[key] or nil
+end
 
 local function layout_screen()
   local w, h = Screen.width, Screen.height
@@ -104,6 +144,26 @@ local function draw_health(x, y)
   end
 end
 
+-- The compass lights up corners of the motion sensor, as on the classic one.
+local function draw_compass(x, y, s)
+  local c = Player.compass
+  local k = math.max(4, math.floor(s / 5))
+  local t = math.max(2, math.floor(2 * layout.u))
+  local corners = {
+    {c.nw, x, y, 1, 1}, {c.ne, x + s, y, -1, 1},
+    {c.sw, x, y + s, 1, -1}, {c.se, x + s, y + s, -1, -1},
+  }
+  for _, q in ipairs(corners) do
+    if q[1] then
+      local cx, cy, dx, dy = q[2], q[3], q[4], q[5]
+      local hx = dx > 0 and cx or cx - k
+      local vy = dy > 0 and cy or cy - k
+      Screen.fill_rect(hx, dy > 0 and cy or cy - t, k, t, COLORS.compass)
+      Screen.fill_rect(dx > 0 and cx or cx - t, vy, t, k, COLORS.compass)
+    end
+  end
+end
+
 local function draw_sensor(cx, cy)
   local L = layout
   local s = L.sensor
@@ -111,8 +171,11 @@ local function draw_sensor(cx, cy)
   local ms = Player.motion_sensor
   if not ms.active then return end
 
+  -- Solid backing so the radar reads clearly over any scene.
+  Screen.fill_rect(x, y, s, s, COLORS.sensor_bg)
   Screen.frame_rect(x, y, s, s, COLORS.outline, 3)
   Screen.frame_rect(x + 1, y + 1, s - 2, s - 2, COLORS.sensor, 1)
+  draw_compass(x + 1, y + 1, s - 2)
   -- Centre mark: where the player stands, facing up.
   local d = math.max(2, math.floor(2 * L.u))
   Screen.fill_rect(cx - d / 2, cy - d / 2, d, d, COLORS.text)
@@ -135,7 +198,108 @@ local function draw_sensor(cx, cy)
   end
 end
 
-local function draw_weapon(right, bottom)
+-- Inventory: the current section's items, shown for a few seconds whenever
+-- the section or what the player carries changes (the classic panel showed
+-- it all the time).
+local INVENTORY_SECONDS = 5
+local inventory = {signature = nil, shown_at = -1000}
+
+local function inventory_lines()
+  local current = Player.inventory_sections.current
+  local lines, signature = {}, current and tostring(current.index) or ""
+  for i = 0, #Player.items - 1 do
+    local item = Player.items[i]
+    local section = item.inventory_section
+    if item.count > 0 then
+      signature = signature .. ":" .. i .. "=" .. item.count
+      if current and section and section.index == current.index then
+        if item.count > 1 then
+          lines[#lines + 1] = string.format("%d %s", item.count, item.plural or item.singular or "")
+        else
+          lines[#lines + 1] = item.singular or ""
+        end
+      end
+    end
+  end
+  return lines, signature, current
+end
+
+local function draw_inventory(right, top)
+  local L = layout
+  local lines, signature, current = inventory_lines()
+  if signature ~= inventory.signature then
+    -- No pop-up when a level starts, only on later changes.
+    if inventory.signature ~= nil then inventory.shown_at = Game.ticks end
+    inventory.signature = signature
+  end
+  if Game.ticks - inventory.shown_at > INVENTORY_SECONDS * 30 or #lines == 0 then return end
+
+  local title = current and current.name or ""
+  local lh = L.small.line_height
+  local y = top
+  local tw = L.small:measure_text(title)
+  L.small:draw_text(title, right - tw, y, COLORS.dim)
+  y = y + lh
+  for _, line in ipairs(lines) do
+    local w = L.small:measure_text(line)
+    L.small:draw_text(line, right - w, y, COLORS.text)
+    y = y + lh
+  end
+end
+
+-- One trigger's loaded ammo as the classic HUD drew it: a grid of bullet
+-- icons (filled, then empty), or an energy bar. Drawn with its right edge at
+-- `right` and bottom at `bottom`; returns its width and height.
+local function draw_ammo_graphic(trigger, right, bottom)
+  local L = layout
+  local k = 0.8 * L.u
+  local bullets = trigger.bullet_display
+  if bullets and bullets.across and bullets.across > 0 then
+    -- The classic panel spaces bullets by width x height; draw each icon at
+    -- exactly that size so the row ends where it should.
+    local bw = math.max(1, math.floor(bullets.width * k))
+    local bh = math.max(1, math.floor(bullets.height * k))
+    local full = weapon_picture(bullets.texture_index, bw, bh)
+    local empty = weapon_picture(bullets.empty_texture_index, bw, bh)
+    if not full then return 0, 0 end
+    local across, down = bullets.across, math.max(1, bullets.down or 1)
+    local w, h = across * bw, down * bh
+    local x0, y0 = right - w, bottom - h
+    for n = 0, across * down - 1 do
+      local col, row = n % across, math.floor(n / across)
+      if bullets.right_to_left then col = across - 1 - col end
+      local icon = n < trigger.rounds and full or empty
+      if icon then icon:draw(x0 + col * bw, y0 + row * bh) end
+    end
+    return w, h
+  end
+  local energy = trigger.energy_display
+  if energy and energy.maximum and energy.maximum > 0 then
+    local w = math.floor(energy.width * k)
+    local h = math.max(3, math.floor(energy.height * k))
+    bar(right - w, bottom - h, w, h, trigger.rounds / energy.maximum, COLORS.oxygen)
+    return w, h
+  end
+  return 0, 0
+end
+
+local function touch_layout()
+  return Screen.web_touch == true
+end
+
+-- A small, faint crosshair: four short ticks around the centre with a gap.
+local function draw_crosshair(cx, cy)
+  local u = layout.u
+  local gap, len = math.floor(3 * u), math.floor(4 * u)
+  local t = math.max(1, math.floor(u * 0.75))
+  local c = {0.75, 1, 0.75, 0.45}
+  Screen.fill_rect(cx - gap - len, cy - t / 2, len, t, c)
+  Screen.fill_rect(cx + gap, cy - t / 2, len, t, c)
+  Screen.fill_rect(cx - t / 2, cy - gap - len, t, len, c)
+  Screen.fill_rect(cx - t / 2, cy + gap, t, len, c)
+end
+
+local function draw_weapon(right, bottom, picture_at)
   local L = layout
   local weapon = Player.weapons.current
   if not weapon then return end
@@ -154,6 +318,9 @@ local function draw_weapon(right, bottom)
     L.small:draw_text(extra, right - ew, bottom - ah + (ah - L.small.line_height), COLORS.dim)
     L.font:draw_text(ammo, right - ew - aw, bottom - ah, COLORS.text)
     y = bottom - ah - nh
+    -- The classic bullet icons or energy bar, left of the count.
+    local gw, gh = draw_ammo_graphic(trigger, right - ew - aw - math.floor(8 * L.u), bottom - math.floor(2 * L.u))
+    if gh > ah then y = bottom - gh - nh end
   end
 
   local second = weapon.secondary
@@ -165,10 +332,30 @@ local function draw_weapon(right, bottom)
   end
 
   L.font:draw_text(name, right - nw, y, COLORS.text)
+
+  local index = weapon.shape and weapon.shape.texture_index
+  -- Size and place the picture from the game's own bitmap.
+  local original = weapon_picture(index)
+  if not original then
+    web_weapon(-1)
+    return
+  end
+  local px = right - original.width
+  local py = y - original.height - math.floor(4 * L.u)
+  if picture_at then   -- touch screens: centred at the bottom of the screen
+    px = math.floor(picture_at.cx - original.width / 2)
+    py = picture_at.bottom - original.height
+  end
+  -- In the browser the page draws a vector version on top; otherwise
+  -- (or if it has none for this weapon) draw the bitmap here.
+  if not web_weapon(index, px, py, original.width, original.height) then
+    local picture = weapon_picture(index, original.width, original.height, true) or original
+    picture:draw(px, py)
+  end
 end
 
 function Triggers.draw()
-  if Player.dead then return end
+  if Player.dead then web_weapon(-1) return end
   local L = layout
   local w, h = Screen.width, Screen.height
   local bottom = h - L.margin
@@ -180,6 +367,23 @@ function Triggers.draw()
   draw_health(x, hy)
   bar(x, oy, L.bar_w, L.oxy_h, Player.oxygen / OXYGEN_MAX, COLORS.oxygen)
 
-  draw_sensor(math.floor(w / 2), bottom - L.sensor / 2)
-  draw_weapon(w - L.margin, bottom)
+  local touch = touch_layout()
+  -- Keep on-screen messages (top left) clear of the sensor on touch screens.
+  Screen.text_margins.top = touch and (L.sensor + 2 * L.margin) or L.margin
+  if touch then
+    -- Touch screens: the stick and buttons own the bottom corners, so the
+    -- motion sensor moves to the top left and the gun to the bottom centre.
+    draw_sensor(L.margin + L.sensor / 2, L.margin + L.sensor / 2)
+    draw_weapon(w - L.margin, bottom, {cx = math.floor(w / 2), bottom = bottom})
+  else
+    draw_sensor(math.floor(w / 2), bottom - L.sensor / 2)
+    draw_weapon(w - L.margin, bottom)
+  end
+  if not Screen.term_active and not Screen.map_active then
+    local wr = Screen.world_rect
+    draw_crosshair(math.floor(wr.x + wr.width / 2), math.floor(wr.y + wr.height / 2))
+  end
+  if not Screen.term_active and not Screen.map_active then
+    draw_inventory(w - L.margin, L.margin)
+  end
 end

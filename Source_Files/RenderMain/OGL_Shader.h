@@ -67,6 +67,10 @@ public:
 		U_PixelWidth,
 		U_PixelHeight,
 		U_FogMode,
+		U_Light,
+		U_Fire,
+		U_Effect,
+		U_Tint,
 		NUMBER_OF_UNIFORM_LOCATIONS
 	};
 
@@ -93,6 +97,7 @@ public:
 		S_LandscapeSphere,
 		S_LandscapeSphereBloom,
 		S_LandscapeSphereInfravision,
+		S_WeaponModel,
 		NUMBER_OF_SHADER_TYPES
 	};
 private:
@@ -134,6 +139,7 @@ public:
 	void unload();
 	void setFloat(UniformName name, float); // shader must be enabled
 	void setMatrix4(UniformName name, float *f);
+	void setVector4(UniformName name, const float *f);
 
 	int16 passes();
 

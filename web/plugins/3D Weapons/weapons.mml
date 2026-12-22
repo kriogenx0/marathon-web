@@ -1,0 +1,207 @@
+<!--
+  Places and animates the 3D weapon models (built by tools/weapons3d).
+
+  weapon_model  file: the model. collection, sequences: which weapon-in-hand
+                animations it replaces. x, y, z, pitch, yaw, roll, scale: where
+                it sits. Units: the screen is 1024 high at the weapon's
+                distance; x right, y up, z towards the viewer; angles in
+                degrees, pitch up, yaw left, roll anticlockwise.
+  part          One part of the model. x, y, z: its rest position. pivot_x,
+                pivot_y, pivot_z: the point it turns about. hidden: only drawn
+                while a key shows it. red, green, blue: a muzzle flash's colour.
+                The part named "all" is the whole weapon.
+  key           The pose of a part at a frame of a sequence; poses in between
+                are interpolated. x, y, z, pitch, yaw, roll add to the rest
+                position, scale and glow (light) multiply. A hidden part shows
+                from its first to its last key.
+-->
+<marathon>
+  <opengl>
+    <weapon_model collection="1" file="models/fist.a1w" sequences="0,1" x="0" y="190" z="-60" pitch="10" yaw="-14" scale="1.65">
+      <key sequence="1" part="all" frame="0"/>
+      <key sequence="1" part="all" frame="1.2" x="60" y="40" z="-90" roll="-25"/>
+      <key sequence="1" part="all" frame="2.2" x="130" y="130" z="-420" roll="-70" pitch="10"/>
+      <key sequence="1" part="all" frame="3.2" x="130" y="120" z="-420" roll="-70" pitch="10"/>
+      <key sequence="1" part="all" frame="6"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/magnum.a1w" sequences="2,3,4" x="10" y="60" z="0" pitch="6" scale="1.2">
+      <part name="all" pivot_y="-60" pivot_z="60"/>
+      <part name="mag" x="0" y="-10" z="14"/>
+      <part name="offhand" hidden="true"/>
+      <part name="flash" hidden="true"/>
+      <key sequence="3" part="flash" frame="0" glow="1"/>
+      <key sequence="3" part="flash" frame="0.6" glow="1" scale="1.1"/>
+      <key sequence="3" part="flash" frame="1.3" glow="0" scale="1.3"/>
+      <key sequence="3" part="all" frame="0"/>
+      <key sequence="3" part="all" frame="1" pitch="9" z="40" y="6"/>
+      <key sequence="3" part="all" frame="2.2" pitch="17" z="30" y="20"/>
+      <key sequence="3" part="all" frame="4"/>
+      <key sequence="3" part="slide" frame="0"/>
+      <key sequence="3" part="slide" frame="0.5" z="72"/>
+      <key sequence="3" part="slide" frame="1.3" z="72"/>
+      <key sequence="3" part="slide" frame="2"/>
+      <key sequence="4" part="all" frame="0"/>
+      <key sequence="4" part="all" frame="0.7" pitch="24" yaw="22" roll="-24" x="70" y="100"/>
+      <key sequence="4" part="all" frame="1.8" pitch="30" yaw="20" roll="-30" x="80" y="150"/>
+      <key sequence="4" part="all" frame="2.4" pitch="16" yaw="8" roll="-8" x="30" y="70"/>
+      <key sequence="4" part="all" frame="3"/>
+      <key sequence="4" part="mag" frame="0"/>
+      <key sequence="4" part="mag" frame="0.35" y="-300" z="40"/>
+      <key sequence="4" part="mag" frame="0.36" x="-260" y="-330" z="60" roll="-35"/>
+      <key sequence="4" part="mag" frame="1.0" x="-60" y="-190" z="20" roll="-14"/>
+      <key sequence="4" part="mag" frame="1.35" y="-130"/>
+      <key sequence="4" part="mag" frame="1.6"/>
+      <key sequence="4" part="offhand" frame="0.36" x="-260" y="-400" z="80" roll="-35"/>
+      <key sequence="4" part="offhand" frame="1.0" x="-60" y="-260" z="36" roll="-14"/>
+      <key sequence="4" part="offhand" frame="1.35" y="-200" z="14"/>
+      <key sequence="4" part="offhand" frame="1.6" y="-80" z="14"/>
+      <key sequence="4" part="offhand" frame="2.3" x="-220" y="-460" z="80"/>
+      <key sequence="4" part="slide" frame="1.7"/>
+      <key sequence="4" part="slide" frame="1.9" z="60"/>
+      <key sequence="4" part="slide" frame="2.2"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/fusion.a1w" sequences="11,12,20" x="50" y="10" z="0" pitch="6" scale="1.3">
+      <part name="all" pivot_y="-60" pivot_z="60"/>
+      <part name="charge" hidden="true"/>
+      <part name="flash" hidden="true" red="0.25" green="0.8" blue="1"/>
+      <key sequence="12" part="flash" frame="0" glow="1"/>
+      <key sequence="12" part="flash" frame="0.7" glow="1" scale="1.1"/>
+      <key sequence="12" part="flash" frame="1.4" glow="0" scale="1.3"/>
+      <key sequence="12" part="coil" frame="0" glow="2.5"/>
+      <key sequence="12" part="coil" frame="3" glow="1"/>
+      <key sequence="12" part="all" frame="0"/>
+      <key sequence="12" part="all" frame="1.2" pitch="11" z="40" y="14"/>
+      <key sequence="12" part="all" frame="3"/>
+      <key sequence="20" part="charge" frame="0" glow="1.4"/>
+      <key sequence="20" part="charge" frame="0.9" glow="1.4"/>
+      <key sequence="20" part="charge" frame="1" glow="0.1"/>
+      <key sequence="20" part="charge" frame="2" glow="0.1"/>
+      <key sequence="20" part="coil" frame="0" glow="3"/>
+      <key sequence="20" part="coil" frame="1" glow="2"/>
+      <key sequence="20" part="coil" frame="2" glow="3"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/rifle.a1w" sequences="8,9,10" x="70" y="60" z="60" pitch="7">
+      <part name="all" pivot_y="-60" pivot_z="100"/>
+      <part name="mag" x="0" y="-30" z="-190"/>
+      <part name="offhand" hidden="true" x="0" y="-90" z="-190"/>
+      <part name="flash" hidden="true"/>
+      <key sequence="9" part="flash" frame="0" glow="1"/>
+      <key sequence="9" part="flash" frame="0.99" glow="1" scale="1.15"/>
+      <key sequence="9" part="all" frame="0" z="26" pitch="1.2"/>
+      <key sequence="9" part="all" frame="1" z="26" pitch="1.2"/>
+      <key sequence="9" part="all" frame="2"/>
+      <key sequence="10" part="all" frame="0" pitch="24" yaw="14" roll="-16" x="60" y="-40"/>
+      <key sequence="10" part="all" frame="1" pitch="34" yaw="22" roll="-24" x="80" y="-20"/>
+      <key sequence="10" part="all" frame="2" pitch="32" yaw="20" roll="-22" x="80" y="-20"/>
+      <key sequence="10" part="all" frame="3"/>
+      <key sequence="10" part="mag" frame="0"/>
+      <key sequence="10" part="mag" frame="0.3" y="-420" z="60"/>
+      <key sequence="10" part="mag" frame="0.31" x="-360" y="-300" z="160" roll="-40"/>
+      <key sequence="10" part="mag" frame="1.0" x="-120" y="-200" z="60" roll="-20"/>
+      <key sequence="10" part="mag" frame="1.5" y="-150"/>
+      <key sequence="10" part="mag" frame="1.85"/>
+      <key sequence="10" part="offhand" frame="0.31" x="-360" y="-300" z="160" roll="-40"/>
+      <key sequence="10" part="offhand" frame="1.0" x="-120" y="-200" z="60" roll="-20"/>
+      <key sequence="10" part="offhand" frame="1.5" y="-150"/>
+      <key sequence="10" part="offhand" frame="1.85"/>
+      <key sequence="10" part="offhand" frame="2.6" x="-300" y="-360" z="160"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/launcher.a1w" sequences="13,14" x="-60" y="60" z="0" pitch="3" yaw="-3">
+      <part name="all" pivot_y="0" pivot_z="100"/>
+      <part name="flash" hidden="true"/>
+      <key sequence="14" part="flash" frame="0" glow="1"/>
+      <key sequence="14" part="flash" frame="0.25" glow="1" scale="1.1"/>
+      <key sequence="14" part="flash" frame="0.6" glow="0" scale="1.5"/>
+      <key sequence="14" part="all" frame="0"/>
+      <key sequence="14" part="all" frame="0.25" z="90" pitch="4"/>
+      <key sequence="14" part="all" frame="1"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/flamethrower.a1w" sequences="15,16,17" x="-40" y="70" z="0" pitch="5">
+      <part name="all" pivot_y="0" pivot_z="100"/>
+      <part name="flash" hidden="true"/>
+      <key sequence="17" part="flash" frame="0" glow="0.9"/>
+      <key sequence="17" part="flash" frame="1" glow="0.9"/>
+      <key sequence="17" part="all" frame="0" z="14"/>
+      <key sequence="17" part="all" frame="1" z="14"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/alien.a1w" sequences="21,22" x="0" y="120" z="60" pitch="6">
+      <part name="all" pivot_y="0" pivot_z="100"/>
+      <part name="flash" hidden="true"/>
+      <key sequence="22" part="flash" frame="0.6" glow="0"/>
+      <key sequence="22" part="flash" frame="1" glow="1"/>
+      <key sequence="22" part="flash" frame="2" glow="0.6" scale="1.3"/>
+      <key sequence="22" part="core" frame="0" glow="1"/>
+      <key sequence="22" part="core" frame="1" glow="4"/>
+      <key sequence="22" part="core" frame="2" glow="2"/>
+      <key sequence="22" part="all" frame="0"/>
+      <key sequence="22" part="all" frame="1" z="40" pitch="2"/>
+      <key sequence="22" part="all" frame="2" z="20" pitch="1"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/shotgun.a1w" sequences="5,6,7" x="20" y="40" z="0" pitch="8" scale="1.2">
+      <part name="all" pivot_y="-60" pivot_z="80"/>
+      <part name="gun" pivot_y="0" pivot_z="50"/>
+      <part name="flash" hidden="true"/>
+      <key sequence="6" part="flash" frame="0" glow="1"/>
+      <key sequence="6" part="flash" frame="0.7" glow="1" scale="1.15"/>
+      <key sequence="6" part="flash" frame="1.6" glow="0" scale="1.4"/>
+      <key sequence="6" part="all" frame="0"/>
+      <key sequence="6" part="all" frame="1" pitch="12" z="70" y="10"/>
+      <key sequence="6" part="all" frame="2.2" pitch="26" z="60" y="60"/>
+      <key sequence="6" part="all" frame="3" pitch="24" z="40" y="90"/>
+      <key sequence="7" part="all" frame="0" pitch="24" z="40" y="90"/>
+      <key sequence="7" part="all" frame="1.2" pitch="12" z="-420" y="230"/>
+      <key sequence="7" part="all" frame="3.2" pitch="8" z="-420" y="230"/>
+      <key sequence="7" part="all" frame="5"/>
+      <key sequence="7" part="gun" frame="0"/>
+      <key sequence="7" part="gun" frame="1" pitch="70"/>
+      <key sequence="7" part="gun" frame="4" pitch="320"/>
+      <key sequence="7" part="gun" frame="5" pitch="360"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/smg.a1w" sequences="23,24,25" x="0" y="140" z="0" pitch="7" scale="1.35">
+      <part name="all" pivot_y="-60" pivot_z="80"/>
+      <part name="drum" x="26" y="30"/>
+      <part name="offhand" hidden="true" x="26" y="30" z="-40"/>
+      <part name="flash" hidden="true"/>
+      <key sequence="24" part="flash" frame="0" glow="1"/>
+      <key sequence="24" part="flash" frame="0.99" glow="1" scale="1.15"/>
+      <key sequence="24" part="all" frame="0" z="20" pitch="1"/>
+      <key sequence="24" part="all" frame="1" z="20" pitch="1"/>
+      <key sequence="24" part="all" frame="2"/>
+      <key sequence="25" part="all" frame="0" pitch="12" yaw="8" roll="-10"/>
+      <key sequence="25" part="all" frame="1" pitch="26" yaw="18" roll="-24" x="90" y="-60"/>
+      <key sequence="25" part="all" frame="2" pitch="28" yaw="18" roll="-24" x="90" y="-50"/>
+      <key sequence="25" part="all" frame="3"/>
+      <key sequence="25" part="drum" frame="0"/>
+      <key sequence="25" part="drum" frame="0.4" y="-420" z="120"/>
+      <key sequence="25" part="drum" frame="0.41" x="-420" y="-340" z="160" roll="-30"/>
+      <key sequence="25" part="drum" frame="1.1" x="-230" y="-120" z="60" roll="-15"/>
+      <key sequence="25" part="drum" frame="1.7"/>
+      <key sequence="25" part="offhand" frame="0.41" x="-420" y="-340" z="160" roll="-30"/>
+      <key sequence="25" part="offhand" frame="1.1" x="-230" y="-120" z="60" roll="-15"/>
+      <key sequence="25" part="offhand" frame="1.7"/>
+      <key sequence="25" part="offhand" frame="1.95" x="-10"/>
+      <key sequence="25" part="offhand" frame="2.7" x="-420" y="-420" z="160" roll="-30"/>
+    </weapon_model>
+
+    <weapon_model collection="1" file="models/magnum_casing.a1w" sequences="18">
+      <key sequence="18" part="all" frame="0" pitch="20" yaw="40"/>
+      <key sequence="18" part="all" frame="6" pitch="380" yaw="220"/>
+    </weapon_model>
+    <weapon_model collection="1" file="models/rifle_casing.a1w" sequences="19">
+      <key sequence="19" part="all" frame="0" pitch="20" yaw="40"/>
+      <key sequence="19" part="all" frame="6" pitch="380" yaw="220"/>
+    </weapon_model>
+    <weapon_model collection="1" file="models/smg_casing.a1w" sequences="26">
+      <key sequence="26" part="all" frame="0" pitch="20" yaw="40"/>
+      <key sequence="26" part="all" frame="6" pitch="380" yaw="220"/>
+    </weapon_model>
+  </opengl>
+</marathon>

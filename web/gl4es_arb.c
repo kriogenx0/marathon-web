@@ -48,6 +48,17 @@ void glUniformMatrix4fvARB(GLint location, GLsizei count, GLboolean transpose, c
   gl4es_glUniformMatrix4fv(location, count, transpose, value);
 }
 
+void glUniform4fvARB(GLint location, GLsizei count, const GLfloat *value) {
+  gl4es_glUniform4fv(location, count, value);
+}
+
+void glGenBuffersARB(GLsizei n, GLuint *ids) { gl4es_glGenBuffers(n, ids); }
+void glDeleteBuffersARB(GLsizei n, const GLuint *ids) { gl4es_glDeleteBuffers(n, ids); }
+void glBindBufferARB(GLenum target, GLuint buffer) { gl4es_glBindBuffer(target, buffer); }
+void glBufferDataARB(GLenum target, GLsizeiptrARB size, const GLvoid *data, GLenum usage) {
+  gl4es_glBufferData(target, size, data, usage);
+}
+
 void glBlendColorEXT(GLclampf r, GLclampf g, GLclampf b, GLclampf a) { gl4es_glBlendColor(r, g, b, a); }
 void glBlendEquationEXT(GLenum mode) { gl4es_glBlendEquation(mode); }
 
