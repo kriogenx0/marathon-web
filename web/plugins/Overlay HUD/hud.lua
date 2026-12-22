@@ -23,6 +23,7 @@ local COLORS = {
   text = {0.85, 0.95, 0.85},
   dim = {0.45, 0.55, 0.45},
   sensor = {0.20, 0.55, 0.25},
+  sensor_bg = {0.02, 0.07, 0.03, 1},
   compass = {0.55, 1.0, 0.55},
   blip = {
     ["friend"] = {0.35, 1.0, 0.35},
@@ -170,6 +171,8 @@ local function draw_sensor(cx, cy)
   local ms = Player.motion_sensor
   if not ms.active then return end
 
+  -- Solid backing so the radar reads clearly over any scene.
+  Screen.fill_rect(x, y, s, s, COLORS.sensor_bg)
   Screen.frame_rect(x, y, s, s, COLORS.outline, 3)
   Screen.frame_rect(x + 1, y + 1, s - 2, s - 2, COLORS.sensor, 1)
   draw_compass(x + 1, y + 1, s - 2)
