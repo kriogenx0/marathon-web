@@ -89,7 +89,8 @@ def head():
     sockets = [ellipsoid((14, 17, 10), (0, 912, 56)), *[ellipsoid((9, 9, 8), at) for at in SMALL_EYES]]
     plume = chain([(0, 950, -2), (0, 984, -16), (0, 1012, -44), (0, 1026, -74)], [13, 8, 6, 9], 7)
     horns = [chain([(x, 930, -8), (x * 1.5, 948, -30)], [8, 2], 4) for x in (-18, 18)]
-    return union(cut(union(skull, *jaws, k=8), *sockets, k=4), plume, *horns, k=7)
+    neck = cone((0, 760, -4), (0, 850, 22), 27, 20)
+    return union(cut(union(skull, *jaws, neck, k=8), *sockets, k=4), plume, *horns, k=7)
 
 
 SMALL_EYES = [(-24, 878, 46), (24, 878, 46), (-20, 850, 58), (20, 850, 58)]
@@ -158,9 +159,9 @@ def parts():
         *two(arm(), SKIN, ELBOW, voxel=4.4, keep=.28),
         *two(hand(), SKIN, "Hand", voxel=3.4, keep=.2),
         *two(leg(), SKIN, leg_bones, voxel=5, keep=.24),
-        Part(gun_body(), GUN, "Gun", voxel=4, keep=.2),
+        Part(gun_body(), GUN, "Gun", voxel=4, keep=.4),
         Part(gun_trim(), TRIM, "Gun", voxel=3.4, keep=.2),
-        *MUZZLE.parts(FLASH, 96, 11, back=88, voxel=3, keep=.25),
+        *MUZZLE.parts(FLASH, 130, 17, voxel=3, keep=.25),
         *kit.gore((0, 640, -10), 1.4, GORE, spread=1.1),
     ]
 
@@ -171,7 +172,7 @@ def pose(flash=0.0, gores=None, apart=(), gown=(turn(), (0, 0, 0)), cloak_l=(tur
     w = BODY.pose(RIG, **{"pelvis": (0, 470, 0), "foot_l": (44, 0, 0), "foot_r": (-44, 0, 0), **body})
     for name, (r, move) in (("Gown", gown), ("CloakL", cloak_l), ("CloakR", cloak_r)):
         carry(RIG, w, name, turned=r, move=move)
-    MUZZLE.place(RIG, w, flash, 104)
+    MUZZLE.place(RIG, w, flash, 12)
     scatter(RIG, w, gores)
     tear(RIG, w, apart)
     return w
@@ -276,4 +277,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("enforcer", "The Pfhor enforcer", 14, RIG, parts, sequences(), MATERIALS, stays="The blood splash (5) stays a sprite.").main()
+    Creature("enforcer", "The Pfhor enforcer", 14, RIG, parts, sequences(), MATERIALS, stays="The blood splash (5) stays a sprite.", detail=1.15).main()

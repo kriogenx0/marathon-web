@@ -1,0 +1,22 @@
+<!--
+  The cyborg as a 3D model in place of its sprites, collection 31.
+  Written by tools/enemies3d/cyborg.py; see the README there for how it works.
+  Its grenade (6), the flames (7) and the splash (8) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="31" type="dim3" file="models/cyborg.dim3" file1="models/cyborg-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- idle -->
+      <seq_map seq="1" model_seq="1"/>  <!-- moving -->
+      <seq_map seq="2" model_seq="2"/>  <!-- firing -->
+      <seq_map seq="3" model_seq="3"/>  <!-- dying -->
+      <seq_map seq="4" model_seq="4"/>  <!-- breathing fire -->
+      <seq_map seq="5" model_seq="5"/>  <!-- dead -->
+      <skin clut="0" normal_image="models/cyborg0.jpg" glow_image="models/cyborg-surface.jpg"/>
+      <skin clut="1" normal_image="models/cyborg1.jpg" glow_image="models/cyborg-surface.jpg"/>
+      <skin clut="2" normal_image="models/cyborg2.jpg" glow_image="models/cyborg-surface.jpg"/>
+      <skin clut="3" normal_image="models/cyborg3.jpg" glow_image="models/cyborg-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

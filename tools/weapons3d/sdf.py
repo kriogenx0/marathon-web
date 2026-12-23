@@ -209,8 +209,12 @@ def mesh(piece):
     faces = faces[:, ::-1]
     if piece.keep < 1 and len(faces) > 400:
         wanted = len(faces) * piece.keep * DETAIL
-        for _ in range(PASSES):
-            verts, faces = fast_simplification.simplify(verts, faces.astype(np.int32), 1 - wanted / len(faces), agg=HASTE)
+        for i in range(PASSES):
+            fewer, left = fast_simplification.simplify(verts, faces.astype(np.int32), 1 - wanted / len(faces), agg=HASTE + min(i, 3))
+            # Going over it again can make a thin shape collapse: then the last one was enough.
+            if i and np.abs(f(fewer[left].mean(axis=1).astype(F))).max() > 2.2 * v:
+                break
+            verts, faces = fewer, left
             if len(faces) < wanted * 1.15:
                 break
         verts = verts.astype(F)

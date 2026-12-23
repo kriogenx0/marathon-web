@@ -219,9 +219,11 @@ def bake(mesh, size, paint):
 
     def shade(ix):
         ao = np.ones(len(ix), np.float32)
+        # Flat triangles cut a little below round shapes: start from the shape itself.
+        q = p[ix] + n[ix] * np.clip(-near(p[ix]), 0, 14)[:, None]
         for h, w in ((5, .22), (14, .26), (34, .26), (70, .16)):
-            ao -= w * np.clip(1 - near(p[ix] + n[ix] * h) / h, 0, 1)
-        edge = np.clip(near(p[ix] - n[ix] * 7) / 7 + 1, 0, 1)  # thin or convex: worn
+            ao -= w * np.clip(1 - near(q + n[ix] * h) / h, 0, 1)
+        edge = np.clip(near(q - n[ix] * 7) / 7 + 1, 0, 1)  # thin or convex: worn
         return np.clip(ao, 0, 1), edge
     global _shade
     _shade = shade
@@ -274,21 +276,15 @@ def write_dim3(path, poses_path, mesh, skeleton, sequences):
     f = lambda a, d=1: ",".join(f"{x:.{d}f}".rstrip("0").rstrip(".") if d else f"{x:.0f}" for x in a)
     out = ["<Model>",
            # The loader takes y as measured down from the offset.
-           f'<Bound_Box size="{f(size)}" offset="{f([mid[0], hi[1], mid[2]])}"/>', "<Vertexes>"]
-    for p, q, (a, b, share) in zip(v, n, mesh.bones):
-        minor = f' minor="{b}" factor="{100 - share * 100:.0f}"' if b and share > 0.005 else ' factor="100"'
-        out.append(f'<v c3="{f(p)}" n3="{f(q, 2)}" major="{a}"{minor}/>')
-    out.append("</Vertexes><Bones>")
+           f'<Bound_Box size="{f(size)}" offset="{f([mid[0], hi[1], mid[2]])}"/>', "<Bones>"]
     for name in skeleton.names:
         parent = skeleton.parent[name]
         out.append(f'<Bone tag="{name}" c3="{f(TO_ENGINE @ skeleton.joint[name])}"'
                    + (f' parent="{parent}"' if parent else "") + "/>")
-    out.append("</Bones><Fills><Fill><Triangles>")
-    for tri in mesh.uv_tris:
-        for c in tri:
-            out.append(f'<v ID="{mesh.source[c]}" uv="{f(mesh.uv[c], 4)}"/>')
-    out.append("</Triangles></Fill></Fills></Model>")
-    size = _write(path, out)
+    packed = os.path.splitext(path)[0] + ".a1m"
+    out.append(f'</Bones><Packed file="{os.path.basename(packed)}"/></Model>')
+    size = _write_packed(packed, v, n, mesh, skeleton)
+    size += _write(path, out)
 
     out = ["<Model><Poses>"]
     for s, poses in enumerate(sequences):
@@ -305,6 +301,24 @@ def write_dim3(path, poses_path, mesh, skeleton, sequences):
                    + "".join(f'<Pose name="{s}.{k}"/>' for k in range(len(poses))) + "</Poses></Animation>")
     out.append("</Animations></Model>")
     return size + _write(poses_path, out)
+
+
+def _write_packed(path, v, n, mesh, skeleton):
+    """Vertices and triangles, in the format that Dim3_Loader.cpp describes."""
+    place = {name: i for i, name in enumerate(skeleton.names)} | {None: 255}
+    vertices = np.zeros(len(v), [("at", "<f4", 3), ("normal", "i1", 3), ("bones", "u1", 2), ("share", "u1"), ("pad", "u1", 2)])
+    vertices["at"], vertices["normal"] = v, np.round(n * 127)
+    for i, (a, b, share) in enumerate(mesh.bones):
+        blend = b and share > 0.005
+        vertices["bones"][i] = place[a], place[b if blend else None]
+        vertices["share"][i] = round(share * 100) if blend else 0
+    turns = mesh.uv_tris.reshape(-1)
+    corners = np.zeros(len(turns), [("vertex", "<u2"), ("uv", "<u2", 2)])
+    corners["vertex"] = np.asarray(mesh.source)[turns]
+    corners["uv"] = np.round(np.clip(np.asarray(mesh.uv)[turns], 0, 1) * 65535)
+    with open(path, "wb") as fh:
+        fh.write(b"A1M1" + np.array([len(v), len(turns)], "<u4").tobytes() + vertices.tobytes() + corners.tobytes())
+    return os.path.getsize(path)
 
 
 def _write(path, lines):

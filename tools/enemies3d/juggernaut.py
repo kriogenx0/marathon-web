@@ -2,9 +2,9 @@
 import numpy as np
 
 import kit
-import sdf
 from kit import A, Burst, Creature, Material, chain, loft_y, rest, sides
 from rig import Part, Skeleton, turn, unit
+import sdf
 from sdf import both, box, cone, cut, ellipsoid, place, torus, union
 
 BODY, DARK, TIP, LIGHT, EYE, TEETH, RING, FLASH = range(8)
@@ -184,7 +184,7 @@ def parts():
     ]
     out += [Part(scrap(1), DARK, "Scrap", voxel=15, keep=.12, scene=False), Part(scrap(2), BODY, "Scrap", voxel=13, keep=.12, scene=False)]
     for burst in MUZZLES.values():
-        out += burst.parts(FLASH, 250, 24, back=220, voxel=8, keep=.25)
+        out += burst.parts(FLASH, 260, 34, voxel=8, keep=.25)
     return out
 
 
@@ -193,7 +193,7 @@ def parts():
 def pose(flash=0.0, whole=(turn(), (0, 0, 0)), **moves):
     w = rest(RIG, Trunk=whole, **moves)
     for burst in MUZZLES.values():
-        burst.place(RIG, w, flash, 190)
+        burst.place(RIG, w, flash, 80)
     kit.put_away(RIG, w, "Scrap")
     return w
 
@@ -246,4 +246,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("juggernaut", "The juggernaut", 2, RIG, parts, sequences(), MATERIALS, stays="Its shots and their flashes (3, 4) stay sprites.").main()
+    Creature("juggernaut", "The juggernaut", 2, RIG, parts, sequences(), MATERIALS, stays="Its shots and their flashes (3, 4) stay sprites.", detail=0.9).main()

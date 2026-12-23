@@ -113,7 +113,65 @@ static void parse_bounding_box(const InfoTree& root, Model3D& Model)
 	Model.BoundingBox[1][2] = z_offset + z_size/2;
 }
 
-static void parse_dim3(const InfoTree& root, Model3D& Model)
+// Not in Dim3: <Packed file="..."/> has the vertices and triangles in a binary file
+// next to the model's, which is far quicker to read than XML. Little-endian:
+//   "A1M1", vertices (u32), corners (u32: three for each triangle)
+//   each vertex: position (3 floats), normal (3 s8, 127 is 1), major and minor bone
+//     (u8: the bone's place in the file, 255 none), the minor bone's share (u8, percent), 0 (2 bytes)
+//   each corner: vertex (u16), texture coordinates (2 u16, 65535 is 1)
+static bool load_packed(FileSpecifier& Spec, const std::string& name, Model3D& Model)
+{
+	constexpr size_t VERTEX = 20, CORNER = 6;
+
+	DirectorySpecifier directory;
+	Spec.ToDirectory(directory);
+	FileSpecifier file = directory + name;
+	OpenedFile opened;
+	int32 length = 0;
+	if (!file.Open(opened) || !opened.GetLength(length) || length < 12) return false;
+	std::vector<uint8> data(length);
+	if (!opened.Read(length, data.data()) || memcmp(data.data(), "A1M1", 4) != 0) return false;
+
+	auto u16 = [&](size_t at) { return uint16(data[at] | data[at + 1] << 8); };
+	auto u32 = [&](size_t at) { return uint32(u16(at)) | uint32(u16(at + 2)) << 16; };
+	const uint32 vertices = u32(4), corners = u32(8);
+	// Everything that points at them has 16 bits.
+	if (vertices > 65535 || corners > 65535 || corners % 3) return false;
+	if (data.size() != 12 + vertices * VERTEX + corners * CORNER) return false;
+
+	size_t at = 12;
+	for (uint32 i = 0; i < vertices; ++i, at += VERTEX)
+	{
+		Model3D_VertexSource source;
+		source.Bone0 = source.Bone1 = static_cast<GLushort>(NONE);
+		for (int c = 0; c < 3; ++c)
+		{
+			const uint32 bits = u32(at + 4 * c);
+			memcpy(&source.Position[c], &bits, 4);
+			Normals.push_back(int8(data[at + 12 + c]) / 127.f);
+		}
+		source.Blend = data[at + 17] / 100.f;
+
+		BoneTagWrapper tags;
+		memset(&tags, 0, sizeof(tags));
+		if (data[at + 15] < BoneOwnTags.size()) memcpy(tags.Tag0, BoneOwnTags[data[at + 15]].Tag0, BoneTagSize);
+		if (data[at + 16] < BoneOwnTags.size()) memcpy(tags.Tag1, BoneOwnTags[data[at + 16]].Tag0, BoneTagSize);
+		Model.VtxSources.push_back(source);
+		VertexBoneTags.push_back(tags);
+	}
+	for (uint32 i = 0; i < corners; ++i, at += CORNER)
+	{
+		if (u16(at) >= vertices) return false;
+		Model.VertIndices.push_back(GLushort(i));
+		Model.VtxSrcIndices.push_back(u16(at));
+		Model.TxtrCoords.push_back(u16(at + 2) / 65535.f);
+		Model.TxtrCoords.push_back(u16(at + 4) / 65535.f);
+	}
+	return true;
+}
+
+// False if a file that it names can't be used.
+static bool parse_dim3(const InfoTree& root, Model3D& Model, FileSpecifier& Spec)
 {
 	// ignored: Creator Center Light Shading Shadow_Box Effects
 	
@@ -189,6 +247,15 @@ static void parse_dim3(const InfoTree& root, Model3D& Model)
 			
 			Model.Bones.push_back(data);
 			BoneOwnTags.push_back(bt);
+		}
+	}
+	for (const InfoTree &packed : root.children_named("Packed"))
+	{
+		std::string name;
+		if (!packed.read_attr("file", name) || !load_packed(Spec, name, Model))
+		{
+			logError("Can't use the packed mesh (%s) of %s", name.c_str(), Spec.GetPath());
+			return false;
 		}
 	}
 	for (const InfoTree &fills : root.children_named("Fills"))
@@ -347,6 +414,7 @@ static void parse_dim3(const InfoTree& root, Model3D& Model)
 			Model.SeqFrmPointers.push_back(static_cast<GLushort>(Model.SeqFrames.size()));
 		}
 	}
+	return true;
 }
 
 bool LoadModel_Dim3(FileSpecifier& Spec, Model3D& Model, int WhichPass)
@@ -367,7 +435,7 @@ bool LoadModel_Dim3(FileSpecifier& Spec, Model3D& Model, int WhichPass)
 		InfoTree fileroot = InfoTree::load_xml(Spec);
 		for (const InfoTree &root : fileroot.children_named("Model"))
 		{
-			parse_dim3(root, Model);
+			if (!parse_dim3(root, Model, Spec)) return false;
 		}
 	} catch (const InfoTree::parse_error& ex) {
 		logError("Error parsing Dim3 file (%s): %s", Spec.GetPath(), ex.what());

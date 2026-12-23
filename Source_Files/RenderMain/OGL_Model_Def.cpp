@@ -510,10 +510,10 @@ void OGL_ModelData::Load()
 			GLfloat X = Model.BoundingBox[i1][0];
 			for (int i2=0; i2<2; i2++)
 			{
-				GLfloat Y = Model.BoundingBox[i2][0];
+				GLfloat Y = Model.BoundingBox[i2][1];
 				for (int i3=0; i3<2; i3++)
 				{
-					GLfloat Z = Model.BoundingBox[i3][0];
+					GLfloat Z = Model.BoundingBox[i3][2];
 					
 					GLfloat Corner[3];
 					for (int ic=0; ic<3; ic++)

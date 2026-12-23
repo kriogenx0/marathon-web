@@ -1,0 +1,21 @@
+<!--
+  The S'pht compiler as a 3D model in place of its sprites, collection 16.
+  Written by tools/enemies3d/compiler.py; see the README there for how it works.
+  Its bolts (4), their bursts (5) and its own burst (6) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="16" type="dim3" file="models/compiler.dim3" file1="models/compiler-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- idle -->
+      <seq_map seq="1" model_seq="1"/>  <!-- attacking -->
+      <seq_map seq="2" model_seq="2"/>  <!-- dying -->
+      <seq_map seq="3" model_seq="3"/>  <!-- moving -->
+      <seq_map seq="7" model_seq="4"/>  <!-- being hit -->
+      <skin clut="0" normal_image="models/compiler0.jpg" glow_image="models/compiler-surface.jpg"/>
+      <skin clut="1" normal_image="models/compiler1.jpg" glow_image="models/compiler-surface.jpg"/>
+      <skin clut="2" normal_image="models/compiler2.jpg" glow_image="models/compiler-surface.jpg"/>
+      <skin clut="3" normal_image="models/compiler3.jpg" glow_image="models/compiler-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

@@ -86,8 +86,9 @@ try {
     window.playing = false;
     const told = window.marathonPlaying;
     window.marathonPlaying = (on) => { window.playing ||= !!on; return told?.(on); };
-    const model = FS.readFile('/game/Plugins/3D Enemies/models/fighter.dim3', { encoding: 'utf8' });
-    return model.split('<v ID=').length - 1;
+    // How many corners its triangles have: the third number in the file.
+    const model = FS.readFile('/game/Plugins/3D Enemies/models/fighter.a1m');
+    return new DataView(model.buffer, model.byteOffset).getUint32(8, true);
   }, { script: SCRIPT, plugin: PLUGIN });
 
   await page.click('#play');

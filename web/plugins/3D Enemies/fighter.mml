@@ -1,9 +1,6 @@
 <!--
-  The Pfhor fighter as a 3D model (built by tools/enemies3d) in place of its
-  sprites, collection 9. seq is a sequence of the sprite, model_seq the one in
-  the model, whose frames match the sprite's one for one.
-  lit shades the model by its shape; glow_image then holds the glow in red and
-  the gloss in green (see RenderMain/LitModels.h).
+  The Pfhor fighter as a 3D model in place of its sprites, collection 9.
+  Written by tools/enemies3d/fighter.py; see the README there for how it works.
   The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.
 -->
 <marathon>
@@ -18,7 +15,7 @@
       <seq_map seq="5" model_seq="5"/>  <!-- dead (soft) -->
       <seq_map seq="6" model_seq="6"/>  <!-- dead (hard) -->
       <seq_map seq="7" model_seq="7"/>  <!-- stationary -->
-      <seq_map seq="12" model_seq="7"/> <!-- teleporting -->
+      <seq_map seq="12" model_seq="7"/>  <!-- teleporting -->
       <skin clut="0" normal_image="models/fighter0.jpg" glow_image="models/fighter-surface.jpg"/>
       <skin clut="1" normal_image="models/fighter1.jpg" glow_image="models/fighter-surface.jpg"/>
       <skin clut="2" normal_image="models/fighter2.jpg" glow_image="models/fighter-surface.jpg"/>

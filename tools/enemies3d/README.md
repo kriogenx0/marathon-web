@@ -1,25 +1,34 @@
 # 3D enemies
 
-Source of the models in `web/plugins/3D Enemies`: so far the Pfhor fighter. They
+Source of the models in `web/plugins/3D Enemies`: all eleven kinds of enemy. They
 are modelled in Python from simple solids after the original sprites, with the
 solids of `tools/weapons3d/sdf.py`, so no art files are needed.
 
 ```sh
 pip install numpy scipy scikit-image fast-simplification pillow xatlas
 cd tools/enemies3d
-python3 fighter.py "../../web/plugins/3D Enemies/models"                  # ~10 s
-python3 fighter.py /tmp/try --look /tmp/look.png                          # and a picture of the poses
+python3 trooper.py                                          # writes into the plugin, up to ~1 min
+python3 trooper.py --out /tmp/try --look /tmp/look.png      # elsewhere, and a picture of the poses
+python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 0, frame 2, up close
 ```
 
+`--only 0,2` limits `--look` to some of the sequences.
+
 - `rig.py`: skeleton, posing from hand and foot positions, baked skins, and the
-  Dim3 files Aleph One loads by itself.
-- `fighter.py`: the fighter's bones, shapes, poses and colours. There is one pose
+  files the engine loads: Dim3 for bones and poses, and a small binary file
+  (`.a1m`, described in `Source_Files/ModelView/Dim3_Loader.cpp`) for the shape,
+  because reading that as XML made levels start seconds later.
+- `kit.py`: what the enemies share: walking, falling, lying, torn limbs, blood,
+  flashes, the MML file and the commands above. `shapes.py`: shared solids.
+- One file for each enemy: its bones, shapes, poses and colours. There is one pose
   for each frame of each of the sprite's sequences, in the same order, so the game's
   timing (when a blow lands, how long a death takes) is unchanged; the engine
   blends between them.
-- `web/plugins/3D Enemies/fighter.mml`: which sequences the model replaces, and
-  the skin of each colour variant.
+- `web/plugins/3D Enemies/*.mml`: which sequences each model replaces, and the
+  skin of each colour variant.
 
-To add an enemy: list its sequences and frames from the Shapes file, write a file
-like `fighter.py`, and add its MML file to `Plugin.xml`. Drawing is in
-`Source_Files/RenderMain/LitModels.cpp`.
+To add one: list its sequences and frames from the Shapes file, write a file like
+`trooper.py`, and add its MML file to `Plugin.xml`. Compare its width with the
+sprite's; solids look wider than drawings. The engine counts corners in 16 bits, so
+a model can have at most 21,845 triangles (`kit.py` checks; lower `detail`).
+Drawing is in `Source_Files/RenderMain/LitModels.cpp`.

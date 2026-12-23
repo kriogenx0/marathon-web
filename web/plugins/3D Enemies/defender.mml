@@ -1,0 +1,20 @@
+<!--
+  The S'pht'Kr defender as a 3D model in place of its sprites, collection 10.
+  Written by tools/enemies3d/defender.py; see the README there for how it works.
+  Its shot (4), its burst (5) and the sparks (7) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="10" type="dim3" file="models/defender.dim3" file1="models/defender-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- moving -->
+      <seq_map seq="2" model_seq="1"/>  <!-- firing -->
+      <seq_map seq="3" model_seq="2"/>  <!-- being hit -->
+      <seq_map seq="6" model_seq="3"/>  <!-- dying -->
+      <seq_map seq="8" model_seq="4"/>  <!-- teleporting -->
+      <skin clut="0" normal_image="models/defender0.jpg" glow_image="models/defender-surface.jpg"/>
+      <skin clut="1" normal_image="models/defender1.jpg" glow_image="models/defender-surface.jpg"/>
+      <skin clut="2" normal_image="models/defender2.jpg" glow_image="models/defender-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

@@ -1,0 +1,21 @@
+<!--
+  The juggernaut as a 3D model in place of its sprites, collection 2.
+  Written by tools/enemies3d/juggernaut.py; see the README there for how it works.
+  Its shots and their flashes (3, 4) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="2" type="dim3" file="models/juggernaut.dim3" file1="models/juggernaut-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- idle -->
+      <seq_map seq="1" model_seq="1"/>  <!-- firing -->
+      <seq_map seq="2" model_seq="2"/>  <!-- missile shot -->
+      <seq_map seq="5" model_seq="3"/>  <!-- dying -->
+      <seq_map seq="6" model_seq="4"/>  <!-- exploding -->
+      <seq_map seq="7" model_seq="5"/>  <!-- teleporting -->
+      <seq_map seq="8" model_seq="6"/>  <!-- dead -->
+      <skin clut="0" normal_image="models/juggernaut0.jpg" glow_image="models/juggernaut-surface.jpg"/>
+      <skin clut="1" normal_image="models/juggernaut1.jpg" glow_image="models/juggernaut-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

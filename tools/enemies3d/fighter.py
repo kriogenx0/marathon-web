@@ -363,4 +363,4 @@ MATERIALS = [
 
 if __name__ == "__main__":
     Creature("fighter", "The Pfhor fighter", 9, RIG, parts, sequences(), MATERIALS, scale=.95,
-             stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.").main()
+             stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.", detail=1.4).main()

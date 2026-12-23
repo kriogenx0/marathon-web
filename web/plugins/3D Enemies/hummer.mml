@@ -1,0 +1,22 @@
+<!--
+  The flying drone as a 3D model in place of its sprites, collection 15.
+  Written by tools/enemies3d/hummer.py; see the README there for how it works.
+  Its bolt (5), the bolt's burst (6) and the sparks (7) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="15" type="dim3" file="models/hummer.dim3" file1="models/hummer-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- moving -->
+      <seq_map seq="1" model_seq="1"/>  <!-- firing -->
+      <seq_map seq="2" model_seq="2"/>  <!-- dying -->
+      <seq_map seq="3" model_seq="3"/>  <!-- exploding -->
+      <seq_map seq="4" model_seq="4"/>  <!-- dead -->
+      <skin clut="0" normal_image="models/hummer0.jpg" glow_image="models/hummer-surface.jpg"/>
+      <skin clut="1" normal_image="models/hummer1.jpg" glow_image="models/hummer-surface.jpg"/>
+      <skin clut="2" normal_image="models/hummer2.jpg" glow_image="models/hummer-surface.jpg"/>
+      <skin clut="3" normal_image="models/hummer3.jpg" glow_image="models/hummer-surface.jpg"/>
+      <skin clut="4" normal_image="models/hummer4.jpg" glow_image="models/hummer-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

@@ -1,0 +1,24 @@
+<!--
+  The Pfhor enforcer as a 3D model in place of its sprites, collection 14.
+  Written by tools/enemies3d/enforcer.py; see the README there for how it works.
+  The blood splash (5) stays a sprite.
+-->
+<marathon>
+  <opengl>
+    <model coll="14" type="dim3" file="models/enforcer.dim3" file1="models/enforcer-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- stationary -->
+      <seq_map seq="1" model_seq="1"/>  <!-- moving -->
+      <seq_map seq="2" model_seq="2"/>  <!-- firing -->
+      <seq_map seq="3" model_seq="3"/>  <!-- dying (soft) -->
+      <seq_map seq="4" model_seq="4"/>  <!-- dead (soft) -->
+      <seq_map seq="6" model_seq="5"/>  <!-- dying (hard) -->
+      <seq_map seq="7" model_seq="6"/>  <!-- dead (hard) -->
+      <skin clut="0" normal_image="models/enforcer0.jpg" glow_image="models/enforcer-surface.jpg"/>
+      <skin clut="1" normal_image="models/enforcer1.jpg" glow_image="models/enforcer-surface.jpg"/>
+      <skin clut="2" normal_image="models/enforcer2.jpg" glow_image="models/enforcer-surface.jpg"/>
+      <skin clut="3" normal_image="models/enforcer3.jpg" glow_image="models/enforcer-surface.jpg"/>
+      <skin clut="4" normal_image="models/enforcer4.jpg" glow_image="models/enforcer-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

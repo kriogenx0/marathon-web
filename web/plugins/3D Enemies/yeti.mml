@@ -1,0 +1,23 @@
+<!--
+  The yeti as a 3D model in place of its sprites, collection 11.
+  Written by tools/enemies3d/yeti.py; see the README there for how it works.
+  What it throws (5, 6, 7, 10, 11) stays a sprite.
+-->
+<marathon>
+  <opengl>
+    <model coll="11" type="dim3" file="models/yeti.dim3" file1="models/yeti-poses.dim3"
+           lit="true" scale="1.05" side="0" force_sprite_depth="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- stationary -->
+      <seq_map seq="1" model_seq="1"/>  <!-- running -->
+      <seq_map seq="2" model_seq="2"/>  <!-- throwing -->
+      <seq_map seq="3" model_seq="3"/>  <!-- dying -->
+      <seq_map seq="4" model_seq="4"/>  <!-- dead -->
+      <seq_map seq="9" model_seq="5"/>  <!-- being hit -->
+      <seq_map seq="12" model_seq="6"/>  <!-- flinching -->
+      <seq_map seq="13" model_seq="7"/>  <!-- striking -->
+      <skin clut="0" normal_image="models/yeti0.jpg" glow_image="models/yeti-surface.jpg"/>
+      <skin clut="1" normal_image="models/yeti1.jpg" glow_image="models/yeti-surface.jpg"/>
+      <skin clut="2" normal_image="models/yeti2.jpg" glow_image="models/yeti-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

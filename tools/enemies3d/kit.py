@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import binary_closing
 
 from rig import Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
+import sdf  # found by rig.py
 from sdf import cone, ellipsoid, loft, place, union
 from shapes import Collection
 
@@ -102,13 +103,12 @@ def gore_bones(at):
 
 
 def scatter(rig, world, gores=None):
-    """Gore rides in the chest until it is given places of its own: five for its
-    lumps, and one for the splash. "bleed" lets the chest burst open, "lie" puts a
+    """Places gore: five spots for its lumps, and one for the splash. "bleed" lets the chest burst open, "lie" puts a
     puddle under the body."""
     named = gores if isinstance(gores, str) else None
     for i in range(5):
         if gores is None or named:
-            carry(rig, world, f"Gore{i}", by="Chest")
+            put_away(rig, world, f"Gore{i}")
         else:
             world[f"Gore{i}"] = (turn(40 * i, 70 * i), np.asarray(gores[i], float))
     put_away(rig, world, "Splash", "Puddle")
@@ -215,8 +215,7 @@ def lumps(at, size, material, count=5, spread=1.0):
 
 
 class Burst:
-    """Spikes of light or gore that lie folded within a part and open from it:
-    bones cannot grow, so what flashes must hide somewhere."""
+    """Spikes of light that show only while something flashes."""
 
     def __init__(self, name, count, at, fold=(0, 1, 0), forward=-.85):
         self.name, self.count, self.at, self.fold = name, count, A(at, float), unit(fold)
@@ -227,18 +226,20 @@ class Burst:
     def bones(self, parent):
         return {f"{self.name}{i}": (parent, tuple(self.at)) for i in range(self.count)}
 
-    def parts(self, material, length, radius, back=20, **kw):
+    def parts(self, material, length, radius, back=0, **kw):
         way = self.fold
         return [Part(cone(self.at - way * back, self.at + way * (length * (1 + .15 * (i % 3)) - back), radius, 1.0),
                      material, f"{self.name}{i}", scene=False, **kw) for i in range(self.count)]
 
     def place(self, rig, world, opened, reach):
-        """opened: 0 folded, 1 all around."""
+        """opened: 0 not there, 1 all around."""
+        if not opened:
+            return put_away(rig, world, *(f"{self.name}{i}" for i in range(self.count)))
         parent = rig.parent[f"{self.name}0"]
         r, at = world[parent]
         middle = at + r @ (self.at - rig.joint[parent])
         for i, d in enumerate(self.ways):
-            out = unit(self.fold * (1 - opened) + d * opened) if opened else self.fold
+            out = unit(self.fold * (1 - opened) + d * opened)
             world[f"{self.name}{i}"] = (r @ aim(self.fold, [.31, .17, .93], out, [.31, .17, .93]), middle + r @ (out * reach * opened))
 
 
@@ -467,15 +468,19 @@ class Material:
 
 # ---- making ----
 
+MOST = 65535 // 3  # the engine numbers the triangles' corners in 16 bits
+
+
 class Creature:
     """sequences: the sprite's sequence -> (what it is, poses for its frames, or
     the number of the sequence that has them)."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
-                 stays="", variants=None):
+                 stays="", variants=None, detail=1.0):
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
         self.parts, self.sequences, self.materials = parts, sequences, materials
         self.scale, self.size, self.stays = scale, size, stays
+        self.detail = detail  # share of the parts' triangles to keep
         self.sprite = Collection(collection)
         self.variants = variants or len(self.sprite.cluts)
 
@@ -487,7 +492,10 @@ class Creature:
         options.add_argument("--frame", help="the frame for --close: sequence.frame")
         options.add_argument("--only", help="sequences to look at, such as 0,2", default="")
         options = options.parse_args()
+        sdf.DETAIL *= self.detail
         mesh = Mesh(self.parts())
+        if len(mesh.t) > MOST:
+            raise SystemExit(f"{len(mesh.t)} triangles; the engine can't count past {MOST}. Lower detail.")
         print(f"{self.name}: {len(mesh.t)} triangles, {len(mesh.v)} vertices")
         skins = self.write(options.out, mesh)
         if options.look:

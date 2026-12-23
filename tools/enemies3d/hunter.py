@@ -169,7 +169,7 @@ def parts():
         Part(helm(), ARMOUR, "Head", voxel=3.8, keep=.2),
         Part(cannon(), ARMOUR, "Chest", voxel=4, keep=.24),
         Part(lens(), LENS, "Chest", voxel=3.4, keep=.25),
-        *MUZZLE.parts(FLASH, 84, 7.5, back=70, voxel=3, keep=.25),
+        *MUZZLE.parts(FLASH, 150, 15, voxel=3, keep=.25),
         *kit.gore((0, 730, -20), 1.25, GORE, spread=1.2),
     ]
 
@@ -178,7 +178,7 @@ def parts():
 
 def pose(flash=0.0, gores=None, apart=(), **body):
     w = BODY.pose(RIG, **{"pelvis": (0, 540, 0), **body})
-    MUZZLE.place(RIG, w, flash, 90)
+    MUZZLE.place(RIG, w, flash, 20)
     scatter(RIG, w, gores)
     tear(RIG, w, apart)
     return w
@@ -257,9 +257,9 @@ MATERIALS = [
     Material(4, kit.level(kit.crystal, .2, 1), glow=.6, gloss=.9),
     Material(2, kit.level(kit.plate, 0, .3), gloss=.2),
     Material(3, kit.level(kit.wet, .2, 1), gloss=.6),
-    Material(4, kit.bright, glow=1.0, gloss=.1),
+    Material(3, kit.bright, glow=1.0, gloss=.1),
 ]
 
 if __name__ == "__main__":
     Creature("hunter", "The Pfhor hunter", 5, RIG, parts, sequences(), MATERIALS,
-             stays="The bolt (5), its explosion (4) and the sparks (8) stay sprites.").main()
+             stays="The bolt (5), its explosion (4) and the sparks (8) stay sprites.", detail=1.25).main()

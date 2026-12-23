@@ -167,7 +167,7 @@ def parts():
         Part(jewels(), GEM, "Chest", voxel=3.6, keep=.3),
         Part(loincloth(), ARMOUR, "Pelvis", voxel=4.6, keep=.24),
         Part(gun_metal(), GUN, "Gun", voxel=4, keep=.24),
-        *MUZZLE.parts(FLASH, 88, 11, back=84, voxel=3, keep=.25),
+        *MUZZLE.parts(FLASH, 130, 15, voxel=3, keep=.25),
         *kit.gore((0, 640, -40), 1, GORE),
     ]
 
@@ -176,7 +176,7 @@ def parts():
 
 def pose(flash=0.0, gores=None, apart=(), **body):
     w = BODY.pose(RIG, **{"pelvis": (0, 440, -10), **body})
-    MUZZLE.place(RIG, w, flash, 100)
+    MUZZLE.place(RIG, w, flash, 12)
     scatter(RIG, w, gores)
     tear(RIG, w, apart)
     return w
@@ -244,4 +244,4 @@ MATERIALS = [
 
 if __name__ == "__main__":
     Creature("trooper", "The Pfhor trooper", 8, RIG, parts, sequences(), MATERIALS, scale=1.02,
-             stays="The grenade (5) and the blood splash (8) stay sprites.").main()
+             stays="The grenade (5) and the blood splash (8) stay sprites.", detail=1.25).main()

@@ -1,0 +1,37 @@
+<Model>
+<Bound_Box size="872.1,1031.5,1062.6" offset="-48.6,505.7,438.5"/>
+<Bones>
+<Bone tag="Pelvis" c3="0,0,560"/>
+<Bone tag="Chest" c3="-6,0,650" parent="Pelvis"/>
+<Bone tag="Head" c3="4,0,850" parent="Chest"/>
+<Bone tag="ThighL" c3="0,-62,530" parent="Pelvis"/>
+<Bone tag="ShinL" c3="0,-62,295" parent="ThighL"/>
+<Bone tag="FootL" c3="0,-62,60" parent="ShinL"/>
+<Bone tag="UArmL" c3="-20,-146,796" parent="Chest"/>
+<Bone tag="LArmL" c3="-7.9,-183.7,651.3" parent="UArmL"/>
+<Bone tag="HandL" c3="3.3,-218.8,516.3" parent="LArmL"/>
+<Bone tag="ThighR" c3="0,62,530" parent="Pelvis"/>
+<Bone tag="ShinR" c3="0,62,295" parent="ThighR"/>
+<Bone tag="FootR" c3="0,62,60" parent="ShinR"/>
+<Bone tag="UArmR" c3="-20,146,796" parent="Chest"/>
+<Bone tag="LArmR" c3="-7.9,183.7,651.3" parent="UArmR"/>
+<Bone tag="HandR" c3="3.3,218.8,516.3" parent="LArmR"/>
+<Bone tag="Flash0" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash1" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash2" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash3" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash4" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash5" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash6" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash7" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash8" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash9" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash10" c3="34,104,880" parent="Chest"/>
+<Bone tag="Gore0" c3="-20,0,730"/>
+<Bone tag="Gore1" c3="-20,0,730"/>
+<Bone tag="Gore2" c3="-20,0,730"/>
+<Bone tag="Gore3" c3="-20,0,730"/>
+<Bone tag="Gore4" c3="-20,0,730"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Puddle" c3="0,0,0"/>
+</Bones><Packed file="hunter.a1m"/></Model>
