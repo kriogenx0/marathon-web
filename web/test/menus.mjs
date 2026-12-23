@@ -112,7 +112,6 @@ const parts = {
     const page = await open(PHONE);
     check(!(await tooSmall(page)).length, `start page buttons are 44 px or more (${await tooSmall(page)})`);
     check(await newGame(page, TERMINALS), 'a game starts by touch');
-    const canvas = await page.evaluate(() => { const r = document.getElementById('canvas').getBoundingClientRect(); return r.width / r.height; });
     check(await until('the terminal', () => visible(page, '#terminal')), 'a terminal shows its own buttons');
     check(!(await visible(page, '#touch')) && !(await playing(page)), 'the game controls and weapon picture hide while reading');
     check(!(await tooSmall(page)).length, `terminal buttons are 44 px or more (${await tooSmall(page)})`);
@@ -133,19 +132,17 @@ const parts = {
       'the close button leaves the terminal and the game controls return');
     check(!(await tooSmall(page)).length, `game buttons are 44 px or more (${await tooSmall(page)})`);
     await shot(page, 'touch-level');
-    // The picture has the screen's shape: no black bars at the sides.
-    const edges = await page.evaluate(async (b64) => {
-      const img = new Image();
-      img.src = 'data:image/png;base64,' + b64;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = img.width; c.height = img.height;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      const lit = (x) => { let n = 0; const d = ctx.getImageData(x, 0, 1, img.height).data; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2] > 12; return n / img.height; };
-      return [lit(4), lit(img.width - 5)];
-    }, (await read()).toString('base64'));
-    check(canvas > 2 && edges.every((e) => e > 0.2), `the picture fills a wide phone screen (${edges.map((e) => e.toFixed(2))} of each edge lit)`);
+    // The engine draws at the screen's shape, so there are no black bars: the
+    // HUD hands the page its own size along with the weapon picture.
+    const shape = await page.evaluate(() => new Promise((done) => {
+      const original = window.marathonHudWeapon;
+      window.marathonHudWeapon = (...args) => {
+        const shown = original(...args);
+        if (args[0] >= 0) { window.marathonHudWeapon = original; done([args[5] / args[6], innerWidth / innerHeight]); }
+        return shown;
+      };
+    }));
+    check(Math.abs(shape[0] - shape[1]) < 0.02, `the picture fills a wide phone screen (${shape.map((n) => n.toFixed(2)).join(' of ')})`);
 
     await page.evaluate(() => Module._marathon_touch_menu());
     check(await until('the pause screen', () => visible(page, '#pause'), 10_000), 'the menu button pauses');
@@ -224,6 +221,20 @@ const parts = {
     await page.evaluate(() => { document.getElementById('canvas').width = 300; document.getElementById('canvas').height = 150; document.dispatchEvent(new Event('fullscreenchange')); });
     await sleep(800);
     check(await page.evaluate(() => document.getElementById('canvas').width) === 1280, 'the picture is sharp again after leaving fullscreen');
+
+    // Resizing the window after leaving fullscreen doesn't go back to it.
+    await page.evaluate(async () => {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      window.asked = 0;
+      const root = document.documentElement, original = root.requestFullscreen;
+      root.requestFullscreen = function (...args) { window.asked++; return original.apply(this, args); };
+    });
+    await sleep(1_000);
+    await page.setViewportSize({ width: 1000, height: 500 });
+    await sleep(1_000);
+    await page.keyboard.press('Shift');   // browsers only allow it from a click or key
+    await sleep(1_000);
+    check(await page.evaluate(() => window.asked === 0 && !document.fullscreenElement), 'resizing the window stays out of fullscreen');
 
     // Exit keeps the game; CONTINUE opens it; a reload still offers it.
     await press(page, '#pause-exit');

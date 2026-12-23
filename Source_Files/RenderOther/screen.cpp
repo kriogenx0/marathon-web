@@ -761,6 +761,10 @@ void exit_screen(void)
  *  Change screen mode
  */
 
+#ifdef __EMSCRIPTEN__
+static bool web_following_shape = false;	// in web_follow_canvas_shape
+#endif
+
 static bool need_mode_change(int window_width, int window_height,
 							 int log_width, int log_height,
 							 int depth, bool nogl)
@@ -801,7 +805,13 @@ static bool need_mode_change(int window_width, int window_height,
 		
 	// are we switching to/from fullscreen?
 	bool current_fullscreen = (SDL_GetWindowFlags(main_screen) & SDL_WINDOW_FULLSCREEN_DESKTOP);
-	if (screen_mode.fullscreen != current_fullscreen) {
+	if (screen_mode.fullscreen != current_fullscreen
+#ifdef __EMSCRIPTEN__
+		// Someone who left fullscreen and then resizes the window or turns
+		// the phone hasn't asked to go back.
+		&& !web_following_shape
+#endif
+		) {
 		SDL_SetWindowFullscreen(main_screen, screen_mode.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
 	}
 	
@@ -1236,7 +1246,9 @@ void web_follow_canvas_shape()
 		return;
 	if (w == main_surface->w && h == main_surface->h)
 		return;
+	web_following_shape = true;
 	change_screen_mode(&screen_mode, true);
+	web_following_shape = false;
 	// A paused game doesn't draw by itself.
 	if (get_game_state() == _game_in_progress)
 		render_screen(NONE);
