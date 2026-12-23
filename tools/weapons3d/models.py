@@ -29,7 +29,7 @@ LAUNCHER = M((92, 97, 98), metal=.55, gloss=.5, kind=M.METAL)
 TEAL = M((66, 80, 92), metal=.7, gloss=.62, kind=M.METAL)
 BRASS = M((196, 150, 62), metal=.95, gloss=.75, kind=M.METAL)
 GLASS = M((30, 62, 52), metal=.4, gloss=1.0, kind=M.PLAIN)
-GLOVE = M((36, 33, 34), gloss=.26, kind=M.LEATHER)
+GLOVE = M((72, 34, 31), gloss=.26, kind=M.LEATHER)   # the originals' red-brown gloves
 GLOVE_PAD = M((58, 30, 26), gloss=.3, kind=M.LEATHER)
 SLEEVE = M((62, 84, 58), gloss=.18, kind=M.CLOTH)
 SHELL = M((132, 14, 78), metal=.25, gloss=.6, kind=M.LEATHER)      # alien weapon

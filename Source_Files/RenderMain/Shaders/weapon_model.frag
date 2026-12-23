@@ -72,6 +72,19 @@ void main(void) {
 		rough = vec3(fine - 0.5, noise(grain.yzx * vec3(0.9, 0.05, 0.9)) - 0.5, 0.0) * 0.05;
 		base *= 0.82 + 0.28 * wear + 0.08 * fine;
 		gloss *= 0.72 + 0.5 * wear;
+		// Fine scratches in a few directions and soft handling smudges: the
+		// finish wears through to brighter bare metal along them.
+		float scratch = 0.0;
+		for (int i = 0; i < 3; i++) {
+			float fi = float(i);
+			vec3 dir = normalize(vec3(cos(fi * 2.1 + 0.4), sin(fi * 1.7 + 1.1), cos(fi * 0.9 + 2.0)));
+			float along = dot(grain, dir) * 0.55 + noise(grain * 0.02 + fi * 7.0) * 6.0;
+			float line = 1.0 - smoothstep(0.0, 0.06, abs(fract(along) - 0.5));
+			scratch = max(scratch, line * smoothstep(0.55, 0.8, noise(grain * 0.045 + fi * 13.0)));
+		}
+		float smudge = smoothstep(0.45, 0.85, noise(grain * 0.018 + 3.0));
+		base = mix(base, base * 1.6 + 0.05, scratch * 0.55);
+		gloss = clamp(gloss * (1.0 - 0.35 * smudge) + scratch * 0.15, 0.0, 1.0);
 	} else if (kind < 1.5) {
 		fine = noise(grain * 0.33);
 		float pores = noise(grain * 0.9);
@@ -100,14 +113,32 @@ void main(void) {
 	float rd = max(dot(n, rim), 0.0);
 	vec3 diffuse = vec3(1.0, 0.97, 0.92) * kd * 1.25 + vec3(0.45, 0.55, 0.75) * rd * 0.55
 	             + mix(vec3(0.09, 0.08, 0.08), vec3(0.34, 0.36, 0.40), n.y * 0.5 + 0.5) * ao;
-	float shininess = exp2(2.0 + 7.0 * gloss);
-	float spec = pow(max(dot(n, normalize(key + v)), 0.0), shininess) * (0.25 + 2.2 * gloss * gloss);
-	float fresnel = pow(1.0 - max(dot(n, v), 0.0), 4.0);
-	vec3 mirror = room(reflect(-v, n), 1.0 - gloss) * mix(0.35, 1.0, ao);
+	// Physically based highlights: GGX distribution, Schlick Fresnel and a
+	// simple Smith visibility term, with roughness from the gloss.
+	float rgh = clamp(1.0 - gloss, 0.06, 1.0);
+	float a2 = rgh * rgh * rgh * rgh;
+	float ndv = max(dot(n, v), 0.001);
 	vec3 f0 = mix(vec3(0.04), base * 1.6 + 0.05, metal);
-	vec3 col = base * diffuse * (1.0 - 0.65 * metal) * mix(0.45, 1.0, ao)
-	         + mirror * (f0 + (0.35 * gloss) * fresnel) * (0.35 + 1.5 * gloss)
-	         + spec * mix(vec3(0.5), base * 3.0 + 0.25, metal) * mix(0.3, 1.0, ao);
+	vec3 spec = vec3(0.0);
+	for (int i = 0; i < 2; i++) {
+		vec3 l = i == 0 ? key : rim;
+		vec3 lc = i == 0 ? vec3(1.0, 0.97, 0.92) * 1.25 : vec3(0.45, 0.55, 0.75) * 0.55;
+		vec3 hv = normalize(l + v);
+		float ndl = max(dot(n, l), 0.0);
+		float ndh = max(dot(n, hv), 0.0);
+		float dd = ndh * ndh * (a2 - 1.0) + 1.0;
+		float D = a2 / (3.14159 * dd * dd);
+		float k = (rgh + 1.0) * (rgh + 1.0) / 8.0;
+		float G = ndl / (ndl * (1.0 - k) + k) / (ndv * (1.0 - k) + k);
+		vec3 F = f0 + (1.0 - f0) * pow(1.0 - max(dot(hv, v), 0.0), 5.0);
+		spec += lc * D * G * F * ndl * 0.25;
+	}
+	float fresnel = pow(1.0 - ndv, 5.0);
+	vec3 envF = f0 + (max(vec3(1.0 - rgh), f0) - f0) * fresnel;
+	vec3 mirror = room(reflect(-v, n), rgh) * mix(0.35, 1.0, ao);
+	vec3 col = base * diffuse * (1.0 - metal) * mix(0.45, 1.0, ao) * (1.0 - fresnel * 0.5)
+	         + mirror * envF * (0.55 + 0.6 * gloss)
+	         + spec * mix(0.3, 1.0, ao);
 	col *= light;
 
 	// The muzzle flash lights what faces forwards and up.
@@ -115,7 +146,9 @@ void main(void) {
 	     * clamp(0.35 - 0.8 * n.z + 0.35 * n.y, 0.0, 1.0) * mix(0.4, 1.0, ao);
 	col += vertexColor.rgb * vertexColor.rgb * surface.z * glow * 1.8;
 
-	col = sqrt(clamp(col, 0.0, 1.0));
+	// Filmic curve (ACES fit) so bright highlights roll off like a camera.
+	col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0);
+	col = sqrt(col);
 	float alpha = 1.0;
 	if (effect > 2.5) {
 		col *= 0.45;
