@@ -7,7 +7,7 @@ branch: main
 
 image:
   name: ghcr.io/kriogenx0/marathon-web
-  tags: [latest, "sha-<commit>"]   # sha tag for traceability and rollback
+  tags: ["vX.Y.Z", "sha-<commit>"]   # pushed by releases only; the old "latest" no longer moves
   built_by: .github/workflows/web.yml (Dockerfile)
 
 container:
@@ -20,7 +20,10 @@ container:
 
 deploy:
   platform: Coolify on a DigitalOcean VPS
-  trigger: GitHub Actions calls the Coolify API after tests and the image push
+  release_model: trunk     # pushes to main run and deploy nothing
+  trigger: >-
+    a release/X.Y.Z branch cut from main (or a vX.Y.Z tag on main) -> tests -> image ->
+    CI creates the vX.Y.Z tag -> pins the Coolify app to it and deploys -> checks the site -> GitHub Release
   github_actions:          # values: COOLIFY_URL=https://coolify.homecloud.one, COOLIFY_APP_UUID=zujilnxfuhhcnxfsdarcxizu, SITE_URL=https://marathon.dancepartygames.com
     secrets: [COOLIFY_TOKEN]
     variables: [COOLIFY_URL, COOLIFY_APP_UUID, SITE_URL]
@@ -32,7 +35,7 @@ deploy:
     app_name: marathon-web
     app_uuid: zujilnxfuhhcnxfsdarcxizu
     build_pack: dockerimage   # pulls the public GHCR image, never builds on the VPS
-    image_tag: latest         # set a sha-<commit> tag in Coolify to roll back
+    image_tag: vX.Y.Z         # pinned by each release ("latest" until the first one); set an older version and redeploy to roll back
   domain: marathon.dancepartygames.com
   url: https://marathon.dancepartygames.com
   https: Let's Encrypt via Coolify's proxy
