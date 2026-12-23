@@ -288,6 +288,22 @@ bool all_in_buffers() {
 	return arrays[kArrayVertex].enabled;
 }
 
+// Files that don't include GLCapture.h switch vertex arrays on and off too, so
+// a frame starts from what OpenGL has, not from what the capture last saw.
+void sync_arrays() {
+	GLint texture = GL_TEXTURE0;
+	glGetIntegerv(GL_CLIENT_ACTIVE_TEXTURE, &texture);
+	client_texture = texture - GL_TEXTURE0;
+	arrays[kArrayVertex].enabled = glIsEnabled(GL_VERTEX_ARRAY);
+	arrays[kArrayNormal].enabled = glIsEnabled(GL_NORMAL_ARRAY);
+	arrays[kArrayColor].enabled = glIsEnabled(GL_COLOR_ARRAY);
+	for (int unit = 0; unit <= kArrayTex2 - kArrayTex0; ++unit) {
+		glClientActiveTextureARB(GL_TEXTURE0 + unit);
+		arrays[kArrayTex0 + unit].enabled = glIsEnabled(GL_TEXTURE_COORD_ARRAY);
+	}
+	glClientActiveTextureARB(texture);
+}
+
 } // namespace
 
 bool GLCapture::Enabled() {
@@ -301,6 +317,7 @@ bool GLCapture::Active() { return active; }
 void GLCapture::BeginFrame(const float void_color[3]) {
 	if (!Enabled()) return;
 	active = true;
+	sync_arrays();
 	also_opengl = EM_ASM_INT({ return Module.marathon3d && Module.marathon3d.alsoOpenGL ? 1 : 0; });
 	frame.clear();
 	put(kCmdClear);

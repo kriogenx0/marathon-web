@@ -95,6 +95,13 @@ async function play(id) {
   await page.screenshot({ path: `${SHOTS}/22-${id}-level.png` });
   const gun = await page.evaluate(() => !document.getElementById('hudweapon').hidden);
   check(gun, `${id}: the page draws its gun picture`);
+  // Marathon has no 3D models, so nothing else sets up drawing for its walls.
+  const three = await page.evaluate(() => ({
+    webgl2: !!document.createElement('canvas').getContext('webgl2'),
+    draws: Module.marathon3d?.renderer?.stats?.draws ?? 0,
+  }));
+  check(!three.webgl2 || three.draws > 10,
+    `${id}: its 3D view drawn by the three.js renderer (${three.webgl2 ? `${three.draws} draws a frame` : 'no WebGL 2, OpenGL used'})`);
 
   // Without a game in the address the page goes back to the one played last,
   // and the other games know nothing of its progress.
