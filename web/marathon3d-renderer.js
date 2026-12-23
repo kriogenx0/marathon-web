@@ -533,5 +533,11 @@ export function createRenderer(engineCanvas, textureMirror) {
     scene.children.length = 0;
   }
 
-  return { shader, buffer, frame, renderer, canvas, get stats() { return stats; } };
+  // An empty picture, for screens the engine draws without a 3D view.
+  function blank() {
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+  }
+
+  return { shader, buffer, frame, blank, renderer, canvas, get stats() { return stats; } };
 }
