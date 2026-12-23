@@ -1,0 +1,41 @@
+# Tests and builds Saltlight, the JavaScript game in saltlight/. It deploys nothing;
+# the built game is kept as an artifact of the run.
+name: Saltlight
+
+on:
+  push:
+    paths: ['saltlight/**', '.github/workflows/saltlight.yml']
+  pull_request:
+    paths: ['saltlight/**', '.github/workflows/saltlight.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: saltlight
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: saltlight/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Play the build in a browser
+        run: mkdir -p pictures && npm run e2e -- pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saltlight
+          path: |
+            saltlight/dist
+            saltlight/pictures

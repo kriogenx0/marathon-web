@@ -1,0 +1,20 @@
+{
+  "name": "saltlight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An original first-person shooter in plain JavaScript and three.js",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.js",
+    "e2e": "node e2e/smoke.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saltlight</title>
+<meta name="claude:search" content="Saltlight is an original 3D first-person shooter that runs in the browser. You go down into a drowned lighthouse, swim, drain flooded shafts, find keys and fight sea creatures across five levels, with keyboard and mouse, a gamepad or touch. Dark sea-green halls lit by warm lamps.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+
+<div id="hud" hidden>
+  <div id="drown"></div><div id="wound"></div>
+  <div id="cross" aria-hidden="true"></div><div id="from" aria-hidden="true"></div>
+  <canvas id="chart" aria-hidden="true"></canvas>
+  <div id="messages" role="status"></div>
+  <div id="boss" hidden><span>The Cantor</span><div class="bar"><i id="bosslife"></i></div></div>
+  <div id="keys"><span id="key-brass" hidden>Brass key</span><span id="key-coral" hidden>Coral key</span></div>
+  <div id="air" class="bar" hidden><i></i></div>
+  <p id="use" hidden><kbd>E</kbd> <span id="usetext"></span></p>
+  <div id="health"><i id="tide"></i><b id="hp">100</b></div>
+  <span id="armor"></span>
+  <div id="ammo"><span id="gun"></span><b id="mag"></b><span id="reserve"></span><div id="slots"><i></i><i></i><i></i><i></i><i></i></div></div>
+</div>
+
+<div id="pad">
+  <div class="stick"><div class="knob"></div></div>
+  <button data-hold="fire" class="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg></button>
+  <button data-hold="jump" class="jump" aria-label="Jump or swim up"><svg viewBox="0 0 24 24"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg></button>
+  <button data-hold="use" class="useb" id="usebtn" aria-label="Use"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></button>
+  <button data-tap="cycle" class="swap" aria-label="Next weapon"><svg viewBox="0 0 24 24"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button>
+  <button data-tap="map" class="mapb" aria-label="Chart"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+  <button data-tap="pause" class="pauseb" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+
+<main>
+<section id="loading"><p id="loadtext">Loading</p></section>
+
+<section id="title" hidden>
+  <h1>Saltlight</h1>
+  <p class="lead">The lamp at the end of the world has gone out, and the sea has moved in below it. Go down and see what is singing.</p>
+  <button id="continue" class="main" hidden>Continue<small id="continuewhere"></small></button>
+  <div id="levels">
+    <button data-difficulty="calm">Calm water<small>You take half damage</small></button>
+    <button data-difficulty="swell">Rising swell<small>As intended</small></button>
+    <button data-difficulty="storm">Storm surge<small>Tougher creatures, harder hits</small></button>
+  </div>
+  <dl class="controls keyboard">
+    <dt>W A S D</dt><dd>Move</dd><dt>Mouse</dt><dd>Look and fire</dd><dt>Space</dt><dd>Jump, swim up</dd><dt>E</dt><dd>Use, read</dd>
+    <dt>1 to 5, wheel</dt><dd>Weapons</dd><dt>R</dt><dd>Reload</dd><dt>M</dt><dd>Chart</dd><dt>Esc</dt><dd>Pause</dd>
+  </dl>
+  <p class="controls fingers">Left thumb moves. Right thumb looks. Drag on the fire button to aim while firing.</p>
+  <button id="titlesettings" class="plain">Settings</button>
+</section>
+
+<section id="pause" hidden><h2>Paused</h2><button id="resume" class="main">Resume</button><button id="again">Back to the last bell</button><button id="pausesettings">Settings</button><button id="quit">Leave to title</button></section>
+<section id="dead" hidden><h2>Drowned light</h2><p id="deadtext"></p><button id="retry" class="main">Back to the last bell</button><button id="deadquit">Leave to title</button></section>
+<section id="done" hidden><h2 id="donename"></h2><dl class="stats" id="donestats"></dl><button id="next" class="main">Go on<small id="nextname"></small></button></section>
+<section id="end" hidden><h2>The light is lit</h2><p>The court falls quiet. Up the long stair, the lens turns once, and catches. Out past the reef a ship's bell answers, the right number of times.</p><dl class="stats" id="endstats"></dl><button id="endquit" class="main">Back to title</button></section>
+<section id="note" hidden><h2 id="notetitle"></h2><p id="notebody"></p><button id="noteclose" class="main">Close</button></section>
+<section id="broken" hidden><h2>The 3D view could not start</h2><p>Saltlight needs WebGL 2. Close other heavy tabs and reload, or try a current version of Chrome, Edge, Firefox or Safari.</p></section>
+
+<section id="settings" hidden>
+  <h2>Settings</h2>
+  <label>Look speed <input type="range" name="mouse" min="0.3" max="3" step="0.1"></label>
+  <label>Field of view <input type="range" name="fov" min="60" max="100" step="1"></label>
+  <label>Volume <input type="range" name="volume" min="0" max="1" step="0.05"></label>
+  <label>Music <input type="range" name="music" min="0" max="1" step="0.05"></label>
+  <label>Picture <select name="quality"><option value="1">Sharp</option><option value="0.7">Balanced</option><option value="0.5">Fast</option></select></label>
+  <label>Invert up and down <input type="checkbox" name="invert"></label>
+  <label>View bobbing <input type="checkbox" name="bob"></label>
+  <button id="settingsback" class="main">Back</button>
+</section>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
