@@ -1,7 +1,7 @@
 name: CI-build
 
 # Upstream's native builds (Linux, macOS, Windows). In this fork they run on
-# demand; web.yml runs the Linux tests and the web build on every push.
+# demand; web.yml runs the Linux tests and the web build for releases.
 on: workflow_dispatch
 
 jobs:
