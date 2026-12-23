@@ -523,19 +523,20 @@ class Creature:
 
         def paint(p, n, material, ao, edge):
             return self.materials[material].surface(p, n, ao, edge)
-        value, material = bake(mesh, self.size, paint)
+        value, material, height = bake(mesh, self.size, paint)
         skins = []
         for i in range(self.variants):
             ramps = [m.ramp[i] if isinstance(m.ramp, list) else self.sprite.ramps(i)[m.ramp] for m in self.materials]
             skins.append(colour(value, material, ramps))
             skins[-1].save(os.path.join(models, f"{self.name}{i}.jpg"), quality=86)
-        # Red: what shines in the dark. Green: gloss.
+        # Red: what shines in the dark. Green: gloss. Blue: how high the surface stands.
         of = lambda x: x(value) if callable(x) else np.full(value.shape, x, float)
         surface = np.zeros(value.shape + (3,))
+        surface[..., 2] = height
         for k, m in enumerate(self.materials):
             here = material == k
             surface[here, 0], surface[here, 1] = of(m.glow)[here], of(m.gloss)[here]
-        Image.fromarray((np.clip(surface, 0, 1) * 255).astype(np.uint8)).resize((self.size // 2,) * 2).save(
+        Image.fromarray((np.clip(surface, 0, 1) * 255).astype(np.uint8)).save(
             os.path.join(models, f"{self.name}-surface.jpg"), quality=88, subsampling=0)
 
         lines = ["<!--", f"  {self.title} as a 3D model in place of its sprites, collection {self.collection}.",

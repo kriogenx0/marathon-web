@@ -185,7 +185,7 @@ def noise(p, seed=0):
 
 
 def bake(mesh, size, paint):
-    """Brightness (0 to 1) and material of every texel. paint(points, normals,
+    """Brightness (0 to 1), material and height (0 to 1) of every texel. paint(points, normals,
     material, occlusion, edges) gives the brightness of one material's texels."""
     pos = np.zeros((size, size, 3), np.float32)
     nor = np.zeros((size, size, 3), np.float32)
@@ -236,11 +236,19 @@ def bake(mesh, size, paint):
     for k in np.unique(m):
         s = m == k
         value[s] = paint(p[s].astype(float), n[s].astype(float), int(k), ao[s], edge[s])
+    # The same surface without its shading stands for how high its details stand.
+    height = np.zeros(len(p), np.float32)
+    even = np.ones(len(p), np.float32)
+    for k in np.unique(m):
+        s = m == k
+        height[s] = paint(p[s].astype(float), n[s].astype(float), int(k), even[s], even[s] * .45)
     out = np.zeros((size, size), np.float32)
     out[filled] = np.clip(value, 0, 1)
+    high = np.zeros((size, size), np.float32)
+    high[filled] = np.clip(height, 0, 1)
     # Spread colours over the gaps, so filtering never shows a seam.
     ix = ndimage.distance_transform_edt(~filled, return_distances=False, return_indices=True)
-    return out[tuple(ix)], mat[tuple(ix)]
+    return out[tuple(ix)], mat[tuple(ix)], high[tuple(ix)]
 
 
 _shade = None

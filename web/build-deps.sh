@@ -142,6 +142,9 @@ if [ ! -d "$SRC/gl4es/.git" ]; then
   git -C "$SRC/gl4es" fetch -q --depth 1 https://github.com/ptitSeb/gl4es.git "$GL4ES_COMMIT"
   git -C "$SRC/gl4es" -c advice.detachedHead=false checkout -q FETCH_HEAD
 fi
+# It doesn't test what WebGL can do, and then fakes dFdx, which every WebGL has.
+sed -i 's|^            hardext.maxteximage = 4;$|&\n            hardext.derivatives = 1;|' "$SRC/gl4es/src/glx/hardext.c"
+grep -q "hardext.derivatives = 1;" "$SRC/gl4es/src/glx/hardext.c"
 emcmake cmake -S "$SRC/gl4es" -B "$SRC/gl4es/build-wasm" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="$COMMON_FLAGS" \
   -DNOX11=ON -DNOEGL=ON -DSTATICLIB=ON -DGL4ES_AS_LIB=ON -DDEFAULT_ES=2 > /dev/null  # WebGL is GLES 2

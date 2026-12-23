@@ -1,7 +1,7 @@
 R"(
 
 uniform sampler2D texture0; // the skin
-uniform sampler2D texture1; // red: glow, green: gloss
+uniform sampler2D texture1; // red: glow, green: gloss, blue: how high the surface stands
 uniform float light;        // where the creature stands, 0 to 1
 uniform float flare;        // what the player's shots light up, as on walls
 uniform float selfLuminosity;
@@ -26,11 +26,33 @@ float getFogFactor(float distance) {
 	}
 }
 
+// Tilts the normal by the slope of the surface map's heights, across the screen
+// (Mikkelsen's method, which needs no tangents). HEIGHT is in world units.
+const float HEIGHT = 10.0;
+vec3 rough(vec3 n, vec2 uv) {
+	vec3 across = dFdx(eyePos), along = dFdy(eyePos);
+	vec2 h;
+	float here = texture2D(texture1, uv).b;
+	h.x = texture2D(texture1, uv + dFdx(uv)).b - here;
+	h.y = texture2D(texture1, uv + dFdy(uv)).b - here;
+	vec3 r1 = cross(along, n), r2 = cross(n, across);
+	float area = dot(across, r1);
+	vec3 slope = sign(area) * (h.x * r1 + h.y * r2) * HEIGHT;
+	return normalize(max(abs(area), 0.000001) * n - slope);
+}
+
+// How much light a rough surface mirrors (GGX, as on the walls).
+float mirrored(float cosine, float roughness) {
+	float a2 = roughness * roughness * roughness * roughness;
+	float d = cosine * cosine * (a2 - 1.0) + 1.0;
+	return min(a2 / (3.14159 * d * d), 8.0);
+}
+
 void main(void) {
 	vec3 skin = texture2D(texture0, gl_TexCoord[0].xy).rgb;
 	vec2 surface = texture2D(texture1, gl_TexCoord[0].xy).rg;
 	vec3 v = normalize(-eyePos);
-	vec3 n = normalize(eyeNormal);
+	vec3 n = rough(normalize(eyeNormal), gl_TexCoord[0].xy);
 	vec3 up = normalize(eyeUp);
 
 	// The room's light falls from above and the left; the player's comes from the eye.
@@ -48,7 +70,7 @@ void main(void) {
 
 	vec3 halfway = normalize(mix(key, v, ml / max(light + ml, 0.001)) + v);
 	float gloss = surface.g;
-	float shine = pow(max(dot(n, halfway), 0.0), 6.0 + 60.0 * gloss) * gloss * 1.1;
+	float shine = mirrored(max(dot(n, halfway), 0.0), 0.85 - 0.6 * gloss) * (0.05 + 0.25 * gloss);
 	float rim = pow(1.0 - facing, 3.0) * above * (0.12 + 0.5 * gloss);
 	vec3 color = skin * amount * shape + (skin * 0.7 + 0.3) * amount * (shine + rim);
 	color += skin * surface.r * 1.3;
