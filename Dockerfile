@@ -1,5 +1,6 @@
-# Marathon Infinity in the browser: builds Aleph One to WebAssembly, packages the
-# Marathon Infinity scenario, and serves both as a static site with nginx.
+# Marathon, Marathon 2 and Marathon Infinity in the browser: builds Aleph One to
+# WebAssembly, packages each game's data, and serves them as a static site with
+# nginx.
 # Used by the GitHub Actions workflow (.github/workflows/web.yml), which pushes
 # the image to GHCR for Coolify; the server never builds anything.
 
@@ -20,16 +21,14 @@ COPY Source_Files Source_Files
 RUN make -f web/Makefile DEPS=/deps -j"$(nproc)" && rm -rf build-web/obj
 
 COPY . .
-RUN test -f "data/Scenarios/Marathon Infinity/Map.sceA" \
-      || { echo "Missing the Marathon Infinity data: check out the submodule first" >&2; exit 1; } \
- && web/package-data.sh \
+RUN for game in marathon marathon2 infinity; do web/package-data.sh "$game" || exit 1; done \
  && mkdir -p /out \
  && cp web/shell.html /out/index.html \
  && cp Resources/Windows/marathon-infinity.ico /out/favicon.ico \
- && cp web/hud-weapons.js web/hub.js /out/ \
+ && cp web/hud-weapons.js web/hub.js web/games.js /out/ \
  && cp -R web/dpg /out/dpg \
- && cp build-web/alephone.js build-web/alephone.wasm build-web/game.data build-web/game.data.js /out/ \
- && gzip -9 -k /out/hud-weapons.js /out/alephone.js /out/alephone.wasm /out/game.data /out/game.data.js
+ && cp build-web/alephone.js build-web/alephone.wasm build-web/*.data build-web/*.data.js /out/ \
+ && gzip -9 -k /out/*.js /out/alephone.wasm /out/*.data
 
 FROM nginx:1.27-alpine
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf

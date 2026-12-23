@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Marathon Infinity</title>
+<title>Marathon</title>
 <style>
   :root { color-scheme: dark; --fg: #d8e6d0; --dim: #7f9478; --accent: #9fe870; }
   /* A game, not a document: no pinch or double-tap zoom, pull-to-refresh,
@@ -40,6 +40,23 @@
   .help kbd { color: var(--fg); }
   .help .controls { font-size: inherit; }
   .help + .help { margin-top: 1rem; }
+  /* The three games, on the start page. */
+  #games { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .6rem; }
+  #games a { display: block; padding: .7rem 1rem; border: 1px solid #2c3a27; background: rgba(0, 0, 0, .5);
+    color: var(--fg); text-decoration: none; text-align: left; }
+  #games strong { letter-spacing: .15em; font-weight: 600; }
+  #games .year { float: right; color: var(--dim); font-size: .8rem; }
+  #games .about { display: block; color: var(--dim); font-size: .8rem; }
+  #games a:hover, #games a:focus-visible { border-color: var(--accent); background: #0d1a09; outline: none; }
+  #games a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* Once a game is chosen, the three make one row of tabs above it. */
+  #games.chosen { grid-template-columns: repeat(3, 1fr); gap: 0; }
+  #games.chosen a { height: 100%; box-sizing: border-box; padding: .5rem .3rem; text-align: center; font-size: .7rem;
+    display: flex; align-items: center; justify-content: center; }
+  #games.chosen li + li a { border-left: 0; }
+  #games.chosen strong { letter-spacing: .05em; }
+  #games.chosen .year, #games.chosen .about { display: none; }
+  #games.chosen a[aria-current] { color: #000; background: var(--accent); border-color: var(--accent); }
   .credit { margin-top: 1rem; font-size: .7rem; color: #56664f; }
   .credit a { color: inherit; }
   /* In-game panels never take clicks: a click goes to the game, which resumes and captures the mouse. */
@@ -169,9 +186,10 @@
 </div>
 <nav id="mainmenu" aria-labelledby="mainmenu-title" hidden>
   <div class="panel">
-    <h2 id="mainmenu-title">MARATHON INFINITY</h2>
+    <h2 id="mainmenu-title">MARATHON</h2>
     <ul class="main">
       <li><button type="button" class="primary" data-item="1">NEW GAME</button></li>
+      <li><button type="button" data-item="20">CHOOSE LEVEL <span class="note">start on any level</span></button></li>
       <li><button type="button" data-item="2">LOAD GAME <span class="note">saved in this browser</span></button></li>
       <li><button type="button" data-item="5">PREFERENCES <span class="note">graphics, sound, controls</span></button></li>
       <li class="pair">
@@ -185,17 +203,21 @@
     <div class="secondary">
       <button type="button" data-item="9">CREDITS</button>
       <button type="button" data-item="13">ABOUT</button>
+      <button type="button" id="othergames">OTHER GAMES</button>
     </div>
   </div>
 </nav>
 <div id="overlay" role="dialog" aria-labelledby="title">
   <div id="card">
-    <h1 id="title">MARATHON INFINITY</h1>
-    <p class="sub">Bungie's 1996 shooter, running on Aleph One in your browser</p>
+    <h1 id="title">MARATHON</h1>
+    <p class="sub" id="sub">Bungie's classic trilogy, running on Aleph One in your browser</p>
+    <ul id="games" aria-label="Games"></ul>
+    <div id="chosen" hidden>
     <button id="play" disabled>LOADING…</button>
     <div><button id="fresh" class="link" type="button" hidden>Start from the main menu instead</button></div>
     <progress id="progress" max="1" value="0" aria-label="Download progress"></progress>
     <div id="status" role="status" aria-live="polite">Downloading the engine and game data…</div>
+    </div>
     <div class="help desk-help">
       <dl class="controls">
         <dt>Aim (click the game first)</dt><dd>Mouse</dd>
@@ -224,16 +246,48 @@
   </div>
 </div>
 <div id="notice" role="status" hidden></div>
+<script src="games.js"></script>
 <script src="hub.js"></script>
 <script>
 (function () {
   const HOME = '/home/web_user';
+  const games = window.marathonGames;   // the three games and the chosen one (games.js)
   const hub = window.marathonHub;   // saved progress on Dance Party Games (hub.js)
   const playButton = document.getElementById('play');
   const statusEl = document.getElementById('status');
   const progressEl = document.getElementById('progress');
   const overlay = document.getElementById('overlay');
   const canvas = document.getElementById('canvas');
+
+  // The start page: every game, and the chosen one's name.
+  const gameList = document.getElementById('games');
+  for (const [id, game] of Object.entries(games.all)) {
+    const link = document.createElement('a');
+    link.href = games.address(id);
+    link.dataset.game = id;
+    const part = (tag, className, text) => {
+      const el = document.createElement(tag);
+      el.className = className;
+      el.textContent = text;
+      link.append(el);
+    };
+    part('span', 'year', game.year);
+    part('strong', '', game.title);
+    part('span', 'about', game.about);
+    if (id === games.id) link.setAttribute('aria-current', 'page');
+    const item = document.createElement('li');
+    item.append(link);
+    gameList.append(item);
+  }
+  if (games.current) {
+    const { title, name, year } = games.current;
+    document.title = name;
+    document.getElementById('title').textContent = title;
+    document.getElementById('mainmenu-title').textContent = title;
+    document.getElementById('sub').textContent = `Bungie's ${year} shooter, running on Aleph One in your browser`;
+    document.getElementById('chosen').hidden = false;
+    gameList.classList.add('chosen');
+  }
 
   let runtimeReady = false;
   let storageReady = false;
@@ -271,7 +325,8 @@
   const RESUME_FILES = { game: 'game.sgaA', revert: 'revert' };
   // People share browsers: on the hub, the browser's copy is kept under the
   // player's id, or only in memory when there is none.
-  const RESUME_KEY = hub.on ? `marathon.player.${hub.player}.resume.` : 'marathon.resume.';
+  const RESUME_KEY = (hub.on ? `marathon.player.${hub.player}.` : 'marathon.') +
+    (games.suffix && games.suffix + '.') + 'resume.';
   const memory = new Map();
   const kept = hub.on && !hub.player ? {
     getItem: (key) => memory.get(key) ?? null,
@@ -340,7 +395,7 @@
   // fit: first the one the player goes back to when they die, then the newest.
   const SAVES = `${HOME}/.alephone`;
   const HUB_EVERY = 30000;
-  const HUB_KEY = RESUME_KEY + 'savedAt';   // the hub save this browser's copy goes with
+  const HUB_KEY = RESUME_KEY + 'savedAt';   // which hub save this browser's copy goes with
 
   function hubFiles() {
     const files = [];
@@ -369,9 +424,9 @@
 
   function saveToHub() {
     if (!hub.on || !started) return;
-    hub.save(hubFiles, (savedAt) => {
+    hub.save(hubFiles, (stamp) => {
       notice('');
-      try { kept.setItem(HUB_KEY, savedAt); } catch {}
+      try { kept.setItem(HUB_KEY, stamp); } catch {}
     }).catch((e) => { console.warn('Could not save to Dance Party Games', e); notice(e.message); });
   }
 
@@ -379,8 +434,8 @@
   // of the same save and so has everything in it, and maybe a little more.
   async function loadFromHub() {
     try {
-      const { files, savedAt } = await hub.load();
-      if (files && kept.getItem(HUB_KEY) !== savedAt) {
+      const { files, stamp } = await hub.load();
+      if (files && kept.getItem(HUB_KEY) !== stamp) {
         forgetResume();
         for (const { name, time, bytes } of files) {
           if (name.startsWith(hub.RESUME)) {
@@ -391,7 +446,7 @@
           FS.writeFile(`${SAVES}/${name}`, bytes);
           if (time) FS.utime(`${SAVES}/${name}`, time, time);
         }
-        kept.setItem(HUB_KEY, savedAt);
+        kept.setItem(HUB_KEY, stamp);
         persist();
       }
       document.getElementById('where-saved').textContent = 'Your progress is saved to Dance Party Games.';
@@ -530,7 +585,7 @@
   // menu items work while the menu shows (a mask of 1 << item, 0 when it
   // doesn't), and runs the item a button names.
   const mainMenu = document.getElementById('mainmenu');
-  const menuButtons = [...mainMenu.querySelectorAll('button[data-item]')];
+  const menuButtons = [...mainMenu.querySelectorAll('button[data-item]')];   // what the engine runs
   window.marathonMainMenu = (items) => {
     const wasHidden = mainMenu.hidden;
     for (const b of menuButtons) b.hidden = !(items & (1 << Number(b.dataset.item)));
@@ -543,6 +598,7 @@
     const btn = e.target.closest('button[data-item]');
     if (btn) call('marathon_menu_command', Number(btn.dataset.item));
   });
+  document.getElementById('othergames').addEventListener('click', () => location.assign(games.address(null)));
   // Keys on the menu stay with the buttons; the engine's own menu is hidden.
   mainMenu.addEventListener('keydown', (e) => {
     e.stopPropagation();
@@ -715,17 +771,15 @@
     arguments: ['/game'],
     preRun: [() => {
       FS.mkdirTree(RESUME_DIR);
-      if (hub.on) {
-        // Each player on the hub has a home of their own in this browser.
-        const home = `/home/${hub.player ? 'player-' + hub.player.replace(/[^\w-]/g, '') : 'guest'}`;
-        FS.mkdirTree(home);
+      // Each game has a home of its own, and so does each player on the hub.
+      const owner = !hub.on ? 'web_user' : hub.player ? 'player-' + hub.player.replace(/[^\w-]/g, '') : 'guest';
+      const home = `/home/${owner}${games.suffix && '.' + games.suffix}`;
+      FS.mkdirTree(home);
+      if (home !== HOME) {
         if (FS.analyzePath(HOME).exists) FS.rmdir(HOME);
         FS.symlink(home, HOME);
-        if (hub.player) FS.mount(IDBFS, {}, home);
-      } else {
-        FS.mkdirTree(HOME);
-        FS.mount(IDBFS, {}, HOME);
       }
+      if (!hub.on || hub.player) FS.mount(IDBFS, {}, home);
       addRunDependency('idbfs');
       FS.syncfs(true, (err) => {
         if (err) console.warn('Could not read browser storage', err);
@@ -759,6 +813,7 @@
 
   function start(resume) {
     overlay.hidden = true;
+    games.remember();
     if (touchMode) enterTouchFullscreen();
     canvas.focus();
     // The engine opens a saved game given after the data directory.
@@ -785,10 +840,20 @@
   if (hub.on) setInterval(() => { if (started && !document.hidden) { saveForResume(); saveToHub(); } }, HUB_EVERY);
   document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); });
   window.addEventListener('pagehide', leaving);
+
+  // The chosen game's data loader has to run before the engine.
+  if (games.current) {
+    for (const src of ['hud-weapons.js', `${games.current.data}.data.js`, 'alephone.js']) {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = false;
+      script.onerror = () => fail('Could not load the game. Check your connection and reload.');
+      document.body.append(script);
+    }
+  } else {
+    gameList.querySelector('a').focus();
+  }
 })();
 </script>
-<script src="hud-weapons.js"></script>
-<script src="game.data.js"></script>
-<script src="alephone.js"></script>
 </body>
 </html>

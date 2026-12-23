@@ -1,8 +1,9 @@
 // Browser test for saved progress on Dance Party Games (web/hub.js): plays the
 // game in a frame of a stand-in hub that keeps saves the way the real one does
 // (https://dancepartygames.com/developers), and checks that a game continues on
-// another device, that players sharing a browser stay apart, and that a save
-// that can't be read is never replaced.
+// another device, that players sharing a browser stay apart, that the three
+// games keep each other's progress in the one save, and that a save that can't
+// be read is never replaced.
 //
 //   node web/test/hub.mjs [url]            (default http://127.0.0.1:8080/)
 //
@@ -36,9 +37,10 @@ async function until(test, what, ms = 45_000) {
 
 // The hub's side: one save per player.
 const saves = new Map();
-let down = false, clock = 0;
+let clock = 0;
+const UNREACHABLE = 'dan';   // the player for whom the hub is down
 function answer(player, message) {
-  if (down) return { ok: false, data: null, error: 'Hub is down.' };
+  if (player === UNREACHABLE) return { ok: false, data: null, error: 'Hub is down.' };
   if (message.type === 'dpg:load') return { ok: true, data: null, progress: null, savedAt: null, ...saves.get(player) };
   if (message.type !== 'dpg:save') return { ok: false, error: `Unexpected ${message.type}` };
   if (Buffer.byteLength(JSON.stringify(message.data)) > MAX_BYTES) return { ok: false, error: 'Too big.' };
@@ -50,14 +52,14 @@ function answer(player, message) {
 const device = () => browser.newContext({ viewport: { width: 1280, height: 800 } });
 
 // Opens the game from the hub and waits until it can be played.
-async function open(context, player) {
+async function open(context, player, id = 'infinity') {
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   await page.exposeFunction('hubAnswer', (message) => answer(player, message));
   await page.route(`${HUB}**`, (route) => route.fulfill({
     contentType: 'text/html',
     body: `<!doctype html><style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style>
-      <iframe src="${URL_}?dpg=play&dpg_name=Test${player ? `&dpg_player=${player}` : ''}" allow="autoplay; fullscreen"></iframe>
+      <iframe src="${URL_}?dpg=play&game=${id}&dpg_name=Test${player ? `&dpg_player=${player}` : ''}" allow="autoplay; fullscreen"></iframe>
       <script>addEventListener('message', async (e) => {
         if (e.origin !== ${JSON.stringify(new URL(URL_).origin)}) return;
         e.source.postMessage({ ...await hubAnswer(e.data), id: e.data.id }, e.origin);
@@ -127,6 +129,60 @@ async function play() {
   await one.close();
 }
 
+// Starts a new game and waits until it's running, past any chapter pictures.
+async function start({ page, game }) {
+  await game.click('#play');
+  await until(async () => {
+    if (await game.isVisible('#mainmenu')) return true;
+    await page.keyboard.press('Escape');
+    return false;
+  }, 'the main menu');
+  await game.click('#mainmenu button[data-item="1"]');
+  await until(async () => {
+    await page.keyboard.press('Enter');
+    return game.evaluate(() => Module._marathon_resume_save() === 1);
+  }, 'a game in progress');
+}
+
+// One player, three games, one save.
+async function threeGames() {
+  const one = await device();
+  // A save as they were before there was a choice of games: no stamp.
+  const i = await open(one, 'eve');
+  await start(i);
+  await hide(i.game);
+  await until(() => files('eve').length === 2, 'the save of Infinity');
+  await i.page.close();
+  delete saves.get('eve').data.stamp;
+  const infinity = JSON.stringify(saves.get('eve').data.files);
+
+  const progress = { marathon: 'Marathon: Arrival', marathon2: 'Marathon 2: Waterloo Waterpark' };
+  for (const id in progress) {
+    const m = await open(one, 'eve', id);
+    check(m.button === 'PLAY' && !m.notice, `${id} starts fresh beside Infinity’s progress`);
+    await start(m);
+    await hide(m.game);
+    await until(() => saves.get('eve').data.games?.[id]?.files.length === 2, `the save of ${id}`);
+    const save = saves.get('eve');
+    check(save.progress === progress[id], `the hub shows the game and level (${save.progress})`);
+    check(JSON.stringify(save.data.files) === infinity, `saving ${id} leaves Infinity’s part alone`);
+    console.log(`     ${Buffer.byteLength(JSON.stringify(save.data.games[id]))} bytes for ${id}, ${Buffer.byteLength(JSON.stringify(save.data))} of ${MAX_BYTES} in all`);
+    await m.page.close();
+  }
+  await one.close();
+
+  const two = await device();
+  for (const id of ['infinity', 'marathon', 'marathon2']) {
+    const m = await open(two, 'eve', id);
+    check(m.button === 'CONTINUE' && !m.notice, `another device offers to continue ${id}`);
+    await m.game.click('#play');
+    await inGame(m.game);
+    await m.page.close();
+  }
+  check(true, 'and all three continue there');
+  await two.close();
+}
+
 async function trouble() {
   const context = await device();
   saves.set('cat', { data: { v: 99 }, progress: 'Later', savedAt: 'then' });
@@ -147,18 +203,14 @@ async function trouble() {
   check(g.button === 'PLAY', 'without a player id nothing kept in the browser is offered');
   await g.page.close();
 
-  down = true;
-  const d = await open(context, 'dan');
+  const d = await open(context, UNREACHABLE);
   check(d.button === 'PLAY' && d.notice === 'Hub is down.', 'the game can be played when the hub can’t load, and says so');
   await context.close();
 }
 
-try {
-  await play();
-  await trouble();
-} catch (e) {
-  check(false, `exception: ${e.message}`);
-}
+// Each part has its own players, so they run at once.
+const attempt = (steps) => steps().catch((e) => check(false, `exception: ${e.message}`));
+await Promise.all([attempt(async () => { await play(); await trouble(); }), attempt(threeGames)]);
 check(problems.length === 0, `no page errors${problems.length ? ':\n  ' + problems.join('\n  ') : ''}`);
 await browser.close();
 process.exit(failed ? 1 : 0);

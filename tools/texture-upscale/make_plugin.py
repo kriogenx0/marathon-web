@@ -1,14 +1,19 @@
 """Turn upscaled textures into an Aleph One high-res texture plugin.
 
-usage: make_plugin.py UPSCALED_DIR PLUGIN_DIR [SCALE [ORIGINALS_DIR]]
+usage: make_plugin.py [--marathon1] UPSCALED_DIR PLUGIN_DIR [SCALE]
 
 UPSCALED_DIR holds cNN_bNNN.png files from upscale.py (4x). They are resized
 to SCALE times the original size (default 2, which keeps the download small)
 and listed in an MML file that the OpenGL renderer loads. Opaque textures are
 saved as JPEG (about a quarter the size of PNG); ones with transparency stay
-PNG with a 256-colour palette. Landscapes
-(collections 27-30) are stored sideways in the Shapes file, so they are
-turned upright here.
+PNG with a 256-colour palette.
+
+Leave the skies of Marathon 2 and Infinity (collections 27-30) out: the Shapes
+files have a 1024-pixel version of them in their true colours, and the engine
+shows that when nothing replaces it.
+
+--marathon1: the art is from the first Marathon, which numbers its collections
+differently.
 """
 import glob
 import os
@@ -17,23 +22,12 @@ import sys
 
 from PIL import Image
 
-LANDSCAPES = {27, 28, 29, 30}
 WALLS = {17, 18, 19, 20, 21}
-# Star fields: one-pixel stars on black. AI upscaling and smooth resizing
-# wash them out, so these are scaled from the original with nearest-neighbour.
-STARFIELDS = {30}
+M1_WALLS = {2, 8, 17, 18, 19, 24}   # 8 and 24 are control panels
 MODEL_SCALE = 4
 
 
-def pow2(n):
-    """Nearest power of two to n."""
-    p = 1
-    while p * 2 <= n:
-        p *= 2
-    return p * 2 if n - p > p * 2 - n else p
-
-
-def main(src, plugin, scale=2, orig=None):
+def main(src, plugin, scale=2, walls=WALLS):
     tex_dir = os.path.join(plugin, "textures")
     os.makedirs(tex_dir, exist_ok=True)
     entries = []
@@ -44,21 +38,10 @@ def main(src, plugin, scale=2, orig=None):
             continue
         coll, bitmap = int(m.group(1)), int(m.group(2))
         im = Image.open(path)
-        if coll in STARFIELDS and orig:
-            im = Image.open(os.path.join(orig, name))
-            im = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
-        elif scale != MODEL_SCALE:
+        if scale != MODEL_SCALE:
             size = (im.width * scale // MODEL_SCALE, im.height * scale // MODEL_SCALE)
             im = im.resize(size, Image.LANCZOS)
-        if coll in LANDSCAPES:
-            im = im.transpose(Image.Transpose.ROTATE_90)
-            # WebGL 1 can't repeat (wrap) a texture whose sides aren't powers
-            # of two and draws it black, so stretch the panorama to one.
-            resample = Image.NEAREST if coll in STARFIELDS else Image.LANCZOS
-            im = im.resize((pow2(im.width), pow2(im.height)), resample)
-        if coll in STARFIELDS:
-            im.convert("RGB").save(os.path.join(tex_dir, name), optimize=True)  # JPEG blurs the stars away
-        elif im.mode != "RGBA" or im.getchannel("A").getextrema()[0] == 255:
+        if im.mode != "RGBA" or im.getchannel("A").getextrema()[0] == 255:
             name = name[:-4] + ".jpg"
             im.convert("RGB").save(os.path.join(tex_dir, name), quality=90, subsampling=0)
         else:
@@ -68,7 +51,7 @@ def main(src, plugin, scale=2, orig=None):
             im.save(os.path.join(tex_dir, name), optimize=True)
         # Sprites were upscaled from their first colour table; other tables
         # (recoloured enemy variants, team colours) keep the original art.
-        clut = "" if coll in WALLS or coll in LANDSCAPES else ' clut="0"'
+        clut = "" if coll in walls else ' clut="0"'
         entries.append(f'    <texture coll="{coll}"{clut} bitmap="{bitmap}" '
                        f'normal_image="textures/{name}"/>')
 
@@ -78,7 +61,7 @@ def main(src, plugin, scale=2, orig=None):
         f.write("\n  </opengl>\n</marathon>\n")
     with open(os.path.join(plugin, "Plugin.xml"), "w") as f:
         f.write(f'<plugin name="HD Textures" version="1.0"\n'
-                f'        description="AI-upscaled ({scale}x) walls, skies and sprites for the OpenGL renderer"\n'
+                f'        description="AI-upscaled ({scale}x) walls and sprites for the OpenGL renderer"\n'
                 f'        minimum_version="20150620">\n'
                 f'  <mml file="textures.mml"/>\n'
                 f'</plugin>\n')
@@ -86,5 +69,6 @@ def main(src, plugin, scale=2, orig=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2,
-         sys.argv[4] if len(sys.argv) > 4 else None)
+    args = [a for a in sys.argv[1:] if a != "--marathon1"]
+    main(args[0], args[1], int(args[2]) if len(args) > 2 else 2,
+         M1_WALLS if "--marathon1" in sys.argv else WALLS)
