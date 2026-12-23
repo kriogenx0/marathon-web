@@ -228,14 +228,27 @@ try {
   check(tgun.shown && Math.abs(tgun.cx - tgun.vw / 2) < tgun.vw * 0.05 && tgun.bottom > tgun.vh * 0.85,
     `vector gun at the bottom centre on a touch screen (${JSON.stringify(tgun)})`);
   // Synthetic touches, as Playwright has no multi-touch drag.
-  const touchDrag = (x0, y0, dx, dy, steps, holdMs) => tp.evaluate(async ({ x0, y0, dx, dy, steps, holdMs }) => {
+  // Synthetic touches (Playwright has no multi-touch drag). Each finger is a
+  // Touch with its own identifier; every event lists all fingers still down.
+  await tp.evaluate(() => {
     const el = document.getElementById('touch');
-    const ev = (type, x, y) => el.dispatchEvent(new PointerEvent(type, {
-      pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true, cancelable: true }));
-    ev('pointerdown', x0, y0);
-    for (let i = 1; i <= steps; i++) { ev('pointermove', x0 + dx * i / steps, y0 + dy * i / steps); await new Promise((r) => setTimeout(r, 15)); }
+    const down = new Map();
+    const fire = (type, changed) => el.dispatchEvent(new TouchEvent(type, {
+      touches: [...down.values()], targetTouches: [...down.values()], changedTouches: changed,
+      bubbles: true, cancelable: true }));
+    const touch = (id, x, y) => new Touch({ identifier: id, target: document.elementFromPoint(x, y) || el, clientX: x, clientY: y });
+    window.finger = {
+      down(id, x, y) { const t = touch(id, x, y); down.set(id, t); fire('touchstart', [t]); },
+      // A moving finger keeps the target it landed on, as on a real screen.
+      move(id, x, y) { down.set(id, new Touch({ identifier: id, target: down.get(id).target, clientX: x, clientY: y })); fire('touchmove', [down.get(id)]); },
+      up(id) { const t = down.get(id); down.delete(id); fire('touchend', [t]); },
+    };
+  });
+  const touchDrag = (x0, y0, dx, dy, steps, holdMs) => tp.evaluate(async ({ x0, y0, dx, dy, steps, holdMs }) => {
+    finger.down(7, x0, y0);
+    for (let i = 1; i <= steps; i++) { finger.move(7, x0 + dx * i / steps, y0 + dy * i / steps); await new Promise((r) => setTimeout(r, 15)); }
     await new Promise((r) => setTimeout(r, holdMs));
-    ev('pointerup', x0 + dx, y0 + dy);
+    finger.up(7);
   }, { x0, y0, dx, dy, steps, holdMs });
   const touchView = { x: 0, y: 0, width: 1280, height: 520 };
   let before = await tp.screenshot({ clip: touchView });
@@ -248,6 +261,26 @@ try {
   const turned = await tp.screenshot({ clip: touchView, path: `${SHOTS}/8-touch-turn.png` });
   check(!turned.equals(before), 'dragging on the right half turns the player');
   check(!(await tp.evaluate(() => ABORT)), 'engine still running after touch input');
+  // Several fingers at once: holding the stick forward, then pressing fire,
+  // then dragging a third finger to look must all register together.
+  const multi = await tp.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const sent = [], looks = [];
+    const buttons = Module._marathon_touch_buttons, lookFn = Module._marathon_touch_look;
+    Module._marathon_touch_buttons = (b) => { sent.push(b); buttons(b); };
+    Module._marathon_touch_look = (x, y) => { looks.push(x); lookFn(x, y); };
+    const f = document.querySelector('#touch .fire').getBoundingClientRect();
+    finger.down(1, 200, 400); finger.move(1, 200, 330); await wait(50);
+    finger.down(2, f.x + f.width / 2, f.y + f.height / 2); await wait(50);
+    finger.down(3, 800, 300);
+    for (let i = 1; i <= 5; i++) { finger.move(3, 800 + 20 * i, 300); await wait(15); }
+    const all = sent[sent.length - 1];
+    finger.up(3); finger.up(2); finger.up(1); await wait(50);
+    Module._marathon_touch_buttons = buttons; Module._marathon_touch_look = lookFn;
+    return { all, looked: looks.length, after: sent[sent.length - 1] };
+  });
+  check((multi.all & 33) === 33 && multi.looked > 0 && multi.after === 0,
+    `stick, fire and a look drag register together (buttons ${multi.all}, look moves ${multi.looked}, after release ${multi.after})`);
   // Browser gestures stay off: a double tap doesn't zoom the page.
   await tp.touchscreen.tap(900, 200);
   await sleep(80);
