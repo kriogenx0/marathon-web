@@ -29,9 +29,9 @@ LAUNCHER = M((92, 97, 98), metal=.55, gloss=.5, kind=M.METAL)
 TEAL = M((66, 80, 92), metal=.7, gloss=.62, kind=M.METAL)
 BRASS = M((196, 150, 62), metal=.95, gloss=.75, kind=M.METAL)
 GLASS = M((30, 62, 52), metal=.4, gloss=1.0, kind=M.PLAIN)
-GLOVE = M((72, 34, 31), gloss=.26, kind=M.LEATHER)   # the originals' red-brown gloves
+GLOVE = M((58, 31, 28), gloss=.26, kind=M.LEATHER)   # the originals' red-brown gloves
 GLOVE_PAD = M((58, 30, 26), gloss=.3, kind=M.LEATHER)
-SLEEVE = M((62, 84, 58), gloss=.18, kind=M.CLOTH)
+SLEEVE = M((36, 62, 37), gloss=.3, kind=M.CLOTH)    # the originals' green suit sleeve
 SHELL = M((132, 14, 78), metal=.25, gloss=.6, kind=M.LEATHER)      # alien weapon
 SHELL_DARK = M((78, 6, 50), metal=.25, gloss=.5, kind=M.LEATHER)
 HIDE = M((206, 188, 22), metal=.1, gloss=.55, kind=M.LEATHER)
@@ -93,19 +93,12 @@ def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
     wrist = np.array([r + 22, -58, 104])
     w2 = wrist + (np.array(elbow) - wrist) * .16
     glove = union(digits, palm, cone((r + 2, -14, 62), wrist, 50, 40), cone(wrist, w2, 40, 42), k=12)
-    cuff = place(torus(44, 8), at=wrist + (np.array(elbow) - wrist) * .13,
-                 **_aim(np.array(elbow) - wrist))
-    s0 = wrist + (np.array(elbow) - wrist) * .2
+    # As in the original sprites: plain red-brown gloves, no straps or pads,
+    # and the suit's green sleeve flaring over the wrist.
+    s0 = wrist + (np.array(elbow) - wrist) * .06
     knuckles = union(*[ellipsoid((13, 17, 20), (r + 38, y, 24)) for y in (50, 9, -31, -68)])
-    # Padded plates over the finger segments, the back of the hand and the thumb.
-    plates = union(*[place(box((9, 14, 21), r=6), at=(r + 41, y - 1, 2)) for y in (51, 9, -32)],
-                   place(box((8, 13, 18), r=6), at=(r + 38, -70, 2)),
-                   place(box((11, 58, 26), r=9), at=(r + 34, -10, 62), ry=16))
-    strap = place(union(torus(43, 7), box((13, 11, 9), (30, 32, 0), r=3)), at=wrist, **_aim(np.array(elbow) - wrist))
-    return [Piece(glove, GLOVE, 3.2, .2), Piece(knuckles, GLOVE_PAD, 3, .2),
-            Piece(plates, GLOVE_PAD, 2.8, .2), Piece(strap, GLOVE_PAD, 3, .2),
-            Piece(cuff, GLOVE_PAD, 3.2, .2),
-            Piece(forearm(s0, elbow, 48, 74, seed), SLEEVE, 4.5, .3)]
+    return [Piece(union(glove, knuckles, k=6), GLOVE, 3.2, .2),
+            Piece(forearm(s0, elbow, 56, 76, seed), SLEEVE, 4.5, .3)]
 
 
 def _aim(d):
