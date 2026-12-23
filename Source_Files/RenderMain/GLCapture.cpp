@@ -469,7 +469,6 @@ void GLCapture_LogicOp(GLenum opcode) {
 	glLogicOp(opcode);
 }
 
-#endif
 
 void GLCapture_Fogf(GLenum pname, GLfloat param) {
 	if (pname == GL_FOG_START) fog_start = param;
@@ -483,3 +482,5 @@ void GLCapture_Fogfv(GLenum pname, const GLfloat *params) {
 	std::memcpy(fog_color, params, sizeof fog_color);
 	glFogfv(pname, params);
 }
+
+#endif
