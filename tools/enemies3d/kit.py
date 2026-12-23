@@ -509,9 +509,9 @@ class Creature:
             mesh.parts = None
             with ProcessPoolExecutor(mp_context=get_context("fork")) as pool:
                 pictures = list(pool.map(_close, [(mesh, self.rig, world, skin, yaw, self.scale) for yaw in (0, -45, -90, 180)]))
-            sheet = Image.new("RGB", (4 * 430, 430))
+            sheet = Image.new("RGB", (4 * 860, 860))
             for i, picture in enumerate(pictures):
-                sheet.paste(picture, (i * 430, 0))
+                sheet.paste(picture, (i * 860, 0))
             sheet.save(options.close)
 
     def write(self, out, mesh):
@@ -621,4 +621,4 @@ def _tile(a):
 
 def _close(a):
     mesh, rig, world, skin, yaw, scale = a
-    return draw(mesh, rig, world, skin, yaw, height=430, width=430, scale=.42 * scale, up=470 / scale)
+    return draw(mesh, rig, world, skin, yaw, height=860, width=860, scale=.84 * scale, up=470 / scale)

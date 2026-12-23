@@ -1,19 +1,19 @@
 <Model>
-<Bound_Box size="830.4,780.7,920.8" offset="28.6,421,387.5"/>
+<Bound_Box size="857.2,819.2,905.8" offset="52,460.3,401.7"/>
 <Bones>
 <Bone tag="Pelvis" c3="-20,0,450"/>
 <Bone tag="Chest" c3="-25,0,520" parent="Pelvis"/>
 <Bone tag="Head" c3="0,0,740" parent="Chest"/>
 <Bone tag="Gun" c3="0,-430,400"/>
-<Bone tag="ThighL" c3="-20,-48,432" parent="Pelvis"/>
-<Bone tag="ShinL" c3="-20,-48,240" parent="ThighL"/>
-<Bone tag="FootL" c3="-20,-48,40" parent="ShinL"/>
+<Bone tag="ThighL" c3="-20,-50,458" parent="Pelvis"/>
+<Bone tag="ShinL" c3="-20,-50,254" parent="ThighL"/>
+<Bone tag="FootL" c3="-20,-50,41" parent="ShinL"/>
 <Bone tag="UArmL" c3="-20,-112,672" parent="Chest"/>
 <Bone tag="LArmL" c3="-11.7,-170.3,547.2" parent="UArmL"/>
 <Bone tag="HandL" c3="-4,-224.3,431.4" parent="LArmL"/>
-<Bone tag="ThighR" c3="-20,48,432" parent="Pelvis"/>
-<Bone tag="ShinR" c3="-20,48,240" parent="ThighR"/>
-<Bone tag="FootR" c3="-20,48,40" parent="ShinR"/>
+<Bone tag="ThighR" c3="-20,50,458" parent="Pelvis"/>
+<Bone tag="ShinR" c3="-20,50,254" parent="ThighR"/>
+<Bone tag="FootR" c3="-20,50,41" parent="ShinR"/>
 <Bone tag="UArmR" c3="-20,112,672" parent="Chest"/>
 <Bone tag="LArmR" c3="-11.7,170.3,547.2" parent="UArmR"/>
 <Bone tag="HandR" c3="-4,224.3,431.4" parent="LArmR"/>
