@@ -577,61 +577,87 @@
     }
   }
 
-  // Holding a finger on the controls is normal play, but iOS Safari treats a
-  // long touch as a text selection and shows its magnifier. Cancelling the
-  // touch (pointer events still arrive) stops that and the callout menu.
-  touchEl.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-
-  touchEl.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    // Keeps a drag's moves coming here when the finger leaves the button.
-    // It throws if the pointer has already gone, which needs nothing else.
-    try { touchEl.setPointerCapture(e.pointerId); } catch {}
-    const btn = e.target.closest('.tb');
+  // Each finger (or pen) is tracked by id from the moment it lands until it
+  // lifts. Fingers use touch events: iOS Safari's multi-touch pointer events
+  // with pointer capture sometimes miss a second finger that lands while the
+  // first is held. touchstart is cancelled, which also stops iOS treating a
+  // held finger as a text selection (the magnifier) or a callout.
+  function press(id, x, y, target) {
+    const btn = target && target.closest && target.closest('.tb');
     if (btn) {
       btn.classList.add('down');
       if (btn.classList.contains('menu')) {
         call('marathon_touch_menu');
-        drags.set(e.pointerId, { kind: 'button', btn });
+        drags.set(id, { kind: 'button', btn });
         return;
       }
-      heldButtons.set(e.pointerId, Number(btn.dataset.bits));
+      heldButtons.set(id, Number(btn.dataset.bits));
       sendButtons();
       // The fire buttons also aim: slide the thumb while holding them.
       if (btn.classList.contains('fire') || btn.classList.contains('fire2'))
-        drags.set(e.pointerId, { kind: 'look', x: e.clientX, y: e.clientY, btn });
+        drags.set(id, { kind: 'look', x, y, btn });
       else
-        drags.set(e.pointerId, { kind: 'button', btn });
+        drags.set(id, { kind: 'button', btn });
       return;
     }
-    if (e.clientX < window.innerWidth / 2 && ![...drags.values()].some((d) => d.kind === 'stick')) {
+    if (x < window.innerWidth / 2 && ![...drags.values()].some((d) => d.kind === 'stick')) {
       stickEl.classList.remove('idle');
-      stickEl.style.left = e.clientX + 'px';
-      stickEl.style.top = e.clientY + 'px';
-      drags.set(e.pointerId, { kind: 'stick', ox: e.clientX, oy: e.clientY });
-      moveStick(drags.get(e.pointerId), e.clientX, e.clientY);
+      stickEl.style.left = x + 'px';
+      stickEl.style.top = y + 'px';
+      drags.set(id, { kind: 'stick', ox: x, oy: y });
+      moveStick(drags.get(id), x, y);
     } else {
-      drags.set(e.pointerId, { kind: 'look', x: e.clientX, y: e.clientY });
+      drags.set(id, { kind: 'look', x, y });
     }
-  });
+  }
 
-  touchEl.addEventListener('pointermove', (e) => {
-    const d = drags.get(e.pointerId);
+  function drag(id, x, y) {
+    const d = drags.get(id);
     if (!d) return;
-    e.preventDefault();
-    if (d.kind === 'stick') moveStick(d, e.clientX, e.clientY);
-    else if (d.kind === 'look') look(d, e.clientX, e.clientY);
-  });
+    if (d.kind === 'stick') moveStick(d, x, y);
+    else if (d.kind === 'look') look(d, x, y);
+  }
 
-  function release(e) {
-    const d = drags.get(e.pointerId);
-    drags.delete(e.pointerId);
+  function lift(id) {
+    const d = drags.get(id);
+    drags.delete(id);
     if (d && d.btn) d.btn.classList.remove('down');
     if (d && d.kind === 'stick') { stickBits = 0; resetStick(); }
-    if (heldButtons.delete(e.pointerId) || (d && d.kind === 'stick')) sendButtons();
+    if (heldButtons.delete(id) || (d && d.kind === 'stick')) sendButtons();
   }
-  touchEl.addEventListener('pointerup', release);
-  touchEl.addEventListener('pointercancel', release);
+
+  const touchId = (t) => 't' + t.identifier;
+  touchEl.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    // A finger whose end never arrived would still hold a button or the
+    // stick (blocking a new stick): drop any that are no longer down.
+    const down = new Set([...e.touches].map(touchId));
+    for (const id of [...drags.keys()]) if (id.startsWith('t') && !down.has(id)) lift(id);
+    for (const t of e.changedTouches) press(touchId(t), t.clientX, t.clientY, t.target);
+  }, { passive: false });
+  touchEl.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    for (const t of e.changedTouches) drag(touchId(t), t.clientX, t.clientY);
+  }, { passive: false });
+  const touchEnd = (e) => { for (const t of e.changedTouches) lift(touchId(t)); };
+  touchEl.addEventListener('touchend', touchEnd);
+  touchEl.addEventListener('touchcancel', touchEnd);
+
+  // A pen or mouse on the overlay: pointer events, captured so a drag keeps
+  // its moves when it leaves a button. Touches are handled above.
+  const pointerId = (e) => 'p' + e.pointerId;
+  touchEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    e.preventDefault();
+    try { touchEl.setPointerCapture(e.pointerId); } catch {}
+    press(pointerId(e), e.clientX, e.clientY, e.target);
+  });
+  touchEl.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch') drag(pointerId(e), e.clientX, e.clientY);
+  });
+  const pointerEnd = (e) => { if (e.pointerType !== 'touch') lift(pointerId(e)); };
+  touchEl.addEventListener('pointerup', pointerEnd);
+  touchEl.addEventListener('pointercancel', pointerEnd);
 
   // The engine asks for fullscreen on the canvas, which would hide everything
   // the page draws over it (main menu, touch controls, the vector weapon
@@ -647,7 +673,7 @@
 
   // iOS Safari ignores user-scalable=no and can still pinch-zoom despite
   // touch-action, so stop its gesture events and multi-finger page moves.
-  // The touch overlay handles its own fingers with pointer events.
+  // The touch overlay handles its own fingers with touch events.
   for (const type of ['gesturestart', 'gesturechange', 'gestureend'])
     document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
   document.addEventListener('touchmove', (e) => {
