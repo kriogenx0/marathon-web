@@ -110,7 +110,7 @@ DOME = union(place(ellipsoid((84, 112, 70)), at=(0, 748, 12), rx=-9), ellipsoid(
 
 
 def eyes():
-    return both(lambda p: DOME(p) - 1.6, union(*[place(ellipsoid((10, 6, 60)), at=(x, y, 80), rz=a) for x, y, a in ((-25, 774, -12), (25, 774, 12), (0, 780, 0))]))
+    return both(lambda p: DOME(p) - 1.6, union(*[place(ellipsoid((10, 6, 60)), at=(x, y, 80), rz=a) for x, y, a in ((-25, 738, -12), (25, 738, 12), (0, 744, 0))]))
 
 
 def pauldron():
@@ -268,7 +268,7 @@ def pearl(p, n, ao, edge):
 
 def glass(p, n, ao, edge):
     """Black, with the sky mirrored softly in its crown."""
-    return .03 + .80 * smooth(.80, .99, n @ unit([0, .80, .60])) ** 1.3
+    return .02 + .42 * smooth(.78, 1.0, n @ unit([0, .80, .60])) ** 1.5
 
 
 def fire_skin(p, n, ao, edge):
@@ -278,13 +278,13 @@ def fire_skin(p, n, ao, edge):
 MATERIALS = [
     Material(9, hide, gloss=.16, relief=.35),
     Material(7, carapace, gloss=lambda v: .42 + .30 * v, relief=.45),
-    Material(3, kit.level(kit.eye, 0, .34), glow=.25, gloss=.95, relief=0),
+    Material(3, kit.level(kit.eye, 0, .34), glow=.25, gloss=.68, relief=0),
     Material(0, kit.level(pitted, 0, .8), gloss=.42, relief=.45),
     Material(0, pearl, gloss=.9, relief=.2),
     Material(6, kit.level(kit.eye, .2, .9), glow=.08, gloss=.9, relief=0),
     Material(6, kit.wet, gloss=.6),
     Material([[(255, 170, 0), (255, 225, 20), (255, 250, 130)]] * 3, fire_skin, glow=1.0, gloss=.1),
-    Material(0, glass, gloss=.95, relief=0),
+    Material(0, glass, gloss=.68, relief=0),
     Material(0, pearl, gloss=.5, relief=.3),
 ]
 
