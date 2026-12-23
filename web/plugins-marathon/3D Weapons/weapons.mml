@@ -12,9 +12,8 @@
       <key sequence="1" part="all" frame="2"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/magnum.a1w" sequences="5,10,0" x="-10" y="38" z="0" pitch="6" scale="1.60">
+    <weapon_model collection="1" file="models/m1_magnum.a1w" sequences="5,10" x="-22" y="159" z="0" pitch="5" scale="1.29" yaw="-10">
       <part name="all" pivot_y="-60" pivot_z="60"/>
-      <part name="offhand" hidden="true"/>
       <part name="flash" hidden="true"/>
       <key sequence="10" part="flash" frame="0" glow="1"/>
       <key sequence="10" part="flash" frame="0.6" glow="1" scale="1.1"/>

@@ -378,6 +378,24 @@ def casing(length, radius):
 
 # Marathon 1. Each is shaped after that game's own sprite (collection 1 of
 # its Shapes), seen from the same angle; the hands are the same outfit.
+def m1_magnum():
+    """Marathon 1's magnum, held upright and seen from behind: a round barrel
+    housing on top whose back shows a bright ring round a dark hole, a
+    narrower slide below with a two-post rear sight, no scope."""
+    body = [
+        Piece(cut(cyl(40, -320, 40, (0, 168), r=12), cyl(18, 20, 60, (0, 168), r=2)), DARK, 3, .2),
+        Piece(cyl(18.5, 10, 30, (0, 168)), BLACK),                                    # dark centre
+        Piece(torus(26, 6, (0, 168, 38)), BRIGHT, 2.4),                               # bright ring
+        Piece(cut(cyl(40, -350, -300, (0, 168), r=8), cyl(18, -380, -320, (0, 168), r=1)), DARK, 3),
+        Piece(box((32, 36, 135), (0, 112, -175), r=14), DARK, 3, .2),                # slide
+        Piece(union(box((5, 9, 6), (-13, 112, -36), r=2), box((5, 9, 6), (13, 112, -36), r=2)), BRIGHT, 2.2),
+        Piece(box((22, 14, 70), (0, 76, -110), r=6), DARK),                           # frame
+        Piece(place(box((25, 78, 32), r=12), at=(0, 6, 12), rx=-10), BLACK),          # grip
+        Piece(torus(30, 6, (0, 48, -78), axis=0), DARK),                              # trigger guard
+    ] + grip_hand()
+    return {"body": body, "flash": flash(230, (0, 170, -380))}
+
+
 def m1_rifle():
     """The assault rifle, seen from behind and a little above: a wide silver
     dome rising to a peak, ringed near its base by a dark band of white
@@ -473,7 +491,7 @@ def m1_alien():
 MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
           "flamethrower": flamethrower, "alien": alien, "shotgun": shotgun, "smg": smg,
           "magnum_casing": casing(62, 17), "rifle_casing": casing(108, 20), "smg_casing": casing(56, 18),
-          "m1_rifle": m1_rifle, "m1_fusion": m1_fusion, "m1_launcher": m1_launcher,
+          "m1_magnum": m1_magnum, "m1_rifle": m1_rifle, "m1_fusion": m1_fusion, "m1_launcher": m1_launcher,
           "m1_flamethrower": m1_flamethrower, "m1_alien": m1_alien}
 
 
