@@ -194,7 +194,8 @@ export function createRenderer(engineCanvas, textureMirror) {
   const triGeometries = [];
   let vertexData = new Float32Array(VERTEX_FLOATS * 4096);
   let vertexBuffer = makeVertexBuffer(vertexData);
-  let stats = { draws: 0, segments: 0 };
+  let stats = { draws: 0, segments: 0, frames: 0 };
+  let frames = 0; // 3D frames drawn since the start
   const errors = new Set();
 
   // What WebGL reads from a unit with no usable texture: opaque black. A model
@@ -447,12 +448,26 @@ export function createRenderer(engineCanvas, textureMirror) {
     vertexBuffer = makeVertexBuffer(vertexData);
   }
 
+  // The engine can finish frames faster than the screen shows them. Only the
+  // newest one is drawn, once per animation frame: drawing every one queued
+  // more work than a software GPU could do, until the page stopped answering.
+  let pending = null;
   function frame(words, GL) {
+    // Copy now: the engine reuses its memory as soon as this returns.
+    if (!pending) requestAnimationFrame(drawPending);
+    pending = { u32: new Uint32Array(words), GL };
+  }
+
+  function drawPending() {
+    const { u32, GL } = pending;
+    pending = null;
+    draw(u32, GL);
+  }
+
+  function draw(u32, GL) {
     const width = engineCanvas.width, height = engineCanvas.height;
     if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
 
-    // Copy first: the engine reuses its memory as soon as this returns.
-    const u32 = new Uint32Array(words);
     const f = { u32, f32: new Float32Array(u32.buffer), i32: new Int32Array(u32.buffer) };
 
     // Pass 1: gather the triangles of every draw into one vertex buffer.
@@ -474,7 +489,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     vertexBuffer.ib.needsUpdate = true;
 
     let n = 0, segmentStart = 0, viewport = null;
-    stats = { draws: 0, segments: 0 };
+    stats = { draws: 0, segments: 0, frames: ++frames };
     const flush = () => {
       scene.children.length = 0;
       for (let k = segmentStart; k < n; k++) scene.children.push(meshes[k]);
@@ -533,5 +548,11 @@ export function createRenderer(engineCanvas, textureMirror) {
     scene.children.length = 0;
   }
 
-  return { shader, buffer, frame, renderer, canvas, get stats() { return stats; } };
+  // An empty picture, for screens the engine draws without a 3D view.
+  function blank() {
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+  }
+
+  return { shader, buffer, frame, blank, renderer, canvas, get stats() { return stats; } };
 }

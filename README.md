@@ -1,6 +1,6 @@
 # Aleph One
 
-> **This fork runs Marathon Infinity in the web browser.** See
+> **This fork runs Marathon, Marathon 2 and Marathon Infinity in the web browser.** See
 > [web/README.md](web/README.md) for the WebAssembly build, tests and
 > deployment. Everything below is upstream's README.
 

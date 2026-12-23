@@ -14,7 +14,7 @@
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const URL = process.argv[2] || 'http://127.0.0.1:8080/';
+const URL = (process.argv[2] || 'http://127.0.0.1:8080/') + '?game=infinity';
 const SHOTS = process.env.SHOT_DIR || 'smoke-screenshots';
 mkdirSync(SHOTS, { recursive: true });
 
@@ -321,6 +321,31 @@ try {
   await phone.close();
 } catch (e) {
   check(false, `exception: ${e.message}`);
+  // Whether the page still answers and the game still draws, for a stall.
+  const state = await Promise.race([
+    page.evaluate(async () => {
+      const r = Module.marathon3d?.renderer;
+      const before = r?.stats?.frames ?? 0;
+      // How long the three.js renderer takes per frame, and the rest of the frame.
+      const times = [];
+      if (r) {
+        const draw = Module.marathon3d.frame;
+        Module.marathon3d.frame = (...args) => {
+          const t = performance.now();
+          draw(...args);
+          times.push(Math.round(performance.now() - t));
+        };
+      }
+      await new Promise((done) => setTimeout(done, 4_000));
+      const gl = document.createElement('canvas').getContext('webgl2');
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      return { renderer: Module.marathon3d?.enabled ? 'three' : 'webgl', stats: r?.stats ?? null,
+        framesIn4s: (r?.stats?.frames ?? 0) - before, msPerThreeFrame: times, hidden: document.hidden,
+        cores: navigator.hardwareConcurrency, gl: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null };
+    }),
+    sleep(20_000).then(() => 'the page did not answer in 20 s'),
+  ]).catch((err) => `could not ask the page: ${err.message}`);
+  console.log(`page state after the exception: ${JSON.stringify(state)}`);
 }
 
 check(problems.length === 0, `no page errors${problems.length ? ':\n  ' + problems.join('\n  ') : ''}`);

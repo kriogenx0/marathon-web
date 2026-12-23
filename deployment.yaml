@@ -1,7 +1,7 @@
 # Non-secret deployment details for the web build. Live infrastructure is the
 # source of truth: update this file whenever it changes.
 app: marathon-web
-description: Marathon Infinity (Aleph One) in the browser, a static site
+description: Marathon, Marathon 2 and Marathon Infinity (Aleph One) in the browser, a static site
 repository: https://github.com/kriogenx0/marathon-web
 branch: main
 
