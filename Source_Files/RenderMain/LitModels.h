@@ -1,0 +1,73 @@
+#ifndef LIT_MODELS_H
+#define LIT_MODELS_H
+
+/*
+
+	This program is free software; you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation; either version 3 of the License, or
+	(at your option) any later version.
+
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	This license is contained in the file "COPYING",
+	which is included with this source code; it is available online at
+	http://www.gnu.org/licenses/gpl.html
+
+	Animated models lit by their shape, drawn from vertex buffers.
+
+	Aleph One poses a model's every vertex on the CPU and sends it to the
+	graphics card, for each creature in each frame, and lights it evenly like a
+	sprite. A model marked lit="true" in MML is posed once for each moment of its
+	animation instead; the card keeps those and blends from one to the next.
+	Their skin's glow_image holds the glow in red and the gloss in green.
+*/
+
+#ifdef HAVE_OPENGL
+
+#include "OGL_Headers.h"
+
+#include <map>
+#include <tuple>
+#include <vector>
+
+class Model3D;
+class OGL_ModelData;
+struct rectangle_definition;
+
+class ModelPoses {
+public:
+	ModelPoses() = default;
+	ModelPoses(const ModelPoses&) = delete;
+	ModelPoses& operator=(const ModelPoses&) = delete;
+	~ModelPoses() { clear(false); }
+
+	// Draws the model with the current shader, between two frames of a sequence.
+	void draw(Model3D& model, short sequence, short frame, short next_frame, float mix);
+
+	// Forgets the buffers; delete_buffers if the OpenGL context they are in lives.
+	void clear(bool delete_buffers);
+
+private:
+	using Moment = std::tuple<short, short, short, short>; // sequence, frame, next frame, step
+
+	void weld(const Model3D& model);
+	GLuint pose(Model3D& model, Moment moment);
+
+	std::vector<GLushort> _corners; // of each vertex, one corner in the model that has it
+	GLsizei _index_count = 0;
+	float _scale = 1;
+	GLuint _index_buffer = 0, _texture_buffer = 0;
+	std::map<Moment, GLuint> _poses;
+};
+
+// flare, self_luminosity: the light the player carries, as the walls get it.
+bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, short collection,
+	float flare, float self_luminosity, bool glow_pass);
+
+#endif
+
+#endif

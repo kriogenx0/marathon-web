@@ -1,0 +1,350 @@
+"""Rigging kit for the 3D enemies: a skeleton, poses solved from hand and foot
+positions, a baked skin for every colour variant, and the Dim3 model format that
+Aleph One loads by itself.
+
+Model axes, in Marathon world units (1024 to a map unit): x is the creature's
+left, y up, z the way it faces. The shapes come from tools/weapons3d/sdf.py.
+"""
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+
+import numpy as np
+import xatlas
+from PIL import Image
+from scipy import ndimage
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "weapons3d"))
+import sdf  # noqa: E402
+
+sdf.DETAIL = 0.17  # coarser than the weapons, which are seen from close up
+
+# To the engine's axes: x forwards, y right, z up. A reflection: the map is left-handed.
+TO_ENGINE = np.array([[0, 0, 1], [-1, 0, 0], [0, 1, 0]], float)
+
+
+def unit(v):
+    v = np.asarray(v, float)
+    return v / max(np.linalg.norm(v), 1e-9)
+
+
+def turn(pitch=0, yaw=0, roll=0):
+    """Rotation in degrees: pitch leans forwards, yaw turns to its left, roll
+    leans to its right."""
+    return np.asarray(sdf.rot(pitch, yaw, roll), float)
+
+
+def frame(direction, side):
+    d = unit(direction)
+    s = np.asarray(side, float)
+    s = unit(s - d * (s @ d))
+    return np.stack([d, s, np.cross(d, s)], axis=1)
+
+
+def aim(rest_direction, rest_side, direction, side):
+    """The rotation that takes one direction and roughly one side to others."""
+    return frame(direction, side) @ frame(rest_direction, rest_side).T
+
+
+# ---- skeleton ----
+
+class Skeleton:
+    """bones: name -> (parent or None, joint position in the rest pose)."""
+
+    def __init__(self, bones):
+        self.names = list(bones)
+        self.parent = {n: p for n, (p, _) in bones.items()}
+        self.joint = {n: np.asarray(j, float) for n, (_, j) in bones.items()}
+
+    def bend(self, root, target, upper, lower, pole):
+        """Two-bone limb from root to target: where its middle joint goes."""
+        to = np.asarray(target, float) - root
+        reach = np.clip(np.linalg.norm(to), abs(upper - lower) + 1, (upper + lower) * 0.999)
+        d = unit(to)
+        along = (upper ** 2 - lower ** 2 + reach ** 2) / (2 * reach)
+        side = np.asarray(pole, float)
+        side = unit(side - d * (side @ d))
+        return root + d * along + side * np.sqrt(max(upper ** 2 - along ** 2, 0)), root + d * reach
+
+    def local(self, world):
+        """World transforms (rotation, joint position) to what Dim3 stores for a
+        bone: the turn about its joint and the joint's move, both within its parent."""
+        out = {}
+        for n in self.names:
+            r, at = world[n]
+            p = self.parent[n]
+            if p is None:
+                out[n] = (r, at - self.joint[n])
+            else:
+                pr, pat = world[p]
+                out[n] = (pr.T @ r, pr.T @ (at - pat) + self.joint[p] - self.joint[n])
+        return out
+
+
+def dim3_angles(r):
+    """Dim3 applies z, then x, then y, and reads y and z with the sign flipped."""
+    x = np.arcsin(np.clip(-r[1, 2], -1, 1))
+    y = np.arctan2(r[0, 2], r[2, 2])
+    z = np.arctan2(r[1, 0], r[1, 1])
+    return np.degrees([x, -y, -z])
+
+
+# ---- mesh ----
+
+class Part:
+    """A shape with a material (its index) and how it hangs on the bones: a bone's
+    name, or a function from points to (first bone, second bone, share of the second)."""
+
+    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True):
+        self.shape, self.material, self.bones = shape, material, bones
+        self.voxel, self.keep, self.scene = voxel, keep, scene
+
+
+_parts = []
+
+
+def _mesh(i):
+    p = _parts[i]
+    v, t, n = sdf.mesh(sdf.Piece(p.shape, None, p.voxel, p.keep))
+    # Drop what other parts bury.
+    others = [q.shape for q in _parts if q is not p and q.scene and q.bones == p.bones]
+    if others:
+        buried = np.min([g(v) for g in others], axis=0) < -4
+        t = t[~buried[t].all(axis=1)]
+        used, t = np.unique(t, return_inverse=True)
+        v, n, t = v[used], n[used], t.reshape(-1, 3)
+    return v, n, t
+
+
+class Mesh:
+    def __init__(self, parts):
+        _parts[:] = parts
+        self.parts = parts
+        with ProcessPoolExecutor(mp_context=get_context("fork")) as pool:
+            meshed = list(pool.map(_mesh, range(len(parts))))
+        base, vs, ns, ts, ms, bs = 0, [], [], [], [], []
+        for p, (v, n, t) in zip(parts, meshed):
+            vs.append(v); ns.append(n); ts.append(t + base); ms.append(np.full(len(v), p.material))
+            if callable(p.bones):
+                a, b, share = p.bones(v)
+                bs += list(zip(a, b, np.clip(share, 0, 1)))
+            else:
+                bs += [(p.bones, None, 0.0)] * len(v)
+            base += len(v)
+        self.v, self.n = np.concatenate(vs).astype(float), np.concatenate(ns).astype(float)
+        self.t, self.m, self.bones = np.concatenate(ts), np.concatenate(ms), bs
+        self.unwrap()
+
+    def unwrap(self):
+        atlas = xatlas.Atlas()
+        atlas.add_mesh(self.v.astype(np.float32), self.t.astype(np.uint32), self.n.astype(np.float32))
+        pack = xatlas.PackOptions()
+        pack.resolution, pack.padding, pack.bilinear = 1024, 3, True
+        atlas.generate(pack_options=pack)
+        self.source, tris, self.uv = atlas[0]
+        self.uv_tris = tris.astype(int)
+
+    def posed(self, skeleton, world):
+        """Vertices and normals in a pose."""
+        v, n = np.empty_like(self.v), np.empty_like(self.n)
+        first = np.array([skeleton.names.index(b[0]) for b in self.bones])
+        second = np.array([skeleton.names.index(b[1] or b[0]) for b in self.bones])
+        share = np.array([b[2] for b in self.bones])[:, None]
+        r = np.stack([world[b][0] for b in skeleton.names])
+        at = np.stack([world[b][1] for b in skeleton.names])
+        joint = np.stack([skeleton.joint[b] for b in skeleton.names])
+        one = lambda b: np.einsum("nij,nj->ni", r[b], self.v - joint[b]) + at[b]
+        v = one(first) * (1 - share) + one(second) * share
+        n = (np.einsum("nij,nj->ni", r[first], self.n) * (1 - share)
+             + np.einsum("nij,nj->ni", r[second], self.n) * share)
+        return v, n
+
+
+# ---- skin ----
+
+def noise(p, seed=0):
+    """Smooth value noise, 0 to 1."""
+    p = p + seed * 17.31
+    i = np.floor(p).astype(np.int64)
+    f = p - i
+    f = f * f * (3 - 2 * f)
+
+    def lattice(c):
+        h = (c[:, 0] * 374761393 + c[:, 1] * 668265263 + c[:, 2] * 1274126177) & 0xffffffff
+        h = ((h ^ (h >> 13)) * 1103515245) & 0xffffffff
+        return ((h ^ (h >> 16)) & 0xffff) / 65535.0
+    total = 0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = np.abs(1 - dx - f[:, 0]) * np.abs(1 - dy - f[:, 1]) * np.abs(1 - dz - f[:, 2])
+                total = total + w * lattice(i + np.array([dx, dy, dz]))
+    return total
+
+
+def bake(mesh, size, paint):
+    """Brightness (0 to 1) and material of every texel. paint(points, normals,
+    material, occlusion, edges) gives the brightness of one material's texels."""
+    pos = np.zeros((size, size, 3), np.float32)
+    nor = np.zeros((size, size, 3), np.float32)
+    mat = np.full((size, size), -1, np.int8)
+    uv = mesh.uv * size - 0.5
+    for tri in mesh.uv_tris:
+        q = uv[tri]
+        lo = np.maximum(np.floor(q.min(0)).astype(int) - 1, 0)
+        hi = np.minimum(np.ceil(q.max(0)).astype(int) + 2, size)
+        gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1]))
+        a, b, c = q
+        det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(det) < 1e-9:
+            continue
+        w1 = ((gx - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (gy - a[1])) / det
+        w2 = ((b[0] - a[0]) * (gy - a[1]) - (gx - a[0]) * (b[1] - a[1])) / det
+        inside = (w1 > -0.02) & (w2 > -0.02) & (w1 + w2 < 1.02)
+        w = np.stack([1 - w1 - w2, w1, w2], -1)[inside]
+        src = mesh.source[tri]
+        y, x = gy[inside], gx[inside]
+        pos[y, x] = w @ mesh.v[src]
+        nor[y, x] = w @ mesh.n[src]
+        mat[y, x] = mesh.m[src[0]]
+
+    filled = mat >= 0
+    p, n, m = pos[filled], nor[filled], mat[filled]
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
+    scene = [q.shape for q in mesh.parts if q.scene]
+    near = lambda q: np.min([f(q) for f in scene], axis=0)
+    chunks = np.array_split(np.arange(len(p)), 64)
+
+    def shade(ix):
+        ao = np.ones(len(ix), np.float32)
+        for h, w in ((5, .22), (14, .26), (34, .26), (70, .16)):
+            ao -= w * np.clip(1 - near(p[ix] + n[ix] * h) / h, 0, 1)
+        edge = np.clip(near(p[ix] - n[ix] * 7) / 7 + 1, 0, 1)  # thin or convex: worn
+        return np.clip(ao, 0, 1), edge
+    global _shade
+    _shade = shade
+    with ProcessPoolExecutor(mp_context=get_context("fork")) as pool:
+        done = list(pool.map(_shade_chunk, chunks))
+    ao = np.concatenate([d[0] for d in done])
+    edge = np.concatenate([d[1] for d in done])
+
+    value = np.zeros(len(p), np.float32)
+    for k in np.unique(m):
+        s = m == k
+        value[s] = paint(p[s].astype(float), n[s].astype(float), int(k), ao[s], edge[s])
+    out = np.zeros((size, size), np.float32)
+    out[filled] = np.clip(value, 0, 1)
+    # Spread colours over the gaps, so filtering never shows a seam.
+    ix = ndimage.distance_transform_edt(~filled, return_distances=False, return_indices=True)
+    return out[tuple(ix)], mat[tuple(ix)]
+
+
+_shade = None
+
+
+def _shade_chunk(ix):
+    return _shade(ix)
+
+
+def colour(value, material, ramps):
+    """ramps: per material, colours from dark to light."""
+    rgb = np.zeros(value.shape + (3,), np.float32)
+    for k, ramp in enumerate(ramps):
+        s = material == k
+        r = np.asarray(ramp, float)
+        at = np.linspace(0, 1, len(r))
+        for c in range(3):
+            rgb[..., c][s] = np.interp(value[s], at, r[:, c])
+    return Image.fromarray(np.round(rgb).astype(np.uint8))
+
+
+# ---- file ----
+
+def write_dim3(path, poses_path, mesh, skeleton, sequences):
+    """The mesh and the poses, in two files because the engine can only place
+    bones in a pose once it has read all bones. sequences: lists of world poses,
+    one for each of the sprite's frames."""
+    v, n = mesh.v @ TO_ENGINE.T, mesh.n @ TO_ENGINE.T
+    everything = np.concatenate([mesh.posed(skeleton, w)[0] for s in sequences for w in s]) @ TO_ENGINE.T
+    lo, hi = np.percentile(everything, 0.2, axis=0), np.percentile(everything, 99.8, axis=0)
+    size, mid = hi - lo, (hi + lo) / 2
+    f = lambda a, d=1: ",".join(f"{x:.{d}f}".rstrip("0").rstrip(".") if d else f"{x:.0f}" for x in a)
+    out = ["<Model>",
+           # The loader takes y as measured down from the offset.
+           f'<Bound_Box size="{f(size)}" offset="{f([mid[0], hi[1], mid[2]])}"/>', "<Vertexes>"]
+    for p, q, (a, b, share) in zip(v, n, mesh.bones):
+        minor = f' minor="{b}" factor="{100 - share * 100:.0f}"' if b and share > 0.005 else ' factor="100"'
+        out.append(f'<v c3="{f(p)}" n3="{f(q, 2)}" major="{a}"{minor}/>')
+    out.append("</Vertexes><Bones>")
+    for name in skeleton.names:
+        parent = skeleton.parent[name]
+        out.append(f'<Bone tag="{name}" c3="{f(TO_ENGINE @ skeleton.joint[name])}"'
+                   + (f' parent="{parent}"' if parent else "") + "/>")
+    out.append("</Bones><Fills><Fill><Triangles>")
+    for tri in mesh.uv_tris:
+        for c in tri:
+            out.append(f'<v ID="{mesh.source[c]}" uv="{f(mesh.uv[c], 4)}"/>')
+    out.append("</Triangles></Fill></Fills></Model>")
+    size = _write(path, out)
+
+    out = ["<Model><Poses>"]
+    for s, poses in enumerate(sequences):
+        for k, world in enumerate(poses):
+            out.append(f'<Pose name="{s}.{k}"><Bones>')
+            for name, (r, move) in skeleton.local(world).items():
+                angles = dim3_angles(TO_ENGINE @ r @ TO_ENGINE.T)
+                out.append(f'<Bone tag="{name}" xrot="{angles[0]:.2f}" yrot="{angles[1]:.2f}" zrot="{angles[2]:.2f}"'
+                           f' move="{f(TO_ENGINE @ move)}"/>')
+            out.append("</Bones></Pose>")
+    out.append("</Poses><Animations>")
+    for s, poses in enumerate(sequences):
+        out.append(f'<Animation name="{s}"><Poses>'
+                   + "".join(f'<Pose name="{s}.{k}"/>' for k in range(len(poses))) + "</Poses></Animation>")
+    out.append("</Animations></Model>")
+    return size + _write(poses_path, out)
+
+
+def _write(path, lines):
+    with open(path, "w") as fh:
+        return fh.write("\n".join(lines) + "\n")
+
+
+# ---- a quick look without the engine ----
+
+def draw(mesh, skeleton, world, skin, yaw=0, height=300, width=300, scale=0.32, up=430):
+    """A small picture of a pose seen from the front, or turned by yaw degrees."""
+    v, n = mesh.posed(skeleton, world)
+    r = turn(yaw=yaw)
+    v, n = v @ r.T, n @ r.T
+    x, y = width / 2 + v[:, 0] * scale, height / 2 - (v[:, 1] - up) * scale
+    tex = np.asarray(skin, np.float32) / 255
+    depth = np.full((height, width), -1e9)
+    out = np.full((height, width, 3), 0.42)
+    src, light = mesh.source, unit([-0.45, 0.8, 0.5])
+    for tri in mesh.uv_tris:
+        i = src[tri]
+        X, Y = x[i], y[i]
+        det = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0])
+        if det >= -1e-9:
+            continue
+        x0, x1 = max(int(X.min()), 0), min(int(X.max()) + 2, width)
+        y0, y1 = max(int(Y.min()), 0), min(int(Y.max()) + 2, height)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        gx, gy = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+        b = ((gx - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (gy - Y[0])) / det
+        c = ((X[1] - X[0]) * (gy - Y[0]) - (gx - X[0]) * (Y[1] - Y[0])) / det
+        a = 1 - b - c
+        z = a * v[i[0], 2] + b * v[i[1], 2] + c * v[i[2], 2]
+        ok = (a >= 0) & (b >= 0) & (c >= 0) & (z > depth[y0:y1, x0:x1])
+        if not ok.any():
+            continue
+        w = np.stack([a, b, c], -1)[ok]
+        uv = (w @ mesh.uv[tri] * len(tex)).astype(int) % len(tex)
+        nn = w @ n[i]
+        nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-6
+        lit = 0.42 + 0.28 * nn[:, 1] + 0.75 * np.maximum(nn @ light, 0)
+        out[y0:y1, x0:x1][ok] = np.clip(tex[uv[:, 1], uv[:, 0]] * lit[:, None], 0, 1)
+        depth[y0:y1, x0:x1][ok] = z[ok]
+    return Image.fromarray((out * 255).astype(np.uint8))

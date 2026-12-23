@@ -203,7 +203,8 @@ void RenderRasterize_Shader::render_tree() {
 		Shader::get(Shader::S_WallInfravision),
 		Shader::get(Shader::S_Sprite),
 		Shader::get(Shader::S_SpriteBloom),
-		Shader::get(Shader::S_SpriteInfravision)
+		Shader::get(Shader::S_SpriteInfravision),
+		Shader::get(Shader::S_LitModel)
 	};
 	
 	for (auto s : fog_mode_shaders) {
@@ -903,6 +904,9 @@ extern void FlatBumpTexture(); // from OGL_Textures.cpp
 bool RenderModel(rectangle_definition& RenderRectangle, short Collection, short CLUT, float flare, float selfLuminosity, RenderStep renderStep) {
 
 	OGL_ModelData *ModelPtr = RenderRectangle.ModelPtr;
+	if (ModelPtr->Lit)
+		return RenderLitModel(RenderRectangle, *ModelPtr, Collection, flare, selfLuminosity, renderStep == kGlow);
+
 	OGL_SkinData *SkinPtr = ModelPtr->GetSkin(CLUT);
 	if(!SkinPtr) { return false; }
 

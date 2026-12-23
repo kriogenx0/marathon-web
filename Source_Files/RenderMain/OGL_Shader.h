@@ -71,6 +71,7 @@ public:
 		U_Fire,
 		U_Effect,
 		U_Tint,
+		U_PoseMix,
 		NUMBER_OF_UNIFORM_LOCATIONS
 	};
 
@@ -98,6 +99,7 @@ public:
 		S_LandscapeSphereBloom,
 		S_LandscapeSphereInfravision,
 		S_WeaponModel,
+		S_LitModel,
 		NUMBER_OF_SHADER_TYPES
 	};
 private:

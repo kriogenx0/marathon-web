@@ -133,6 +133,10 @@ jobs:
         working-directory: web/test
         run: node smoke.mjs http://127.0.0.1:8080/
 
+      - name: Check the 3D enemies
+        working-directory: web/test
+        run: node enemies.mjs http://127.0.0.1:8080/
+
       - name: Check saved progress on Dance Party Games
         working-directory: web/test
         run: node hub.mjs http://127.0.0.1:8080/

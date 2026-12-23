@@ -1,0 +1,5 @@
+<plugin name="3D Enemies" version="0.1"
+        description="Real 3D models for the enemies: so far the Pfhor fighter (OpenGL renderer)"
+        minimum_version="20150620">
+  <mml file="fighter.mml"/>
+</plugin>

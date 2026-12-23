@@ -1,0 +1,74 @@
+R"(
+
+uniform sampler2D texture0; // the skin
+uniform sampler2D texture1; // red: glow, green: gloss
+uniform float light;        // where the creature stands, 0 to 1
+uniform float flare;        // what the player's shots light up, as on walls
+uniform float selfLuminosity;
+uniform float time;
+uniform float effect;       // 0 none, 1 one flat colour, 2 static, 3 invisible
+uniform vec4 tint;          // effect 1: colour; 2 and 3: strength
+uniform float fogMode;
+varying vec3 eyePos;
+varying vec3 eyeNormal;
+varying vec3 eyeUp;
+varying float classicDepth;
+
+float getFogFactor(float distance) {
+	if (fogMode == 0.0) {
+        return clamp((gl_Fog.end - distance) / (gl_Fog.end - gl_Fog.start), 0.0, 1.0);
+    } else if (fogMode == 1.0) {
+        return clamp(exp(-gl_Fog.density * distance), 0.0, 1.0);
+    } else if (fogMode == 2.0) {
+        return clamp(exp(-gl_Fog.density * gl_Fog.density * distance * distance), 0.0, 1.0);
+	} else {
+		return 1.0;
+	}
+}
+
+void main(void) {
+	vec3 skin = texture2D(texture0, gl_TexCoord[0].xy).rgb;
+	vec2 surface = texture2D(texture1, gl_TexCoord[0].xy).rg;
+	vec3 v = normalize(-eyePos);
+	vec3 n = normalize(eyeNormal);
+	vec3 up = normalize(eyeUp);
+
+	// The room's light falls from above and the left; the player's comes from the eye.
+	float facing = max(dot(n, v), 0.0);
+	vec3 key = normalize(up * 0.80 + vec3(-0.50, 0.0, 0.0) + v * 0.45);
+	float above = dot(n, up) * 0.5 + 0.5;
+	float room = 0.22 + 0.32 * above + 1.15 * max(dot(n, key), 0.0);
+	float carried = 0.15 + 1.15 * facing * facing;
+
+	// The same sum of the two as on walls and sprites, each with its own shading.
+	float ml = clamp(selfLuminosity + flare - classicDepth, 0.0, 1.0);
+	float amount = light > ml ? light + ml * 0.5 : light * 0.5 + ml;
+	float shape = light + ml > 0.0 ? (light * room + ml * carried) / (light + ml) : 0.0;
+	amount = clamp(amount, 0.0, 1.0);
+
+	vec3 halfway = normalize(mix(key, v, ml / max(light + ml, 0.001)) + v);
+	float gloss = surface.g;
+	float shine = pow(max(dot(n, halfway), 0.0), 6.0 + 60.0 * gloss) * gloss * 1.1;
+	float rim = pow(1.0 - facing, 3.0) * above * (0.12 + 0.5 * gloss);
+	vec3 color = skin * amount * shape + (skin * 0.7 + 0.3) * amount * (shine + rim);
+	color += skin * surface.r * 1.3;
+	color = clamp(color, 0.0, 1.0);
+
+	float alpha = 1.0;
+	if (effect > 2.5) {
+		color *= 0.15;
+		alpha = clamp(tint.a + 0.35 * rim, 0.0, 1.0);
+	} else if (effect > 1.5) {
+		vec2 at = floor(gl_FragCoord.xy * 0.5) + floor(time * 30.0) * 7.0;
+		float snow = fract(sin(dot(fract(at / 641.0) * 641.0, vec2(12.9898, 78.233))) * 43758.5453);
+		color = mix(color, vec3(snow), tint.a);
+	} else if (effect > 0.5) {
+		color = tint.rgb * (0.12 + 1.1 * room * dot(skin, vec3(0.33)) + 0.3 * rim);
+	}
+#ifdef GAMMA_CORRECTED_BLENDING
+	color = color * color;
+#endif
+	gl_FragColor = vec4(mix(gl_Fog.color.rgb, color, getFogFactor(length(eyePos))), alpha);
+}
+
+)"

@@ -514,6 +514,9 @@
     <ClCompile Include="..\..\Source_Files\RenderMain\OGL_Shader.cpp">
       <Filter>RenderMain\Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Source_Files\RenderMain\LitModels.cpp">
+      <Filter>RenderMain\Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Source_Files\RenderMain\WeaponModels.cpp">
       <Filter>RenderMain\Source Files</Filter>
     </ClCompile>
@@ -1153,6 +1156,9 @@
       <Filter>RenderMain\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source_Files\RenderMain\OGL_Shader.h">
+      <Filter>RenderMain\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source_Files\RenderMain\LitModels.h">
       <Filter>RenderMain\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source_Files\RenderMain\WeaponModels.h">

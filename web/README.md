@@ -14,6 +14,9 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
 - 3D weapons in the player's hands (`plugins/3D Weapons`; models made by
   `tools/weapons3d`). A weapon without a model, or the plugin switched off in
   the engine's plugin list, shows the original sprites.
+- 3D enemies, one so far: the Pfhor fighter, in its five colours
+  (`plugins/3D Enemies`; models made by `tools/enemies3d`). Anything without a
+  model, or everything with the plugin switched off, shows the original sprites.
 - Saved games, quick saves, films and preferences live in `~/.alephone` in the
   browser's virtual file system, mounted on IndexedDB and synced every 10 s,
   when the tab is hidden and when it closes.
@@ -66,6 +69,7 @@ errors.
 ```sh
 cd web/test && npm ci && npx playwright install chromium
 node smoke.mjs http://localhost:8080/
+node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
 ```
 
@@ -114,6 +118,13 @@ Engine changes for the browser:
 - `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
   3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.
   `GameWorld/weapons.cpp` passes it how far each weapon's animation is.
+
+- `RenderMain/LitModels.cpp`: draws the models Aleph One can show in place of
+  sprites (`<opengl><model>` in MML) from vertex buffers with light that follows
+  their shape, if they say `lit="true"`. Without it the engine poses every
+  vertex on the CPU and uploads it again each frame (about 1.2 MB per creature).
+  `RenderMain/OGL_Setup.cpp`: models are always on in the browser, because
+  Marathon Infinity's default preferences turn them off.
 
 ## Saved progress on Dance Party Games
 

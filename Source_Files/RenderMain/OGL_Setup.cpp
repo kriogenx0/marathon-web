@@ -425,7 +425,14 @@ void OGL_LoadModelsImages(short Collection)
 	OGL_LoadTextures(Collection);
 	
 	// For models, skins
-	if (TEST_FLAG(Get_OGL_ConfigureData().Flags, OGL_Flag_3D_Models))
+#ifdef __EMSCRIPTEN__
+	// Marathon Infinity's default preferences, which every player has saved,
+	// turn models off. In the browser the 3D Enemies plugin is the switch.
+	const bool use_models = true;
+#else
+	const bool use_models = TEST_FLAG(Get_OGL_ConfigureData().Flags, OGL_Flag_3D_Models);
+#endif
+	if (use_models)
 		OGL_LoadModels(Collection);
 	else
 		OGL_UnloadModels(Collection);

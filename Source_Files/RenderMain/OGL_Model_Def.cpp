@@ -576,14 +576,15 @@ void OGL_ModelData::Load()
 	Model.AdjustNormals(NormalType,NormalSplit);
 	Model.CalculateTangents();
 	
-	// Don't forget the skins
-	OGL_SkinManager::Load();
+	// Don't forget the skins; a lit model's load when they are first seen
+	if (!Lit) OGL_SkinManager::Load();
 }
 
 
 void OGL_ModelData::Unload()
 {
 	Model.Clear();
+	if (Poses) Poses->clear(OGL_IsActive());
 	OGL_ResetForceSpriteDepth();
 	
 	// Don't forget the skins
@@ -635,6 +636,7 @@ void OGL_ResetModelSkins(bool Clear_OGL_Txtrs)
 		for (vector<ModelDataEntry>::iterator MdlIter = ML.begin(); MdlIter < ML.end(); MdlIter++)
 		{
 			MdlIter->ModelData.Reset(Clear_OGL_Txtrs);
+			if (MdlIter->ModelData.Poses) MdlIter->ModelData.Poses->clear(Clear_OGL_Txtrs);
 		}
 	}
 }
@@ -699,6 +701,8 @@ void parse_mml_opengl_model(const InfoTree& root)
 	root.read_indexed("light_type", def.LightType, NUMBER_OF_MODEL_LIGHT_TYPES);
 	read_sign_val(root, "depth_type", def.DepthType);
 	root.read_attr("force_sprite_depth", def.ForceSpriteDepth);
+	root.read_attr("lit", def.Lit);
+	if (def.Lit) def.Poses = std::make_shared<ModelPoses>();
 	root.read_path("file", def.ModelFile);
 	root.read_path("file1", def.ModelFile1);
 	root.read_path("file2", def.ModelFile2);

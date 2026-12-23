@@ -94,7 +94,8 @@ const char* Shader::_uniform_names[NUMBER_OF_UNIFORM_LOCATIONS] =
 	"light",
 	"fire",
 	"effect",
-	"tint"
+	"tint",
+	"poseMix"
 };
 
 const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] = 
@@ -121,7 +122,8 @@ const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] =
 	"landscape_sphere",
 	"landscape_sphere_bloom",
 	"landscape_sphere_infravision",
-	"weapon_model"
+	"weapon_model",
+	"lit_model"
 };
 
 
@@ -600,6 +602,12 @@ void initDefaultPrograms() {
 	;
 	defaultFragmentPrograms["weapon_model"] =
 		#include "Shaders/weapon_model.frag"
+	;
+	defaultVertexPrograms["lit_model"] =
+		#include "Shaders/lit_model.vert"
+	;
+	defaultFragmentPrograms["lit_model"] =
+		#include "Shaders/lit_model.frag"
 	;
 }
 
