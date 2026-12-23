@@ -17,7 +17,7 @@
 -->
 <marathon>
   <opengl>
-    <weapon_model collection="1" file="models/fist.a1w" sequences="0,1" x="-15" y="48" z="-60" pitch="10" yaw="-14" scale="2.45">
+    <weapon_model collection="1" file="models/fist.a1w" sequences="0,1" x="-85" y="177" z="-60" pitch="10" yaw="20" roll="25" scale="2.10">
       <key sequence="1" part="all" frame="0"/>
       <key sequence="1" part="all" frame="1.2" x="60" y="40" z="-90" roll="-25"/>
       <key sequence="1" part="all" frame="2.2" x="130" y="130" z="-420" roll="-70" pitch="10"/>
