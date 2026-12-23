@@ -194,7 +194,8 @@ export function createRenderer(engineCanvas, textureMirror) {
   const triGeometries = [];
   let vertexData = new Float32Array(VERTEX_FLOATS * 4096);
   let vertexBuffer = makeVertexBuffer(vertexData);
-  let stats = { draws: 0, segments: 0 };
+  let stats = { draws: 0, segments: 0, frames: 0 };
+  let frames = 0; // 3D frames drawn since the start
   const errors = new Set();
 
   // What WebGL reads from a unit with no usable texture: opaque black. A model
@@ -474,7 +475,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     vertexBuffer.ib.needsUpdate = true;
 
     let n = 0, segmentStart = 0, viewport = null;
-    stats = { draws: 0, segments: 0 };
+    stats = { draws: 0, segments: 0, frames: ++frames };
     const flush = () => {
       scene.children.length = 0;
       for (let k = segmentStart; k < n; k++) scene.children.push(meshes[k]);
