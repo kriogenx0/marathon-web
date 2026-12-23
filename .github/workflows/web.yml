@@ -1,20 +1,27 @@
-# Marathon Infinity in the browser.
+# Marathon Infinity in the browser. Release model "trunk": pushes to main run
+# nothing and deploy nothing.
 #
-# On every push and pull request: runs Aleph One's native unit tests on Linux,
-# builds the WebAssembly Docker image, starts it and plays it in headless
-# Chromium (web/test/smoke.mjs, web/test/hub.mjs). On main it then publishes the image to GHCR as
-# ghcr.io/<owner>/<repo>:latest and :sha-<commit> and asks Coolify to deploy
-# it. The server never builds anything.
+# - Release branches, release tags, pull requests and runs by hand run Aleph
+#   One's native unit tests on Linux, build the WebAssembly Docker image, start
+#   it and play it in headless Chromium (web/test/smoke.mjs, enemies.mjs and
+#   hub.mjs). Runs by hand and pull requests stop there.
+# - A release is a branch release/X.Y.Z cut from main. Once its tests pass, the
+#   run publishes the image to GHCR as ghcr.io/<owner>/<repo>:vX.Y.Z and
+#   :sha-<commit>, creates the vX.Y.Z tag on that commit, pins the Coolify app
+#   to vX.Y.Z, deploys it, checks the live site and cuts a GitHub Release.
+#   Pushing a vX.Y.Z tag on main does the same. A tag made here with
+#   GITHUB_TOKEN doesn't start another run. The server never builds anything.
 #
-# Deploying needs, in Settings > Secrets and variables > Actions: the secret
-# COOLIFY_TOKEN (a Coolify API token with deploy rights) and the variables
-# COOLIFY_URL and COOLIFY_APP_UUID (the Coolify app running this image). Until
-# they are set the image is still published and the deploy job only warns.
+# Releasing needs, in Settings > Secrets and variables > Actions: the secret
+# COOLIFY_TOKEN (a Coolify API token with write and deploy rights) and the
+# variables COOLIFY_URL, COOLIFY_APP_UUID (the Coolify app running this image)
+# and SITE_URL. Without them the deploy job fails after the image is published.
 name: Web build, test and deploy
 
 on:
   push:
-    branches: [main]
+    branches: ['release/**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -72,11 +79,35 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     concurrency:
       group: image-${{ github.ref }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
+
+      # The release this run makes: vX.Y.Z from a release/X.Y.Z branch or a tag,
+      # empty otherwise.
+      - name: Release version
+        id: version
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF" in
+            refs/tags/v*) v="$GITHUB_REF_NAME" ;;
+            refs/heads/release/*) v="v${GITHUB_REF_NAME#release/}" ;;
+            *) v="" ;;
+          esac
+          if [ -n "$v" ]; then
+            [[ "$v" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$GITHUB_REF_NAME is not release/X.Y.Z or vX.Y.Z"; exit 1; }
+            # A version already tagged on another commit must not be replaced.
+            if [ "$GITHUB_REF_TYPE" = branch ] && git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null; then
+              git fetch -q --depth=1 origin "refs/tags/$v:refs/tags/$v"
+              [ "$(git rev-parse "$v^{commit}")" = "$GITHUB_SHA" ] || { echo "::error::$v is already released from another commit: release the next version"; exit 1; }
+            fi
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Release: ${v:-none}"
 
       # Only the scenario the site plays.
       - name: Fetch the Marathon Infinity data
@@ -149,14 +180,14 @@ jobs:
           path: web/test/smoke-screenshots/
           if-no-files-found: ignore
 
-      # The built site, so a branch build can be tried in a browser without
-      # rebuilding the engine (not needed on main, which publishes the image).
+      # The built site, so a build can be tried in a browser without rebuilding
+      # the engine (not needed for releases, which publish the image).
       - name: Copy out the built site
-        if: always() && github.ref != 'refs/heads/main'
+        if: always() && steps.version.outputs.version == ''
         run: docker cp smoke:/usr/share/nginx/html site && rm -f site/*.gz
 
       - name: Keep the built site
-        if: always() && github.ref != 'refs/heads/main'
+        if: always() && steps.version.outputs.version == ''
         uses: actions/upload-artifact@v4
         with:
           name: site
@@ -165,7 +196,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Log in to GHCR
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: steps.version.outputs.version != ''
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -175,13 +206,13 @@ jobs:
       # Same build as above, so it comes from the cache. That needs the files the
       # browser tests write (web/test) to stay in .dockerignore.
       - name: Publish the image
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: steps.version.outputs.version != ''
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            ${{ steps.name.outputs.image }}:latest
+            ${{ steps.name.outputs.image }}:${{ steps.version.outputs.version }}
             ${{ steps.name.outputs.image }}:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
@@ -190,44 +221,90 @@ jobs:
 
   deploy:
     needs: [native-tests, image]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Only a release (a release/X.Y.Z branch or a vX.Y.Z tag) deploys.
+    if: needs.image.outputs.version != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write
     concurrency:
       group: deploy-production
       cancel-in-progress: false
     env:
+      VERSION: ${{ needs.image.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       COOLIFY_URL: ${{ vars.COOLIFY_URL }}
       COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
       SITE_URL: ${{ vars.SITE_URL }}
     steps:
-      - name: Deploy on Coolify
+      - name: Check the deploy settings
+        run: |
+          for name in COOLIFY_URL COOLIFY_APP_UUID COOLIFY_TOKEN SITE_URL; do
+            [ -n "${!name}" ] || { echo "::error::$VERSION is published to GHCR but not deployed: set $name, then re-run this job."; exit 1; }
+          done
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      # A tag pushed by hand must be on main. A release branch may carry fixes
+      # main doesn't have yet; they go back to main once the release is out.
+      - name: Check the tag is on main
+        if: github.ref_type == 'tag'
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+
+      - name: Tag the release
+        if: github.ref_type == 'branch'
         run: |
           set -euo pipefail
-          if [ -z "$COOLIFY_URL" ] || [ -z "$COOLIFY_APP_UUID" ] || [ -z "$COOLIFY_TOKEN" ]; then
-            echo "::warning::Image published, not deployed: set COOLIFY_TOKEN, COOLIFY_URL and COOLIFY_APP_UUID."
-            exit 0
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
+            echo "$VERSION already tagged"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+            echo "Tagged $VERSION at $GITHUB_SHA"
           fi
-          api() { curl -fsS --max-time 30 -H "Authorization: Bearer $COOLIFY_TOKEN" -H "Content-Type: application/json" "$@"; }
+
+      # Pinning the app to the version keeps a restart from shipping anything
+      # else, and makes a rollback a redeploy of an older tag.
+      - name: Pin the image and deploy on Coolify
+        run: |
+          set -euo pipefail
+          api() { curl --fail-with-body -sS --max-time 30 -H "Authorization: Bearer $COOLIFY_TOKEN" -H "Content-Type: application/json" "$@"; }
+          api -X PATCH "$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID" -d "{\"docker_registry_image_tag\":\"$VERSION\"}" >/dev/null
           id=$(api -X POST "$COOLIFY_URL/api/v1/deploy" -d "{\"uuid\":\"$COOLIFY_APP_UUID\",\"force\":false}" | jq -r '.deployments[0].deployment_uuid')
           echo "Coolify deployment $id"
           for i in $(seq 1 60); do
             status=$(api "$COOLIFY_URL/api/v1/deployments/$id" | jq -r '.status')
             echo "$status"
             case "$status" in
-              finished) break ;;
+              finished) exit 0 ;;
               failed|cancelled*) echo "::error::Coolify deployment $status"; exit 1 ;;
             esac
             sleep 10
           done
-          [ "$status" = finished ] || { echo "::error::Timed out waiting for Coolify"; exit 1; }
+          echo "::error::Timed out waiting for Coolify"
+          exit 1
 
+      # The proxy can answer 502 for a few seconds while the containers swap.
       - name: Check the live site
-        if: env.SITE_URL != ''
         run: |
-          set -euo pipefail
-          # The proxy can answer 502 for some seconds while it swaps containers.
-          get() { curl -fsS --retry 8 --retry-delay 5 --retry-all-errors "$@"; }
-          get "$SITE_URL/healthz"
-          get -o /dev/null "$SITE_URL/alephone.wasm"
+          for i in $(seq 1 30); do
+            if curl -fsS "$SITE_URL/healthz" && curl -fsS -o /dev/null "$SITE_URL/alephone.wasm"; then
+              echo "Live: $SITE_URL"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$SITE_URL did not become healthy"
+          exit 1
+
+      - name: Cut a GitHub Release
+        run: |
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists"
+          else
+            gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --title "$VERSION" --generate-notes --verify-tag
+          fi

@@ -41,6 +41,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include "GLCapture.h" // browser: the three.js renderer records these draws
 
 extern GLdouble Screen_2_Clip[16];
 
