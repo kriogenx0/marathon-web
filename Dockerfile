@@ -16,7 +16,7 @@ RUN DEPS=/deps DEPS_SRC=/deps-src web/build-deps.sh && rm -rf /deps-src
 
 # Then only what the engine is compiled from, so changes to the page, the
 # plugins or the tests reuse this layer too.
-COPY web/Makefile web/sources.py web/config.h web/confpaths.h web/gl4es_arb.c web/
+COPY web/Makefile web/sources.py web/config.h web/confpaths.h web/gl4es_arb.c web/page.cpp web/page.h web/
 COPY Source_Files Source_Files
 RUN make -f web/Makefile DEPS=/deps -j"$(nproc)" && rm -rf build-web/obj
 
@@ -25,9 +25,10 @@ RUN for game in marathon marathon2 infinity; do web/package-data.sh "$game" || e
  && mkdir -p /out \
  && cp web/shell.html /out/index.html \
  && cp Resources/Windows/marathon-infinity.ico /out/favicon.ico \
- && cp web/hud-weapons.js web/hub.js web/games.js web/marathon3d.js web/marathon3d-renderer.js /out/ \
+ && cp web/hud-weapons.js web/hub.js web/games.js web/menus.js web/marathon3d.js web/marathon3d-renderer.js /out/ \
  && cp -R web/vendor /out/vendor \
  && cp -R web/dpg /out/dpg \
+ && cp web/icons/* /out/ \
  && cp build-web/alephone.js build-web/alephone.wasm build-web/*.data build-web/*.data.js /out/ \
  && gzip -9 -k /out/*.js /out/vendor/*.js /out/alephone.wasm /out/*.data
 

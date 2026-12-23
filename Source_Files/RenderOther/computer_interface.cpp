@@ -107,6 +107,9 @@ Jan 25, 2002 (Br'fin (Jeremy Parsons)):
 #include "map.h"
 #include "player.h"
 #include "computer_interface.h"
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 #include "screen_drawing.h"
 #include "overhead_map.h"
 #include "SoundManager.h"
@@ -776,11 +779,22 @@ uint32 build_terminal_action_flags(
 		if (keymap[key->keycode]) raw_flags |= key->action_flag;
 		key++;
 	}
+#ifdef __EMSCRIPTEN__
+	// Each is one page turn, not a held key, so it skips the check below.
+	const uint32 requests = web_terminal_requests();
+	const uint32 web_flags =
+		(requests & _web_terminal_next ? _terminal_next_state : 0) |
+		(requests & _web_terminal_back ? _terminal_page_up : 0) |
+		(requests & _web_terminal_leave ? _any_abort_key_mask : 0);
+#endif
 
 	/* Only catch the key the first time. */
 	flags= raw_flags^terminal->last_action_flag;
 	flags&= raw_flags;
 	terminal->last_action_flag= raw_flags;
+#ifdef __EMSCRIPTEN__
+	flags |= web_flags;
+#endif
 
 //dprintf("Flags: %x (Raw: %x Mask: %x);g", flags, raw_flags, terminal->last_action_flag);
 	return flags;
@@ -820,6 +834,41 @@ void abort_terminal_mode(
 }
 
 static uint16_t MARATHON_LOGON_SHAPE = 44;
+
+#ifdef __EMSCRIPTEN__
+// The classic hints name keys: on a touch screen or a controller, name what
+// the player has instead.
+static void web_terminal_hints(char* scrolling, char* acknowledgement)
+{
+	const char* scroll = nullptr;
+	const char* acknowledge = nullptr;
+	switch (web_input_device())
+	{
+		case _web_device_touch:
+			scroll = "Tap To Read On";
+			acknowledge = "Close Button To Leave";
+			break;
+		case _web_device_xbox:
+			scroll = "D-Pad To Scroll";
+			acknowledge = "A To Acknowledge, B To Leave";
+			break;
+		case _web_device_playstation:
+			scroll = "D-Pad To Scroll";
+			acknowledge = "Cross To Acknowledge, Circle To Leave";
+			break;
+		case _web_device_nintendo:
+			scroll = "D-Pad To Scroll";
+			acknowledge = "B To Acknowledge, A To Leave";
+			break;
+		default:
+			return;
+	}
+	if (scrolling)
+		strcpy(scrolling, scroll);
+	if (acknowledgement)
+		strcpy(acknowledgement, acknowledge);
+}
+#endif
 
 /* --------- local code */
 static void draw_logon_text(
@@ -1490,9 +1539,17 @@ static void draw_terminal_borders(
 		_fill_screen_rectangle((screen_rectangle *) &border, _computer_border_background_text_color);
 		border.left += LABEL_INSET; border.right -= LABEL_INSET;
 		getcstr(temporary, strCOMPUTER_LABELS, bottom_left_message);
+#ifdef __EMSCRIPTEN__
+		if (bottom_left_message == _scrolling_message)
+			web_terminal_hints(temporary, nullptr);
+#endif
 		_draw_screen_text(temporary, (screen_rectangle *) &border, _center_vertical, _computer_interface_font, 
 			_computer_border_text_color);
 		getcstr(temporary, strCOMPUTER_LABELS, bottom_right_message);
+#ifdef __EMSCRIPTEN__
+		if (bottom_right_message == _acknowledgement_message)
+			web_terminal_hints(nullptr, temporary);
+#endif
 		_draw_screen_text(temporary, (screen_rectangle *) &border, _right_justified | _center_vertical, 
 			_computer_interface_font, _computer_border_text_color);
 	

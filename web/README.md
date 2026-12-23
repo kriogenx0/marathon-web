@@ -48,12 +48,25 @@ sprites, but none of its walls or skies.
 - Touch screens: while the player is in control, an overlay gives a movement
   stick (left half; push to the edge to run), drag to turn and look (right
   half), and buttons for fire, second trigger, use, previous and next weapon,
-  map and the game menu. Menus and dialogs take taps. A mouse click switches
-  back to mouse controls.
+  map and pause. At a terminal, a tap reads on and buttons page back and leave.
+  A mouse click switches back to mouse controls. The picture takes the shape of
+  the screen (4:3 on an upright phone).
+- The page's own menus (`menus.js`): the pause screen, settings, the controls
+  for what the player is using (touch, keys, or an Xbox, PlayStation or
+  Nintendo controller), and on touch screens the level and saved-game lists. A
+  controller works them all.
+- SAVE AND EXIT keeps the game, and CONTINUE on the main menu goes back to it.
+  The game in progress is also saved every 30 seconds, on pausing and on
+  leaving the page.
+- Accessibility settings: fewer screen flashes (on by default when the system
+  asks for reduced motion), captions for what the crew say (what they mean, not
+  their words), and motion sensor contacts with a shape for each kind.
+- A download that fails or stalls says so and offers a retry.
 
 Not yet: network play (browsers have no UDP/TCP sockets; the network code is
 compiled in but finds no sockets), film export, and typing text (such as saved game
-names) on a phone without a keyboard.
+names) on a phone without a keyboard. The menu entries for network games are
+hidden.
 
 ## Build
 
@@ -66,7 +79,8 @@ web/build-deps.sh                 # once, ~5 min: OpenAL Soft, libsndfile, Boost
 make -f web/Makefile -j4          # engine -> build-web/alephone.{js,wasm}
 for g in marathon marathon2 infinity; do web/package-data.sh $g; done   # -> build-web/*.data{,.js}
 cp web/shell.html build-web/index.html
-cp web/games.js web/hub.js web/hud-weapons.js build-web/
+cp web/games.js web/hub.js web/menus.js web/hud-weapons.js web/marathon3d*.js web/icons/* build-web/
+cp -R web/vendor build-web/
 cd build-web && python3 -m http.server 8080   # open http://localhost:8080/
 ```
 
@@ -84,12 +98,13 @@ loads its picture of the game from there, so keep the names when replacing them.
 `web/test/smoke.mjs` plays the build in headless Chromium: the page loads, the
 main menu renders, audio runs, a new game starts with the HUD and a 3D weapon showing, walking
 changes the view, the mouse turns the player, releasing the mouse pauses the
-game with the controls shown, and preferences survive a reload, with no page
+game, and preferences survive a reload, with no page
 errors.
 
 ```sh
 cd web/test && npm ci && npx playwright install chromium
 node smoke.mjs http://localhost:8080/
+node menus.mjs http://localhost:8080/   # downloads that fail, terminals and menus by touch, pausing, exiting, a controller
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
 node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choice of game
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
@@ -156,12 +171,22 @@ Engine changes for the browser:
   warp emulation can't capture a browser cursor), motion without the lock is
   ignored so the view never follows the cursor, and losing the lock (the
   browser takes Escape for that) pauses the game while `shell.html` shows the
-  controls; clicking the game resumes it.
+  pause screen.
 - `Input/mouse_sdl.cpp`, `Misc/vbl.cpp`: touch controls. The page calls the
   exported `marathon_touch_buttons`, `marathon_touch_look` and
   `marathon_touch_menu`; held buttons become action flags (independent of key
   bindings) and drags feed mouse look without pointer lock. The engine tells
   the page when the player is in control with `window.marathonPlaying`.
+
+- `web/page.cpp`: the engine's side of the page's menus: settings, pause
+  commands, level and saved-game lists, terminal page turns, captions. Requests
+  from the page run from the main loop (`web_page_idle`). Called from
+  `Input/mouse_sdl.cpp`, `RenderOther/computer_interface.cpp`,
+  `RenderOther/fades.cpp`, `GameWorld/monsters.cpp` and `shell.cpp`.
+- `RenderOther/screen.cpp`: the picture follows the page's shape
+  (`web_follow_canvas_shape`).
+- `Misc/preferences.cpp`: 60 frames a second by default. The game itself still
+  runs at 30 ticks a second.
 
 - `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
   3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.

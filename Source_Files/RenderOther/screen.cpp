@@ -871,6 +871,8 @@ extern "C" int SDL_SendWindowEvent(SDL_Window *window, Uint8 windowevent, int da
  *  Everything drawn after this uses the new size.
  */
 
+static double web_canvas_aspect = 0;	// 0 until the page has a size
+
 extern "C" EMSCRIPTEN_KEEPALIVE void marathon_fit_canvas()
 {
 	double css_w = 0, css_h = 0;
@@ -879,6 +881,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE void marathon_fit_canvas()
 	const int w = static_cast<int>(css_w), h = static_cast<int>(css_h);
 	if (w < 1 || h < 1)
 		return;
+	web_canvas_aspect = css_w / css_h;
 
 	SDL_SendWindowEvent(main_screen, SDL_WINDOWEVENT_RESIZED, w, h);
 
@@ -1211,6 +1214,35 @@ static void change_screen_mode(int width, int height, int depth, bool nogl, bool
 	}
 }
 
+#ifdef __EMSCRIPTEN__
+// The game's picture takes the page's shape, so that it fills a phone's screen
+// without black bars. Upright phones get a 4:3 picture instead: the view
+// keeps its height, and as tall as the screen it would be a narrow slit.
+static bool get_web_resolution_size(short& w, short& h)
+{
+	if (web_canvas_aspect <= 0)
+		return false;
+	h = Screen::instance()->ModeHeight(0);
+	const double aspect = std::min(std::max(web_canvas_aspect, 4 / 3.), 3.);
+	w = static_cast<short>(2 * std::lround(h * aspect / 2));
+	return true;
+}
+
+// Called from the main loop: takes up a new page shape in a game.
+void web_follow_canvas_shape()
+{
+	short w, h;
+	if (!in_game || !main_surface || !screen_mode.auto_resolution || !get_web_resolution_size(w, h))
+		return;
+	if (w == main_surface->w && h == main_surface->h)
+		return;
+	change_screen_mode(&screen_mode, true);
+	// A paused game doesn't draw by itself.
+	if (get_game_state() == _game_in_progress)
+		render_screen(NONE);
+}
+#endif
+
 bool get_auto_resolution_size(short *w, short *h, struct screen_mode_data *mode)
 {
 	if (screen_mode.auto_resolution)
@@ -1225,6 +1257,9 @@ bool get_auto_resolution_size(short *w, short *h, struct screen_mode_data *mode)
 			width = Screen::instance()->ModeWidth(1);
 			height = Screen::instance()->ModeHeight(1);
 		}
+#ifdef __EMSCRIPTEN__
+		get_web_resolution_size(width, height);
+#endif
 		if (w)
 			*w = width;
 		if (h)

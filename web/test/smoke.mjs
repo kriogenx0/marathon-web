@@ -1,8 +1,7 @@
 // Browser smoke test for the web build: loads the page, starts the engine,
 // shows the main menu, opens and closes preferences, starts a new game and
 // checks the game is running, the weapon in hand is a 3D model, audio is
-// playing, the mouse turns the player, releasing the mouse pauses with the
-// controls shown, saved settings survive a reload, reloading continues the
+// playing, the mouse turns the player, releasing the mouse pauses, saved settings survive a reload, reloading continues the
 // game in progress, and on a touch
 // screen the on-screen controls appear, walk and turn the player, and the
 // picture follows a rotation of the screen.
@@ -95,9 +94,10 @@ try {
   const audio = await page.evaluate(() => Module.SDL2?.audioContext?.state ?? 'none');
   check(audio === 'running', `audio running (${audio})`);
 
-  // Preferences opens the engine's dialog with the menu hidden; Escape closes
-  // it and the menu comes back.
+  // The engine's own preferences dialog, from the page's settings, opens with
+  // the menu hidden; Escape closes it and the menu comes back.
   await page.click('#mainmenu button[data-item="5"]');
+  await page.click('#sheet .more button');
   await sleep(2_000);
   await shot('1b-preferences');
   check(await page.isHidden('#mainmenu'), 'the menu hides while preferences are open');
@@ -172,15 +172,16 @@ try {
   check(!afterTurn.equals(beforeTurn), 'moving the mouse sideways turns the player');
 
   // Escape releases the pointer lock in the browser: the game pauses and shows
-  // the controls, and clicking the game resumes it.
+  // its menu, and RESUME captures the mouse again.
   await page.evaluate(() => document.exitPointerLock());
   await sleep(1_000);
   await shot('5-paused');
-  check((await ui()).paused, 'releasing the mouse pauses the game and shows the controls');
-  await page.mouse.click(640, 300);
+  check((await ui()).paused, 'releasing the mouse pauses the game and shows the pause screen');
+  await sleep(1_500);   // Chrome won't capture it again right after letting it go
+  await page.click('#resume');
   await sleep(1_500);
   const resumed = await ui();
-  check(resumed.locked && !resumed.paused, 'clicking the game resumes it and captures the mouse');
+  check(resumed.locked && !resumed.paused, 'RESUME resumes the game and captures the mouse');
 
   // Preferences are written to ~/.alephone and kept in IndexedDB.
   await page.evaluate(() => new Promise((r) => FS.syncfs(false, r)));
@@ -203,14 +204,14 @@ try {
   // It comes back paused, waiting for a click on the game.
   await shot('6-continued-paused');
   const pausedOnContinue = (await ui()).paused;
-  await page.mouse.click(640, 300);
+  if (pausedOnContinue) await page.click('#resume'); else await page.mouse.click(640, 300);
   await sleep(1_500);
   const continued = await shot('6-continued');
   // The overlay HUD's health and oxygen bars, as checked after starting the level.
   const [cr1, cg1, cb1] = await pixel(continued, 150, 766);
   const [cr2, cg2, cb2] = await pixel(continued, 150, 780);
   check(cr1 > 150 && cr1 > 2 * cg1 && cr1 > 2 * cb1 && cb2 > 150 && cb2 > cr2 + 80,
-    `continuing goes straight back into the level, ${pausedOnContinue ? 'paused until a click' : 'running'} (health bar rgb ${cr1},${cg1},${cb1}; oxygen bar rgb ${cr2},${cg2},${cb2})`);
+    `continuing goes straight back into the level, ${pausedOnContinue ? 'paused until RESUME' : 'running'} (health bar rgb ${cr1},${cg1},${cb1}; oxygen bar rgb ${cr2},${cg2},${cb2})`);
 
   // Touch controls, in a touch-screen browser: tapping the menu starts a
   // game, the overlay appears, the movement stick walks and dragging turns.

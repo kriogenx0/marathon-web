@@ -231,8 +231,10 @@ void handle_preferences(void)
 	d.add(w_header);
 	w_button *w_player = new w_button("PLAYER", player_dialog, &d);
 	d.add(w_player);
+#ifndef __EMSCRIPTEN__	// no network games in a browser
 	w_button *w_online = new w_button("INTERNET", online_dialog, &d);
 	d.add(w_online);
+#endif
 	w_button *w_graphics = new w_button("GRAPHICS", graphics_dialog, &d);
 	d.add(w_graphics);
 	w_button *w_sound = new w_button("SOUND", [](void*) { sound_dialog(false); });
@@ -250,7 +252,9 @@ void handle_preferences(void)
 	placer->add(w_header);
 	placer->add(new w_spacer, true);
 	placer->add(w_player);
+#ifndef __EMSCRIPTEN__
 	placer->add(w_online);
+#endif
 	placer->add(w_graphics);
 	placer->add(w_sound);
 	placer->add(w_controls);
@@ -3842,6 +3846,9 @@ InfoTree graphics_preferences_tree()
 	root.put_attr("software_alpha_blending", graphics_preferences->software_alpha_blending);
 	root.put_attr("software_sdl_driver", graphics_preferences->software_sdl_driver);
 	root.put_attr("fps_target", graphics_preferences->fps_target);
+#ifdef __EMSCRIPTEN__
+	root.put_attr("web_fps_default_is_60", true);
+#endif
 	root.put_attr("anisotropy_level", graphics_preferences->OGL_Configure.AnisotropyLevel);
 	root.put_attr("multisamples", graphics_preferences->OGL_Configure.Multisamples);
 	root.put_attr("wait_for_vsync", graphics_preferences->OGL_Configure.WaitForVSync);
@@ -4354,7 +4361,11 @@ static void default_graphics_preferences(graphics_preferences_data *preferences)
 
 	preferences->software_alpha_blending = _sw_alpha_off;
 	preferences->software_sdl_driver = _sw_driver_default;
+#ifdef __EMSCRIPTEN__
+	preferences->fps_target = 60;	// drawn between the game's 30 ticks a second
+#else
 	preferences->fps_target = 30;
+#endif
 
 	preferences->movie_export_video_quality = 50;
 	preferences->movie_export_audio_quality = 50;
@@ -4832,6 +4843,13 @@ void parse_graphics_preferences(InfoTree root, std::string version)
 	root.read_attr("software_alpha_blending", graphics_preferences->software_alpha_blending);
 	root.read_attr("software_sdl_driver", graphics_preferences->software_sdl_driver);
 	root.read_attr("fps_target", graphics_preferences->fps_target);
+#ifdef __EMSCRIPTEN__
+	// 30 used to be the default, saved without anyone choosing it.
+	bool fps_default_is_60 = false;
+	root.read_attr("web_fps_default_is_60", fps_default_is_60);
+	if (!fps_default_is_60 && graphics_preferences->fps_target == 30)
+		graphics_preferences->fps_target = 60;
+#endif
 	root.read_attr("anisotropy_level", graphics_preferences->OGL_Configure.AnisotropyLevel);
 	root.read_attr("multisamples", graphics_preferences->OGL_Configure.Multisamples);
 	root.read_attr("wait_for_vsync", graphics_preferences->OGL_Configure.WaitForVSync);

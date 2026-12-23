@@ -114,6 +114,9 @@ Jan 12, 2003 (Loren Petrich)
 #include "lua_script.h"
 #include "Logging.h"
 #include "InfoTree.h"
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 
 
 /*
@@ -3965,3 +3968,40 @@ void parse_mml_monsters(const InfoTree& root)
 			monster_must_be_exterminated[index] = exterminate;
 	}
 }
+
+#ifdef __EMSCRIPTEN__
+/* The page can show what the crew say as captions. The recordings differ in each game and are picked
+	at random, so a caption tells what the monster means by it, not its words. */
+void web_caption_monster_sound(
+	short monster_index,
+	short sound_code)
+{
+	const struct monster_data *monster= get_monster_data(monster_index);
+	const struct monster_definition *definition= get_monster_definition(monster->type);
+	const bool speaks= (monster->type>=_civilian_crew && monster->type<=_civilian_assimilated) ||
+		(monster->type>=_civilian_fusion_crew && monster->type<=_civilian_fusion_assimilated);
+
+	if (sound_code==NONE || !speaks) return;
+
+	const struct { short sound; const char *caption; } captions[]= {
+		{definition->friendly_activation_sound, "BOB: (turns against you)"},
+		{definition->activation_sound, "BOB: (warns of enemies)"},
+		{definition->clear_sound, "BOB: (says it's clear)"},
+		{definition->kill_sound, "BOB: (cheers a kill)"},
+		{definition->apology_sound, "BOB: (apologizes)"},
+		{definition->friendly_fire_sound, "BOB: (tells you to stop shooting)"},
+		{definition->flaming_sound, "BOB: (screams)"},
+		{definition->random_sound, "BOB: (talks)"},
+	};
+	for (const auto& c : captions)
+	{
+		if (c.sound!=sound_code) continue;
+
+		/* only what the player is close enough to hear */
+		world_point2d here= {local_player->location.x, local_player->location.y};
+		world_point2d there= {get_object_data(monster->object_index)->location.x, get_object_data(monster->object_index)->location.y};
+		if (guess_distance2d(&here, &there)<10*WORLD_ONE) web_caption(c.caption);
+		break;
+	}
+}
+#endif
