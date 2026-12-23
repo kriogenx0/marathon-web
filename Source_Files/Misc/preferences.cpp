@@ -4829,6 +4829,11 @@ void parse_graphics_preferences(InfoTree root, std::string version)
 	root.read_attr("scmode_gamma", graphics_preferences->screen_mode.gamma_level);
 	root.read_attr("scmode_fov", graphics_preferences->screen_mode.fov);
 	root.read_attr("ogl_flags", graphics_preferences->OGL_Configure.Flags);
+#ifdef __EMSCRIPTEN__
+	// Browser build: the HD Textures plugin ships bump maps for lit walls;
+	// keep bump mapping on even for players whose saved prefs predate it.
+	graphics_preferences->OGL_Configure.Flags |= OGL_Flag_BumpMap;
+#endif
 	root.read_attr("software_alpha_blending", graphics_preferences->software_alpha_blending);
 	root.read_attr("software_sdl_driver", graphics_preferences->software_sdl_driver);
 	root.read_attr("fps_target", graphics_preferences->fps_target);
