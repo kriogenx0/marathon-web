@@ -43,6 +43,8 @@
 #include "interface.h"
 #include "interface_menus.h"
 #include "sdl_dialogs.h"
+#include "FileHandler.h"
+#include "page.h"
 #endif
 
 // Global variables
@@ -227,6 +229,12 @@ static int main_menu_request = 0;	// iNewGame... from the page's main menu
 // Not one of the engine's menu items: New Game with the level chooser, which
 // on the desktop needs keys held down while choosing New Game.
 static const int web_new_game_at_level = 20;
+// Nor these: continue the game the page kept, and load one from its list.
+static const int web_continue_game = 21;
+static const int web_load_saved_game = 22;
+static std::string web_saved_game;
+
+extern void handle_load_web_game(FileSpecifier& file);	// Misc/interface.cpp
 
 extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_buttons(uint32 buttons)
 {
@@ -241,7 +249,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_look(int delta_x, int delta_
 	snapshot_delta_y += delta_y;
 }
 
-// Opens the game menu (save, settings, quit) as Escape does, from the main
+// Pauses, which opens the page's menu, as Escape does, from the main
 // loop: a dialog can't start inside a browser event handler.
 extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_menu()
 {
@@ -255,6 +263,12 @@ extern "C" EMSCRIPTEN_KEEPALIVE void marathon_menu_command(int item)
 	main_menu_request = item;
 }
 
+extern "C" EMSCRIPTEN_KEEPALIVE void marathon_load_saved_game(int index)
+{
+	web_saved_game = web_saved_game_path(index);
+	main_menu_request = web_load_saved_game;
+}
+
 // Tells the page which main menu items work: a mask of 1 << item while the
 // main menu shows, 0 otherwise. Runs the item the page asked for.
 static void update_web_main_menu()
@@ -266,7 +280,9 @@ static void update_web_main_menu()
 		for (int item = iNewGame; item <= iAbout; ++item)
 			if (item != iCenterButton && item != iPlaySingletonLevel && enabled_item(item))
 				items |= 1 << item;
-		items |= 1 << web_new_game_at_level;
+		// A browser can't host or join network games.
+		items &= ~(1 << iGatherGame | 1 << iJoinGame);
+		items |= 1 << web_new_game_at_level | 1 << web_continue_game | 1 << web_load_saved_game;
 	}
 	const int request = main_menu_request;
 	main_menu_request = 0;
@@ -283,6 +299,11 @@ static void update_web_main_menu()
 	{
 		if (request == web_new_game_at_level)
 			do_menu_item_command(mInterface, iNewGame, true);
+		else if (request == web_continue_game || request == web_load_saved_game)
+		{
+			FileSpecifier file(request == web_continue_game ? "/resume/game.sgaA" : web_saved_game);
+			handle_load_web_game(file);
+		}
 		else
 			do_menu_item_command(mInterface, request, false);
 		shown_items = -1;
@@ -331,6 +352,7 @@ void mouse_web_idle()
 	static int shown = -1;
 
 	update_web_main_menu();
+	web_page_idle();
 
 	// Not mouse_active: pausing turns mouse control off until the game resumes.
 	const bool in_game = input_preferences->input_device == _mouse_yaw_pitch && get_game_state() == _game_in_progress;
@@ -368,10 +390,12 @@ void mouse_web_idle()
 			do_menu_item_command(mGame, iGameMenu, false);
 	}
 
-	// 0: nothing, 1: "click to aim" hint, 2: paused with the controls
+	// 0: nothing, 1: "click to aim" hint, 2: paused, with the page's menu
 	int show = 0;
-	if (in_game && !locked && !ingame_dialog_active())
-		show = get_keyboard_controller_status() ? 1 : 2;
+	if (get_game_state() == _game_in_progress && !get_keyboard_controller_status() && !ingame_dialog_active())
+		show = 2;
+	else if (in_game && !locked && !ingame_dialog_active())
+		show = 1;
 	if (show != shown)
 	{
 		shown = show;

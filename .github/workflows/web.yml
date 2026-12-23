@@ -141,7 +141,7 @@ jobs:
       - name: Check the served files
         run: |
           set -euo pipefail
-          for f in / games.js hub.js marathon3d.js marathon3d-renderer.js vendor/three.module.min.js alephone.js alephone.wasm favicon.ico \
+          for f in / games.js hub.js menus.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png marathon3d.js marathon3d-renderer.js vendor/three.module.min.js alephone.js alephone.wasm favicon.ico \
                    game.data game.data.js marathon.data marathon.data.js marathon2.data marathon2.data.js \
                    dpg/screenshot-640.webp dpg/screenshot-640.jpg dpg/screenshot-1280.webp dpg/screenshot-1280.jpg; do
             curl -fsS -o /dev/null "http://127.0.0.1:8080/$f"
@@ -162,6 +162,10 @@ jobs:
       - name: Play it in a browser
         working-directory: web/test
         run: node smoke.mjs http://127.0.0.1:8080/
+
+      - name: Check the menus, terminals and failed downloads
+        working-directory: web/test
+        run: node menus.mjs http://127.0.0.1:8080/
 
       - name: Play Marathon and Marathon 2
         working-directory: web/test

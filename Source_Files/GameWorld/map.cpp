@@ -2499,6 +2499,9 @@ void play_object_sound(
 	bool local_sound)
 {
 	struct object_data *object= get_object_data(object_index);
+#ifdef __EMSCRIPTEN__
+	if (GET_OBJECT_OWNER(object)==_object_is_monster) web_caption_monster_sound(object->permutation, sound_code);
+#endif
 	SoundManager::instance()->PlaySound(sound_code, local_sound ? 0 : get_object_sound_location(object_index), local_sound ? NONE : object_index, object->sound_pitch);
 }
 

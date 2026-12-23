@@ -269,6 +269,10 @@ extern vector<monster_data> MonsterList;
 
 /* ---------- prototypes/MONSTERS.C */
 
+#ifdef __EMSCRIPTEN__
+void web_caption_monster_sound(short monster_index, short sound_code);
+#endif
+
 void initialize_monsters(void);
 void initialize_monsters_for_new_level(void); /* when a map is loaded */
 

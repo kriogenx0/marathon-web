@@ -16,8 +16,9 @@ OPT ?= -O2
 CC := emcc
 CXX := em++
 
-# gl4es_arb.c: ARB/EXT GL names forwarded to gl4es (see that file).
-SRCS := $(shell python3 web/sources.py) web/gl4es_arb.c
+# gl4es_arb.c: ARB/EXT GL names forwarded to gl4es; page.cpp: the page's menus
+# (see those files).
+SRCS := $(shell python3 web/sources.py) web/gl4es_arb.c web/page.cpp
 OBJS := $(patsubst %,$(OBJ)/%.o,$(SRCS))
 
 SRC_DIRS := CSeries Files GameWorld Input Lua Misc ModelView Network \

@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Marathon</title>
+<meta name="description" content="Bungie's Marathon, Marathon 2 and Marathon Infinity, free to play in your browser.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Link previews need whole addresses: the server puts this site's in (nginx.conf). -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Marathon">
+<meta property="og:description" content="Bungie's Marathon, Marathon 2 and Marathon Infinity, free to play in your browser.">
+<meta property="og:url" content="__SITE__/">
+<meta property="og:image" content="__SITE__/dpg/screenshot-1280.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Marathon being played in a browser">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { color-scheme: dark; --fg: #d8e6d0; --dim: #7f9478; --accent: #9fe870; }
   /* A game, not a document: no pinch or double-tap zoom, pull-to-refresh,
@@ -27,13 +42,14 @@
   #card { max-width: 34rem; margin: auto; padding: 2rem; text-align: center; }
   h1 { font-size: 1.6rem; letter-spacing: .25em; margin: 0 0 .25rem; color: var(--accent); }
   .sub { color: var(--dim); margin: 0 0 1.5rem; }
-  button { font: inherit; color: #000; background: var(--accent); border: 0; padding: .7rem 1.6rem;
+  button { font: inherit; color: #000; background: var(--accent); border: 0; padding: .7rem 1.6rem; min-height: 3rem;
     cursor: pointer; letter-spacing: .1em; }
+  button:hover:not(:disabled) { background: #b8f590; }
   button:disabled { background: #3a4a33; color: #8a9a83; cursor: progress; }
   button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  .link { margin-top: .75rem; padding: .2rem .4rem; background: none; color: var(--dim);
+  .link, .link:hover:not(:disabled) { margin-top: .25rem; min-height: 3rem; padding: .2rem .4rem; background: none; color: var(--dim);
     text-decoration: underline; letter-spacing: 0; font-size: .8rem; }
-  #status { min-height: 1.5em; margin-top: 1rem; color: var(--dim); }
+  #status { overflow-wrap: anywhere; min-height: 1.5em; margin-top: 1rem; color: var(--dim); }
   #status.error { color: #ff8a7a; }
   progress { width: 100%; height: .4rem; margin-top: .75rem; accent-color: var(--accent); }
   .help { margin-top: 1.5rem; font-size: .8rem; color: var(--dim); text-align: left; }
@@ -51,7 +67,7 @@
   #games a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* Once a game is chosen, the three make one row of tabs above it. */
   #games.chosen { grid-template-columns: repeat(3, 1fr); gap: 0; }
-  #games.chosen a { height: 100%; box-sizing: border-box; padding: .5rem .3rem; text-align: center; font-size: .7rem; min-height: 2.75rem;
+  #games.chosen a { height: 100%; box-sizing: border-box; padding: .5rem .3rem; text-align: center; font-size: .7rem; min-height: 3rem;
     display: flex; align-items: center; justify-content: center; }
   #games.chosen li + li a { border-left: 0; }
   #games.chosen strong { letter-spacing: .05em; }
@@ -59,12 +75,39 @@
   #games.chosen a[aria-current] { color: #000; background: var(--accent); border-color: var(--accent); }
   .credit { margin-top: 1rem; font-size: .7rem; color: #56664f; }
   .credit a { color: inherit; }
-  /* In-game panels never take clicks: a click goes to the game, which resumes and captures the mouse. */
-  #pause { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    background: rgba(0, 0, 0, .78); pointer-events: none; }
-  #pause .panel { max-width: 36rem; padding: 1.5rem 2rem; border: 1px solid #2c3a27; background: #050a04; }
-  #pause h2 { margin: 0 0 .25rem; font-size: 1.3rem; letter-spacing: .25em; color: var(--accent); text-align: center; }
-  #pause .resume { margin: 0 0 1rem; text-align: center; color: var(--fg); }
+  /* The pause screen, and the sheet that opens over it or the main menu (menus.js). */
+  #pause, #sheet { position: fixed; inset: 0; display: flex; overflow-y: auto; touch-action: pan-y;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #pause { background: rgba(0, 0, 0, .78); }
+  #sheet { background: #000; }
+  #pause .panel, #sheet .panel { width: min(100%, 26rem); margin: auto; padding: 1.25rem; box-sizing: border-box; }
+  #sheet .panel { width: min(100%, 36rem); }
+  #pause h2, #sheet h2 { margin: 0 0 1rem; font-size: 1.3rem; letter-spacing: .25em; color: var(--accent); text-align: center; }
+  #pause .panel, #sheet-body { display: grid; gap: .6rem; }
+  #pause button, #sheet button { width: 100%; min-height: 3rem; padding: .6rem 1rem; color: var(--fg); background: rgba(0, 0, 0, .5);
+    border: 1px solid #2c3a27; }
+  #pause button:hover, #sheet button:hover, #pause button:focus-visible, #sheet button:focus-visible {
+    border-color: var(--accent); background: #0d1a09; }
+  #pause button.primary { color: #000; background: var(--accent); border-color: var(--accent); }
+  #sheet-body > button { text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  #sheet .note, #pause .note { color: var(--dim); font-size: .75rem; letter-spacing: .05em; }
+  #sheet-back { margin-top: 1rem; }
+  #sheet .device { margin: 0; text-align: center; color: var(--dim); }
+  #sheet .more { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6rem; margin-top: .6rem; }
+  #sheet .more button { font-size: .85rem; }
+  .setting { display: grid; grid-template-columns: 1fr 11rem 3.5rem; align-items: center; gap: .75rem; min-height: 3rem; }
+  .setting input, .setting select { font: inherit; color: var(--fg); accent-color: var(--accent); margin: 0; }
+  .setting input[type=range] { width: 100%; height: 3rem; touch-action: pan-y; }
+  .setting select { height: 3rem; padding: 0 .6rem; background: #0b1608; border: 1px solid #2c3a27; grid-column: 2 / -1; }
+  .setting input[type=checkbox] { width: 1.75rem; height: 1.75rem; }
+  .setting :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .setting .value { color: var(--dim); text-align: right; font-size: .85rem; }
+  .setting select + .value { display: none; }
+  @media (max-width: 30rem) { .setting { grid-template-columns: 1fr 8.5rem 3rem; gap: .5rem; font-size: .85rem; } }
+  @media (max-height: 30rem) and (orientation: landscape) {
+    #pause .panel { width: min(100%, 40rem); grid-template-columns: 1fr 1fr; }
+    #pause h2 { grid-column: 1 / -1; margin-bottom: 0; }
+  }
   .controls { display: grid; grid-template-columns: auto auto; gap: .2rem 1.5rem; font-size: .85rem; }
   .controls dt { color: var(--dim); }
   .controls dd { margin: 0; }
@@ -74,6 +117,20 @@
   #notice { position: fixed; bottom: .75rem; left: 50%; transform: translateX(-50%); max-width: calc(100% - 1.5rem);
     box-sizing: border-box; padding: .35rem .9rem; background: rgba(0, 0, 0, .85); border: 1px solid #6b3a33;
     color: #ff8a7a; font-size: .8rem; text-align: center; pointer-events: none; }
+  /* What the crew say, when captions are on. */
+  #captions { position: fixed; bottom: 24%; left: 50%; transform: translateX(-50%); max-width: calc(100% - 2rem);
+    display: grid; gap: .25rem; justify-items: center; pointer-events: none; }
+  #captions div { padding: .25rem .7rem; background: rgba(0, 0, 0, .8); font-size: 1rem; text-align: center; }
+  /* Reading a terminal by touch: a tap anywhere reads on. */
+  #terminal { position: fixed; inset: 0; touch-action: none; }
+  #terminal button { position: absolute; right: calc(.4rem + env(safe-area-inset-right)); width: 3.2rem; height: 3.2rem; padding: 0;
+    display: flex; align-items: center; justify-content: center; color: var(--fg); background: rgba(0, 0, 0, .7);
+    border: 2px solid rgba(159, 232, 112, .45); border-radius: .4rem; }
+  #terminal button:active { background: rgba(159, 232, 112, .55); color: #000; }
+  #terminal svg { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  #terminal .leave { top: calc(.75rem + env(safe-area-inset-top)); }
+  #terminal .back { bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+  #terminal .next { bottom: calc(.75rem + env(safe-area-inset-bottom)); }
   /* Touch controls: shown only on touch screens while the player is in control. */
   #touch { position: fixed; inset: 0; }
   #touch .stick { position: absolute; width: 7.5rem; height: 7.5rem; margin: -3.75rem 0 0 -3.75rem;
@@ -92,23 +149,23 @@
     stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   #touch .tb svg .fill { fill: currentColor; stroke: none; }
   #touch .weapons .tb svg { width: 80%; height: 60%; }
-  #touch .map svg, #touch .menu svg { width: 60%; height: 70%; }
+  #touch .map svg, #touch .menu svg { width: 55%; height: 55%; }
   #touch .fire { width: 5.2rem; height: 5.2rem; font-size: .85rem;
     right: calc(1.25rem + env(safe-area-inset-right)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
   #touch .fire2 { right: calc(7rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); }
   #touch .use { right: calc(6.5rem + env(safe-area-inset-right)); bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
   /* Previous and next weapon: one segmented control above the fire cluster. */
-  #touch .weapons { position: absolute; display: flex; width: 7.6rem; height: 2.6rem;
+  #touch .weapons { position: absolute; display: flex; width: 7.6rem; height: 3rem;
     right: calc(1.25rem + env(safe-area-inset-right)); bottom: calc(9.6rem + env(safe-area-inset-bottom));
-    border: 2px solid rgba(159, 232, 112, .45); border-radius: 1.3rem; overflow: hidden; background: rgba(0, 0, 0, .35); }
+    border: 2px solid rgba(159, 232, 112, .45); border-radius: 1.6rem; overflow: hidden; background: rgba(0, 0, 0, .35); }
   #touch .weapons .tb { position: static; flex: 1; width: auto; height: 100%; border: 0; border-radius: 0;
     background: transparent; font-size: .65rem; }
   #touch .weapons .tb + .tb { border-left: 2px solid rgba(159, 232, 112, .45); }
   #touch .weapons .tb.down { background: rgba(159, 232, 112, .55); }
-  #touch .map, #touch .menu { width: 3rem; height: 2.2rem; border-radius: .4rem; top: calc(.75rem + env(safe-area-inset-top)); }
+  #touch .map, #touch .menu { width: 3.2rem; height: 3.2rem; border-radius: .4rem; top: calc(.75rem + env(safe-area-inset-top)); }
   #touch .menu { right: calc(1rem + env(safe-area-inset-right)); }
-  #touch .map { right: calc(4.5rem + env(safe-area-inset-right)); }
-  #touch .tip { position: absolute; left: 50%; top: calc(3.75rem + env(safe-area-inset-top)); transform: translateX(-50%);
+  #touch .map { right: calc(4.8rem + env(safe-area-inset-right)); }
+  #touch .tip { position: absolute; left: 50%; top: calc(4.6rem + env(safe-area-inset-top)); transform: translateX(-50%);
     padding: .3rem .8rem; background: rgba(0, 0, 0, .7); font-size: .75rem; color: var(--dim); pointer-events: none;
     white-space: nowrap; }
   @media (orientation: landscape) { #touch .tip.portrait { display: none; } }
@@ -125,17 +182,16 @@
     border: 1px solid #2c3a27; text-align: left; display: flex; justify-content: space-between; align-items: center; }
   #mainmenu button .note { color: var(--dim); font-size: .75rem; letter-spacing: .05em; }
   #mainmenu button:hover, #mainmenu button:focus-visible { border-color: var(--accent); background: #0d1a09; }
+  #mainmenu button.primary .note { color: inherit; }
   #mainmenu button.primary { color: #000; background: var(--accent); border-color: var(--accent); }
   #mainmenu button.primary:hover, #mainmenu button.primary:focus-visible { background: #b8f590; }
-  #mainmenu .secondary, #mainmenu .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6rem; }
+  #mainmenu .secondary { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6rem; }
   #mainmenu .secondary { margin-top: .6rem; }
-  #mainmenu .pair { grid-column: 1 / -1; }
-  #mainmenu .secondary button, #mainmenu .pair button { justify-content: center; text-align: center; font-size: .85rem; }
+  #mainmenu .secondary button { justify-content: center; text-align: center; font-size: .85rem; }
   @media (max-height: 30rem) and (orientation: landscape) {
     #mainmenu .panel { width: min(100%, 40rem); padding: 1rem; }
     #mainmenu h2 { margin-bottom: .75rem; font-size: 1.1rem; }
     #mainmenu ul.main { grid-template-columns: 1fr 1fr; }
-    #mainmenu button { min-height: 2.75rem; }
     #mainmenu button .note { display: none; }
   }
   @media (max-height: 30rem) and (orientation: landscape) {
@@ -150,6 +206,7 @@
 <body>
 <div id="stage"><canvas id="canvas" tabindex="-1"></canvas></div>
 <div id="hudweapon" aria-hidden="true" hidden></div>
+<div id="captions" aria-hidden="true"></div>
 <div id="aimhint" role="status" hidden>Click the game to aim with the mouse</div>
 <div id="touch" aria-label="Touch controls" hidden>
   <div class="stick idle" aria-hidden="true"></div>
@@ -164,39 +221,29 @@
   <button type="button" class="tb menu" aria-label="Game menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="tip portrait">Turn your device sideways for a bigger view</div>
 </div>
-<div id="pause" role="dialog" aria-labelledby="pause-title" hidden>
+<div id="terminal" role="group" aria-label="Terminal: tap to read on" hidden>
+  <button type="button" class="leave" data-turn="0" aria-label="Leave the terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button type="button" class="back" data-turn="-1" aria-label="Page back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+  <button type="button" class="next" data-turn="1" aria-label="Read on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+</div>
+<div id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
   <div class="panel">
     <h2 id="pause-title">PAUSED</h2>
-    <p class="resume">Click the game to resume</p>
-    <dl class="controls">
-      <dt>Turn and aim</dt><dd>Mouse</dd>
-      <dt>Move, sidestep</dt><dd><kbd>W</kbd> <kbd>S</kbd>, <kbd>A</kbd> <kbd>D</kbd></dd>
-      <dt>Fire</dt><dd>Left click or <kbd>Space</kbd></dd>
-      <dt>Second trigger</dt><dd>Right click or <kbd>Shift</kbd></dd>
-      <dt>Use switches, doors</dt><dd><kbd>Tab</kbd></dd>
-      <dt>Change weapon</dt><dd>Mouse wheel or <kbd>R</kbd> <kbd>F</kbd></dd>
-      <dt>Run</dt><dd>Hold <kbd>Ctrl</kbd></dd>
-      <dt>Glance left, right</dt><dd><kbd>Q</kbd> <kbd>E</kbd></dd>
-      <dt>Turn, look with keys</dt><dd>Arrow keys</dd>
-      <dt>Recenter view</dt><dd><kbd>V</kbd></dd>
-      <dt>Map, zoom</dt><dd><kbd>M</kbd>, <kbd>=</kbd> <kbd>-</kbd></dd>
-      <dt>Inventory</dt><dd><kbd>[</kbd> <kbd>]</kbd></dd>
-      <dt>Game menu (save, settings, quit)</dt><dd><kbd>Esc</kbd> while paused</dd>
-    </dl>
+    <button type="button" class="primary" id="resume">RESUME</button>
+    <button type="button" id="pause-settings">SETTINGS</button>
+    <button type="button" id="pause-controls">CONTROLS</button>
+    <button type="button" id="pause-exit">SAVE AND EXIT</button>
   </div>
 </div>
 <nav id="mainmenu" aria-labelledby="mainmenu-title" hidden>
   <div class="panel">
     <h2 id="mainmenu-title">MARATHON</h2>
     <ul class="main">
-      <li><button type="button" class="primary" data-item="1">NEW GAME</button></li>
+      <li><button type="button" class="primary" data-item="21">CONTINUE <span class="note">where you left off</span></button></li>
+      <li><button type="button" data-item="1">NEW GAME</button></li>
       <li><button type="button" data-item="20">CHOOSE LEVEL <span class="note">start on any level</span></button></li>
       <li><button type="button" data-item="2">LOAD GAME <span class="note">saved in this browser</span></button></li>
-      <li><button type="button" data-item="5">PREFERENCES <span class="note">graphics, sound, controls</span></button></li>
-      <li class="pair">
-        <button type="button" data-item="3">HOST NETWORK GAME</button>
-        <button type="button" data-item="4">JOIN NETWORK GAME</button>
-      </li>
+      <li><button type="button" data-item="5">SETTINGS <span class="note">sound, picture, controls</span></button></li>
       <li><button type="button" data-item="6">REPLAY LAST FILM</button></li>
       <li><button type="button" data-item="7">SAVE LAST FILM</button></li>
       <li><button type="button" data-item="8">REPLAY SAVED FILM</button></li>
@@ -226,7 +273,7 @@
         <dt>Fire</dt><dd>Left click</dd>
         <dt>Use switches, doors</dt><dd><kbd>Tab</kbd></dd>
         <dt>Map</dt><dd><kbd>M</kbd></dd>
-        <dt>Pause, show all controls</dt><dd><kbd>Esc</kbd></dd>
+        <dt>Pause, all controls</dt><dd><kbd>Esc</kbd></dd>
       </dl>
     </div>
     <div class="help touch-help">
@@ -234,7 +281,7 @@
         <dt>Walk, sidestep</dt><dd>Drag on the left half (to the edge to run)</dd>
         <dt>Turn, look</dt><dd>Drag on the right half</dd>
         <dt>Fire, use, weapons, map</dt><dd>On-screen buttons</dd>
-        <dt>Game menu</dt><dd>&#9776;</dd>
+        <dt>Pause</dt><dd>&#9776;</dd>
         <dt>Menus</dt><dd>Tap to choose</dd>
       </dl>
     </div>
@@ -246,9 +293,17 @@
     </div>
   </div>
 </div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="panel">
+    <h2 id="sheet-title"></h2>
+    <div id="sheet-body"></div>
+    <button type="button" id="sheet-back">BACK</button>
+  </div>
+</div>
 <div id="notice" role="status" hidden></div>
 <script src="games.js"></script>
 <script src="hub.js"></script>
+<script src="menus.js"></script>
 <script>
 (function () {
   const HOME = '/home/web_user';
@@ -299,15 +354,53 @@
     statusEl.classList.toggle('error', !!isError);
   }
 
-  function fail(message) {
+  let failed = false;
+  function offerRetry(message) {
     setStatus(message, true);
-    playButton.disabled = true;
-    playButton.textContent = 'ERROR';
+    playButton.disabled = false;
+    playButton.textContent = 'RETRY';
+    playButton.onclick = () => location.reload();
+  }
+  function fail(message) {
+    failed = true;
+    clearInterval(stallTimer);
+    offerRetry(message);
+    freshButton.hidden = true;
+    progressEl.hidden = true;
     overlay.hidden = false;
   }
 
+  // The download can fail, or just stop on a poor connection; the data loader
+  // reports neither. A stalled one may still go on, so it isn't given up.
+  const NO_DOWNLOAD = 'The game could not be downloaded. Check your connection and try again.';
+  const STALL = 20000;
+  let lastProgress = performance.now(), stalled = false;
+  const stallTimer = setInterval(() => {
+    if (stalled || runtimeReady || !games.current || performance.now() - lastProgress < STALL) return;
+    stalled = true;
+    offerRetry('This is taking longer than it should. Check your connection, keep waiting, or try again.');
+  }, 1000);
+  function progressed() {
+    lastProgress = performance.now();
+    if (!stalled || failed) return;
+    stalled = false;
+    playButton.onclick = null;
+    playButton.disabled = true;
+    playButton.textContent = 'LOADING…';
+  }
+  const originalFetch = window.fetch;
+  window.fetch = (...args) => {
+    const response = originalFetch(...args);
+    if (/\.data$/.test(String(args[0]))) {
+      response.then((r) => { if (!r.ok) fail(NO_DOWNLOAD); }, () => fail(NO_DOWNLOAD));
+    }
+    return response;
+  };
+
   function maybeReady() {
-    if (!runtimeReady || !storageReady) return;
+    if (failed || !runtimeReady || !storageReady) return;
+    progressed();
+    clearInterval(stallTimer);
     if (!hubReady) { setStatus('Loading your saved progress…'); return; }
     const resume = savedResume();
     playButton.disabled = false;
@@ -336,7 +429,7 @@
   } : localStorage;
   const freshButton = document.getElementById('fresh');
   let started = false;
-  let continuing = false;     // a kept game is opening: until it runs, "no game" isn't news
+  let holdKept = false;       // the kept game is for the main menu to continue: "no game" isn't news
   let resumeFiles = null;     // the game in progress as last saved, by name
 
   const { toBase64, fromBase64 } = hub;
@@ -355,22 +448,34 @@
     try { for (const name in RESUME_FILES) kept.removeItem(RESUME_KEY + name); } catch {}
   }
 
+  // Returns whether nothing is left to lose: the game is kept, or there is none.
   function saveForResume() {
-    if (!started || !Module._marathon_resume_save) return;
+    if (!started || !Module._marathon_resume_save) return false;
     let result;
-    try { result = Module._marathon_resume_save(); } catch (e) { console.warn('Could not save the game in progress', e); return; }
-    if (result === 0 && !continuing) { forgetResume(); resumeFiles = null; }   // no game in progress
-    if (result !== 1) return;                  // -1: busy (a level loading), keep the last save
-    continuing = false;
+    try { result = Module._marathon_resume_save(); } catch (e) { console.warn('Could not save the game in progress', e); return false; }
+    if (result === 0 && !holdKept) { forgetResume(); resumeFiles = null; }   // no game in progress
+    if (result !== 1) return result === 0;     // -1: busy (a level loading), keep the last save
+    holdKept = false;
     try {
       resumeFiles = {};
       for (const name in RESUME_FILES) resumeFiles[name] = FS.readFile(`${RESUME_DIR}/${RESUME_FILES[name]}`);
       for (const name in RESUME_FILES) kept.setItem(RESUME_KEY + name, toBase64(resumeFiles[name]));
+      return true;
     } catch (e) {
       console.warn('Could not keep the game in progress for next time', e);
       forgetResume();
+      return false;
     }
   }
+  // Called by the engine (web/page.cpp) as the player exits to the main menu,
+  // which then offers to continue the game.
+  window.marathonKeepGame = () => {
+    if (!saveForResume()) return false;
+    holdKept = true;
+    persist();
+    saveToHub();
+    return true;
+  };
   window.marathonSaveForResume = saveForResume;
 
   // Puts a kept game where the engine can open it and returns its path.
@@ -395,7 +500,6 @@
   // Dance Party Games keeps the game in progress and as many saved games as
   // fit: first the one the player goes back to when they die, then the newest.
   const SAVES = `${HOME}/.alephone`;
-  const HUB_EVERY = 30000;
   const HUB_KEY = RESUME_KEY + 'savedAt';   // which hub save this browser's copy goes with
 
   function hubFiles() {
@@ -480,19 +584,14 @@
   }
   window.marathonPersist = persist;
 
-  // Called by the engine (Input/mouse_sdl.cpp) as the browser's mouse capture
-  // changes in a game: 0 captured or not in a game, 1 running without
-  // capture, 2 paused after Escape released it.
-  const pauseEl = document.getElementById('pause');
+  // Called by the engine (Input/mouse_sdl.cpp) as a game pauses or the
+  // browser's mouse capture changes: 0 playing with the mouse captured or not
+  // in a game, 1 running without capture, 2 paused.
   const aimHint = document.getElementById('aimhint');
   window.marathonMouseState = (state) => {
     aimHint.hidden = state !== 1 || touchMode;
-    pauseEl.hidden = state !== 2;
-    if (state === 2) {
-      // A fullscreen canvas would hide the panel; Escape usually leaves fullscreen anyway.
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      leaving();
-    }
+    menus.showPause(state === 2);
+    if (state === 2) leaving();
   };
 
   // Touch controls. The engine (Input/mouse_sdl.cpp) reports when the player
@@ -509,14 +608,30 @@
   // Read by the HUD (Screen.web_touch) to lay itself out around the controls.
   Object.defineProperty(window, 'marathonTouchMode', { get: () => touchMode });
   let playing = false;
+  let reading = false;             // at a terminal
   let stickBits = 0;
   const heldButtons = new Map();   // pointerId -> bits of a held button
   const drags = new Map();         // pointerId -> {kind, x, y, ox, oy}
 
   function call(name, ...args) {
     const f = Module['_' + name];
-    if (runtimeReady && f) f(...args);
+    if (runtimeReady && f) return f(...args);
   }
+
+  // Back to the game from the pause screen. The browser captures the mouse
+  // only from a click, and not right after Escape let it go: then the game
+  // runs with the hint to click it.
+  function resume() {
+    if (touchMode) enterTouchFullscreen();
+    else {
+      canvas.focus();
+      try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {}
+    }
+    call('marathon_pause_command', 1);
+  }
+  const menus = marathonMenus({
+    call, kept, resume, touch: () => touchMode,
+  });
 
   function sendButtons() {
     let bits = stickBits;
@@ -525,7 +640,8 @@
   }
 
   function updateTouchUI() {
-    const show = touchMode && playing;
+    const show = touchMode && playing && !reading;
+    terminalEl.hidden = !(touchMode && playing && reading);
     if (touchEl.hidden === !show) return;
     touchEl.hidden = !show;
     if (!show) {
@@ -541,9 +657,17 @@
   }
 
   window.marathonPlaying = (isPlaying) => {
-    playing = isPlaying; updateTouchUI();
-    if (!isPlaying) window.marathonHudWeapon(-1);
+    playing = isPlaying; updateTouchUI(); showHudWeapon();
   };
+
+  // A terminal takes the whole screen: by touch, it has buttons of its own.
+  const terminalEl = document.getElementById('terminal');
+  window.marathonReading = () => reading;
+  window.marathonTerminal = (isReading) => { reading = isReading; updateTouchUI(); showHudWeapon(); };
+  terminalEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    call('marathon_terminal_turn', btn ? Number(btn.dataset.turn) : 1);
+  });
 
   // The overlay HUD hands its weapon picture here so the page can draw the
   // vector version (hud-weapons.js) over the canvas, sharp at any size.
@@ -552,13 +676,15 @@
   let hudWeaponBox = null;   // where the HUD last put it, in HUD coordinates
   window.marathonHudWeapon = (index, x, y, w, h, sw, sh) => {
     const art = window.MARATHON_HUD_WEAPONS && window.MARATHON_HUD_WEAPONS[index];
-    if (!art || index < 0) { hudWeapon.hidden = true; hudWeaponIndex = -1; return false; }
+    if (!art || index < 0) { hudWeaponIndex = -1; showHudWeapon(); return false; }
     if (index !== hudWeaponIndex) { hudWeapon.innerHTML = art; hudWeaponIndex = index; }
     hudWeaponBox = { x, y, w, h, sw, sh };
     placeHudWeapon();
-    hudWeapon.hidden = false;
+    showHudWeapon();
     return true;
   };
+  // The engine keeps drawing its HUD behind menus; the picture would be on top of them.
+  function showHudWeapon() { hudWeapon.hidden = hudWeaponIndex < 0 || !playing || reading; }
   function placeHudWeapon() {
     if (!hudWeaponBox) return;
     // The engine fits its sw x sh HUD into the canvas, centred, with black
@@ -581,6 +707,11 @@
     call('marathon_fit_canvas');
     placeHudWeapon();   // a paused game doesn't redraw its HUD
   }).observe(canvas);
+  // Leaving fullscreen, Emscripten puts back the canvas's first size, even
+  // when the page's size doesn't change and the observer has nothing to say.
+  document.addEventListener('fullscreenchange', () => {
+    for (const wait of [0, 300]) setTimeout(() => { call('marathon_fit_canvas'); placeHudWeapon(); }, wait);
+  });
 
   // Main menu. The engine (Input/mouse_sdl.cpp) reports which of its main
   // menu items work while the menu shows (a mask of 1 << item, 0 when it
@@ -589,7 +720,11 @@
   const menuButtons = [...mainMenu.querySelectorAll('button[data-item]')];   // what the engine runs
   window.marathonMainMenu = (items) => {
     const wasHidden = mainMenu.hidden;
-    for (const b of menuButtons) b.hidden = !(items & (1 << Number(b.dataset.item)));
+    if (items && wasHidden) saveForResume();   // forgets a game that has ended
+    const canContinue = !!savedResume();
+    for (const b of menuButtons)
+      b.hidden = !(items & (1 << Number(b.dataset.item))) || (b.dataset.item === '21' && !canContinue);
+    menuButtons.find((b) => b.dataset.item === '1').classList.toggle('primary', !canContinue);
     for (const li of mainMenu.querySelectorAll('li')) li.hidden = [...li.children].every((b) => b.hidden);
     mainMenu.hidden = !items;
     if (items && wasHidden) (menuButtons.find((b) => !b.hidden) || mainMenu).focus({ preventScroll: true });
@@ -597,7 +732,16 @@
   };
   mainMenu.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-item]');
-    if (btn) call('marathon_menu_command', Number(btn.dataset.item));
+    if (!btn) return;
+    const item = Number(btn.dataset.item);
+    if (item === 5) return menus.openSettings();
+    if (touchMode && item === 20) return menus.openLevels();
+    if (touchMode && item === 2) return menus.openSaves();
+    if (item === 21) {
+      if (!restoreResume()) { btn.hidden = true; notice('That game could not be opened.'); return; }
+      holdKept = true;
+    }
+    call('marathon_menu_command', item);
   });
   document.getElementById('othergames').addEventListener('click', () => location.assign(games.address(null)));
   // Keys on the menu stay with the buttons; the engine's own menu is hidden.
@@ -797,7 +941,8 @@
     },
     setStatus(text) {
       const m = /\((\d+)\/(\d+)\)/.exec(text || '');
-      if (m) {
+      if (m && !failed) {
+        progressed();
         progressEl.value = Number(m[1]) / Math.max(1, Number(m[2]));
         setStatus(`Downloading… ${(Number(m[1]) / 1048576).toFixed(0)} of ${(Number(m[2]) / 1048576).toFixed(0)} MB`);
       }
@@ -805,7 +950,7 @@
     print: (t) => console.log(t),
     printErr: (t) => console.warn(t),
     onAbort(what) { fail('The game stopped: ' + what); },
-    quit(status) { forgetResume(); resumeFiles = null; persist(); saveToHub(); started = false; overlay.hidden = false; setStatus('The game has quit. Reload to play again.'); },
+    quit() { persist(); saveToHub(); started = false; fail('The game has quit.'); },
   };
 
   window.addEventListener('error', (e) => {
@@ -819,15 +964,15 @@
     canvas.focus();
     // The engine opens a saved game given after the data directory.
     const resumePath = resume ? restoreResume() : null;
-    if (!resume) forgetResume();
-    continuing = !!resumePath;
+    holdKept = true;   // until a game runs, whichever was asked for
     started = true;
+    menus.applyOptions();
     // Audio can only start after a click, so the engine starts here.
     try { Module.callMain(resumePath ? [...Module.arguments, resumePath] : Module.arguments); } catch (e) {
       if (e !== 'unwind' && !(e && e.name === 'ExitStatus')) { console.error(e); fail(String(e)); }
     }
   }
-  playButton.addEventListener('click', () => start(true));
+  playButton.addEventListener('click', () => { if (playButton.textContent !== 'RETRY') start(true); });
   freshButton.addEventListener('click', () => start(false));
 
   function leaving() {
@@ -836,9 +981,10 @@
     saveToHub();
   }
   setInterval(persist, 10000);
-  // The hub's page can't hear a frame that is already closing, so on the hub
+  // A crash, a dead battery or a phone closing the tab gives no warning, so
   // the game in progress is also saved while it's played.
-  if (hub.on) setInterval(() => { if (started && !document.hidden) { saveForResume(); saveToHub(); } }, HUB_EVERY);
+  const SAVE_EVERY = 30000;
+  setInterval(() => { if (started && playing && !document.hidden) { saveForResume(); saveToHub(); } }, SAVE_EVERY);
   document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); });
   window.addEventListener('pagehide', leaving);
 
@@ -848,7 +994,7 @@
       const script = document.createElement('script');
       script.src = src;
       script.async = false;
-      script.onerror = () => fail('Could not load the game. Check your connection and reload.');
+      script.onerror = () => fail(NO_DOWNLOAD);
       document.body.append(script);
     }
   } else {
