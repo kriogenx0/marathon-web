@@ -321,6 +321,18 @@ try {
   await phone.close();
 } catch (e) {
   check(false, `exception: ${e.message}`);
+  // Whether the page still answers and the game still draws, for a stall.
+  const state = await Promise.race([
+    page.evaluate(async () => {
+      const r = Module.marathon3d?.renderer;
+      const before = r?.stats?.frames ?? 0;
+      await new Promise((done) => setTimeout(done, 2_000));
+      return { renderer: Module.marathon3d?.enabled ? 'three' : 'webgl', stats: r?.stats ?? null,
+        framesIn2s: (r?.stats?.frames ?? 0) - before, hidden: document.hidden };
+    }),
+    sleep(15_000).then(() => 'the page did not answer in 15 s'),
+  ]).catch((err) => `could not ask the page: ${err.message}`);
+  console.log(`page state after the exception: ${JSON.stringify(state)}`);
 }
 
 check(problems.length === 0, `no page errors${problems.length ? ':\n  ' + problems.join('\n  ') : ''}`);

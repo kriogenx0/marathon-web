@@ -34,9 +34,11 @@
   // keeps a copy of each one, so the watch starts before the engine does.
   const textures = installTextureWatch();
   // The engine draws screens without a 3D view too (chapter pictures,
-  // intermissions): when it draws and no 3D frame came with it, the last 3D
-  // picture must not show through its transparent parts.
-  let engineDrew = false, worldDrew = false;
+  // intermissions): when it keeps drawing for a while and no 3D frame comes,
+  // the last 3D picture is blanked once, so it doesn't show through their
+  // transparent parts. (Not done per frame: changing the 3D canvas every
+  // frame stalled headless Chromium's screenshots.)
+  let engineDrew = false, worldDrew = false, without = 0, blanked = false;
   for (const name of ['drawArrays', 'drawElements']) {
     const original = WebGLRenderingContext.prototype[name];
     WebGLRenderingContext.prototype[name] = function (...args) {
@@ -46,7 +48,8 @@
   }
   const watchViews = () => {
     const r = api.renderer;
-    if (r && engineDrew) r.canvas.style.visibility = worldDrew ? '' : 'hidden';
+    if (worldDrew) { without = 0; blanked = false; }
+    else if (engineDrew && ++without >= 10 && r && !blanked) { r.blank(); blanked = true; }
     engineDrew = worldDrew = false;
     requestAnimationFrame(watchViews);
   };
