@@ -63,10 +63,12 @@ function check(ok, what) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
   if (!ok) failed = true;
 }
-// What was drawn and uploaded during two seconds.
-async function watch() {
+// What was drawn and uploaded while the model was drawn a few times: two
+// seconds, or longer where the graphics are emulated slowly.
+async function watch(indices) {
   await page.evaluate(() => { window.draws = {}; window.uploaded = 0; });
   await sleep(2_000);
+  await page.waitForFunction((n) => window.draws[n] > 5, indices, { timeout: 30_000 }).catch(() => {});
   return page.evaluate(() => ({ draws: window.draws, uploaded: window.uploaded }));
 }
 
@@ -94,12 +96,12 @@ try {
   await page.waitForFunction((n) => window.playing && window.draws[n] > 0, indices, { timeout: 60_000 });
   check(true, `the fighter is drawn as a 3D model (${indices / 3} triangles)`);
   await sleep(1_000);
-  const standing = await watch();
+  const standing = await watch(indices);
   await page.screenshot({ path: `${SHOTS}/11-enemy-standing.png` });
   check(standing.draws[indices] > 5 && standing.uploaded < 1_000_000,
-    `it stays on the graphics card (${standing.draws[indices]} draws, ${standing.uploaded} bytes sent in 2 s)`);
+    `it stays on the graphics card (${standing.draws[indices]} draws, ${standing.uploaded} bytes sent)`);
   await sleep(9_000);
-  const dead = await watch();
+  const dead = await watch(indices);
   await page.screenshot({ path: `${SHOTS}/12-enemy-dead.png` });
   check(dead.draws[indices] > 5, `its body is a 3D model too (${dead.draws[indices] || 0} draws)`);
   check(!(await page.evaluate(() => ABORT)), 'engine still running');
