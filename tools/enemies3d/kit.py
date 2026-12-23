@@ -1,0 +1,614 @@
+"""What the creatures share: shapes for bodies, a two-legged body that is posed by
+its hands and feet, surfaces, and making and checking the files of a model.
+
+A creature's file defines a Creature and calls its main():
+
+    NAME.py [--look PICTURE] [--out FOLDER]
+
+Without arguments it writes the model, its skins and its MML to the plugin.
+--look also draws every frame of the sprite above the same frame of the model,
+and prints how wide both are at several heights.
+"""
+import argparse
+import os
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import binary_closing
+
+from rig import Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
+from sdf import cone, ellipsoid, loft, place, union
+from shapes import Collection
+
+A = np.array
+PLUGIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "plugins", "3D Enemies")
+
+
+# ---- shapes ----
+
+def slim(f, share):
+    """The shape made narrower from side to side."""
+    return lambda p: f(p / A([share, 1, 1], np.float32)) * share
+
+
+def mirrored(f):
+    return lambda p: f(p * A([-1, 1, 1], np.float32))
+
+
+def chain(points, radii, k=8.0):
+    return union(*[cone(points[i], points[i + 1], radii[i], radii[i + 1]) for i in range(len(points) - 1)], k=k)
+
+
+def loft_y(sections, power=2.0):
+    """Hull along y. sections: (y, half width, half depth[, middle z])."""
+    s = sorted((-q[0], q[1], (q[3] if len(q) > 3 else 0) - q[2], (q[3] if len(q) > 3 else 0) + q[2]) for q in sections)
+    f = loft(s, r=0, power=power)
+    return lambda p: f(np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1))
+
+
+def gem(at, half, wide, deep, tilt=0.0):
+    """A faceted, leaf-shaped crystal."""
+    def f(p):
+        q = np.abs(p)
+        k = q[:, 0] / wide + q[:, 2] / deep
+        lean = np.where(p[:, 1] < 0, .55, 1.0)
+        return (k + q[:, 1] / (half * lean) - 1) * min(wide, deep) * .62
+    return place(f, at=at, rz=tilt)
+
+
+def smooth(low, high, x):
+    t = np.clip((x - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def fold(first, second, axis, low, high):
+    """How a limb or trunk bends: from one bone to the other along an axis."""
+    way = A(axis, float)
+    return lambda p: ([first] * len(p), [second] * len(p), smooth(low, high, p @ way))
+
+
+def sides(rig, f, material, bone, **kw):
+    """The same shape for the left and the right. bone without its L or R, or a
+    function that gives the bones of the left one."""
+    def right(p):
+        first, second, share = bone(p * [-1, 1, 1])
+        swap = lambda names: [n[:-1] + "R" if n.endswith("L") else n for n in names]
+        return swap(first), swap(second), share
+    if callable(bone):
+        return [Part(f, material, bone, **kw), Part(mirrored(f), material, right, **kw)]
+    names = (bone, bone) if bone in rig.names else (bone + "L", bone + "R")
+    return [Part(f, material, names[0], **kw), Part(mirrored(f), material, names[1], **kw)]
+
+
+# ---- poses ----
+
+# Where parts go that a frame doesn't show. The engine keeps positions as short
+# numbers within a few body sizes and holds the rest at the limit, so that all
+# corners out here meet in one point and nothing is drawn.
+AWAY = (np.eye(3), A([1e6, 1e6, 1e6], float))
+
+
+def put_away(rig, world, *names):
+    for name in names:
+        for n in family(rig, name):
+            world[n] = AWAY
+
+
+def gore_bones(at):
+    """The bones of what gore() makes; at is where it hides in the chest."""
+    return {f"Gore{i}": (None, at) for i in range(5)} | {"Splash": (None, (0, 0, 0)), "Puddle": (None, (0, 0, 0))}
+
+
+def scatter(rig, world, gores=None):
+    """Gore rides in the chest until it is given places of its own: five for its
+    lumps, and one for the splash. "bleed" lets the chest burst open, "lie" puts a
+    puddle under the body."""
+    named = gores if isinstance(gores, str) else None
+    for i in range(5):
+        if gores is None or named:
+            carry(rig, world, f"Gore{i}", by="Chest")
+        else:
+            world[f"Gore{i}"] = (turn(40 * i, 70 * i), np.asarray(gores[i], float))
+    put_away(rig, world, "Splash", "Puddle")
+    r, at = world["Chest"]
+    if named == "bleed":
+        world["Splash"] = (r, at + r @ (rig.joint["Gore0"] - rig.joint["Chest"]))
+    elif named == "lie":
+        world["Puddle"] = (turn(), (at + world["Pelvis"][1]) / 2 * [1, 0, 1])
+    elif gores is not None and len(gores) > 5:
+        world["Splash"] = (turn(0, 50), np.asarray(gores[5], float))
+
+
+def carry(rig, world, name, by=None, turned=None, move=(0, 0, 0)):
+    """Places a bone as its parent (or another bone) carries it."""
+    r, at = world[by or rig.parent[name]]
+    base = rig.joint[by or rig.parent[name]]
+    world[name] = (r if turned is None else r @ turned, at + r @ (rig.joint[name] - base + A(move, float)))
+
+
+def rest(rig, **moves):
+    """A pose from turns within the parent: bone=turn or bone=(turn, move)."""
+    world = {}
+    for name in rig.names:
+        m = moves.get(name, (None, (0, 0, 0)))
+        r, move = m if isinstance(m, tuple) else (m, (0, 0, 0))
+        r = np.eye(3) if r is None else r
+        if rig.parent[name] is None:
+            world[name] = (r, rig.joint[name] + A(move, float))
+        else:
+            carry(rig, world, name, turned=r, move=move)
+    return world
+
+
+def family(rig, name):
+    out = [name]
+    for n in rig.names:
+        if rig.parent[n] in out:
+            out.append(n)
+    return out
+
+
+def tear(rig, world, apart):
+    """Torn off: (bone, move, extra turn), children follow."""
+    for name, move, extra in apart:
+        pivot = world[name][1].copy()
+        for n in family(rig, name):
+            r, p = world[n]
+            world[n] = (extra @ r, pivot + extra @ (p - pivot) + move)
+
+
+def drop(rig, world, name, r, at):
+    """Puts a bone and what hangs on it somewhere."""
+    r0, p0 = world[name]
+    extra = r @ r0.T
+    for n in family(rig, name):
+        a, p = world[n]
+        world[n] = (extra @ a, A(at, float) + extra @ (p - p0))
+
+
+def gore(at, size, material, spread=1.0):
+    """What a body spills: lumps, a splash and a puddle, for the bones of gore_bones()."""
+    return lumps(at, size, material, spread=spread) + [
+        Part(splash(size), material, "Splash", voxel=7, keep=.18, scene=False),
+        Part(puddle(size), material, "Puddle", voxel=7, keep=.1, scene=False)]
+
+
+def splash(size):
+    r = np.random.RandomState(5)
+    out = [ellipsoid(r.uniform(28, 46, 3) * size, r.uniform(-40, 40, 3) * size) for _ in range(5)]
+    for i, z in enumerate(np.linspace(-.8, .95, 17)):
+        way = A([np.cos(i * 2.4) * np.sqrt(1 - z * z), np.sin(i * 2.4) * np.sqrt(1 - z * z), z], float)
+        end = way * r.uniform(150, 260) * size
+        bend = way * 90 * size + r.uniform(-18, 18, 3) * size
+        out += [chain([way * 0, bend, end], [30 * size, 13 * size, 4 * size], 8), ellipsoid(r.uniform(6, 11, 3) * size, end)]
+    return union(*out, k=12)
+
+
+def puddle(size):
+    """Flat on the ground, with a ragged edge and bits in it."""
+    r = np.random.RandomState(8)
+    bits = [ellipsoid(r.uniform(12, 30, 3) * size * [1.3, .8, 1.3], A([np.cos(a), 0, np.sin(a)]) * r.uniform(60, 250) * size + [0, 8, 0])
+            for a in np.linspace(0, 6.28, 13)]
+
+    def film(p):
+        around = np.arctan2(p[:, 0], p[:, 2])
+        edge = 235 + 32 * np.sin(around * 5 + 1) + 24 * np.sin(around * 8) + 15 * np.sin(around * 13 + 2)
+        return np.maximum((np.hypot(p[:, 0], p[:, 2]) - edge * size) * .5, np.abs(p[:, 1] - 7) - 7)
+    return union(film, *bits, k=10)
+
+
+def lumps(at, size, material, count=5, spread=1.0):
+    """The parts for bones Gore0 to Gore4, hidden around a place in the chest."""
+    out = []
+    for i in range(count):
+        c = A(at, float) + A([(24, 6, 4), (-24, -8, 0), (0, 18, -6), (12, -22, 2), (-12, 14, 6)][i % 5]) * spread
+        r = np.random.RandomState(i)
+        balls = [ellipsoid(r.uniform(9, 18, 3) * size, c + r.uniform(-12, 12, 3) * spread) for _ in range(4)]
+        # Strands that whip about once it is torn loose; they lie upright in the chest.
+        ends = [c + A([r.uniform(-34, 34) * spread, y * size, r.uniform(-14, 14)]) for y in (96, 78, -70, -92)]
+        strands = [chain([c, (c + e) / 2 + r.uniform(-9, 9, 3), e], [10 * size, 6 * size, 4 * size], 5) for e in ends]
+        balls += strands + [ellipsoid((8 * size,) * 3, e) for e in ends]
+        out.append(Part(union(*balls, k=8), material, f"Gore{i}", voxel=5, keep=.4, scene=False))
+    return out
+
+
+class Burst:
+    """Spikes of light or gore that lie folded within a part and open from it:
+    bones cannot grow, so what flashes must hide somewhere."""
+
+    def __init__(self, name, count, at, fold=(0, 1, 0), forward=-.85):
+        self.name, self.count, self.at, self.fold = name, count, A(at, float), unit(fold)
+        side = aim([0, 1, 0], [0, 0, 1], self.fold, [.3, .2, .9])
+        self.ways = [side @ unit([np.cos(i * 2.4) * np.sqrt(1 - z * z), z, np.sin(i * 2.4) * np.sqrt(1 - z * z)])
+                     for i, z in enumerate(np.linspace(forward, .95, count))]
+
+    def bones(self, parent):
+        return {f"{self.name}{i}": (parent, tuple(self.at)) for i in range(self.count)}
+
+    def parts(self, material, length, radius, back=20, **kw):
+        way = self.fold
+        return [Part(cone(self.at - way * back, self.at + way * (length * (1 + .15 * (i % 3)) - back), radius, 1.0),
+                     material, f"{self.name}{i}", scene=False, **kw) for i in range(self.count)]
+
+    def place(self, rig, world, opened, reach):
+        """opened: 0 folded, 1 all around."""
+        parent = rig.parent[f"{self.name}0"]
+        r, at = world[parent]
+        middle = at + r @ (self.at - rig.joint[parent])
+        for i, d in enumerate(self.ways):
+            out = unit(self.fold * (1 - opened) + d * opened) if opened else self.fold
+            world[f"{self.name}{i}"] = (r @ aim(self.fold, [.31, .17, .93], out, [.31, .17, .93]), middle + r @ (out * reach * opened))
+
+
+class Biped:
+    """A two-legged body. Joints are given for its left side; arm is the way the
+    arms hang in the rest pose."""
+
+    def __init__(self, pelvis, chest, head, hip, thigh, shin, shoulder, upper, fore, fist, arm, prop=None, more=None):
+        self.thigh, self.shin, self.upper, self.fore, self.fist = thigh, shin, upper, fore, fist
+        self.arm = unit(arm)
+        self.prop = prop[0] if prop else None
+        self.bones = {"Pelvis": (None, pelvis), "Chest": ("Pelvis", chest), "Head": ("Chest", head)}
+        if prop:
+            self.bones[prop[0]] = (None, tuple(prop[1]))
+        for s, k in (("L", 1), ("R", -1)):
+            flip = A([k, 1, 1])
+            h, a = A(hip) * flip, A(shoulder) * flip
+            elbow = a + self.arm * flip * upper
+            wrist = elbow + self.arm * flip * fore
+            self.bones |= {
+                "Thigh" + s: ("Pelvis", tuple(h)),
+                "Shin" + s: ("Thigh" + s, tuple(h - [0, thigh, 0])),
+                "Foot" + s: ("Shin" + s, tuple(h - [0, thigh + shin, 0])),
+                "UArm" + s: ("Chest", tuple(a)),
+                "LArm" + s: ("UArm" + s, tuple(elbow)),
+                "Hand" + s: ("LArm" + s, tuple(wrist)),
+            }
+        self.bones |= more or {}
+
+    def pose(self, rig, pelvis, hips=turn(), chest=None, head=None, foot_l=(80, 0, 0), foot_r=(-80, 0, 0),
+             toes_l=turn(), toes_r=turn(), knee_l=(.25, 0, 1), knee_r=(-.25, 0, 1), prop=(0, 600, 120),
+             prop_way=(0, 1, 0), prop_side=(0, .3, 1), grip_l=None, grip_r=None, hand_l=None, hand_r=None,
+             elbow_l=(1, -.5, -.3), elbow_r=(-1, -.5, -.3)):
+        """World transforms of the bones. Feet are given by where the sole's middle
+        rests; hands by how far along the prop they hold it, or a free position."""
+        joint, w = rig.joint, {}
+        chest = hips if chest is None else chest
+        head = chest if head is None else head
+        at = np.asarray(pelvis, float)
+        w["Pelvis"] = (hips, at)
+        w["Chest"] = (chest, at + hips @ (joint["Chest"] - joint["Pelvis"]))
+        w["Head"] = (head, w["Chest"][1] + chest @ (joint["Head"] - joint["Chest"]))
+        way = unit(prop_way)
+        if self.prop:
+            w[self.prop] = (aim([0, 1, 0], [0, 0, 1], way, prop_side), np.asarray(prop, float))
+
+        for s, foot_at, toes, knee in (("L", foot_l, toes_l, knee_l), ("R", foot_r, toes_r, knee_r)):
+            hip = at + hips @ (joint["Thigh" + s] - joint["Pelvis"])
+            ankle = np.asarray(foot_at, float) + toes @ [0, joint["Foot" + s][1], 0]
+            bend, end = rig.bend(hip, ankle, self.thigh, self.shin, knee)
+            w["Thigh" + s] = (aim([0, -1, 0], [0, 0, 1], bend - hip, knee), hip)
+            w["Shin" + s] = (aim([0, -1, 0], [0, 0, 1], end - bend, knee), bend)
+            w["Foot" + s] = (toes, end)
+
+        for s, k, grip, free, elbow in (("L", 1, grip_l, hand_l, elbow_l), ("R", -1, grip_r, hand_r, elbow_r)):
+            hang = self.arm * [k, 1, 1]
+            shoulder = w["Chest"][1] + chest @ (joint["UArm" + s] - joint["Chest"])
+            target = np.asarray(free, float) if free is not None else np.asarray(prop, float) + way * grip
+            # The wrist is a fist short of what the hand holds.
+            wrist = target - unit(target - shoulder) * self.fist
+            for _ in range(6):
+                bend, end = rig.bend(shoulder, wrist, self.upper, self.fore, elbow)
+                d = unit(end - bend)
+                if free is None:
+                    d = unit(d - way * (d @ way))
+                wrist = target - d * self.fist
+            bend, end = rig.bend(shoulder, wrist, self.upper, self.fore, elbow)
+            out = A([k, 0, 0.0])
+            w["UArm" + s] = (aim(hang, out, bend - shoulder, elbow), shoulder)
+            w["LArm" + s] = (aim(hang, out, end - bend, elbow), bend)
+            if free is None:
+                turns = [aim(hang, [0, 0, 1], d, way * sign) for sign in (1, -1)]
+                w["Hand" + s] = (max(turns, key=lambda r: np.trace(w["LArm" + s][0].T @ r)), end)
+            else:
+                w["Hand" + s] = (w["LArm" + s][0], end)
+        return w
+
+
+def other_side(pose):
+    """The arguments of the mirrored pose: what the left did, the right does.
+    Only for turns about x (nodding), which look the same from both sides."""
+    out = {}
+    for name, value in pose.items():
+        if np.ndim(value) == 1 and name != "pelvis":
+            value = tuple(A(value) * [-1, 1, 1])
+        elif name == "pelvis":
+            value = tuple(A(value) * [-1, 1, 1])
+        ends = {"_l": "_r", "_r": "_l"}.get(name[-2:])
+        out[name[:-2] + ends if ends else name] = value
+    return out
+
+
+def stride(size=1.0, width=1.0):
+    """The legs of a run, in four frames."""
+    at = lambda x, y, z: (x * size * width, y * size, z * size)
+    contact = dict(foot_l=at(26, 0, 96), toes_l=turn(-8), foot_r=at(-34, 172, -238), toes_r=turn(78),
+                   knee_l=(.1, 0, 1), knee_r=(-.1, 0, 1), pelvis=at(0, 470, 0))
+    passing = dict(foot_l=at(26, 0, -66), toes_l=turn(8), foot_r=at(-30, 168, -92), toes_r=turn(48),
+                   knee_l=(.1, 0, 1), knee_r=(-.12, 0, 1), pelvis=at(0, 494, 0))
+    return [contact, passing, other_side(contact), other_side(passing)]
+
+
+def lying(yaw=0.0, knees=1.0, arms=0, size=1.0, lift=62.0):
+    """The arguments of a body on its back, head away from where it faced. The
+    numbers are the fighter's; size is how much taller another body is."""
+    flat = turn(yaw=yaw) @ turn(-86)
+    t = lambda x, y, z: turn(yaw=yaw) @ A([x, y, z], float)
+    at = lambda x, y, z: t(x * size, y * size, z * size)
+    return dict(gores="lie", pelvis=t(0, lift, 40), hips=flat, chest=turn(yaw=yaw) @ turn(-92), head=turn(yaw=yaw + 38) @ turn(-88),
+                foot_l=at(70, 14, 330 + 60 * (1 - knees)), foot_r=at(-96, 8, 300 + 170 * (1 - knees)),
+                toes_l=turn(yaw=yaw + 18) @ turn(-30), toes_r=turn(yaw=yaw - 40) @ turn(-60),
+                knee_l=t(.25, 1, 0), knee_r=t(-.9, .55 * knees, 0) + [0, .2, 0],
+                prop=at(-290, 24, -120), prop_way=t(-.35, .02, -1), grip_r=-60 * size,
+                hand_l=[at(290, 24, -60), at(210, 24, -330), at(60, 130, -40)][arms % 3],
+                elbow_l=t(.4, .4, .4), elbow_r=t(-.3, .4, .5))
+
+
+def burst(t, size=1.0):
+    """A body coming apart, t from 0 (whole) to 1 (on the ground): where its gore
+    flies and which limbs come off."""
+    up = 1 - t
+    g = [A(d, float) for d in ((150, 60, 60), (-130, 90, 20), (20, 170, -60), (60, -40, 120), (-90, 30, -130))]
+    gores = [(A([0, 560 * up + 26, -60]) + d * (.5 + 1.1 * t) * [1, max(up, 0), 1]) * size for d in g]
+    if t < .7:
+        gores.append(A([0, 600 * up + 40, -50 - 40 * t]) * size)
+    apart = [("Head", A([70 * t, 150 * t * (1 - 3.6 * t) - 40 * t, 60 * t]), turn(-110 * t, 60 * t, 40 * t)),
+             ("LArmL", A([120 * t, 120 * t - 520 * t * t, 60 * t]), turn(40 * t, 90 * t, -60 * t)),
+             ("UArmR", A([-90 * t, 130 * t - 560 * t * t, 30 * t]), turn(-60 * t, 10, 70 * t)),
+             ("ShinL", A([50 * t, 100 * t - 170 * t * t, 90 * t]), turn(70 * t, 20 * t)),
+             ("ThighR", A([-50 * t, 0, -20 * t]), turn(0, -30 * t, -20 * t))]
+    return gores, [(name, move * size, extra) for name, move, extra in apart]
+
+
+def strew(rig, world, yaw=0.0, size=1.0):
+    """Lays a body's limbs and gore on the ground, piece by piece."""
+    q = turn(yaw=yaw)
+    put = {"Head": (q @ turn(-70, 40, 30), (120, 34, 70)), "LArmL": (q @ turn(80, 30, 60), (230, 26, -40)),
+           "UArmR": (q @ turn(80, -60, 0), (-210, 28, -150)), "ShinL": (q @ turn(-88, 60), (170, 26, 190)),
+           "ThighR": (q @ turn(-88, -50), (-80, 38, 60))}
+    for name, (r, at) in put.items():
+        world[name] = (r, q @ (A(at, float) * size))
+        for n in family(rig, name)[1:]:  # stretched out, or a knee would poke through the floor
+            carry(rig, world, n)
+    for i, at in enumerate(((60, 14, -60), (-70, 12, 10), (10, 16, 110), (150, 10, 40), (-150, 10, -50))):
+        world[f"Gore{i}"] = (turn(90 * i, 50 * i), q @ (A(at, float) * size))
+    world["Puddle"] = (q, A([0, 0, 0], float))
+
+
+# ---- surfaces: brightness (0 to 1) from place, direction, occlusion and edges ----
+
+def flesh(p, n, ao, edge):
+    """Stringy muscle along the limbs, mottled."""
+    big, fine = noise(p * .018, 1), noise(p * .22, 3)
+    fibre = noise(p * [.17, .018, .17], 4)
+    veins = np.abs(noise(p * [.05, .03, .05], 5) - .5) * 2
+    v = .68 + .42 * (fibre - .5) + .28 * (big - .5) + .20 * (fine - .5) - .22 * np.clip(.2 - veins, 0, 1) / .2
+    return (v + .16 * (edge - .5)) * (.08 + .92 * ao ** 1.5)
+
+
+def plate(p, n, ao, edge):
+    """Scuffed, pitted armour, lighter along its edges."""
+    big, mid, fine = noise(p * .018, 1), noise(p * .06, 2), noise(p * .22, 3)
+    scuff = np.clip((noise(p * [.3, .05, .3], 6) - .74) * 5, 0, 1)
+    pits = np.clip(noise(p * .11, 8) - .66, 0, 1) * 1.1
+    v = .60 + .34 * (big - .5) + .26 * (mid - .5) + .14 * (fine - .5) + .14 * scuff - pits
+    return (v + .55 * np.clip(edge - .45, 0, 1)) * (.08 + .92 * ao ** 1.6)
+
+
+def lacquer(p, n, ao, edge):
+    """Smooth, polished armour."""
+    v = .60 + .30 * (noise(p * .018, 1) - .5) + .12 * (noise(p * .06, 2) - .5) + .08 * (noise(p * .22, 3) - .5)
+    return (v + .55 * np.clip(edge - .45, 0, 1)) * (.06 + .94 * ao ** 1.7)
+
+
+def eye(p, n, ao, edge):
+    return .55 + .3 * n[:, 1] + .2 * n[:, 2]
+
+
+def grain(p, n, ao, edge):
+    v = .42 + .4 * (noise(p * [.2, .03, .2], 7) - .5) + .2 * (noise(p * .22, 3) - .5) + .1 * edge
+    return v * (.3 + .7 * ao)
+
+
+def crystal(p, n, ao, edge):
+    facet = .5 + .5 * np.sin(n @ A([7.0, 5.0, 9.0]) + p[:, 1] * .03)
+    return .34 + .34 * facet + .16 * (noise(p * .06, 2) - .5) + .30 * np.clip(edge - .55, 0, 1)
+
+
+def horn(p, n, ao, edge):
+    return (.74 + .2 * (noise(p * .06, 2) - .5) + .2 * np.clip(edge - .4, 0, 1)) * (.35 + .65 * ao)
+
+
+def wet(p, n, ao, edge):
+    return .6 + .5 * (noise(p * .06, 2) - .5) + .3 * (noise(p * .22, 3) - .5)
+
+
+def bright(p, n, ao, edge):
+    return np.full(len(p), .9)
+
+
+def metal(p, n, ao, edge):
+    """Machined, with worn edges and grime in the corners."""
+    brushed = noise(p * [.04, .4, .04], 9)
+    v = .50 + .16 * (brushed - .5) + .24 * (noise(p * .03, 1) - .5) + .10 * (noise(p * .22, 3) - .5)
+    return (v + .75 * np.clip(edge - .45, 0, 1)) * (.05 + .95 * ao ** 1.5)
+
+
+def cloth(p, n, ao, edge):
+    """Woven, darker down in its folds."""
+    v = .56 + .26 * (noise(p * [.03, .006, .03], 1) - .5) + .12 * (noise(p * [.25, .08, .25], 3) - .5)
+    return (v + .3 * (edge - .5)) * (.10 + .90 * ao ** 1.4)
+
+
+def level(f, low, high):
+    """A surface kept between two shades of its ramp."""
+    return lambda *a: low + (high - low) * np.clip(f(*a), 0, 1)
+
+
+class Material:
+    """ramp: which of the sprite's colour ramps, or one list of colours for each
+    variant. glow shines in the dark; glow and gloss can be functions of the shade."""
+
+    def __init__(self, ramp, surface, glow=0.0, gloss=.3):
+        self.ramp, self.surface, self.glow, self.gloss = ramp, surface, glow, gloss
+
+
+# ---- making ----
+
+class Creature:
+    """sequences: the sprite's sequence -> (what it is, poses for its frames, or
+    the number of the sequence that has them)."""
+
+    def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
+                 stays="", variants=None):
+        self.name, self.title, self.collection, self.rig = name, title, collection, rig
+        self.parts, self.sequences, self.materials = parts, sequences, materials
+        self.scale, self.size, self.stays = scale, size, stays
+        self.sprite = Collection(collection)
+        self.variants = variants or len(self.sprite.cluts)
+
+    def main(self):
+        options = argparse.ArgumentParser()
+        options.add_argument("--out", default=PLUGIN)
+        options.add_argument("--look")
+        options.add_argument("--close", help="draws one frame, large, from four sides")
+        options.add_argument("--frame", help="the frame for --close: sequence.frame")
+        options.add_argument("--only", help="sequences to look at, such as 0,2", default="")
+        options = options.parse_args()
+        mesh = Mesh(self.parts())
+        print(f"{self.name}: {len(mesh.t)} triangles, {len(mesh.v)} vertices")
+        skins = self.write(options.out, mesh)
+        if options.look:
+            only = [int(s) for s in options.only.split(",") if s]
+            self.compare(options.look, mesh, skins, only)
+        if options.close:
+            k, f = (int(x) for x in (options.frame or f"{min(self.sequences)}.0").split("."))
+            world = self.sequences[k][1][f]
+            skin = skins[0]
+            mesh.parts = None
+            with ProcessPoolExecutor(mp_context=get_context("fork")) as pool:
+                pictures = list(pool.map(_close, [(mesh, self.rig, world, skin, yaw, self.scale) for yaw in (0, -45, -90, 180)]))
+            sheet = Image.new("RGB", (4 * 430, 430))
+            for i, picture in enumerate(pictures):
+                sheet.paste(picture, (i * 430, 0))
+            sheet.save(options.close)
+
+    def write(self, out, mesh):
+        models = os.path.join(out, "models")
+        os.makedirs(models, exist_ok=True)
+        own = {k: v for k, v in self.sequences.items() if not isinstance(v[1], int)}
+        order = {k: i for i, k in enumerate(own)}
+        write_dim3(os.path.join(models, f"{self.name}.dim3"), os.path.join(models, f"{self.name}-poses.dim3"),
+                   mesh, self.rig, [v[1] for v in own.values()])
+
+        def paint(p, n, material, ao, edge):
+            return self.materials[material].surface(p, n, ao, edge)
+        value, material = bake(mesh, self.size, paint)
+        skins = []
+        for i in range(self.variants):
+            ramps = [m.ramp[i] if isinstance(m.ramp, list) else self.sprite.ramps(i)[m.ramp] for m in self.materials]
+            skins.append(colour(value, material, ramps))
+            skins[-1].save(os.path.join(models, f"{self.name}{i}.jpg"), quality=86)
+        # Red: what shines in the dark. Green: gloss.
+        of = lambda x: x(value) if callable(x) else np.full(value.shape, x, float)
+        surface = np.zeros(value.shape + (3,))
+        for k, m in enumerate(self.materials):
+            here = material == k
+            surface[here, 0], surface[here, 1] = of(m.glow)[here], of(m.gloss)[here]
+        Image.fromarray((np.clip(surface, 0, 1) * 255).astype(np.uint8)).resize((self.size // 2,) * 2).save(
+            os.path.join(models, f"{self.name}-surface.jpg"), quality=88, subsampling=0)
+
+        lines = ["<!--", f"  {self.title} as a 3D model in place of its sprites, collection {self.collection}.",
+                 f"  Written by tools/enemies3d/{self.name}.py; see the README there for how it works."]
+        lines += [f"  {self.stays}"] if self.stays else []
+        lines += ["-->", "<marathon>", "  <opengl>",
+                  f'    <model coll="{self.collection}" type="dim3" file="models/{self.name}.dim3"'
+                  f' file1="models/{self.name}-poses.dim3"',
+                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true">']
+        for k, (what, poses) in self.sequences.items():
+            lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
+        for i in range(self.variants):
+            lines.append(f'      <skin clut="{i}" normal_image="models/{self.name}{i}.jpg"'
+                         f' glow_image="models/{self.name}-surface.jpg"/>')
+        lines += ["    </model>", "  </opengl>", "</marathon>"]
+        with open(os.path.join(out, f"{self.name}.mml"), "w") as fh:
+            fh.write("\n".join(lines) + "\n")
+        size = sum(os.path.getsize(os.path.join(models, f)) for f in os.listdir(models)
+                   if f.startswith(self.name))
+        print(f"{size / 1e6:.1f} MB")
+        return skins
+
+    def compare(self, path, mesh, skins, only=()):
+        """Sprite above model, frame by frame, at the same scale."""
+        tiles, heads = [], []
+        for k, (what, poses) in self.sequences.items():
+            if isinstance(poses, int) or (only and k not in only):
+                continue
+            views = self.sprite.sequence(k)
+            if len(views[0]) != len(poses):
+                raise SystemExit(f"sequence {k} has {len(views[0])} frames, not {len(poses)}")
+            turns = {1: [0], 4: [0, 90], 5: [0, 45, 90, 180], 8: [0, 45, 90, 180]}[len(views)]
+            for view, yaw in enumerate(turns):
+                # Views come every 45 degrees (every 90 when there are four).
+                at = yaw // (90 if len(views) == 4 else 45)
+                if yaw in (45, 180) and k != min(self.sequences):
+                    continue
+                for f, world in enumerate(poses):
+                    if len(views) == 5 and yaw > 0:
+                        at = min(at, 4)
+                    heads.append((k, yaw, f, views[at][f], what))
+                    tiles.append((mesh, self.rig, world, skins[0], -yaw, self.scale / self.unit_px()))
+        parts, mesh.parts = mesh.parts, None  # shapes can't go to the workers
+        with ProcessPoolExecutor(mp_context=get_context("fork")) as pool:
+            pictures = list(pool.map(_tile, tiles))
+        mesh.parts = parts
+        columns = 10
+        sheet = Image.new("RGB", (TILE * columns, 2 * TILE * -(-len(tiles) // columns)), (90, 90, 90))
+        pen = ImageDraw.Draw(sheet)
+        for i, ((k, yaw, f, frame, what), picture) in enumerate(zip(heads, pictures)):
+            x, y = i % columns * TILE, i // columns * 2 * TILE
+            sprite, left, top = self.sprite.picture(frame)
+            ground = GROUND
+            back = Image.new("RGB", (TILE, TILE), (107, 107, 107))
+            back.paste(sprite, (TILE // 2 + round(left / self.sprite.unit), ground - round(top / self.sprite.unit)), sprite)
+            sheet.paste(back, (x, y))
+            sheet.paste(picture, (x, y + TILE))
+            pen.text((x + 3, y + 2), f"{k}.{f} {yaw}  {what}", fill="white")
+            if f == 0 and yaw in (0, 90) and k in list(self.sequences)[:2]:
+                a = np.any(np.abs(np.asarray(back).astype(int) - 107) > 0, -1)
+                b = binary_closing(np.any(np.abs(np.asarray(picture).astype(int) - 107) > 2, -1), iterations=2)
+                rows = [ground - round(h / self.sprite.unit) for h in range(60, 2000, 100)]
+                widths = [(int(a[r].sum()), int(b[r].sum())) for r in rows if r > 0 and (a[r].any() or b[r].any())]
+                print(f"{what} {yaw}: sprite area {a.sum()}, model {b.sum()}; widths upwards (sprite, model) {widths}")
+        sheet.save(path)
+
+    def unit_px(self):
+        return self.sprite.unit
+
+
+TILE, GROUND = 190, 160
+
+
+def _tile(a):
+    mesh, rig, world, skin, yaw, scale = a
+    # draw() puts height `up` in the middle.
+    big = draw(mesh, rig, world, skin, yaw, height=TILE * 2, width=TILE * 2, scale=scale * 2,
+               up=(GROUND - TILE / 2) / scale)
+    return big.resize((TILE, TILE), Image.BOX)
+
+
+def _close(a):
+    mesh, rig, world, skin, yaw, scale = a
+    return draw(mesh, rig, world, skin, yaw, height=430, width=430, scale=.42 * scale, up=470 / scale)

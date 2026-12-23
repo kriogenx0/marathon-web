@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import sdf  # noqa: E402
 
 sdf.DETAIL = 0.17  # coarser than the weapons, which are seen from close up
+sdf.HASTE, sdf.PASSES = 5, 6
 
 # To the engine's axes: x forwards, y right, z up. A reflection: the map is left-handed.
 TO_ENGINE = np.array([[0, 0, 1], [-1, 0, 0], [0, 1, 0]], float)
@@ -267,6 +268,7 @@ def write_dim3(path, poses_path, mesh, skeleton, sequences):
     one for each of the sprite's frames."""
     v, n = mesh.v @ TO_ENGINE.T, mesh.n @ TO_ENGINE.T
     everything = np.concatenate([mesh.posed(skeleton, w)[0] for s in sequences for w in s]) @ TO_ENGINE.T
+    everything = everything[np.abs(everything).max(1) < 1e5]  # not what is put away
     lo, hi = np.percentile(everything, 0.2, axis=0), np.percentile(everything, 99.8, axis=0)
     size, mid = hi - lo, (hi + lo) / 2
     f = lambda a, d=1: ",".join(f"{x:.{d}f}".rstrip("0").rstrip(".") if d else f"{x:.0f}" for x in a)

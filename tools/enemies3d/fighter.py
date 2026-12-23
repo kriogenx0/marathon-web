@@ -1,75 +1,31 @@
-"""The Pfhor fighter, modelled after its sprites (Shapes collection 9).
-
-usage: fighter.py OUT_DIR [--look PICTURE]
-
-Writes fighter.dim3 and one skin for each colour variant. See README.md.
-"""
-import os
-import sys
-from concurrent.futures import ProcessPoolExecutor
-from multiprocessing import get_context
-
+"""The Pfhor fighter, modelled after its sprites (Shapes collection 9)."""
 import numpy as np
-from PIL import Image
 
-from rig import Mesh, Part, Skeleton, aim, bake, colour, draw, noise, turn, unit, write_dim3
-from sdf import both, box, bump, cone, cut, cyl, ellipsoid, loft, place, torus, union
+import kit
+from kit import A, Biped, Creature, Material, chain, gem, loft_y, mirrored, scatter, sides, slim, tear
+from rig import Part, Skeleton, aim, turn, unit
+from sdf import both, box, bump, cone, cut, ellipsoid, place, torus, union
 
 SKIN, ARMOUR, EYE, SHAFT, BLADE, CLAW, GORE, SPARK = range(8)
-A = np.array
 
 # ---- bones ----
 
 THIGH, SHIN, UPPER_ARM, FOREARM, FIST = 228.0, 236.0, 136.0, 136.0, 42.0
 ARM = unit([0.5, -0.86, 0.06])
-STAFF_AT, STAFF_LENGTH = A([430.0, 0, 0]), 775.0
-
-BONES = {
-    "Pelvis": (None, (0, 520, 0)),
-    "Chest": ("Pelvis", (0, 575, -4)),
-    "Head": ("Chest", (0, 752, 6)),
-    "Staff": (None, tuple(STAFF_AT + [0, 400, 0])),
-}
-for s, k in (("L", 1), ("R", -1)):
-    flip = A([k, 1, 1])
-    hip = A([35, 505, 0]) * flip
-    shoulder = A([75, 712, -6]) * flip
-    elbow = shoulder + ARM * flip * UPPER_ARM
-    wrist = elbow + ARM * flip * FOREARM
-    BONES |= {
-        "Thigh" + s: ("Pelvis", tuple(hip)),
-        "Shin" + s: ("Thigh" + s, tuple(hip - [0, THIGH, 0])),
-        "Foot" + s: ("Shin" + s, tuple(hip - [0, THIGH + SHIN, 0])),
-        "UArm" + s: ("Chest", tuple(shoulder)),
-        "LArm" + s: ("UArm" + s, tuple(elbow)),
-        "Hand" + s: ("LArm" + s, tuple(wrist)),
-    }
+STAFF_AT = A([430.0, 0, 0])
 # Sparks lie folded inside the blade and open when it strikes; gore hides in
 # the chest until it bursts.
-SPARKS, GORES = 9, 5
+SPARKS = 9
 SPARK_AT = STAFF_AT + [0, 672, 0]
-for i in range(SPARKS):
-    BONES[f"Spark{i}"] = ("Staff", tuple(SPARK_AT))
-for i in range(GORES):
-    BONES[f"Gore{i}"] = (None, (0, 672, -22))
-RIG = Skeleton(BONES)
+BODY = Biped(pelvis=(0, 520, 0), chest=(0, 575, -4), head=(0, 752, 6), hip=(35, 505, 0), thigh=THIGH, shin=SHIN,
+             shoulder=(75, 712, -6), upper=UPPER_ARM, fore=FOREARM, fist=FIST, arm=ARM, prop=("Staff", STAFF_AT + [0, 400, 0]),
+             more={f"Spark{i}": ("Staff", tuple(SPARK_AT)) for i in range(SPARKS)}
+             | kit.gore_bones((0, 672, -22)))
+RIG = Skeleton(BODY.bones)
 J = RIG.joint
 
 
 # ---- shapes, for the creature's left; the right is mirrored ----
-
-def slim(f, share):
-    """The shape made narrower from side to side."""
-    return lambda p: f(p / A([share, 1, 1], np.float32)) * share
-
-
-def mirrored(f):
-    return lambda p: f(p * A([-1, 1, 1], np.float32))
-
-
-def chain(points, radii, k=8.0):
-    return union(*[cone(points[i], points[i + 1], radii[i], radii[i + 1]) for i in range(len(points) - 1)], k=k)
-
 
 def leg():
     h, k, a = J["ThighL"], J["ShinL"], J["FootL"]
@@ -136,13 +92,6 @@ def torso():
     neck = union(cone((0, 715, -4), (0, 775, 8), 38, 26), cone((36, 720, 22), (10, 772, 26), 9, 7),
                  cone((-36, 720, 22), (-10, 772, 26), 9, 7), k=10)
     return union(slim(union(ribs, waist, ellipsoid((66, 42, 46), (0, 508, -2)), k=16), TRUNK), neck, k=16)
-
-
-def loft_y(sections):
-    s = [(-y, w, -d, d) for y, w, d in reversed(sections)]
-    s.sort()
-    f = loft(s, r=0)
-    return lambda p: f(np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1))
 
 
 def torso_bones(p):
@@ -252,16 +201,6 @@ def collar():
     return union(*ribs, ellipsoid((22, 16, 22), on_staff(566)), k=5)
 
 
-def gem(at, half, wide, deep, tilt=0.0):
-    """A faceted, leaf-shaped crystal."""
-    def f(p):
-        q = np.abs(p)
-        k = q[:, 0] / wide + q[:, 2] / deep
-        lean = np.where(p[:, 1] < 0, .55, 1.0)
-        return (k + q[:, 1] / (half * lean) - 1) * min(wide, deep) * .62
-    return place(f, at=at, rz=tilt)
-
-
 def blade():
     return union(gem(on_staff(672), 108, 34, 22), gem(on_staff(645, 23, 5), 74, 19, 16, -11),
                  gem(on_staff(652, -23, -5), 82, 19, 16, 11), gem(on_staff(640, 0, 17), 62, 15, 17), k=2)
@@ -276,239 +215,116 @@ SPARK_WAYS = [unit([np.cos(i * 2.4) * np.sqrt(1 - z * z), z, np.sin(i * 2.4) * n
               for i, z in enumerate(np.linspace(-.85, .85, SPARKS))]
 
 
-def gore(i):
-    c = A([0.0, 672, -22]) + A([(24, 6, 4), (-24, -8, 0), (0, 18, -6), (12, -22, 2), (-12, 14, 6)][i])
-    r = np.random.RandomState(i)
-    lumps = [ellipsoid(r.uniform(9, 18, 3), c + r.uniform(-12, 12, 3)) for _ in range(4)]
-    return union(*lumps, k=8)
-
-
-def both_sides(f, material, bone, **kw):
-    """The same shape for the left and the right."""
-    def right(p):
-        first, second, share = bone(p * [-1, 1, 1])
-        swap = lambda names: [n[:-1] + "R" for n in names]
-        return swap(first), swap(second), share
-    if callable(bone):
-        return [Part(f, material, bone, **kw), Part(mirrored(f), material, right, **kw)]
-    names = (bone, bone) if bone in BONES else (bone + "L", bone + "R")
-    return [Part(f, material, names[0], **kw), Part(mirrored(f), material, names[1], **kw)]
-
-
 def parts():
     return [
-        *both_sides(leg(), SKIN, leg_bones, voxel=5, keep=.30),
-        *both_sides(foot(), SKIN, "Foot", voxel=4, keep=.24),
-        *both_sides(claws(), SHAFT, "Foot", voxel=3.2, keep=.3),
-        *both_sides(arm(), SKIN, arm_bones, voxel=5, keep=.32),
-        *both_sides(hand(), SKIN, "Hand", voxel=3.6, keep=.2),
+        *sides(RIG, leg(), SKIN, leg_bones, voxel=5, keep=.30),
+        *sides(RIG, foot(), SKIN, "Foot", voxel=4, keep=.24),
+        *sides(RIG, claws(), SHAFT, "Foot", voxel=3.2, keep=.3),
+        *sides(RIG, arm(), SKIN, arm_bones, voxel=5, keep=.32),
+        *sides(RIG, hand(), SKIN, "Hand", voxel=3.6, keep=.2),
         Part(torso(), SKIN, torso_bones, voxel=6, keep=.36),
         Part(skull(), SKIN, "Head", voxel=3.6, keep=.22),
         Part(eyes(), EYE, "Head", voxel=2.6, keep=.35),
         Part(mask(), ARMOUR, "Head", voxel=2.8, keep=.16),
         Part(tubes(), ARMOUR, "Chest", voxel=3.6, keep=.36),
         Part(cuirass(), ARMOUR, "Chest", voxel=4.4, keep=.17),
-        *both_sides(pauldron(), ARMOUR, "Chest", voxel=4, keep=.17),
-        *both_sides(bracer(), ARMOUR, "LArm", voxel=4, keep=.24),
+        *sides(RIG, pauldron(), ARMOUR, "Chest", voxel=4, keep=.17),
+        *sides(RIG, bracer(), ARMOUR, "LArm", voxel=4, keep=.24),
         Part(loincloth(), ARMOUR, "Pelvis", voxel=4.6, keep=.22),
-        *both_sides(thigh_plate(), ARMOUR, "Thigh", voxel=4.4, keep=.34),
+        *sides(RIG, thigh_plate(), ARMOUR, "Thigh", voxel=4.4, keep=.34),
         Part(shaft(), SHAFT, "Staff", voxel=4, keep=.28),
         Part(collar(), CLAW, "Staff", voxel=3.4, keep=.22),
         Part(blade(), BLADE, "Staff", voxel=3.4, keep=.16),
         *[Part(spark(i), SPARK, f"Spark{i}", voxel=3, keep=.25, scene=False) for i in range(SPARKS)],
-        *[Part(gore(i), GORE, f"Gore{i}", voxel=5, keep=.4, scene=False) for i in range(GORES)],
+        *kit.gore((0, 672, -22), 1, GORE),
     ]
 
 
 # ---- poses ----
 
-def pose(pelvis=(0, 500, 0), hips=turn(), chest=None, head=None, foot_l=(80, 0, 0), foot_r=(-80, 0, 0),
-         toes_l=turn(), toes_r=turn(), knee_l=(.25, 0, 1), knee_r=(-.25, 0, 1), staff=(0, 600, 120),
-         staff_way=(0, 1, 0), grip_l=-70, grip_r=70, hand_l=None, hand_r=None, elbow_l=(1, -.5, -.3),
-         elbow_r=(-1, -.5, -.3), sparks=0.0, gores=None, apart=None):
-    """World transforms of the bones. Feet are given by where the sole's middle
-    rests; hands by how far along the staff they hold it, or a free position."""
-    w = {}
-    chest = hips if chest is None else chest
-    head = chest if head is None else head
-    at = np.asarray(pelvis, float)
-    w["Pelvis"] = (hips, at)
-    w["Chest"] = (chest, at + hips @ (J["Chest"] - J["Pelvis"]))
-    w["Head"] = (head, w["Chest"][1] + chest @ (J["Head"] - J["Chest"]))
-    way = unit(staff_way)
-    staff_r = aim([0, 1, 0], [0, 0, 1], way, [0, .3, 1])
-    w["Staff"] = (staff_r, np.asarray(staff, float))
-
-    for s, k, foot_at, toes, knee in (("L", 1, foot_l, toes_l, knee_l), ("R", -1, foot_r, toes_r, knee_r)):
-        hip = at + hips @ (J["Thigh" + s] - J["Pelvis"])
-        ankle = np.asarray(foot_at, float) + toes @ [0, J["FootL"][1], 0]
-        bend, end = RIG.bend(hip, ankle, THIGH, SHIN, knee)
-        side = toes @ A([1.0, 0, 0])
-        w["Thigh" + s] = (aim([0, -1, 0], [0, 0, 1], bend - hip, knee), hip)
-        w["Shin" + s] = (aim([0, -1, 0], [0, 0, 1], end - bend, knee), bend)
-        w["Foot" + s] = (toes, end)
-
-    for s, k, grip, free, elbow in (("L", 1, grip_l, hand_l, elbow_l), ("R", -1, grip_r, hand_r, elbow_r)):
-        rest = ARM * [k, 1, 1]
-        shoulder = w["Chest"][1] + chest @ (J["UArm" + s] - J["Chest"])
-        target = np.asarray(free, float) if free is not None else w["Staff"][1] + way * grip
-        # The wrist is a fist short of what the hand holds.
-        wrist = target - unit(target - shoulder) * FIST
-        for _ in range(6):
-            bend, end = RIG.bend(shoulder, wrist, UPPER_ARM, FOREARM, elbow)
-            d = unit(end - bend)
-            if free is None:
-                d = unit(d - way * (d @ way))
-            wrist = target - d * FIST
-        bend, end = RIG.bend(shoulder, wrist, UPPER_ARM, FOREARM, elbow)
-        out = A([k, 0, 0.0])
-        w["UArm" + s] = (aim(rest, out, bend - shoulder, elbow), shoulder)
-        w["LArm" + s] = (aim(rest, out, end - bend, elbow), bend)
-        if free is None:
-            turns = [aim(rest, [0, 0, 1], d, way * sign) for sign in (1, -1)]
-            w["Hand" + s] = (max(turns, key=lambda r: np.trace(w["LArm" + s][0].T @ r)), end)
-        else:
-            w["Hand" + s] = (w["LArm" + s][0], end)
-
-    middle = w["Staff"][1] + staff_r @ (SPARK_AT - J["Staff"])
+def pose(sparks=0.0, gores=None, apart=(), **body):
+    """Biped.pose with the staff as the prop, the sparks opened, gore set free."""
+    w = BODY.pose(RIG, **{"pelvis": (0, 500, 0), "grip_l": -70, "grip_r": 70, **body})
+    staff_r, at = w["Staff"]
+    middle = at + staff_r @ (SPARK_AT - J["Staff"])
     for i, d in enumerate(SPARK_WAYS):
         out = unit(unit([0, 1, 0]) * (1 - sparks) + d * sparks)
         w[f"Spark{i}"] = (staff_r @ aim([0, 1, 0], [0, 0, 1], out, [.3, .1, 1]), middle + staff_r @ (out * 46 * sparks))
-    for i in range(GORES):
-        w[f"Gore{i}"] = ((chest, w["Chest"][1] + chest @ (J[f"Gore{i}"] - J["Chest"])) if gores is None
-                         else (turn(40 * i, 70 * i), np.asarray(gores[i], float)))
-    # Torn off: (bone, move, extra turn), children follow.
-    for name, move, extra in apart or []:
-        family = [name]
-        for n in RIG.names:
-            if RIG.parent[n] in family:
-                family.append(n)
-        pivot = w[name][1].copy()
-        for n in family:
-            r, p = w[n]
-            w[n] = (extra @ r, pivot + extra @ (p - pivot) + move)
+    scatter(RIG, w, gores)
+    tear(RIG, w, apart)
     return w
 
 
 GUARD = dict(pelvis=(0, 408, -20), hips=turn(4), chest=turn(10, -8), head=turn(-2, 0),
              foot_l=(102, 0, 26), foot_r=(-116, 0, -14), toes_l=turn(0, 28), toes_r=turn(0, -30),
              knee_l=(.54, 0, 1), knee_r=(-.58, 0, 1), elbow_l=(.55, -1, -.3), elbow_r=(-.55, -1, -.3),
-             staff=(-46, 560, 150), staff_way=(-.41, .85, .27), grip_l=-72, grip_r=96)
-RUN = dict(hips=turn(8), chest=turn(13), head=turn(-3), staff=(34, 580, 156), staff_way=(.61, .71, .33),
+             prop=(-46, 560, 150), prop_way=(-.41, .85, .27), grip_l=-72, grip_r=96)
+RUN = dict(hips=turn(8), chest=turn(13), head=turn(-3), prop=(34, 580, 156), prop_way=(.61, .71, .33),
            grip_l=78, grip_r=-88, elbow_l=(.6, -1, -.2), elbow_r=(-.7, -.8, -.5))
 
 
 def run():
-    contact = dict(foot_l=(26, 0, 96), toes_l=turn(-8), foot_r=(-34, 172, -238), toes_r=turn(78),
-                   knee_l=(.1, 0, 1), knee_r=(-.1, 0, 1), pelvis=(0, 470, 0))
-    passing = dict(foot_l=(26, 0, -66), toes_l=turn(8), foot_r=(-30, 168, -92), toes_r=turn(48),
-                   knee_l=(.1, 0, 1), knee_r=(-.12, 0, 1), pelvis=(0, 494, 0))
-
-    def other(p):
-        swap = {"_l": "_r", "_r": "_l"}
-        q = {}
-        for name, value in p.items():
-            value = value if np.ndim(value) == 2 or name == "pelvis" else tuple(A(value) * [-1, 1, 1])
-            q[name[:-2] + swap[name[-2:]] if name[-2:] in swap else name] = value
-        return q
-    return [pose(**{**RUN, **p}) for p in (contact, passing, other(contact), other(passing))]
+    return [pose(**{**RUN, **legs}) for legs in kit.stride()]
 
 
 def attack():
     return [
         pose(**GUARD),
         pose(**{**GUARD, "sparks": 1.0}),
-        pose(**{**GUARD, "chest": turn(-6, -14), "staff": (-60, 742, 118), "staff_way": (.40, .84, -.10),
+        pose(**{**GUARD, "chest": turn(-6, -14), "prop": (-60, 742, 118), "prop_way": (.40, .84, -.10),
                 "grip_l": -84, "grip_r": 70, "sparks": 1.0, "pelvis": (0, 424, -30),
                 "elbow_l": (.8, .1, .6), "elbow_r": (-1, 0, .3)}),
-        pose(**{**GUARD, "chest": turn(26, 22), "head": turn(4, 0), "staff": (30, 455, 196), "staff_way": (-.30, -.56, .77),
+        pose(**{**GUARD, "chest": turn(26, 22), "head": turn(4, 0), "prop": (30, 455, 196), "prop_way": (-.30, -.56, .77),
                 "grip_l": -96, "grip_r": 34, "sparks": 1.15, "pelvis": (0, 396, 14),
                 "foot_l": (150, 0, -30), "foot_r": (-168, 0, 60), "elbow_l": (1, 0, -.4), "elbow_r": (-1, .1, -.3)}),
     ]
 
 
 HIT = dict(pelvis=(0, 505, -34), hips=turn(-6, 14), chest=turn(-20, 20), head=turn(-34, 10), foot_l=(28, 0, 20), foot_r=(-18, 26, -84),
-           toes_r=turn(40), staff=(0, 610, 96), staff_way=(-.62, .74, .2), grip_l=-80, grip_r=88)
-REEL = dict(pelvis=(0, 478, -50), hips=turn(-14), chest=turn(-30, -12), head=turn(-44), foot_l=(34, 128, 96), toes_l=turn(-24),
-            foot_r=(-36, 0, -26), staff=(-220, 620, 60), staff_way=(-.52, .8, .1), grip_r=-10,
+           toes_r=turn(40), prop=(0, 610, 96), prop_way=(-.62, .74, .2), grip_l=-80, grip_r=88)
+REEL = dict(gores="bleed", pelvis=(0, 478, -50), hips=turn(-14), chest=turn(-30, -12), head=turn(-44), foot_l=(34, 128, 96), toes_l=turn(-24),
+            foot_r=(-36, 0, -26), prop=(-220, 620, 60), prop_way=(-.52, .8, .1), grip_r=-10,
             hand_l=(262, 650, 40), elbow_l=(.3, -1, -.3), elbow_r=(-.4, -1, -.3))
 
 
 def lying(yaw=0.0, knees=1.0, arms=0):
-    """On its back, head away from where it faced."""
-    flat = turn(yaw=yaw) @ turn(-86)
-    t = lambda x, y, z: turn(yaw=yaw) @ A([x, y, z], float)
-    p = pose(pelvis=t(0, 62, 40), hips=flat, chest=turn(yaw=yaw) @ turn(-92), head=turn(yaw=yaw + 38) @ turn(-88),
-             foot_l=t(70, 14, 330 + 60 * (1 - knees)), foot_r=t(-96, 8, 300 + 170 * (1 - knees)),
-             toes_l=turn(yaw=yaw + 18) @ turn(-30), toes_r=turn(yaw=yaw - 40) @ turn(-60),
-             knee_l=t(.25, 1, 0), knee_r=t(-.9, .55 * knees, 0) + [0, .2, 0],
-             staff=t(-290, 24, -120), staff_way=t(-.35, .02, -1), grip_r=-60,
-             hand_l=[t(290, 24, -60), t(210, 24, -330), t(60, 130, -40)][arms % 3], elbow_l=t(.4, .4, .4), elbow_r=t(-.3, .4, .5))
-    return p
+    return pose(**kit.lying(yaw, knees, arms))
 
 
 def dying_soft():
     return [
         pose(**REEL),
-        pose(pelvis=(0, 262, -110), hips=turn(-34), chest=turn(-40, -10), head=turn(-20, 12), foot_l=(104, 0, 90), foot_r=(-70, 0, 60),
-             toes_l=turn(0, 20), staff=(-270, 330, 10), staff_way=(-.93, .2, .1), grip_r=-20, hand_l=(250, 330, -80),
+        pose(gores="bleed", pelvis=(0, 262, -110), hips=turn(-34), chest=turn(-40, -10), head=turn(-20, 12), foot_l=(104, 0, 90), foot_r=(-70, 0, 60),
+             toes_l=turn(0, 20), prop=(-270, 330, 10), prop_way=(-.93, .2, .1), grip_r=-20, hand_l=(250, 330, -80),
              elbow_l=(.3, -1, -.3), elbow_r=(-.4, -1, -.3)),
         lying(knees=1.15),
     ]
 
 
-def scattered(t):
-    """The body coming apart: t from 0 (whole) to 1 (on the ground)."""
-    up = 1 - t
-    g = [A(d, float) for d in ((150, 60, 60), (-130, 90, 20), (20, 170, -60), (60, -40, 120), (-90, 30, -130))]
-    gores = [A([0, 560 * up + 26, -60]) + d * (.5 + 1.1 * t) * [1, max(up, 0), 1] for d in g]
-    apart = [("Head", A([70 * t, 150 * t * (1 - 3.6 * t) - 40 * t, 60 * t]), turn(-110 * t, 60 * t, 40 * t)),
-             ("LArmL", A([120 * t, 120 * t - 520 * t * t, 60 * t]), turn(40 * t, 90 * t, -60 * t)),
-             ("UArmR", A([-90 * t, 130 * t - 560 * t * t, 30 * t]), turn(-60 * t, 10, 70 * t)),
-             ("ShinL", A([50 * t, 100 * t - 170 * t * t, 90 * t]), turn(70 * t, 20 * t)),
-             ("ThighR", A([-50 * t, 0, -20 * t]), turn(0, -30 * t, -20 * t))]
-    return dict(gores=gores, apart=apart)
-
-
 def dying_hard():
     burst = dict(pelvis=(0, 470, -60), hips=turn(-10), chest=turn(-24, 6), head=turn(-30), foot_l=(90, 0, 40), foot_r=(-90, 0, -20),
-                 staff=(-300, 560, 40), staff_way=(-.66, .7, .2), hand_l=(290, 640, 20), hand_r=(-270, 640, 20))
+                 prop=(-300, 560, 40), prop_way=(-.66, .7, .2), hand_l=(290, 640, 20), hand_r=(-270, 640, 20))
     out = [pose(**REEL)]
     for t, y, lean in ((.25, 440, -30), (.5, 330, -48), (.75, 190, -66)):
+        gores, apart = kit.burst(t)
         out.append(pose(**{**burst, "pelvis": (0, y, -70), "hips": turn(lean), "chest": turn(lean - 14),
-                           "staff": (-300 - 60 * t, 540 * (1 - t) + 30, 40), "staff_way": (-.9, .7 * (1 - 1.2 * t), .2),
-                           **scattered(t)}))
+                           "prop": (-300 - 60 * t, 540 * (1 - t) + 30, 40), "prop_way": (-.9, .7 * (1 - 1.2 * t), .2),
+                           "gores": gores, "apart": apart}))
     out.append(remains())
     return out
 
 
 def remains(yaw=0.0):
-    """What is left on the ground, piece by piece."""
     w = lying(yaw=yaw, knees=.3)
-    q = turn(yaw=yaw)
-    put = {"Head": (q @ turn(-70, 40, 30), (120, 34, 70)), "LArmL": (q @ turn(80, 30, 60), (230, 26, -40)),
-           "UArmR": (q @ turn(80, -60, 0), (-210, 28, -150)), "ShinL": (q @ turn(-88, 60), (170, 26, 190)),
-           "ThighR": (q @ turn(-88, -50), (-80, 38, 60))}
-    for name, (r, at) in put.items():
-        family = [name]
-        for n in RIG.names:
-            if RIG.parent[n] in family:
-                family.append(n)
-        r0, p0 = w[name]
-        extra, to = r @ r0.T, q @ A(at, float)
-        for n in family:
-            a, p = w[n]
-            w[n] = (extra @ a, to + extra @ (p - p0))
-    for i, at in enumerate(((60, 14, -60), (-70, 12, 10), (10, 16, 110), (150, 10, 40), (-150, 10, -50))):
-        w[f"Gore{i}"] = (turn(90 * i, 50 * i), q @ A(at, float))
+    kit.strew(RIG, w, yaw)
     return w
 
 
 def sequences():
-    """In the order of the sprite's sequences; fighter.mml says which is which."""
-    guard = pose(**GUARD)
     corpses = [lying(0, 1.0, 0), lying(75, .4, 1), lying(150, 1.1, 2), lying(215, .2, 0), lying(280, .8, 1), lying(330, 0, 2)]
-    return [run(), dying_hard(), attack(), dying_soft(), [pose(**HIT)], corpses, [remains(), remains(140)], [guard]]
+    return {0: ("moving", run()), 1: ("dying (hard)", dying_hard()), 2: ("attacking", attack()),
+            3: ("dying (soft)", dying_soft()), 4: ("being hit", [pose(**HIT)]), 5: ("dead (soft)", corpses),
+            6: ("dead (hard)", [remains(), remains(140)]), 7: ("stationary", [pose(**GUARD)]), 12: ("teleporting", 7)}
 
 
 # ---- skin ----
@@ -534,81 +350,17 @@ YELLOW = ramp("282700", "4f4f00", "767500", "9d9d00", "c5c400", "eceb00", "ffff6
 WHITE = ramp("d8e8ff", "f4fbff", "fffbe8", "ffffff")
 
 
-def paint(p, n, material, ao, edge):
-    big, mid, fine = noise(p * .018, 1), noise(p * .06, 2), noise(p * .22, 3)
-    if material == SKIN:
-        # Stringy muscle along the limbs, mottled.
-        fibre = noise(p * [.17, .018, .17], 4)
-        veins = np.abs(noise(p * [.05, .03, .05], 5) - .5) * 2
-        v = .68 + .42 * (fibre - .5) + .28 * (big - .5) + .20 * (fine - .5) - .22 * np.clip(.2 - veins, 0, 1) / .2
-        return (v + .16 * (edge - .5)) * (.08 + .92 * ao ** 1.5)
-    if material == ARMOUR:
-        scuff = np.clip((noise(p * [.3, .05, .3], 6) - .74) * 5, 0, 1)
-        pits = np.clip(noise(p * .11, 8) - .66, 0, 1) * 1.1
-        v = .60 + .34 * (big - .5) + .26 * (mid - .5) + .14 * (fine - .5) + .14 * scuff - pits
-        return (v + .55 * np.clip(edge - .45, 0, 1)) * (.08 + .92 * ao ** 1.6)
-    if material == EYE:
-        return .55 + .3 * n[:, 1] + .2 * n[:, 2]
-    if material == SHAFT:
-        grain = noise(p * [.2, .03, .2], 7)
-        return (.42 + .4 * (grain - .5) + .2 * (fine - .5) + .1 * edge) * (.3 + .7 * ao)
-    if material == BLADE:
-        facet = .5 + .5 * np.sin(n @ A([7.0, 5.0, 9.0]) + p[:, 1] * .03)
-        return .34 + .34 * facet + .16 * (mid - .5) + .30 * np.clip(edge - .55, 0, 1)
-    if material == CLAW:
-        return (.74 + .2 * (mid - .5) + .2 * np.clip(edge - .4, 0, 1)) * (.35 + .65 * ao)
-    if material == GORE:
-        return .6 + .5 * (mid - .5) + .3 * (fine - .5)
-    return np.full(len(p), .9)
-
-
-def main():
-    out = sys.argv[1]
-    os.makedirs(out, exist_ok=True)
-    mesh = Mesh(parts())
-    print(f"{len(mesh.t)} triangles, {len(mesh.v)} vertices")
-    seqs = sequences()
-    size = write_dim3(os.path.join(out, "fighter.dim3"), os.path.join(out, "fighter-poses.dim3"), mesh, RIG, seqs)
-    print(f"{size // 1024} KB")
-    value, material = bake(mesh, SIZE, paint)
-    skins = []
-    for i, (armour, crystal) in enumerate(VARIANTS):
-        ramps = [BONE, armour, RED, WOOD, crystal, armour, YELLOW, WHITE]
-        skins.append(colour(value, material, ramps))
-        skins[-1].save(os.path.join(out, f"fighter{i}.jpg"), quality=90, subsampling=0)
-    # Red: what shines in the dark (the eyes, the sparks, a little of the blade). Green: gloss.
-    is_ = [material == k for k in range(8)]
-    glow = np.select([is_[EYE], is_[SPARK], is_[BLADE]], [.8, 1.0, .30 * value], 0)
-    gloss = np.select([is_[EYE], is_[BLADE], is_[ARMOUR] | is_[CLAW], is_[GORE], is_[SHAFT]],
-                      [.9, .85, .30 + .30 * value, .6, .25], .12)
-    surface = np.stack([glow, gloss, np.zeros_like(glow)], -1) * 255
-    Image.fromarray(surface.astype(np.uint8)).resize((SIZE // 2, SIZE // 2)).save(
-        os.path.join(out, "fighter-surface.jpg"), quality=88, subsampling=0)
-    if "--look" in sys.argv:
-        look(sys.argv[sys.argv.index("--look") + 1], mesh, seqs, skins)
-
-
-SIZE = 1024
-
-
-def look(path, mesh, seqs, skins):
-    mesh.parts = None  # shapes can't go to the workers
-    guard = seqs[7][0]
-    tiles = [(guard, y, skins[0]) for y in (0, -45, -90, 180)]
-    tiles += [(w, y, skins[0]) for y in (0, -90) for w in seqs[0]] + [(w, y, skins[0]) for y in (0, -90) for w in seqs[2]]
-    tiles += [(w, -20, skins[0]) for s in (3, 4, 1, 6) for w in seqs[s]] + [(seqs[5][0], 0, skins[1]), (seqs[5][1], 0, skins[2])]
-    with ProcessPoolExecutor(mp_context=get_context("fork")) as pool:
-        pics = list(pool.map(_draw, [(mesh, w, sk, y) for w, y, sk in tiles]))
-    sheet = Image.new("RGB", (300 * 4, 300 * ((len(pics) + 3) // 4)))
-    for i, im in enumerate(pics):
-        sheet.paste(im, (i % 4 * 300, i // 4 * 300))
-    sheet.save(path)
-
-
-def _draw(a):
-    mesh, w, skin, yaw = a
-    return draw(mesh, RIG, w, skin, yaw)
-
+MATERIALS = [
+    Material([BONE] * 5, kit.flesh, gloss=.12),
+    Material([v[0] for v in VARIANTS], kit.plate, gloss=lambda v: .30 + .30 * v),
+    Material([RED] * 5, kit.eye, glow=.8, gloss=.9),
+    Material([WOOD] * 5, kit.grain, gloss=.25),
+    Material([v[1] for v in VARIANTS], kit.crystal, glow=lambda v: .30 * v, gloss=.85),
+    Material([v[0] for v in VARIANTS], kit.horn, gloss=lambda v: .30 + .30 * v),
+    Material([YELLOW] * 5, kit.wet, gloss=.6),
+    Material([WHITE] * 5, kit.bright, glow=1.0, gloss=.12),
+]
 
 if __name__ == "__main__":
-    main()
+    Creature("fighter", "The Pfhor fighter", 9, RIG, parts, sequences(), MATERIALS, scale=.95,
+             stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.").main()

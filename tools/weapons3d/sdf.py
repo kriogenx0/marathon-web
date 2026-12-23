@@ -13,6 +13,7 @@ from skimage.measure import marching_cubes
 
 F = np.float32
 DETAIL = 0.45  # scales every piece's `keep`: the share of triangles left after simplifying
+HASTE, PASSES = 8, 1  # how roughly triangles are merged, and how often; thin or grooved shapes need less haste
 
 
 def vec(*v):
@@ -172,7 +173,11 @@ class Piece:
         self.shape, self.material, self.voxel, self.keep = shape, material, voxel, keep
 
 
-def _bounds(f, extent=1240, step=20.0):
+REACH = 1240  # how far from the middle shapes are looked for
+
+
+def _bounds(f):
+    extent, step = REACH, REACH / 62
     ax = np.arange(-extent, extent + step, step, dtype=F)
     lo, hi = np.full(3, 1e9), np.full(3, -1e9)
     gy, gz = np.meshgrid(ax, ax, indexing="ij")
@@ -203,7 +208,11 @@ def mesh(piece):
     verts = (verts * v + lo).astype(F)
     faces = faces[:, ::-1]
     if piece.keep < 1 and len(faces) > 400:
-        verts, faces = fast_simplification.simplify(verts, faces.astype(np.int32), 1 - piece.keep * DETAIL, agg=8)
+        wanted = len(faces) * piece.keep * DETAIL
+        for _ in range(PASSES):
+            verts, faces = fast_simplification.simplify(verts, faces.astype(np.int32), 1 - wanted / len(faces), agg=HASTE)
+            if len(faces) < wanted * 1.15:
+                break
         verts = verts.astype(F)
     # Settle the simplified vertices back on the surface.
     for _ in range(2):
