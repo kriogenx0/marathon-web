@@ -227,5 +227,7 @@ jobs:
         if: env.SITE_URL != ''
         run: |
           set -euo pipefail
-          curl -fsS "$SITE_URL/healthz"
-          curl -fsS -o /dev/null "$SITE_URL/alephone.wasm"
+          # The proxy can answer 502 for some seconds while it swaps containers.
+          get() { curl -fsS --retry 8 --retry-delay 5 --retry-all-errors "$@"; }
+          get "$SITE_URL/healthz"
+          get -o /dev/null "$SITE_URL/alephone.wasm"

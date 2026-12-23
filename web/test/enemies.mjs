@@ -13,7 +13,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 const SCRIPT = `
 Triggers = {}
-local ticks, fighter = 0, nil
+local ticks, fighter, x, y = 0, nil, 0, 0
 function Triggers.idle()
   ticks = ticks + 1
   local p = Players[0]
@@ -27,6 +27,13 @@ function Triggers.idle()
     fighter.yaw = (p.yaw + 180) % 360
   end
   if ticks == 240 then fighter:damage(500, "fists") end
+  -- The blow can throw the body to any side: keep looking at it.
+  if ticks > 240 then
+    if fighter.valid then x, y = fighter.x, fighter.y end
+    local dx, dy = x - p.x, y - p.y
+    p.yaw = math.deg(math.atan(dy, dx)) % 360
+    p.pitch = math.max(-30, -math.deg(math.atan(0.5, math.sqrt(dx * dx + dy * dy))))
+  end
 end`;
 const PLUGIN = `<plugin name="ZZ Enemy test" version="1.0" minimum_version="20150620">
 <solo_lua file="test.lua"><write_access>world</write_access></solo_lua></plugin>`;
