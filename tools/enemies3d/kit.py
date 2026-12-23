@@ -245,10 +245,11 @@ class Burst:
 
 class Biped:
     """A two-legged body. Joints are given for its left side; arm is the way the
-    arms hang in the rest pose."""
+    arms hang in the rest pose. palm is how far below the hand's middle the prop
+    lies that it closes around; 0 if the fist is around the arm's own axis."""
 
-    def __init__(self, pelvis, chest, head, hip, thigh, shin, shoulder, upper, fore, fist, arm, prop=None, more=None):
-        self.thigh, self.shin, self.upper, self.fore, self.fist = thigh, shin, upper, fore, fist
+    def __init__(self, pelvis, chest, head, hip, thigh, shin, shoulder, upper, fore, fist, arm, prop=None, more=None, palm=0):
+        self.thigh, self.shin, self.upper, self.fore, self.fist, self.palm = thigh, shin, upper, fore, fist, palm
         self.arm = unit(arm)
         self.prop = prop[0] if prop else None
         self.bones = {"Pelvis": (None, pelvis), "Chest": ("Pelvis", chest), "Head": ("Chest", head)}
@@ -272,9 +273,10 @@ class Biped:
     def pose(self, rig, pelvis, hips=turn(), chest=None, head=None, foot_l=(80, 0, 0), foot_r=(-80, 0, 0),
              toes_l=turn(), toes_r=turn(), knee_l=(.25, 0, 1), knee_r=(-.25, 0, 1), prop=(0, 600, 120),
              prop_way=(0, 1, 0), prop_side=(0, .3, 1), grip_l=None, grip_r=None, hand_l=None, hand_r=None,
-             elbow_l=(1, -.5, -.3), elbow_r=(-1, -.5, -.3)):
+             elbow_l=(1, -.5, -.3), elbow_r=(-1, -.5, -.3), hold_l=None, hold_r=None):
         """World transforms of the bones. Feet are given by where the sole's middle
-        rests; hands by how far along the prop they hold it, or a free position."""
+        rests; hands by how far along the prop they hold it, or a free position. hold is
+        the way the back of a hand points and the way its palm faces."""
         joint, w = rig.joint, {}
         chest = hips if chest is None else chest
         head = chest if head is None else head
@@ -294,10 +296,18 @@ class Biped:
             w["Shin" + s] = (aim([0, -1, 0], [0, 0, 1], end - bend, knee), bend)
             w["Foot" + s] = (toes, end)
 
-        for s, k, grip, free, elbow in (("L", 1, grip_l, hand_l, elbow_l), ("R", -1, grip_r, hand_r, elbow_r)):
+        for s, k, grip, free, elbow, hold in (("L", 1, grip_l, hand_l, elbow_l, hold_l), ("R", -1, grip_r, hand_r, elbow_r, hold_r)):
             hang = self.arm * [k, 1, 1]
             shoulder = w["Chest"][1] + chest @ (joint["UArm" + s] - joint["Chest"])
             target = np.asarray(free, float) if free is not None else np.asarray(prop, float) + way * grip
+            if hold and free is None:
+                d = unit(A(hold[0], float) - way * (A(hold[0], float) @ way))
+                along = way * (np.sign(k * np.cross(d, way) @ A(hold[1], float)) or 1)
+                bend, end = rig.bend(shoulder, target - d * self.fist - k * np.cross(d, along) * self.palm, self.upper, self.fore, elbow)
+                w["UArm" + s] = (aim(hang, [k, 0, 0], bend - shoulder, elbow), shoulder)
+                w["LArm" + s] = (aim(hang, [k, 0, 0], end - bend, elbow), bend)
+                w["Hand" + s] = (aim(hang, [0, 0, 1], d, along), end)
+                continue
             # The wrist is a fist short of what the hand holds.
             wrist = target - unit(target - shoulder) * self.fist
             for _ in range(6):

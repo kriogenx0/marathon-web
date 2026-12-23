@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="857.2,819.2,905.8" offset="52,460.3,401.7"/>
+<Bound_Box size="915.3,826.8,902.4" offset="75.5,470.2,396.3"/>
 <Bones>
 <Bone tag="Pelvis" c3="-20,0,450"/>
 <Bone tag="Chest" c3="-25,0,520" parent="Pelvis"/>
@@ -17,15 +17,7 @@
 <Bone tag="UArmR" c3="-20,112,672" parent="Chest"/>
 <Bone tag="LArmR" c3="-11.7,170.3,547.2" parent="UArmR"/>
 <Bone tag="HandR" c3="-4,224.3,431.4" parent="LArmR"/>
-<Bone tag="Flash0" c3="0,-430,650" parent="Gun"/>
-<Bone tag="Flash1" c3="0,-430,650" parent="Gun"/>
-<Bone tag="Flash2" c3="0,-430,650" parent="Gun"/>
-<Bone tag="Flash3" c3="0,-430,650" parent="Gun"/>
-<Bone tag="Flash4" c3="0,-430,650" parent="Gun"/>
-<Bone tag="Flash5" c3="0,-430,650" parent="Gun"/>
-<Bone tag="Flash6" c3="0,-430,650" parent="Gun"/>
-<Bone tag="Flash7" c3="0,-430,650" parent="Gun"/>
-<Bone tag="Flash8" c3="0,-430,650" parent="Gun"/>
+<Bone tag="Flash0" c3="14,-430,718" parent="Gun"/>
 <Bone tag="Gore0" c3="-40,0,640"/>
 <Bone tag="Gore1" c3="-40,0,640"/>
 <Bone tag="Gore2" c3="-40,0,640"/>
