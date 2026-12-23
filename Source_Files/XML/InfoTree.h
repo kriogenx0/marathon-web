@@ -62,10 +62,16 @@ public:
 
 	template<typename T> bool read(std::string path, T& value) const
 	{
-		try {
-			value = get_child(path).get_value<T>();
-			return true;
-		} catch (const path_error& ep) {} catch (const data_error& ed) {}
+		// Without exceptions: they are slow in the web build, and a model
+		// leaves out tens of thousands of optional attributes.
+		if (const auto child = get_child_optional(path))
+		{
+			if (const auto read_value = child->template get_value_optional<T>())
+			{
+				value = *read_value;
+				return true;
+			}
+		}
 		return false;
 	}
 
