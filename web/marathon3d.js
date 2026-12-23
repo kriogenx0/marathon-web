@@ -33,13 +33,31 @@
   // Textures reach the engine's WebGL context through gl4es; the renderer
   // keeps a copy of each one, so the watch starts before the engine does.
   const textures = installTextureWatch();
+  // The engine draws screens without a 3D view too (chapter pictures,
+  // intermissions): when it draws and no 3D frame came with it, the last 3D
+  // picture must not show through its transparent parts.
+  let engineDrew = false, worldDrew = false;
+  for (const name of ['drawArrays', 'drawElements']) {
+    const original = WebGLRenderingContext.prototype[name];
+    WebGLRenderingContext.prototype[name] = function (...args) {
+      engineDrew = true;
+      return original.apply(this, args);
+    };
+  }
+  const watchViews = () => {
+    const r = api.renderer;
+    if (r && engineDrew) r.canvas.style.visibility = worldDrew ? '' : 'hidden';
+    engineDrew = worldDrew = false;
+    requestAnimationFrame(watchViews);
+  };
+  requestAnimationFrame(watchViews);
 
   import('./marathon3d-renderer.js').then((mod) => {
     const r = mod.createRenderer(Module.canvas || document.getElementById('canvas'), textures);
     api.renderer = r;
     api.shader = (type, vert, frag) => r.shader(type, vert, frag);
     api.buffer = (id, bytes) => r.buffer(id, bytes);
-    api.frame = (words, GL) => r.frame(words, GL);
+    api.frame = (words, GL) => { worldDrew = true; r.frame(words, GL); };
     for (const [kind, ...args] of queue) api[kind](...args);
     queue.length = 0;
   }).catch((e) => {

@@ -64,6 +64,9 @@ void GLCapture_DrawArrays(GLenum mode, GLint first, GLsizei count);
 void GLCapture_DrawElements(GLenum mode, GLsizei count, GLenum type, const GLvoid *indices);
 void GLCapture_Clear(GLbitfield mask);
 void GLCapture_LogicOp(GLenum opcode);
+// Fog settings are kept as they are set: gl4es doesn't answer glGet for them.
+void GLCapture_Fogf(GLenum pname, GLfloat param);
+void GLCapture_Fogfv(GLenum pname, const GLfloat *params);
 
 #ifndef GL_CAPTURE_IMPLEMENTATION
 #undef glVertexPointer

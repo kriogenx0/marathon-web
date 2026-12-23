@@ -132,6 +132,10 @@ void send_shader(Shader *s) {
 }
 
 GLint get_int(GLenum pname) { GLint v = 0; glGetIntegerv(pname, &v); return v; }
+// As the engine last set them (see GLCapture_Fogf).
+static GLfloat fog_color[4] = {0, 0, 0, 0};
+static GLfloat fog_start = 0, fog_end = 1, fog_density = 1;
+
 float get_float(GLenum pname) { GLfloat v = 0; glGetFloatv(pname, &v); return v; }
 
 // The header every draw starts with: the OpenGL state it would have used.
@@ -188,12 +192,10 @@ void put_header(int kind, GLenum mode, int count) {
 	putfs(current_normal, 3);
 	putfs(current_tex1, 4);
 
-	GLfloat fog[4];
-	glGetFloatv(GL_FOG_COLOR, fog);
-	putfs(fog, 4);
-	putf(get_float(GL_FOG_START));
-	putf(get_float(GL_FOG_END));
-	putf(get_float(GL_FOG_DENSITY));
+	putfs(fog_color, 4);
+	putf(fog_start);
+	putf(fog_end);
+	putf(fog_density);
 
 	static const float zeros[16] = {0};
 	putfs(s ? s->cachedFloats() : zeros, Shader::NUMBER_OF_UNIFORM_LOCATIONS);
@@ -468,3 +470,16 @@ void GLCapture_LogicOp(GLenum opcode) {
 }
 
 #endif
+
+void GLCapture_Fogf(GLenum pname, GLfloat param) {
+	if (pname == GL_FOG_START) fog_start = param;
+	else if (pname == GL_FOG_END) fog_end = param;
+	else if (pname == GL_FOG_DENSITY) fog_density = param;
+	glFogf(pname, param);
+}
+
+void GLCapture_Fogfv(GLenum pname, const GLfloat *params) {
+	if (pname != GL_FOG_COLOR) return GLCapture_Fogf(pname, params[0]);
+	std::memcpy(fog_color, params, sizeof fog_color);
+	glFogfv(pname, params);
+}

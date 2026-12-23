@@ -167,6 +167,13 @@ May 3, 2003 (Br'fin (Jeremy Parsons))
 #ifdef __EMSCRIPTEN__
 #define GL_CAPTURE_IMPLEMENTATION // only the frame calls, OpenGL here draws as usual
 #include "GLCapture.h"
+#if defined(__EMSCRIPTEN__) && defined(HAVE_OPENGL)
+// The three.js renderer gets the fog from the capture (GLCapture.cpp).
+#undef glFogf
+#undef glFogfv
+#define glFogf GLCapture_Fogf
+#define glFogfv GLCapture_Fogfv
+#endif
 #undef GL_CAPTURE_IMPLEMENTATION
 #endif
 
