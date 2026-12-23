@@ -1053,96 +1053,96 @@
     <texture coll="16" clut="0" bitmap="35" normal_image="textures/c16_b035.png"/>
     <texture coll="16" clut="0" bitmap="36" normal_image="textures/c16_b036.png"/>
     <texture coll="16" clut="0" bitmap="37" normal_image="textures/c16_b037.png"/>
-    <texture coll="17" bitmap="0" normal_image="textures/c17_b000.jpg"/>
-    <texture coll="17" bitmap="1" normal_image="textures/c17_b001.jpg"/>
-    <texture coll="17" bitmap="2" normal_image="textures/c17_b002.jpg"/>
-    <texture coll="17" bitmap="3" normal_image="textures/c17_b003.jpg"/>
-    <texture coll="17" bitmap="4" normal_image="textures/c17_b004.jpg"/>
-    <texture coll="17" bitmap="5" normal_image="textures/c17_b005.jpg"/>
-    <texture coll="17" bitmap="6" normal_image="textures/c17_b006.jpg"/>
-    <texture coll="17" bitmap="7" normal_image="textures/c17_b007.jpg"/>
-    <texture coll="17" bitmap="8" normal_image="textures/c17_b008.jpg"/>
-    <texture coll="17" bitmap="9" normal_image="textures/c17_b009.jpg"/>
-    <texture coll="17" bitmap="10" normal_image="textures/c17_b010.jpg"/>
-    <texture coll="17" bitmap="11" normal_image="textures/c17_b011.jpg"/>
-    <texture coll="17" bitmap="12" normal_image="textures/c17_b012.jpg"/>
-    <texture coll="17" bitmap="13" normal_image="textures/c17_b013.jpg"/>
-    <texture coll="17" bitmap="14" normal_image="textures/c17_b014.jpg"/>
-    <texture coll="17" bitmap="15" normal_image="textures/c17_b015.jpg"/>
+    <texture coll="17" bitmap="0" offset_image="textures/c17_b000_bump.jpg" normal_image="textures/c17_b000_albedo.jpg"/>
+    <texture coll="17" bitmap="1" offset_image="textures/c17_b001_bump.jpg" normal_image="textures/c17_b001_albedo.jpg"/>
+    <texture coll="17" bitmap="2" offset_image="textures/c17_b002_bump.jpg" normal_image="textures/c17_b002_albedo.jpg"/>
+    <texture coll="17" bitmap="3" offset_image="textures/c17_b003_bump.jpg" normal_image="textures/c17_b003_albedo.jpg"/>
+    <texture coll="17" bitmap="4" offset_image="textures/c17_b004_bump.jpg" normal_image="textures/c17_b004_albedo.jpg"/>
+    <texture coll="17" bitmap="5" offset_image="textures/c17_b005_bump.jpg" normal_image="textures/c17_b005_albedo.jpg"/>
+    <texture coll="17" bitmap="6" offset_image="textures/c17_b006_bump.jpg" normal_image="textures/c17_b006_albedo.jpg"/>
+    <texture coll="17" bitmap="7" offset_image="textures/c17_b007_bump.jpg" normal_image="textures/c17_b007_albedo.jpg"/>
+    <texture coll="17" bitmap="8" offset_image="textures/c17_b008_bump.jpg" normal_image="textures/c17_b008_albedo.jpg"/>
+    <texture coll="17" bitmap="9" offset_image="textures/c17_b009_bump.jpg" normal_image="textures/c17_b009_albedo.jpg"/>
+    <texture coll="17" bitmap="10" offset_image="textures/c17_b010_bump.jpg" normal_image="textures/c17_b010_albedo.jpg"/>
+    <texture coll="17" bitmap="11" offset_image="textures/c17_b011_bump.jpg" normal_image="textures/c17_b011_albedo.jpg"/>
+    <texture coll="17" bitmap="12" offset_image="textures/c17_b012_bump.jpg" normal_image="textures/c17_b012_albedo.jpg"/>
+    <texture coll="17" bitmap="13" offset_image="textures/c17_b013_bump.jpg" normal_image="textures/c17_b013_albedo.jpg"/>
+    <texture coll="17" bitmap="14" offset_image="textures/c17_b014_bump.jpg" normal_image="textures/c17_b014_albedo.jpg"/>
+    <texture coll="17" bitmap="15" offset_image="textures/c17_b015_bump.jpg" normal_image="textures/c17_b015_albedo.jpg"/>
     <texture coll="17" bitmap="16" normal_image="textures/c17_b016.png"/>
-    <texture coll="17" bitmap="17" normal_image="textures/c17_b017.jpg"/>
-    <texture coll="17" bitmap="18" normal_image="textures/c17_b018.jpg"/>
-    <texture coll="17" bitmap="19" normal_image="textures/c17_b019.jpg"/>
-    <texture coll="17" bitmap="20" normal_image="textures/c17_b020.jpg"/>
-    <texture coll="17" bitmap="21" normal_image="textures/c17_b021.jpg"/>
-    <texture coll="17" bitmap="22" normal_image="textures/c17_b022.jpg"/>
-    <texture coll="17" bitmap="23" normal_image="textures/c17_b023.jpg"/>
-    <texture coll="17" bitmap="24" normal_image="textures/c17_b024.jpg"/>
-    <texture coll="17" bitmap="25" normal_image="textures/c17_b025.jpg"/>
-    <texture coll="17" bitmap="26" normal_image="textures/c17_b026.jpg"/>
-    <texture coll="17" bitmap="27" normal_image="textures/c17_b027.jpg"/>
-    <texture coll="17" bitmap="28" normal_image="textures/c17_b028.jpg"/>
-    <texture coll="17" bitmap="29" normal_image="textures/c17_b029.jpg"/>
-    <texture coll="18" bitmap="0" normal_image="textures/c18_b000.jpg"/>
-    <texture coll="18" bitmap="1" normal_image="textures/c18_b001.jpg"/>
-    <texture coll="18" bitmap="2" normal_image="textures/c18_b002.jpg"/>
-    <texture coll="18" bitmap="3" normal_image="textures/c18_b003.jpg"/>
-    <texture coll="18" bitmap="4" normal_image="textures/c18_b004.jpg"/>
-    <texture coll="18" bitmap="5" normal_image="textures/c18_b005.jpg"/>
-    <texture coll="18" bitmap="6" normal_image="textures/c18_b006.jpg"/>
-    <texture coll="18" bitmap="7" normal_image="textures/c18_b007.jpg"/>
-    <texture coll="18" bitmap="8" normal_image="textures/c18_b008.jpg"/>
+    <texture coll="17" bitmap="17" offset_image="textures/c17_b017_bump.jpg" normal_image="textures/c17_b017_albedo.jpg"/>
+    <texture coll="17" bitmap="18" offset_image="textures/c17_b018_bump.jpg" normal_image="textures/c17_b018_albedo.jpg"/>
+    <texture coll="17" bitmap="19" offset_image="textures/c17_b019_bump.jpg" normal_image="textures/c17_b019_albedo.jpg"/>
+    <texture coll="17" bitmap="20" offset_image="textures/c17_b020_bump.jpg" normal_image="textures/c17_b020_albedo.jpg"/>
+    <texture coll="17" bitmap="21" offset_image="textures/c17_b021_bump.jpg" normal_image="textures/c17_b021_albedo.jpg"/>
+    <texture coll="17" bitmap="22" offset_image="textures/c17_b022_bump.jpg" normal_image="textures/c17_b022_albedo.jpg"/>
+    <texture coll="17" bitmap="23" offset_image="textures/c17_b023_bump.jpg" normal_image="textures/c17_b023_albedo.jpg"/>
+    <texture coll="17" bitmap="24" offset_image="textures/c17_b024_bump.jpg" normal_image="textures/c17_b024_albedo.jpg"/>
+    <texture coll="17" bitmap="25" offset_image="textures/c17_b025_bump.jpg" normal_image="textures/c17_b025_albedo.jpg"/>
+    <texture coll="17" bitmap="26" offset_image="textures/c17_b026_bump.jpg" normal_image="textures/c17_b026_albedo.jpg"/>
+    <texture coll="17" bitmap="27" offset_image="textures/c17_b027_bump.jpg" normal_image="textures/c17_b027_albedo.jpg"/>
+    <texture coll="17" bitmap="28" offset_image="textures/c17_b028_bump.jpg" normal_image="textures/c17_b028_albedo.jpg"/>
+    <texture coll="17" bitmap="29" offset_image="textures/c17_b029_bump.jpg" normal_image="textures/c17_b029_albedo.jpg"/>
+    <texture coll="18" bitmap="0" offset_image="textures/c18_b000_bump.jpg" normal_image="textures/c18_b000_albedo.jpg"/>
+    <texture coll="18" bitmap="1" offset_image="textures/c18_b001_bump.jpg" normal_image="textures/c18_b001_albedo.jpg"/>
+    <texture coll="18" bitmap="2" offset_image="textures/c18_b002_bump.jpg" normal_image="textures/c18_b002_albedo.jpg"/>
+    <texture coll="18" bitmap="3" offset_image="textures/c18_b003_bump.jpg" normal_image="textures/c18_b003_albedo.jpg"/>
+    <texture coll="18" bitmap="4" offset_image="textures/c18_b004_bump.jpg" normal_image="textures/c18_b004_albedo.jpg"/>
+    <texture coll="18" bitmap="5" offset_image="textures/c18_b005_bump.jpg" normal_image="textures/c18_b005_albedo.jpg"/>
+    <texture coll="18" bitmap="6" offset_image="textures/c18_b006_bump.jpg" normal_image="textures/c18_b006_albedo.jpg"/>
+    <texture coll="18" bitmap="7" offset_image="textures/c18_b007_bump.jpg" normal_image="textures/c18_b007_albedo.jpg"/>
+    <texture coll="18" bitmap="8" offset_image="textures/c18_b008_bump.jpg" normal_image="textures/c18_b008_albedo.jpg"/>
     <texture coll="18" bitmap="9" normal_image="textures/c18_b009.png"/>
-    <texture coll="18" bitmap="10" normal_image="textures/c18_b010.jpg"/>
-    <texture coll="18" bitmap="11" normal_image="textures/c18_b011.jpg"/>
-    <texture coll="18" bitmap="12" normal_image="textures/c18_b012.jpg"/>
-    <texture coll="18" bitmap="13" normal_image="textures/c18_b013.jpg"/>
-    <texture coll="18" bitmap="14" normal_image="textures/c18_b014.jpg"/>
-    <texture coll="18" bitmap="15" normal_image="textures/c18_b015.jpg"/>
-    <texture coll="18" bitmap="16" normal_image="textures/c18_b016.jpg"/>
-    <texture coll="18" bitmap="17" normal_image="textures/c18_b017.jpg"/>
-    <texture coll="18" bitmap="18" normal_image="textures/c18_b018.jpg"/>
-    <texture coll="18" bitmap="19" normal_image="textures/c18_b019.jpg"/>
-    <texture coll="18" bitmap="20" normal_image="textures/c18_b020.jpg"/>
-    <texture coll="18" bitmap="21" normal_image="textures/c18_b021.jpg"/>
-    <texture coll="18" bitmap="22" normal_image="textures/c18_b022.jpg"/>
-    <texture coll="18" bitmap="23" normal_image="textures/c18_b023.jpg"/>
-    <texture coll="18" bitmap="24" normal_image="textures/c18_b024.jpg"/>
-    <texture coll="18" bitmap="25" normal_image="textures/c18_b025.jpg"/>
-    <texture coll="18" bitmap="26" normal_image="textures/c18_b026.jpg"/>
-    <texture coll="18" bitmap="27" normal_image="textures/c18_b027.jpg"/>
-    <texture coll="18" bitmap="28" normal_image="textures/c18_b028.jpg"/>
+    <texture coll="18" bitmap="10" offset_image="textures/c18_b010_bump.jpg" normal_image="textures/c18_b010_albedo.jpg"/>
+    <texture coll="18" bitmap="11" offset_image="textures/c18_b011_bump.jpg" normal_image="textures/c18_b011_albedo.jpg"/>
+    <texture coll="18" bitmap="12" offset_image="textures/c18_b012_bump.jpg" normal_image="textures/c18_b012_albedo.jpg"/>
+    <texture coll="18" bitmap="13" offset_image="textures/c18_b013_bump.jpg" normal_image="textures/c18_b013_albedo.jpg"/>
+    <texture coll="18" bitmap="14" offset_image="textures/c18_b014_bump.jpg" normal_image="textures/c18_b014_albedo.jpg"/>
+    <texture coll="18" bitmap="15" offset_image="textures/c18_b015_bump.jpg" normal_image="textures/c18_b015_albedo.jpg"/>
+    <texture coll="18" bitmap="16" offset_image="textures/c18_b016_bump.jpg" normal_image="textures/c18_b016_albedo.jpg"/>
+    <texture coll="18" bitmap="17" offset_image="textures/c18_b017_bump.jpg" normal_image="textures/c18_b017_albedo.jpg"/>
+    <texture coll="18" bitmap="18" offset_image="textures/c18_b018_bump.jpg" normal_image="textures/c18_b018_albedo.jpg"/>
+    <texture coll="18" bitmap="19" offset_image="textures/c18_b019_bump.jpg" normal_image="textures/c18_b019_albedo.jpg"/>
+    <texture coll="18" bitmap="20" offset_image="textures/c18_b020_bump.jpg" normal_image="textures/c18_b020_albedo.jpg"/>
+    <texture coll="18" bitmap="21" offset_image="textures/c18_b021_bump.jpg" normal_image="textures/c18_b021_albedo.jpg"/>
+    <texture coll="18" bitmap="22" offset_image="textures/c18_b022_bump.jpg" normal_image="textures/c18_b022_albedo.jpg"/>
+    <texture coll="18" bitmap="23" offset_image="textures/c18_b023_bump.jpg" normal_image="textures/c18_b023_albedo.jpg"/>
+    <texture coll="18" bitmap="24" offset_image="textures/c18_b024_bump.jpg" normal_image="textures/c18_b024_albedo.jpg"/>
+    <texture coll="18" bitmap="25" offset_image="textures/c18_b025_bump.jpg" normal_image="textures/c18_b025_albedo.jpg"/>
+    <texture coll="18" bitmap="26" offset_image="textures/c18_b026_bump.jpg" normal_image="textures/c18_b026_albedo.jpg"/>
+    <texture coll="18" bitmap="27" offset_image="textures/c18_b027_bump.jpg" normal_image="textures/c18_b027_albedo.jpg"/>
+    <texture coll="18" bitmap="28" offset_image="textures/c18_b028_bump.jpg" normal_image="textures/c18_b028_albedo.jpg"/>
     <texture coll="18" bitmap="29" normal_image="textures/c18_b029.png"/>
-    <texture coll="19" bitmap="0" normal_image="textures/c19_b000.jpg"/>
-    <texture coll="19" bitmap="1" normal_image="textures/c19_b001.jpg"/>
-    <texture coll="19" bitmap="2" normal_image="textures/c19_b002.jpg"/>
-    <texture coll="19" bitmap="3" normal_image="textures/c19_b003.jpg"/>
-    <texture coll="19" bitmap="4" normal_image="textures/c19_b004.jpg"/>
-    <texture coll="19" bitmap="5" normal_image="textures/c19_b005.jpg"/>
-    <texture coll="19" bitmap="6" normal_image="textures/c19_b006.jpg"/>
-    <texture coll="19" bitmap="7" normal_image="textures/c19_b007.jpg"/>
-    <texture coll="19" bitmap="8" normal_image="textures/c19_b008.jpg"/>
+    <texture coll="19" bitmap="0" offset_image="textures/c19_b000_bump.jpg" normal_image="textures/c19_b000_albedo.jpg"/>
+    <texture coll="19" bitmap="1" offset_image="textures/c19_b001_bump.jpg" normal_image="textures/c19_b001_albedo.jpg"/>
+    <texture coll="19" bitmap="2" offset_image="textures/c19_b002_bump.jpg" normal_image="textures/c19_b002_albedo.jpg"/>
+    <texture coll="19" bitmap="3" offset_image="textures/c19_b003_bump.jpg" normal_image="textures/c19_b003_albedo.jpg"/>
+    <texture coll="19" bitmap="4" offset_image="textures/c19_b004_bump.jpg" normal_image="textures/c19_b004_albedo.jpg"/>
+    <texture coll="19" bitmap="5" offset_image="textures/c19_b005_bump.jpg" normal_image="textures/c19_b005_albedo.jpg"/>
+    <texture coll="19" bitmap="6" offset_image="textures/c19_b006_bump.jpg" normal_image="textures/c19_b006_albedo.jpg"/>
+    <texture coll="19" bitmap="7" offset_image="textures/c19_b007_bump.jpg" normal_image="textures/c19_b007_albedo.jpg"/>
+    <texture coll="19" bitmap="8" offset_image="textures/c19_b008_bump.jpg" normal_image="textures/c19_b008_albedo.jpg"/>
     <texture coll="19" bitmap="9" normal_image="textures/c19_b009.png"/>
-    <texture coll="19" bitmap="10" normal_image="textures/c19_b010.jpg"/>
-    <texture coll="19" bitmap="11" normal_image="textures/c19_b011.jpg"/>
-    <texture coll="19" bitmap="12" normal_image="textures/c19_b012.jpg"/>
-    <texture coll="19" bitmap="13" normal_image="textures/c19_b013.jpg"/>
-    <texture coll="19" bitmap="14" normal_image="textures/c19_b014.jpg"/>
-    <texture coll="19" bitmap="15" normal_image="textures/c19_b015.jpg"/>
-    <texture coll="19" bitmap="16" normal_image="textures/c19_b016.jpg"/>
-    <texture coll="19" bitmap="17" normal_image="textures/c19_b017.jpg"/>
-    <texture coll="19" bitmap="18" normal_image="textures/c19_b018.jpg"/>
-    <texture coll="19" bitmap="19" normal_image="textures/c19_b019.jpg"/>
-    <texture coll="19" bitmap="20" normal_image="textures/c19_b020.jpg"/>
-    <texture coll="19" bitmap="21" normal_image="textures/c19_b021.jpg"/>
-    <texture coll="19" bitmap="22" normal_image="textures/c19_b022.jpg"/>
-    <texture coll="19" bitmap="23" normal_image="textures/c19_b023.jpg"/>
-    <texture coll="19" bitmap="24" normal_image="textures/c19_b024.jpg"/>
-    <texture coll="19" bitmap="25" normal_image="textures/c19_b025.jpg"/>
-    <texture coll="19" bitmap="26" normal_image="textures/c19_b026.jpg"/>
-    <texture coll="19" bitmap="27" normal_image="textures/c19_b027.jpg"/>
-    <texture coll="19" bitmap="28" normal_image="textures/c19_b028.jpg"/>
-    <texture coll="19" bitmap="29" normal_image="textures/c19_b029.jpg"/>
+    <texture coll="19" bitmap="10" offset_image="textures/c19_b010_bump.jpg" normal_image="textures/c19_b010_albedo.jpg"/>
+    <texture coll="19" bitmap="11" offset_image="textures/c19_b011_bump.jpg" normal_image="textures/c19_b011_albedo.jpg"/>
+    <texture coll="19" bitmap="12" offset_image="textures/c19_b012_bump.jpg" normal_image="textures/c19_b012_albedo.jpg"/>
+    <texture coll="19" bitmap="13" offset_image="textures/c19_b013_bump.jpg" normal_image="textures/c19_b013_albedo.jpg"/>
+    <texture coll="19" bitmap="14" offset_image="textures/c19_b014_bump.jpg" normal_image="textures/c19_b014_albedo.jpg"/>
+    <texture coll="19" bitmap="15" offset_image="textures/c19_b015_bump.jpg" normal_image="textures/c19_b015_albedo.jpg"/>
+    <texture coll="19" bitmap="16" offset_image="textures/c19_b016_bump.jpg" normal_image="textures/c19_b016_albedo.jpg"/>
+    <texture coll="19" bitmap="17" offset_image="textures/c19_b017_bump.jpg" normal_image="textures/c19_b017_albedo.jpg"/>
+    <texture coll="19" bitmap="18" offset_image="textures/c19_b018_bump.jpg" normal_image="textures/c19_b018_albedo.jpg"/>
+    <texture coll="19" bitmap="19" offset_image="textures/c19_b019_bump.jpg" normal_image="textures/c19_b019_albedo.jpg"/>
+    <texture coll="19" bitmap="20" offset_image="textures/c19_b020_bump.jpg" normal_image="textures/c19_b020_albedo.jpg"/>
+    <texture coll="19" bitmap="21" offset_image="textures/c19_b021_bump.jpg" normal_image="textures/c19_b021_albedo.jpg"/>
+    <texture coll="19" bitmap="22" offset_image="textures/c19_b022_bump.jpg" normal_image="textures/c19_b022_albedo.jpg"/>
+    <texture coll="19" bitmap="23" offset_image="textures/c19_b023_bump.jpg" normal_image="textures/c19_b023_albedo.jpg"/>
+    <texture coll="19" bitmap="24" offset_image="textures/c19_b024_bump.jpg" normal_image="textures/c19_b024_albedo.jpg"/>
+    <texture coll="19" bitmap="25" offset_image="textures/c19_b025_bump.jpg" normal_image="textures/c19_b025_albedo.jpg"/>
+    <texture coll="19" bitmap="26" offset_image="textures/c19_b026_bump.jpg" normal_image="textures/c19_b026_albedo.jpg"/>
+    <texture coll="19" bitmap="27" offset_image="textures/c19_b027_bump.jpg" normal_image="textures/c19_b027_albedo.jpg"/>
+    <texture coll="19" bitmap="28" offset_image="textures/c19_b028_bump.jpg" normal_image="textures/c19_b028_albedo.jpg"/>
+    <texture coll="19" bitmap="29" offset_image="textures/c19_b029_bump.jpg" normal_image="textures/c19_b029_albedo.jpg"/>
     <texture coll="20" bitmap="0" offset_image="textures/c20_b000_bump.jpg" normal_image="textures/c20_b000_albedo.jpg"/>
     <texture coll="20" bitmap="1" offset_image="textures/c20_b001_bump.jpg" normal_image="textures/c20_b001_albedo.jpg"/>
     <texture coll="20" bitmap="2" offset_image="textures/c20_b002_bump.jpg" normal_image="textures/c20_b002_albedo.jpg"/>
@@ -1178,36 +1178,36 @@
     <texture coll="20" bitmap="32" offset_image="textures/c20_b032_bump.jpg" normal_image="textures/c20_b032_albedo.jpg"/>
     <texture coll="20" bitmap="33" offset_image="textures/c20_b033_bump.jpg" normal_image="textures/c20_b033_albedo.jpg"/>
     <texture coll="20" bitmap="34" offset_image="textures/c20_b034_bump.jpg" normal_image="textures/c20_b034_albedo.jpg"/>
-    <texture coll="21" bitmap="0" normal_image="textures/c21_b000.jpg"/>
-    <texture coll="21" bitmap="1" normal_image="textures/c21_b001.jpg"/>
-    <texture coll="21" bitmap="2" normal_image="textures/c21_b002.jpg"/>
-    <texture coll="21" bitmap="3" normal_image="textures/c21_b003.jpg"/>
-    <texture coll="21" bitmap="4" normal_image="textures/c21_b004.jpg"/>
-    <texture coll="21" bitmap="5" normal_image="textures/c21_b005.jpg"/>
-    <texture coll="21" bitmap="6" normal_image="textures/c21_b006.jpg"/>
-    <texture coll="21" bitmap="7" normal_image="textures/c21_b007.jpg"/>
-    <texture coll="21" bitmap="8" normal_image="textures/c21_b008.jpg"/>
-    <texture coll="21" bitmap="9" normal_image="textures/c21_b009.jpg"/>
-    <texture coll="21" bitmap="10" normal_image="textures/c21_b010.jpg"/>
-    <texture coll="21" bitmap="11" normal_image="textures/c21_b011.jpg"/>
-    <texture coll="21" bitmap="12" normal_image="textures/c21_b012.jpg"/>
-    <texture coll="21" bitmap="13" normal_image="textures/c21_b013.jpg"/>
-    <texture coll="21" bitmap="14" normal_image="textures/c21_b014.jpg"/>
-    <texture coll="21" bitmap="15" normal_image="textures/c21_b015.jpg"/>
-    <texture coll="21" bitmap="16" normal_image="textures/c21_b016.jpg"/>
-    <texture coll="21" bitmap="17" normal_image="textures/c21_b017.jpg"/>
-    <texture coll="21" bitmap="18" normal_image="textures/c21_b018.jpg"/>
-    <texture coll="21" bitmap="19" normal_image="textures/c21_b019.jpg"/>
-    <texture coll="21" bitmap="20" normal_image="textures/c21_b020.jpg"/>
-    <texture coll="21" bitmap="21" normal_image="textures/c21_b021.jpg"/>
-    <texture coll="21" bitmap="22" normal_image="textures/c21_b022.jpg"/>
-    <texture coll="21" bitmap="23" normal_image="textures/c21_b023.jpg"/>
-    <texture coll="21" bitmap="24" normal_image="textures/c21_b024.jpg"/>
-    <texture coll="21" bitmap="25" normal_image="textures/c21_b025.jpg"/>
-    <texture coll="21" bitmap="26" normal_image="textures/c21_b026.jpg"/>
-    <texture coll="21" bitmap="27" normal_image="textures/c21_b027.jpg"/>
-    <texture coll="21" bitmap="28" normal_image="textures/c21_b028.jpg"/>
-    <texture coll="21" bitmap="29" normal_image="textures/c21_b029.jpg"/>
+    <texture coll="21" bitmap="0" offset_image="textures/c21_b000_bump.jpg" normal_image="textures/c21_b000_albedo.jpg"/>
+    <texture coll="21" bitmap="1" offset_image="textures/c21_b001_bump.jpg" normal_image="textures/c21_b001_albedo.jpg"/>
+    <texture coll="21" bitmap="2" offset_image="textures/c21_b002_bump.jpg" normal_image="textures/c21_b002_albedo.jpg"/>
+    <texture coll="21" bitmap="3" offset_image="textures/c21_b003_bump.jpg" normal_image="textures/c21_b003_albedo.jpg"/>
+    <texture coll="21" bitmap="4" offset_image="textures/c21_b004_bump.jpg" normal_image="textures/c21_b004_albedo.jpg"/>
+    <texture coll="21" bitmap="5" offset_image="textures/c21_b005_bump.jpg" normal_image="textures/c21_b005_albedo.jpg"/>
+    <texture coll="21" bitmap="6" offset_image="textures/c21_b006_bump.jpg" normal_image="textures/c21_b006_albedo.jpg"/>
+    <texture coll="21" bitmap="7" offset_image="textures/c21_b007_bump.jpg" normal_image="textures/c21_b007_albedo.jpg"/>
+    <texture coll="21" bitmap="8" offset_image="textures/c21_b008_bump.jpg" normal_image="textures/c21_b008_albedo.jpg"/>
+    <texture coll="21" bitmap="9" offset_image="textures/c21_b009_bump.jpg" normal_image="textures/c21_b009_albedo.jpg"/>
+    <texture coll="21" bitmap="10" offset_image="textures/c21_b010_bump.jpg" normal_image="textures/c21_b010_albedo.jpg"/>
+    <texture coll="21" bitmap="11" offset_image="textures/c21_b011_bump.jpg" normal_image="textures/c21_b011_albedo.jpg"/>
+    <texture coll="21" bitmap="12" offset_image="textures/c21_b012_bump.jpg" normal_image="textures/c21_b012_albedo.jpg"/>
+    <texture coll="21" bitmap="13" offset_image="textures/c21_b013_bump.jpg" normal_image="textures/c21_b013_albedo.jpg"/>
+    <texture coll="21" bitmap="14" offset_image="textures/c21_b014_bump.jpg" normal_image="textures/c21_b014_albedo.jpg"/>
+    <texture coll="21" bitmap="15" offset_image="textures/c21_b015_bump.jpg" normal_image="textures/c21_b015_albedo.jpg"/>
+    <texture coll="21" bitmap="16" offset_image="textures/c21_b016_bump.jpg" normal_image="textures/c21_b016_albedo.jpg"/>
+    <texture coll="21" bitmap="17" offset_image="textures/c21_b017_bump.jpg" normal_image="textures/c21_b017_albedo.jpg"/>
+    <texture coll="21" bitmap="18" offset_image="textures/c21_b018_bump.jpg" normal_image="textures/c21_b018_albedo.jpg"/>
+    <texture coll="21" bitmap="19" offset_image="textures/c21_b019_bump.jpg" normal_image="textures/c21_b019_albedo.jpg"/>
+    <texture coll="21" bitmap="20" offset_image="textures/c21_b020_bump.jpg" normal_image="textures/c21_b020_albedo.jpg"/>
+    <texture coll="21" bitmap="21" offset_image="textures/c21_b021_bump.jpg" normal_image="textures/c21_b021_albedo.jpg"/>
+    <texture coll="21" bitmap="22" offset_image="textures/c21_b022_bump.jpg" normal_image="textures/c21_b022_albedo.jpg"/>
+    <texture coll="21" bitmap="23" offset_image="textures/c21_b023_bump.jpg" normal_image="textures/c21_b023_albedo.jpg"/>
+    <texture coll="21" bitmap="24" offset_image="textures/c21_b024_bump.jpg" normal_image="textures/c21_b024_albedo.jpg"/>
+    <texture coll="21" bitmap="25" offset_image="textures/c21_b025_bump.jpg" normal_image="textures/c21_b025_albedo.jpg"/>
+    <texture coll="21" bitmap="26" offset_image="textures/c21_b026_bump.jpg" normal_image="textures/c21_b026_albedo.jpg"/>
+    <texture coll="21" bitmap="27" offset_image="textures/c21_b027_bump.jpg" normal_image="textures/c21_b027_albedo.jpg"/>
+    <texture coll="21" bitmap="28" offset_image="textures/c21_b028_bump.jpg" normal_image="textures/c21_b028_albedo.jpg"/>
+    <texture coll="21" bitmap="29" offset_image="textures/c21_b029_bump.jpg" normal_image="textures/c21_b029_albedo.jpg"/>
     <texture coll="22" clut="0" bitmap="0" normal_image="textures/c22_b000.png"/>
     <texture coll="22" clut="0" bitmap="1" normal_image="textures/c22_b001.png"/>
     <texture coll="22" clut="0" bitmap="2" normal_image="textures/c22_b002.png"/>

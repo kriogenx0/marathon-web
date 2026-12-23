@@ -378,18 +378,23 @@ def casing(length, radius):
 # Marathon 1. Each is shaped after that game's own sprite (collection 1 of
 # its Shapes), seen from the same angle; the hands are the same outfit.
 def m1_rifle():
-    """The dome-backed assault rifle: only its rounded back and the ring of
-    cooling slots show over the bottom of the screen."""
-    dome = cut(ellipsoid((170, 150, 330), (0, 40, -220)), box((400, 200, 700), (0, -160, -220), r=1))
-    slots = union(*[place(box((10, 64, 40), r=3), at=(170 * np.sin(a), -10, -220 + 300 * np.cos(a)), ry=np.degrees(a))
-                    for a in np.linspace(-1.15, 1.15, 13)])
+    """The assault rifle, seen from behind and a little above: a wide silver
+    dome rising to a peak, ringed near its base by a dark band of white
+    cooling slats, with a slit and two red lights on the band."""
+    c = (0, 0, -200)
+    dome = union(ellipsoid((230, 170, 250), c), cone((0, 80, -200), (0, 230, -210), 90, 10), k=60)
+    hull = cut(dome, box((600, 300, 800), (0, -190, -200), r=1))
+    band = both(ellipsoid((236, 176, 256), c), box((600, 60, 800), (0, -10, -200), r=1))
+    slats = union(*[place(box((14, 52, 34), r=3), at=(222 * np.sin(a), -10, -200 + 242 * np.cos(a)), ry=np.degrees(a))
+                    for a in np.linspace(-1.3, 1.3, 17)])
     body = [
-        Piece(dome, M1_GREY, 5, .16),
-        Piece(cut(ellipsoid((174, 60, 334), (0, -14, -220)), slots), M1_DARK, 4),
-        Piece(box((10, 120, 40), (0, 80, 104), r=4), BLACK, 3),                    # centre slit
-        Piece(union(ellipsoid((7, 7, 7), (-62, 0, 92)), ellipsoid((6, 6, 6), (-58, -30, 84))), lamp((235, 30, 20), .9), 1.6),
+        Piece(cut(hull, band), M1_GREY, 5, .16),
+        Piece(cut(band, slats), BLACK, 4),
+        Piece(both(band, slats), BRIGHT, 3),
+        Piece(box((10, 56, 20), (0, -10, 52), r=3), BLACK, 3),                     # slit
+        Piece(union(ellipsoid((9, 9, 7), (-70, -4, 50)), ellipsoid((7, 7, 6), (-54, -26, 52))), lamp((235, 30, 20), .9), 1.6),
     ]
-    return {"body": body, "flash": flash(330, (0, 60, -580))}
+    return {"body": body, "flash": flash(330, (0, 40, -480))}
 
 
 def m1_fusion():
@@ -415,7 +420,7 @@ def m1_launcher():
         Piece(place(cone((0, 0, 0), (0, 150, -90), 40, 6), at=(10, 240, -140)), M1_GREY, 4),   # fin
         Piece(cut(box((10, 30, 220), (-162, 70, -60), r=3), stripes), HAZARD, 3),
         Piece(both(box((14, 30, 220), (-162, 70, -60), r=3), stripes), BLACK, 3),
-        Piece(box((340, 6, 600), (0, 40, -260), r=2), M1_DARK, 4),                 # seam
+        Piece(both(ellipsoid((174, 164, 524), (0, 100, -260)), box((400, 5, 1200), (0, 40, -260), r=1)), M1_DARK, 4),  # seam
         Piece(union(*[box((22, 50, 30), (40, -40, z), r=6) for z in range(-200, 120, 56)]), M1_DARK, 4),
         Piece(union(ellipsoid((12, 12, 12), (-150, 40, 40))), BRIGHT, 2),
     ] + moved(grip_hand(elbow=(240, -300, 280), seed=5), at=(120, -120, 40), rx=-8)
@@ -424,24 +429,24 @@ def m1_launcher():
 
 def m1_flamethrower():
     """The flamethrower, held at the chest in both hands: a rounded grey body
-    with a pressure dial on its back and a short nozzle housing on top."""
-    gauge = dict(at=(20, 96, 128), rx=-12)
+    with a pressure dial facing the player, a turret on top and side pods."""
+    gauge = dict(at=(50, 90, 118), rx=-8)
     body = [
-        Piece(union(box((230, 150, 250), (20, 70, -20), r=60), ellipsoid((110, 70, 120), (20, 120, -60)), k=30),
+        Piece(union(ellipsoid((115, 125, 140), (20, 60, -20)), ellipsoid((80, 60, 100), (20, 150, -40)), k=40),
               M1_GREY, 5, .2),
-        Piece(union(cyl(36, -60, 40, (20, 170), r=8, axis=2), box((90, 30, 60), (20, 156, -40), r=12)), M1_GREY, 3.5),
-        Piece(union(*[box((10, 16, 40), (x, 180, -10), r=3) for x in (-10, 20, 50)]), M1_DARK, 2.6),
-        Piece(union(ellipsoid((40, 34, 40), (-110, 40, 40)), ellipsoid((40, 34, 40), (150, 40, 40))), M1_DARK, 3.5),
+        Piece(union(ellipsoid((40, 34, 40), (20, 205, -40)), cyl(22, -120, -20, (20, 205), r=6)), M1_GREY, 3),
+        Piece(union(*[box((8, 14, 36), (x, 236, -40), r=3) for x in (0, 20, 40)]), M1_DARK, 2.4),
+        Piece(union(ellipsoid((48, 60, 70), (-120, 60, 0)), ellipsoid((48, 60, 70), (160, 60, 0))), M1_DARK, 3.5),
         # Pressure dial.
-        Piece(place(cut(cyl(40, -16, 14, r=5), cyl(32, 6, 30, r=1)), **gauge), BRIGHT, 2.4),
-        Piece(place(cyl(32, -4, 7, r=1), **gauge), lamp((235, 235, 230), .22), 2.4),
-        Piece(place(cone((0, 0, 9), (16, 12, 9), 3, 1.8), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
-        Piece(cyl(14, -480, -260, (20, 60), r=4), M1_DARK, 3),                      # nozzle
-    ] + moved(grip_hand(elbow=(320, -360, 260), seed=6), at=(130, -30, 60), rx=-16) \
-      + moved(grip_hand(elbow=(320, -360, 260), seed=7), at=(-100, -30, 60), rx=-16, mirror=True)
+        Piece(place(cut(cyl(42, -16, 14, r=5), cyl(34, 6, 30, r=1)), **gauge), BRIGHT, 2.4),
+        Piece(place(cyl(34, -4, 7, r=1), **gauge), lamp((235, 235, 230), .22), 2.4),
+        Piece(place(cone((0, 0, 9), (18, 12, 9), 3, 1.8), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
+        Piece(cyl(14, -480, -150, (20, 40), r=4), M1_DARK, 3),                      # nozzle
+    ] + moved(grip_hand(elbow=(320, -360, 260), seed=6), at=(150, -30, 60), rx=-16) \
+      + moved(grip_hand(elbow=(320, -360, 260), seed=7), at=(-110, -30, 60), rx=-16, mirror=True)
     return {"body": body,
-            "pilot": [Piece(ellipsoid((9, 9, 24), (20, 60, -492)), lamp((90, 150, 255), 1), 2)],
-            "flash": flash(330, (20, 60, -500))}
+            "pilot": [Piece(ellipsoid((9, 9, 24), (20, 40, -492)), lamp((90, 150, 255), 1), 2)],
+            "flash": flash(330, (20, 40, -500))}
 
 
 def m1_alien():

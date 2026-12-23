@@ -98,8 +98,12 @@ def with_detail(rgb, layers, seed):
     cavity = np.clip((blur(np.dstack([h * 255] * 3).astype(np.uint8), 6)[..., 0] / 255 - h) * 6, 0, 1)
     gy, gx = np.gradient(h)
     edge = np.clip(np.hypot(gx, gy) * 40, 0, 1) * (1 - cavity)
-    a = a * (1 + (col_hp[..., None] / 255) * 2.2) * (1 - 0.4 * cavity[..., None])
-    a = a + edge[..., None] * 26 + scr[..., None] * 30
+    # Lit screens, lamps and vivid paint get less wear, so displays and
+    # warning colours stay readable.
+    hsv = np.asarray(Image.fromarray(big).convert('HSV'), np.float32) / 255
+    w = (1 - np.clip((hsv[..., 2] - 0.7) * 4, 0, 1) * np.clip((hsv[..., 1] - 0.3) * 3, 0.4, 1))[..., None]
+    a = a * (1 + (col_hp[..., None] / 255) * 2.2 * w) * (1 - 0.4 * cavity[..., None] * w)
+    a = a + (edge[..., None] * 26 + scr[..., None] * 30) * w
     n = rgba[..., :2].astype(np.float32) / 127.5 - 1
     n = n + nrm[..., :2] * 0.8
     n /= np.maximum(1, np.linalg.norm(n, axis=2, keepdims=True))
@@ -115,13 +119,14 @@ def main(src, out, prefix='', detail=''):
     layers = load_detail(detail)
     for name in sorted(os.listdir(src)):
         base, ext = os.path.splitext(name)
-        if (ext.lower() not in ('.png', '.jpg') or not base.startswith(prefix)
+        # PNG walls have see-through parts, which JPEG maps would lose.
+        if (ext.lower() != '.jpg' or not base.startswith(prefix)
                 or base.endswith('_bump') or base.endswith('_albedo')):
             continue
         rgb = np.asarray(Image.open(os.path.join(src, name)).convert('RGB'))
         col, mat = with_detail(rgb, layers, seed=sum(map(ord, base)))
-        Image.fromarray(mat[..., :3], 'RGB').save(os.path.join(out, base + '_bump.jpg'), quality=92)
-        Image.fromarray(col).save(os.path.join(out, base + '_albedo.jpg'), quality=90)
+        Image.fromarray(mat[..., :3], 'RGB').save(os.path.join(out, base + '_bump.jpg'), quality=82)
+        Image.fromarray(col).save(os.path.join(out, base + '_albedo.jpg'), quality=85)
 
 if __name__ == '__main__':
     main(*sys.argv[1:5])
