@@ -16,7 +16,7 @@ last in that browser. A first visit, or `?choose`, asks which.
 | --- | --- | --- | --- |
 | Data package (`package-data.sh`) | `marathon.data` | `marathon2.data` | `game.data` |
 | Its own plugins | `plugins-marathon` | `plugins-marathon2` | `plugins` |
-| 3D weapons and enemies | no, original sprites | yes, same as Infinity's | yes |
+| 3D weapons and enemies | its own 3D weapons (`plugins-marathon/3D Weapons`); original enemy sprites | yes, same as Infinity's | yes |
 | Kept in the browser as | `marathon.marathon.*` | `marathon.marathon2.*` | `marathon.*` |
 
 Marathon 1's files are in older formats, which the engine converts as it loads
@@ -30,8 +30,9 @@ sprites, but none of its walls or skies.
   renderer on WebGL (through gl4es), verified up to starting and moving through
   the first level.
 - 3D weapons in the player's hands (`plugins/3D Weapons`; models made by
-  `tools/weapons3d`). A weapon without a model, or the plugin switched off in
-  the engine's plugin list, shows the original sprites.
+  `tools/weapons3d`). Marathon 1 has its own set, shaped after its own sprites
+  (`plugins-marathon/3D Weapons`). A weapon without a model, or the plugin
+  switched off in the engine's plugin list, shows the original sprites.
 - 3D enemies: all eleven kinds, in all their colours (`plugins/3D Enemies`;
   models made by `tools/enemies3d`). Anything without a model, or everything
   with the plugin switched off, shows the original sprites.

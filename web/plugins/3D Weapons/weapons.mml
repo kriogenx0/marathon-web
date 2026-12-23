@@ -110,7 +110,7 @@
       <key sequence="10" part="offhand" frame="2.6" x="-300" y="-360" z="160"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/launcher.a1w" sequences="13,14" x="-89" y="24" z="0" pitch="3" yaw="-3" scale="1.24">
+    <weapon_model collection="1" file="models/launcher.a1w" sequences="13,14" x="-189" y="0" z="0" pitch="-10" yaw="20" scale="1.17">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="14" part="flash" frame="0" glow="1"/>
@@ -121,7 +121,7 @@
       <key sequence="14" part="all" frame="1"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/flamethrower.a1w" sequences="15,16,17" x="36" y="-4" z="0" pitch="5" scale="1.23">
+    <weapon_model collection="1" file="models/flamethrower.a1w" sequences="15,16,17" x="-3" y="-132" z="0" pitch="20" scale="1.45">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="17" part="flash" frame="0" glow="0.9"/>

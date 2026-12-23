@@ -92,12 +92,18 @@ def with_detail(rgb, layers, seed):
         return albedo(big, blur_scale=2), rgba
     col_hp, nrm, rgh_hp, scr = detail_tile(layers, seed)
     a = albedo(big, blur_scale=2).astype(np.float32)
-    lum = a.mean(axis=2, keepdims=True) / 255
-    a = a * (1 + (col_hp[..., None] / 255) * 0.9) + scr[..., None] * 10 * (0.4 + lum)
+    # Grime settles in recesses (the wall's own seams and panel gaps); edges
+    # that stand out are worn bright; the scan adds grain and scuffs.
+    h = rgba[..., 3].astype(np.float32) / 255
+    cavity = np.clip((blur(np.dstack([h * 255] * 3).astype(np.uint8), 6)[..., 0] / 255 - h) * 6, 0, 1)
+    gy, gx = np.gradient(h)
+    edge = np.clip(np.hypot(gx, gy) * 40, 0, 1) * (1 - cavity)
+    a = a * (1 + (col_hp[..., None] / 255) * 2.2) * (1 - 0.4 * cavity[..., None])
+    a = a + edge[..., None] * 26 + scr[..., None] * 30
     n = rgba[..., :2].astype(np.float32) / 127.5 - 1
-    n = n + nrm[..., :2] * 0.45
+    n = n + nrm[..., :2] * 0.8
     n /= np.maximum(1, np.linalg.norm(n, axis=2, keepdims=True))
-    rough = rgba[..., 2].astype(np.float32) / 255 + rgh_hp * 0.8 - scr * 0.25
+    rough = rgba[..., 2].astype(np.float32) / 255 + rgh_hp * 0.8 - scr * 0.3 - edge * 0.25 + cavity * 0.2
     rgba[..., 0] = np.clip((n[..., 0] + 1) * 127.5, 0, 255)
     rgba[..., 1] = np.clip((n[..., 1] + 1) * 127.5, 0, 255)
     rgba[..., 2] = np.clip(rough * 255, 20, 255)

@@ -1,0 +1,5 @@
+<plugin name="3D Weapons" version="1.0"
+        description="Real 3D models for the player's weapons in Marathon (OpenGL renderer)"
+        minimum_version="20150620">
+  <mml file="weapons.mml"/>
+</plugin>
