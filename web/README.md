@@ -1,10 +1,28 @@
-# Marathon Infinity in the browser
+# Marathon, Marathon 2 and Marathon Infinity in the browser
 
 This fork of [Aleph One](https://github.com/Aleph-One-Marathon/alephone) builds
-the engine to WebAssembly with Emscripten and serves it with the Marathon
-Infinity scenario, which Bungie released for free distribution, as a static site.
+the engine to WebAssembly with Emscripten and serves it with the three Marathon
+games, which Bungie released for free distribution, as a static site.
 Everything for the web build lives in `web/`; engine changes are small and
 guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
+
+## The three games
+
+One page and one engine play all three (`games.js`). The page loads the game in
+`?game=marathon`, `?game=marathon2` or `?game=infinity`, or else the one played
+last in that browser. A first visit, or `?choose`, asks which.
+
+| | Marathon | Marathon 2 | Marathon Infinity |
+| --- | --- | --- | --- |
+| Data package (`package-data.sh`) | `marathon.data` | `marathon2.data` | `game.data` |
+| Its own plugins | `plugins-marathon` | `plugins-marathon2` | `plugins` |
+| 3D weapons and enemies | no, original sprites | yes, same as Infinity's | yes |
+| Kept in the browser as | `marathon.marathon.*` | `marathon.marathon2.*` | `marathon.*` |
+
+Marathon 1's files are in older formats, which the engine converts as it loads
+them. Its art is numbered differently, so nothing made for the other two may be
+packaged with it. Marathon 2 shares Infinity's creatures, weapons and most
+sprites, but none of its walls or skies.
 
 ## What works
 
@@ -23,7 +41,10 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
 - Opened from https://dancepartygames.com, the game in progress and the saved
   games follow the player to any device (see "Saved progress on Dance Party
   Games").
-- The 73 MB of game data downloads once and is then cached in IndexedDB.
+- Each game's data (up to about 100 MB) downloads once and is then cached in
+  IndexedDB.
+- CHOOSE LEVEL on the main menu starts on any level, as holding keys while
+  choosing New Game does on the desktop.
 - Touch screens: while the player is in control, an overlay gives a movement
   stick (left half; push to the edge to run), drag to turn and look (right
   half), and buttons for fire, second trigger, use, previous and next weapon,
@@ -40,12 +61,12 @@ Needs Emscripten 4.0.x (`emcc`, `emcmake` on `PATH`), CMake, Python 3, git,
 curl and xz.
 
 ```sh
-git submodule update --init --depth 1 "data/Scenarios/Marathon Infinity"
+git submodule update --init --depth 1
 web/build-deps.sh                 # once, ~5 min: OpenAL Soft, libsndfile, Boost, asio -> build-web/deps
 make -f web/Makefile -j4          # engine -> build-web/alephone.{js,wasm}
-web/package-data.sh               # game data -> build-web/game.data{,.js}
+for g in marathon marathon2 infinity; do web/package-data.sh $g; done   # -> build-web/*.data{,.js}
 cp web/shell.html build-web/index.html
-cp web/hub.js web/hud-weapons.js build-web/
+cp web/games.js web/hub.js web/hud-weapons.js build-web/
 cd build-web && python3 -m http.server 8080   # open http://localhost:8080/
 ```
 
@@ -70,6 +91,7 @@ errors.
 cd web/test && npm ci && npx playwright install chromium
 node smoke.mjs http://localhost:8080/
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
+node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choice of game
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
 ```
 
@@ -166,9 +188,13 @@ save per player, up to 64 KB of JSON
   hidden or the game quits. The hub can't hear a frame that is already closing,
   so closing the page can lose up to 30 s on other devices.
 - **Size:** a save is about 330 to 620 KB, nearly all of it the level, which
-  `Map.sceA` already has. Each save is XORed with its level's records in the
-  map and gzipped: 8 KB for the first level, 18 KB for the biggest. A save
-  therefore needs the same `Map.sceA`; its checksum is stored and checked.
+  the game's map file already has. Each save is XORed with its level's records
+  in the map and gzipped: 8 KB for Infinity's first level, 18 KB for its
+  biggest. A save therefore needs the same map file; its checksum is stored and
+  checked.
+- **Three games, one save:** each game has its own part of the save, and saving
+  one carries the others' parts along. When they don't all fit, the games in
+  progress go before saved games.
 - **Loading:** the hub's save replaces the browser's copy unless that copy is
   of the same save. Until the hub's save has been read, and if it can't be,
   nothing is sent, so it is never replaced unseen.

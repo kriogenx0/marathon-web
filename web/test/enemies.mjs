@@ -7,7 +7,7 @@
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const URL = process.argv[2] || 'http://127.0.0.1:8080/';
+const URL = (process.argv[2] || 'http://127.0.0.1:8080/') + '?game=infinity';
 const SHOTS = process.env.SHOT_DIR || 'smoke-screenshots';
 mkdirSync(SHOTS, { recursive: true });
 

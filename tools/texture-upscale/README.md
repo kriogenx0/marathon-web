@@ -20,4 +20,10 @@ Then make a plugin folder with `Plugin.xml` and an MML file containing one
 bitmap inside `<marathon><opengl>…</opengl></marathon>`, and drop it in
 `~/.alephone/Plugins/`.
 
+The site's HD Textures plugins are made with `make_plugin.py`, one per game:
+`web/plugins` (Infinity), `web/plugins-marathon2` and `web/plugins-marathon`
+(with `--marathon1`). Walls come from RealESRGAN_x4plus, sprites from
+realesr-general-x4v3. Marathon 2's bitmaps that are the same as Infinity's use
+Infinity's files. Skies are left alone (see `make_plugin.py`).
+
 Size: collection 20 is 0.4 MB of 8-bit data and 9.2 MB as 4x PNGs (about 22x).

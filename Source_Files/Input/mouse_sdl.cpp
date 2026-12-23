@@ -224,6 +224,10 @@ static uint32 touch_buttons = 0;
 static bool touch_menu_requested = false;
 static int main_menu_request = 0;	// iNewGame... from the page's main menu
 
+// Not one of the engine's menu items: New Game with the level chooser, which
+// on the desktop needs keys held down while choosing New Game.
+static const int web_new_game_at_level = 20;
+
 extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_buttons(uint32 buttons)
 {
 	touch_buttons = buttons;
@@ -262,6 +266,7 @@ static void update_web_main_menu()
 		for (int item = iNewGame; item <= iAbout; ++item)
 			if (item != iCenterButton && item != iPlaySingletonLevel && enabled_item(item))
 				items |= 1 << item;
+		items |= 1 << web_new_game_at_level;
 	}
 	const int request = main_menu_request;
 	main_menu_request = 0;
@@ -276,7 +281,10 @@ static void update_web_main_menu()
 	}
 	if (run)
 	{
-		do_menu_item_command(mInterface, request, false);
+		if (request == web_new_game_at_level)
+			do_menu_item_command(mInterface, iNewGame, true);
+		else
+			do_menu_item_command(mInterface, request, false);
 		shown_items = -1;
 	}
 }

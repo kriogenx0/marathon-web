@@ -1,10 +1,9 @@
-# Marathon Infinity in the browser. Release model "trunk": pushes to main run
+# Marathon, Marathon 2 and Marathon Infinity in the browser. Release model "trunk": pushes to main run
 # nothing and deploy nothing.
 #
 # - Release branches, release tags, pull requests and runs by hand run Aleph
 #   One's native unit tests on Linux, build the WebAssembly Docker image, start
-#   it and play it in headless Chromium (web/test/smoke.mjs, enemies.mjs and
-#   hub.mjs). Runs by hand and pull requests stop there.
+#   it and play it in headless Chromium (web/test/*.mjs). Runs by hand and pull requests stop there.
 # - A release is a branch release/X.Y.Z cut from main. Once its tests pass, the
 #   run publishes the image to GHCR as ghcr.io/<owner>/<repo>:vX.Y.Z and
 #   :sha-<commit>, creates the vX.Y.Z tag on that commit, pins the Coolify app
@@ -109,9 +108,8 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "Release: ${v:-none}"
 
-      # Only the scenario the site plays.
-      - name: Fetch the Marathon Infinity data
-        run: git submodule update --init --depth 1 "data/Scenarios/Marathon Infinity"
+      - name: Fetch the three games' data
+        run: git submodule update --init --depth 1
 
       - uses: docker/setup-buildx-action@v3
 
@@ -143,12 +141,13 @@ jobs:
       - name: Check the served files
         run: |
           set -euo pipefail
-          for f in / hub.js alephone.js alephone.wasm game.data game.data.js favicon.ico \
+          for f in / games.js hub.js marathon3d.js marathon3d-renderer.js vendor/three.module.min.js alephone.js alephone.wasm favicon.ico \
+                   game.data game.data.js marathon.data marathon.data.js marathon2.data marathon2.data.js \
                    dpg/screenshot-640.webp dpg/screenshot-640.jpg dpg/screenshot-1280.webp dpg/screenshot-1280.jpg; do
             curl -fsS -o /dev/null "http://127.0.0.1:8080/$f"
           done
           curl -fsSI http://127.0.0.1:8080/alephone.wasm | grep -qi 'content-type: application/wasm'
-          curl -fsSI -H 'Accept-Encoding: gzip' http://127.0.0.1:8080/game.data | grep -qi 'content-encoding: gzip'
+          curl -fsSI -H 'Accept-Encoding: gzip' http://127.0.0.1:8080/marathon.data | grep -qi 'content-encoding: gzip'
 
       - uses: actions/setup-node@v4
         with:
@@ -163,6 +162,10 @@ jobs:
       - name: Play it in a browser
         working-directory: web/test
         run: node smoke.mjs http://127.0.0.1:8080/
+
+      - name: Play Marathon and Marathon 2
+        working-directory: web/test
+        run: node games.mjs http://127.0.0.1:8080/
 
       - name: Check the 3D enemies
         working-directory: web/test

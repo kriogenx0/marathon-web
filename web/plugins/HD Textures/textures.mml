@@ -1399,10 +1399,6 @@
     <texture coll="26" clut="0" bitmap="33" normal_image="textures/c26_b033.png"/>
     <texture coll="26" clut="0" bitmap="34" normal_image="textures/c26_b034.png"/>
     <texture coll="26" clut="0" bitmap="35" normal_image="textures/c26_b035.png"/>
-    <texture coll="27" bitmap="0" normal_image="textures/c27_b000.jpg"/>
-    <texture coll="28" bitmap="0" normal_image="textures/c28_b000.jpg"/>
-    <texture coll="29" bitmap="0" normal_image="textures/c29_b000.jpg"/>
-    <texture coll="30" bitmap="0" normal_image="textures/c30_b000.png"/>
     <texture coll="31" clut="0" bitmap="0" normal_image="textures/c31_b000.png"/>
     <texture coll="31" clut="0" bitmap="1" normal_image="textures/c31_b001.png"/>
     <texture coll="31" clut="0" bitmap="2" normal_image="textures/c31_b002.png"/>

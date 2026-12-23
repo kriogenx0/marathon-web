@@ -1,19 +1,39 @@
 #!/usr/bin/env bash
-# Package the engine's own data files plus the Marathon Infinity scenario into
-# Emscripten's preload format (build-web/game.data + game.data.js), mounted at
-# /game in the browser. Bungie released the trilogy's data for free
-# distribution, and Aleph One ships it as the data/Scenarios submodules.
+# Package the engine's own data files plus one game into Emscripten's preload
+# format, mounted at /game in the browser. Bungie released the trilogy's data
+# for free distribution, and Aleph One ships it as the data/Scenarios
+# submodules.
 #
-#   web/package-data.sh [scenario dir] [out dir]
+#   web/package-data.sh [game] [out dir]
+#
+#   game       scenario           package (.data and .data.js)
+#   infinity   Marathon Infinity  game
+#   marathon2  Marathon 2         marathon2
+#   marathon   Marathon           marathon
+#
+# The names are the ones web/shell.html loads. Each package needs its own,
+# because the browser caches packages by name.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SCENARIO="${1:-$ROOT/data/Scenarios/Marathon Infinity}"
+GAME="${1:-infinity}"
 OUT="${2:-$ROOT/build-web}"
-STAGE="$OUT/game-stage"
+STAGE="$OUT/$GAME-stage"
+PACKAGE="$GAME"
+SKIP=()
 
-if [ ! -f "$SCENARIO/Map.sceA" ]; then
-  echo "No scenario at '$SCENARIO'. Run: git submodule update --init 'data/Scenarios/Marathon Infinity'" >&2
+case "$GAME" in
+  infinity)  SCENARIO="Marathon Infinity"; MAP=Map.sceA; PACKAGE=game ;;
+  # The same creatures and weapons as Infinity, with other walls and skies.
+  marathon2) SCENARIO="Marathon 2"; MAP=Map.sceA; SKIP=("HD Textures") ;;
+  # Its art is all its own, so nothing made from Infinity's fits.
+  marathon)  SCENARIO="Marathon"; MAP=Map.scen; SKIP=("HD Textures" "3D Weapons" "3D Enemies") ;;
+  *) echo "No game '$GAME': use infinity, marathon2 or marathon" >&2; exit 1 ;;
+esac
+SCENARIO_DIR="$ROOT/data/Scenarios/$SCENARIO"
+
+if [ ! -f "$SCENARIO_DIR/$MAP" ]; then
+  echo "No game data at '$SCENARIO_DIR'. Run: git submodule update --init 'data/Scenarios/$SCENARIO'" >&2
   exit 1
 fi
 
@@ -29,12 +49,21 @@ for f in "$ROOT"/data/*; do
 done
 
 # Scenario files on top, without the submodule's git metadata.
-tar -C "$SCENARIO" --exclude=.git --exclude=.github -cf - . | tar -C "$STAGE" -xf -
+tar -C "$SCENARIO_DIR" --exclude=.git --exclude=.github -cf - . | tar -C "$STAGE" -xf -
 
-# Browser-only plugins (the full-screen overlay HUD) go in the Plugins folder
-# the engine scans in each data directory.
+# Browser-only plugins go in the Plugins folder the engine scans in each data
+# directory: web/plugins, except those made from another game's art, and the
+# game's own from web/plugins-<game>.
 mkdir -p "$STAGE/Plugins"
-cp -R "$ROOT"/web/plugins/* "$STAGE/Plugins/"
+for plugin in "$ROOT"/web/plugins/*; do
+  for skipped in ${SKIP[@]+"${SKIP[@]}"}; do
+    [ "$(basename "$plugin")" = "$skipped" ] && continue 2
+  done
+  cp -R "$plugin" "$STAGE/Plugins/"
+done
+if [ -d "$ROOT/web/plugins-$GAME" ]; then
+  cp -R "$ROOT/web/plugins-$GAME"/* "$STAGE/Plugins/"
+fi
 
 # Emscripten's file packager: on PATH in emsdk, or next to emcc.
 if command -v file_packager >/dev/null 2>&1; then
@@ -46,6 +75,6 @@ else
   PACKAGER=(python3 "$PY")
 fi
 
-(cd "$OUT" && "${PACKAGER[@]}" game.data --preload "game-stage@/game" --js-output=game.data.js --use-preload-cache --no-node 2>&1 | grep -v "Remember to build the main file" || true)
+(cd "$OUT" && "${PACKAGER[@]}" "$PACKAGE.data" --preload "$GAME-stage@/game" --js-output="$PACKAGE.data.js" --use-preload-cache --no-node 2>&1 | grep -v "Remember to build the main file" || true)
 
-echo "Packaged $(du -sh "$OUT/game.data" | cut -f1) into $OUT/game.data"
+echo "Packaged $(du -sh "$OUT/$PACKAGE.data" | cut -f1) into $OUT/$PACKAGE.data"
