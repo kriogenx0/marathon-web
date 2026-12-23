@@ -69,7 +69,12 @@ void main (void) {
 	float macro = macroNoise(gl_TexCoord[0].xy);
 	float rough = clamp(mat.b + (macro - 0.5) * 0.25, 0.08, 1.0);
 	float ndv = max(dot(norm, viewv), 0.0);
-	float diffuse = 0.55 + 0.45 * ndv;
+	// Key light from above the wall (the textures' top, where the ceiling
+	// fixtures are), in the normal map's own space: relief catches light
+	// on its upper faces and falls into shadow below, as the painted
+	// shading used to fake. Flat surfaces keep the room's brightness.
+	vec3 key = vec3(0.0, 0.55, 0.835);
+	float diffuse = 0.25 + 0.95 * max(dot(norm, key), 0.0);
 	vec4 color = texture2D(texture0, texCoords.xy);
 	color.rgb *= 0.92 + macro * 0.16;
 	// GGX with the light at the eye: half vector = view vector.
@@ -78,7 +83,10 @@ void main (void) {
 	float ggx = a2 / (3.14159 * d * d);
 	float metal = clamp(1.0 - 4.0 * (max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b))), 0.0, 1.0);
 	vec3 f0 = mix(vec3(0.04), color.rgb, metal * 0.6);
-	vec3 spec = f0 * min(ggx, 8.0) * 0.12;
+	vec3 kh = normalize(key + viewv);
+	float ndh = max(dot(norm, kh), 0.0);
+	float dk = ndh * ndh * (a2 - 1.0) + 1.0;
+	vec3 spec = f0 * (min(ggx, 8.0) * 0.12 + min(a2 / (3.14159 * dk * dk), 8.0) * 0.10 * max(dot(norm, key), 0.0));
 	if (glow > 0.001) {
 		diffuse = 1.0;
 		spec = vec3(0.0);
