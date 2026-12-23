@@ -460,10 +460,11 @@ def level(f, low, high):
 
 class Material:
     """ramp: which of the sprite's colour ramps, or one list of colours for each
-    variant. glow shines in the dark; glow and gloss can be functions of the shade."""
+    variant. glow shines in the dark; glow and gloss can be functions of the shade.
+    relief: how much the surface's details stand out, 0 to 1."""
 
-    def __init__(self, ramp, surface, glow=0.0, gloss=.3):
-        self.ramp, self.surface, self.glow, self.gloss = ramp, surface, glow, gloss
+    def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0):
+        self.ramp, self.surface, self.glow, self.gloss, self.relief = ramp, surface, glow, gloss, relief
 
 
 # ---- making ----
@@ -532,10 +533,10 @@ class Creature:
         # Red: what shines in the dark. Green: gloss. Blue: how high the surface stands.
         of = lambda x: x(value) if callable(x) else np.full(value.shape, x, float)
         surface = np.zeros(value.shape + (3,))
-        surface[..., 2] = height
         for k, m in enumerate(self.materials):
             here = material == k
             surface[here, 0], surface[here, 1] = of(m.glow)[here], of(m.gloss)[here]
+            surface[here, 2] = .5 + (height[here] - .5) * m.relief
         Image.fromarray((np.clip(surface, 0, 1) * 255).astype(np.uint8)).save(
             os.path.join(models, f"{self.name}-surface.jpg"), quality=88, subsampling=0)
 
