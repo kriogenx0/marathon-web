@@ -41,6 +41,9 @@ page.on('pageerror', (e) => problems.push(e.message));
 
 // Counts indexed draws by size, and bytes uploaded.
 await page.addInitScript(() => {
+  // Headless Chromium swamps itself with empty mouse events while the mouse is
+  // captured, and the game crawls. Nothing here needs the mouse.
+  Element.prototype.requestPointerLock = () => {};
   window.draws = {};
   window.uploaded = 0;
   for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
