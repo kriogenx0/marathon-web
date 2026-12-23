@@ -52,7 +52,7 @@ void main (void) {
 	// iterative parallax mapping
 	float scale = 0.010;
 	float bias = -0.005;
-	for(int i = 0; i < 4; ++i) {
+	for(int i = 0; i < 2; ++i) {
 		vec4 normal = texture2D(texture1, texCoords.xy);
 		float h = normal.a * scale + bias;
 		texCoords.x += h * viewv.x;
