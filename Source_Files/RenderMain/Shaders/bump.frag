@@ -49,15 +49,8 @@ void main (void) {
 	else {
 		intensity = (vertexColor.rgb * 0.5) + mlFactor; }
 	vec3 viewv = normalize(viewDir);
-	// iterative parallax mapping
-	float scale = 0.010;
-	float bias = -0.005;
-	for(int i = 0; i < 2; ++i) {
-		vec4 normal = texture2D(texture1, texCoords.xy);
-		float h = normal.a * scale + bias;
-		texCoords.x += h * viewv.x;
-		texCoords.y -= h * viewv.y;
-	}
+	// No parallax: the material maps are JPEG, with no height channel,
+	// and the scanned detail gives the surface its depth instead.
 	// Material map (tools/texture-upscale/make_material_maps.py):
 	// RG = tangent normal xy, B = roughness, A = height. Lit like a real
 	// surface by the player's own light: diffuse falloff with angle plus a

@@ -1,9 +1,13 @@
 """Derive a bump map from each wall texture so the engine's bump shader
 (Shaders/bump.frag) can light the game's own art with depth.
-usage: make_material_maps.py IN_DIR OUT_DIR [NAME_PREFIX]
-Writes NAME_bump.png per image, packed for Shaders/bump.frag:
+usage: make_material_maps.py IN_DIR OUT_DIR [NAME_PREFIX] [DETAIL_DIR]
+DETAIL_DIR (optional) holds photo-scanned CC0 materials from ambientCG
+(see tools/texture-upscale/detail/README.md). Their fine detail (grain, wear,
+scratches) is blended over each wall at 2x the HD size, while the wall's own
+colours and layout stay as Bungie drew them.
+Writes NAME_bump.jpg per image, packed for Shaders/bump.frag:
 R, G = tangent-space normal x, y (z is rebuilt in the shader),
-B = roughness, A = height (parallax),
+B = roughness (JPEG keeps the download small, so there is no height channel),
 and NAME_albedo.jpg: the texture with its painted-in shading damped, so the
 shader's own lighting (through the normal map) supplies the relief."""
 import os, sys, numpy as np
@@ -33,24 +37,85 @@ def blur(rgb, r):
                       for i in range(3)])
 
 
-def albedo(rgb, keep=0.45):
+def albedo(rgb, keep=0.45, blur_scale=1):
     """The painted shading sits in the middle band (bevel highlights and soft
     shadows). Keep the broad colour and the fine detail, damp the band between."""
     a = rgb.astype(np.float32)
-    low, mid = blur(rgb, 8), blur(rgb, 1.5)
+    low, mid = blur(rgb, 8 * blur_scale), blur(rgb, 1.5 * blur_scale)
     return np.clip(low + keep * (mid - low) + (a - mid), 0, 255).astype(np.uint8)
 
 
-def main(src, out, prefix=''):
+SIZE = 512
+
+
+def load_detail(d):
+    """Fine-scale layers from the scanned metal, each high-passed so only
+    detail (not the scan's own colour or lighting) is added."""
+    if not d:
+        return None
+    def img(name, mode):
+        return Image.open(os.path.join(d, name)).convert(mode).resize((1024, 1024), Image.LANCZOS)
+    col = np.asarray(img('Metal046A_1K-JPG_Color.jpg', 'L'), np.float32)
+    col_hp = col - np.asarray(Image.fromarray(col.astype(np.uint8)).filter(ImageFilter.GaussianBlur(24)), np.float32)
+    nrm = np.asarray(img('Metal046A_1K-JPG_NormalGL.jpg', 'RGB'), np.float32) / 127.5 - 1
+    rgh = np.asarray(img('Metal046A_1K-JPG_Roughness.jpg', 'L'), np.float32) / 255
+    rgh_hp = rgh - np.asarray(Image.fromarray((rgh * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(24)), np.float32) / 255
+    scr = np.asarray(img('Scratches002_1K-JPG_Opacity.jpg', 'L'), np.float32) / 255
+    return col_hp, nrm, rgh_hp, scr
+
+
+def detail_tile(layers, seed):
+    """A SIZE x SIZE window of the detail at a per-texture random offset and
+    quarter turn, so neighbouring walls never show the same marks."""
+    rng = np.random.default_rng(seed)
+    ox, oy = rng.integers(0, 1024, 2)
+    k = int(rng.integers(0, 4))
+    out = []
+    for a in layers:
+        a = np.roll(np.roll(a, -oy, 0), -ox, 1)[:SIZE, :SIZE]
+        a = np.rot90(a, k)
+        if a.ndim == 3 and k % 2:  # rotate the normal's xy with the image
+            a = np.dstack([a[..., 1] * (1 if k == 1 else -1), a[..., 0] * (-1 if k == 1 else 1), a[..., 2]])
+        elif a.ndim == 3 and k == 2:
+            a = np.dstack([-a[..., 0], -a[..., 1], a[..., 2]])
+        out.append(np.ascontiguousarray(a))
+    return out
+
+
+def with_detail(rgb, layers, seed):
+    """Upsize the wall to SIZE, then add scanned grain, wear and scratches:
+    colour by luminance only (so hues stay Bungie's), normals combined with
+    the wall's own relief, roughness varied and scratches polished."""
+    big = np.asarray(Image.fromarray(rgb).resize((SIZE, SIZE), Image.LANCZOS))
+    rgba = bump(big, strength=1.6)
+    if layers is None:
+        return albedo(big, blur_scale=2), rgba
+    col_hp, nrm, rgh_hp, scr = detail_tile(layers, seed)
+    a = albedo(big, blur_scale=2).astype(np.float32)
+    lum = a.mean(axis=2, keepdims=True) / 255
+    a = a * (1 + (col_hp[..., None] / 255) * 0.9) + scr[..., None] * 10 * (0.4 + lum)
+    n = rgba[..., :2].astype(np.float32) / 127.5 - 1
+    n = n + nrm[..., :2] * 0.45
+    n /= np.maximum(1, np.linalg.norm(n, axis=2, keepdims=True))
+    rough = rgba[..., 2].astype(np.float32) / 255 + rgh_hp * 0.8 - scr * 0.25
+    rgba[..., 0] = np.clip((n[..., 0] + 1) * 127.5, 0, 255)
+    rgba[..., 1] = np.clip((n[..., 1] + 1) * 127.5, 0, 255)
+    rgba[..., 2] = np.clip(rough * 255, 20, 255)
+    return np.clip(a, 0, 255).astype(np.uint8), rgba
+
+
+def main(src, out, prefix='', detail=''):
     os.makedirs(out, exist_ok=True)
+    layers = load_detail(detail)
     for name in sorted(os.listdir(src)):
         base, ext = os.path.splitext(name)
         if (ext.lower() not in ('.png', '.jpg') or not base.startswith(prefix)
                 or base.endswith('_bump') or base.endswith('_albedo')):
             continue
         rgb = np.asarray(Image.open(os.path.join(src, name)).convert('RGB'))
-        Image.fromarray(bump(rgb), 'RGBA').save(os.path.join(out, base + '_bump.png'))
-        Image.fromarray(albedo(rgb)).save(os.path.join(out, base + '_albedo.jpg'), quality=90)
+        col, mat = with_detail(rgb, layers, seed=sum(map(ord, base)))
+        Image.fromarray(mat[..., :3], 'RGB').save(os.path.join(out, base + '_bump.jpg'), quality=92)
+        Image.fromarray(col).save(os.path.join(out, base + '_albedo.jpg'), quality=90)
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

@@ -31,16 +31,11 @@ void main (void) {
 	texCoords += vec3(normXY.y * -pulsate, normXY.x * pulsate, 0.0);
 	texCoords += vec3(normXY.y * -wobble * texCoords.y, wobble * texCoords.y, 0.0);
 	vec3 viewv = normalize(viewDir);
-	// iterative parallax mapping
-	float scale = 0.010;
-	float bias = -0.005;
-	for(int i = 0; i < 2; ++i) {
-		vec4 normal = texture2D(texture1, texCoords.xy);
-		float h = normal.a * scale + bias;
-		texCoords.x += h * viewv.x;
-		texCoords.y -= h * viewv.y;
-	}
-	vec3 norm = (texture2D(texture1, texCoords.xy).rgb - 0.5) * 2.0;
+	// No parallax: the material maps are JPEG, with no height channel,
+	// and the scanned detail gives the surface its depth instead.
+	// Same packing as bump.frag: RG = normal xy, z rebuilt.
+	vec2 nxy = texture2D(texture1, texCoords.xy).rg * 2.0 - 1.0;
+	vec3 norm = vec3(nxy, sqrt(max(0.0, 1.0 - dot(nxy, nxy))));
 	float diffuse = 0.5 + abs(dot(norm, viewv))*0.5;
 	if (glow > 0.001) {
 		diffuse = 1.0;
