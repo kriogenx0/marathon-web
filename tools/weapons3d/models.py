@@ -16,7 +16,7 @@ from sdf import (Material, Piece, both, box, build_part, bump, cone, cut, cyl, e
                  flash_quad, loft, place, torus, union, write_model)
 
 M = Material
-STEEL = M((74, 80, 94), metal=.75, gloss=.62, kind=M.METAL)
+STEEL = M((56, 60, 74), metal=.75, gloss=.62, kind=M.METAL)   # the originals' dark blue steel
 DARK = M((34, 36, 42), metal=.55, gloss=.45, kind=M.METAL)
 BLACK = M((13, 13, 15), metal=.2, gloss=.35, kind=M.PLAIN)
 BRIGHT = M((176, 180, 188), metal=.9, gloss=.8, kind=M.METAL)
@@ -28,7 +28,8 @@ CERAMIC_DARK = M((120, 122, 128), metal=.2, gloss=.55, kind=M.METAL)
 LAUNCHER = M((92, 97, 98), metal=.55, gloss=.5, kind=M.METAL)
 TEAL = M((66, 80, 92), metal=.7, gloss=.62, kind=M.METAL)
 BRASS = M((196, 150, 62), metal=.95, gloss=.75, kind=M.METAL)
-GLASS = M((30, 62, 52), metal=.4, gloss=1.0, kind=M.PLAIN)
+GLASS = M((30, 34, 38), metal=.4, gloss=1.0, kind=M.PLAIN)
+SCOPE_RING = M((74, 20, 18), metal=.3, gloss=.45, kind=M.PLAIN)   # red eyepiece ring of the original magnum
 GLOVE = M((58, 31, 28), gloss=.26, kind=M.LEATHER)   # the originals' red-brown gloves
 GLOVE_PAD = M((58, 30, 26), gloss=.3, kind=M.LEATHER)
 SLEEVE = M((36, 62, 37), gloss=.3, kind=M.CLOTH)    # the originals' green suit sleeve
@@ -131,6 +132,7 @@ def magnum():
                         cyl(40, -196, -120, (0, 214), r=6), k=8),
                   cyl(33, -140, -100, (0, 214), r=1)), DARK, 2.6),
         Piece(ellipsoid((33, 33, 8), (0, 214, -138)), GLASS),
+        Piece(torus(37, 4.5, (0, 214, -122)), SCOPE_RING, 2.4),
         Piece(union(cyl(14, 244, 268, (0, -248), axis=1), cyl(14, 26, 54, (214, -248), axis=0)), DARK, 2.5),
     ]
     slide = [
