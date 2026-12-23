@@ -14,8 +14,9 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
 - 3D weapons in the player's hands (`plugins/3D Weapons`; models made by
   `tools/weapons3d`). A weapon without a model, or the plugin switched off in
   the engine's plugin list, shows the original sprites.
-- 3D enemies: all eleven kinds, in all their colours (`plugins/3D Enemies`; models made by `tools/enemies3d`). Anything without a
-  model, or everything with the plugin switched off, shows the original sprites.
+- 3D enemies: all eleven kinds, in all their colours (`plugins/3D Enemies`;
+  models made by `tools/enemies3d`). Anything without a model, or everything
+  with the plugin switched off, shows the original sprites.
 - Saved games, quick saves, films and preferences live in `~/.alephone` in the
   browser's virtual file system, mounted on IndexedDB and synced every 10 s,
   when the tab is hidden and when it closes.
