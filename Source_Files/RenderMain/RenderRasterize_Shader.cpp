@@ -24,6 +24,7 @@
 #include "ChaseCam.h"
 #include "preferences.h"
 #include "screen.h"
+#include "GLCapture.h" // browser: the three.js renderer records these draws
 
 #ifdef HAVE_OPENGL
 

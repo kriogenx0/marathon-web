@@ -125,6 +125,11 @@ static int failed_multisamples = 0;		// remember when GL multisample setting did
 static bool passed_shader = false;      // remember when we passed Shader tests
 
 #include "screen_shared.h"
+#ifdef __EMSCRIPTEN__
+#define GL_CAPTURE_IMPLEMENTATION
+#include "GLCapture.h"
+#undef GL_CAPTURE_IMPLEMENTATION
+#endif
 
 using namespace alephone;
 
@@ -957,6 +962,10 @@ static void change_screen_mode(int width, int height, int depth, bool nogl, bool
 		SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 		SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+#ifdef __EMSCRIPTEN__
+		// With the three.js renderer the 3D view shows through this canvas.
+		SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, GLCapture::Enabled() ? 8 : 0);
+#endif
 		if (Get_OGL_ConfigureData().Multisamples > 0) {
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, Get_OGL_ConfigureData().Multisamples);

@@ -287,6 +287,12 @@ void Shader::init() {
 
 	std::fill_n(_uniform_locations, static_cast<int>(NUMBER_OF_UNIFORM_LOCATIONS), -1);
 	std::fill_n(_cached_floats, static_cast<int>(NUMBER_OF_UNIFORM_LOCATIONS), 0.0);
+#ifdef __EMSCRIPTEN__
+	std::fill_n(&_cached_vec4s[0][0], 4 * static_cast<int>(NUMBER_OF_UNIFORM_LOCATIONS), 0.0f);
+	std::fill_n(_cached_mat4, 16, 0.0f);
+	_source_vert = _vert;
+	_source_frag = _frag;
+#endif
 
 	_loaded = true;
 
@@ -353,11 +359,17 @@ void Shader::setFloat(UniformName name, float f) {
 }
 
 void Shader::setMatrix4(UniformName name, float *f) {
+#ifdef __EMSCRIPTEN__
+	std::copy(f, f + 16, _cached_mat4);
+#endif
 
 	glUniformMatrix4fvARB(getUniformLocation(name), 1, false, f);
 }
 
 void Shader::setVector4(UniformName name, const float *f) {
+#ifdef __EMSCRIPTEN__
+	std::copy(f, f + 4, _cached_vec4s[name]);
+#endif
 
 	glUniform4fvARB(getUniformLocation(name), 1, f);
 }
@@ -369,11 +381,21 @@ Shader::~Shader() {
 void Shader::enable() {
 	if(!_loaded) { init(); }
 	glUseProgramObjectARB(_programObj);
+#ifdef __EMSCRIPTEN__
+	_current = this;
+#endif
 }
 
 void Shader::disable() {
 	glUseProgramObjectARB(0);
+#ifdef __EMSCRIPTEN__
+	_current = nullptr;
+#endif
 }
+
+#ifdef __EMSCRIPTEN__
+Shader* Shader::_current = nullptr;
+#endif
 
 void Shader::unload() {
 	if(_programObj) {

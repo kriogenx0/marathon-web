@@ -1,0 +1,537 @@
+// The three.js renderer for the 3D view.
+//
+// The engine still decides everything that is drawn: its shader renderer
+// runs as usual, and GLCapture.cpp records each draw with the OpenGL state it
+// would have used. This file draws that recording with three.js, using the
+// engine's own GLSL shaders (Source_Files/RenderMain/Shaders), translated
+// from desktop GLSL 1.20 to WebGL 2. The engine's canvas, now transparent over
+// the 3D view, sits on top with the HUD, menus and terminals.
+//
+// The frame layout below must match GLCapture.cpp.
+import * as THREE from './vendor/three.module.min.js';
+
+const HEADER = 168;
+const VERTEX_FLOATS = 22;
+const CMD_DRAW = 1, CMD_CLEAR = 2;
+const KIND_TRIANGLES = 0;
+const H = {
+  len: 1, kind: 2, shader: 3,
+  blendOn: 4, blendSrc: 5, blendDst: 6, alphaOn: 7, alphaFunc: 8, alphaRef: 9,
+  depthTest: 10, depthMask: 11, depthFunc: 12, cullOn: 13, cullMode: 14, frontFace: 15,
+  clip0On: 16, clip1On: 17, clip0: 18, clip1: 22,
+  tex0: 26, tex2D: 27, tex1: 28, xor: 29,
+  mv: 30, p: 46, texMat: 62, color: 78, normal: 82, tex1Const: 85,
+  fogColor: 89, fogStart: 93, fogEnd: 94, fogDensity: 95,
+  uniforms: 96, mat4: 133, tint: 149,
+  mode: 161, count: 162, colorArray: 163, viewport: 164,
+};
+// Shader::UniformName order in OGL_Shader.h.
+const UNIFORMS = ['texture0', 'texture1', 'texture2', 'texture3', 'time', 'pulsate', 'wobble', 'flare',
+  'bloomScale', 'bloomShift', 'repeat', 'offsetx', 'offsety', 'pass', 'fogMix', 'visibility',
+  'transferFadeOut', 'depth', 'strictDepthMode', 'glow', 'landscapeInverseMatrix', 'scalex', 'scaley',
+  'yaw', 'pitch', 'selfLuminosity', 'gammaAdjust', 'logicalWidth', 'logicalHeight', 'pixelWidth',
+  'pixelHeight', 'fogMode', 'light', 'fire', 'effect', 'tint', 'poseMix'];
+const UNIFORM_INDEX = Object.fromEntries(UNIFORMS.map((n, i) => [n, i]));
+const FIXED_FUNCTION = -1;
+
+const GL_BLEND = {
+  0: THREE.ZeroFactor, 1: THREE.OneFactor,
+  0x300: THREE.SrcColorFactor, 0x301: THREE.OneMinusSrcColorFactor,
+  0x302: THREE.SrcAlphaFactor, 0x303: THREE.OneMinusSrcAlphaFactor,
+  0x304: THREE.DstAlphaFactor, 0x305: THREE.OneMinusDstAlphaFactor,
+  0x306: THREE.DstColorFactor, 0x307: THREE.OneMinusDstColorFactor,
+  0x308: THREE.SrcAlphaSaturateFactor,
+};
+const GL_DEPTH = {
+  0x200: THREE.NeverDepth, 0x201: THREE.LessDepth, 0x202: THREE.EqualDepth, 0x203: THREE.LessEqualDepth,
+  0x204: THREE.GreaterDepth, 0x205: THREE.NotEqualDepth, 0x206: THREE.GreaterEqualDepth, 0x207: THREE.AlwaysDepth,
+};
+const GL_WRAP = { 0x2901: THREE.RepeatWrapping, 0x812F: THREE.ClampToEdgeWrapping, 0x8370: THREE.MirroredRepeatWrapping, 0x2900: THREE.ClampToEdgeWrapping, 0x812D: THREE.ClampToEdgeWrapping };
+const GL_FILTER = {
+  0x2600: THREE.NearestFilter, 0x2601: THREE.LinearFilter,
+  0x2700: THREE.NearestMipmapNearestFilter, 0x2701: THREE.LinearMipmapNearestFilter,
+  0x2702: THREE.NearestMipmapLinearFilter, 0x2703: THREE.LinearMipmapLinearFilter,
+};
+
+// Desktop GLSL 1.20 with the fixed-function built-ins, as Aleph One writes
+// it, becomes GLSL ES 3.00: the built-ins turn into attributes and uniforms
+// that each draw fills from its recorded OpenGL state.
+const VERTEX_PRELUDE = `precision highp float;
+precision highp int;
+in vec3 position;
+in vec4 aTex0;
+in vec4 aTex1;
+in vec4 aTex2;
+in vec3 aNormal;
+in vec4 aColor;
+uniform mat4 uMV;
+uniform mat4 uP;
+uniform mat4 uMVInv;
+uniform mat3 uNormalMatrix;
+uniform mat4 uTexMat[1];
+uniform vec4 uColor;
+uniform float uColorArray;
+struct M3DFog { vec4 color; float start; float end; float density; float scale; };
+uniform M3DFog uFog;
+out vec4 vTexCoord0;
+out vec4 vClipVertex;
+#define attribute in
+#define varying out
+#define gl_Vertex vec4(position, 1.0)
+#define gl_MultiTexCoord0 aTex0
+#define gl_MultiTexCoord1 aTex1
+#define gl_MultiTexCoord2 aTex2
+#define gl_Normal aNormal
+#define gl_Color (uColorArray > 0.5 ? aColor : uColor)
+#define gl_ModelViewMatrix uMV
+#define gl_ProjectionMatrix uP
+#define gl_ModelViewProjectionMatrix (uP * uMV)
+#define gl_ModelViewMatrixInverse uMVInv
+#define gl_NormalMatrix uNormalMatrix
+#define gl_TextureMatrix uTexMat
+#define gl_ClipVertex vClipVertex
+#define gl_Fog uFog
+#define texture2D texture
+`;
+const FRAGMENT_PRELUDE = `precision highp float;
+precision highp int;
+struct M3DFog { vec4 color; float start; float end; float density; float scale; };
+uniform M3DFog uFog;
+uniform vec4 uClip0;
+uniform vec4 uClip1;
+uniform vec2 uClipOn;
+uniform vec3 uAlpha; // test on, function, reference
+in vec4 vTexCoord0;
+in vec4 vClipVertex;
+out vec4 m3dFragColor;
+#define varying in
+#define gl_FragColor m3dFragColor
+#define gl_Fog uFog
+#define texture2D texture
+`;
+const FIXED_VERTEX = `varying vec4 vertexColor;
+void main(void) {
+  gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+  gl_TexCoord[0] = gl_TextureMatrix[0] * gl_MultiTexCoord0;
+  vertexColor = gl_Color;
+}`;
+const FIXED_FRAGMENT = `uniform sampler2D texture0;
+uniform float uTextured;
+varying vec4 vertexColor;
+void main(void) {
+  vec4 c = vertexColor;
+  if (uTextured > 0.5) c *= texture2D(texture0, gl_TexCoord[0].xy);
+  gl_FragColor = c;
+}`;
+
+function translate(source, stage) {
+  let s = source
+    .replace(/#version[^\n]*\n/g, '')
+    .replace(/gl_TexCoord\s*\[\s*0\s*\]/g, 'vTexCoord0')
+    .replace(/\bround\s*\(/g, 'm3d_round(') // a built-in in GLSL ES 3.00
+    .replace(/\bvoid\s+main\s*\(\s*(void)?\s*\)/, 'void m3d_main()');
+  if (stage === 'vertex') {
+    return VERTEX_PRELUDE + s + `
+void main() {
+  vTexCoord0 = vec4(0.0, 0.0, 0.0, 1.0);
+  vClipVertex = uMV * vec4(position, 1.0);
+  m3d_main();
+}`;
+  }
+  return FRAGMENT_PRELUDE + s + `
+bool m3d_alpha(float a) {
+  int f = int(uAlpha.y + 0.5) - 512; // GL_NEVER
+  if (f == 0) return false;
+  if (f == 1) return a < uAlpha.z;
+  if (f == 2) return a == uAlpha.z;
+  if (f == 3) return a <= uAlpha.z;
+  if (f == 4) return a > uAlpha.z;
+  if (f == 5) return a != uAlpha.z;
+  if (f == 6) return a >= uAlpha.z;
+  return true;
+}
+void main() {
+  if (uClipOn.x > 0.5 && dot(uClip0, vClipVertex) < 0.0) discard;
+  if (uClipOn.y > 0.5 && dot(uClip1, vClipVertex) < 0.0) discard;
+  m3d_main();
+  if (uAlpha.x > 0.5 && !m3d_alpha(m3dFragColor.a)) discard;
+}`;
+}
+
+function uniformsOf(source) {
+  const names = new Set();
+  for (const m of source.matchAll(/uniform\s+\w+\s+(\w+)\s*;/g)) names.add(m[1]);
+  return names;
+}
+
+export function createRenderer(engineCanvas, textureMirror) {
+  const canvas = document.createElement('canvas');
+  canvas.id = 'canvas3d';
+  canvas.setAttribute('aria-hidden', 'true');
+  Object.assign(canvas.style, {
+    position: 'absolute', inset: '0', width: '100%', height: '100%', objectFit: 'contain',
+    imageRendering: 'pixelated', pointerEvents: 'none', background: '#000',
+  });
+  engineCanvas.parentNode.insertBefore(canvas, engineCanvas);
+  engineCanvas.style.position = 'relative';
+  engineCanvas.style.background = 'transparent';
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(1);
+  renderer.autoClear = false;
+  renderer.sortObjects = false;
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const camera = new THREE.Camera();
+  const scene = new THREE.Scene();
+  scene.matrixWorldAutoUpdate = false;
+
+  const shaders = new Map();     // engine shader type -> { vert, frag, uniforms }
+  const materials = new Map();   // state key -> material
+  const textures = new Map();    // WebGLTexture -> { texture, version }
+  const buffers = new Map();     // buffer id -> { bytes, views: Map(type -> InterleavedBuffer), index }
+  const bufferGeometries = new Map();
+  const meshes = [];
+  const triGeometries = [];
+  let vertexData = new Float32Array(VERTEX_FLOATS * 4096);
+  let vertexBuffer = makeVertexBuffer(vertexData);
+  let stats = { draws: 0, segments: 0 };
+  const errors = new Set();
+
+  // What WebGL reads from a unit with no usable texture: opaque black. A model
+  // with no glow map must not glow.
+  const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  black.needsUpdate = true;
+
+  function makeVertexBuffer(data) {
+    const ib = new THREE.InterleavedBuffer(data, VERTEX_FLOATS);
+    ib.setUsage(THREE.DynamicDrawUsage);
+    return {
+      ib,
+      attributes: {
+        position: new THREE.InterleavedBufferAttribute(ib, 3, 0),
+        aTex0: new THREE.InterleavedBufferAttribute(ib, 4, 3),
+        aTex1: new THREE.InterleavedBufferAttribute(ib, 4, 7),
+        aTex2: new THREE.InterleavedBufferAttribute(ib, 4, 11),
+        aNormal: new THREE.InterleavedBufferAttribute(ib, 3, 15),
+        aColor: new THREE.InterleavedBufferAttribute(ib, 4, 18),
+      },
+    };
+  }
+
+  function triGeometry(i) {
+    let g = triGeometries[i];
+    if (!g || g.userData.buffer !== vertexBuffer) {
+      g = new THREE.BufferGeometry();
+      for (const [name, attr] of Object.entries(vertexBuffer.attributes)) g.setAttribute(name, attr);
+      g.userData.buffer = vertexBuffer;
+      triGeometries[i] = g;
+    }
+    return g;
+  }
+
+  function shader(type, vert, frag) {
+    shaders.set(type, { vert, frag, uniforms: new Set([...uniformsOf(vert), ...uniformsOf(frag)]) });
+    for (const [key, m] of materials) if (m.userData.shaderType === type) { m.dispose(); materials.delete(key); }
+  }
+
+  function buffer(id, bytes) {
+    const old = buffers.get(id);
+    if (old) for (const [key, g] of bufferGeometries) if (g.userData.ids.includes(id)) { g.dispose(); bufferGeometries.delete(key); }
+    if (bytes) buffers.set(id, { bytes, views: new Map(), index: null });
+    else buffers.delete(id);
+  }
+
+  function material(f, i, shaderType) {
+    const side = !f.u32[i + H.cullOn] ? THREE.DoubleSide
+      : ((f.u32[i + H.frontFace] === 0x900) === (f.u32[i + H.cullMode] === 0x405)) ? THREE.BackSide : THREE.FrontSide;
+    const blendOn = f.u32[i + H.blendOn];
+    const key = [shaderType, blendOn, blendOn ? f.u32[i + H.blendSrc] : 0, blendOn ? f.u32[i + H.blendDst] : 0,
+      f.u32[i + H.depthTest], f.u32[i + H.depthMask], f.u32[i + H.depthFunc], side].join('|');
+    let m = materials.get(key);
+    if (m) return m;
+
+    const src = shaders.get(shaderType) || { vert: FIXED_VERTEX, frag: FIXED_FRAGMENT, uniforms: new Set(['texture0']) };
+    const uniforms = {
+      uMV: { value: new THREE.Matrix4() }, uP: { value: new THREE.Matrix4() },
+      uMVInv: { value: new THREE.Matrix4() }, uNormalMatrix: { value: new THREE.Matrix3() },
+      uTexMat: { value: [new THREE.Matrix4()] }, uColor: { value: new THREE.Vector4(1, 1, 1, 1) },
+      uColorArray: { value: 0 }, uTextured: { value: 0 },
+      uFog: { value: { color: new THREE.Vector4(), start: 0, end: 1, density: 0, scale: 1 } },
+      uClip0: { value: new THREE.Vector4() }, uClip1: { value: new THREE.Vector4() },
+      uClipOn: { value: new THREE.Vector2() }, uAlpha: { value: new THREE.Vector3() },
+    };
+    for (const name of src.uniforms) {
+      if (name === 'texture0' || name === 'texture1') uniforms[name] = { value: black };
+      else if (name === 'landscapeInverseMatrix') uniforms[name] = { value: new THREE.Matrix4() };
+      else if (name === 'tint') uniforms[name] = { value: new THREE.Vector4() };
+      else if (name in UNIFORM_INDEX) uniforms[name] = { value: 0 };
+    }
+    m = new THREE.RawShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: translate(src.vert, 'vertex'),
+      fragmentShader: translate(src.frag, 'fragment'),
+      uniforms,
+      transparent: true, // one draw list, kept in the engine's order
+      depthTest: !!f.u32[i + H.depthTest],
+      depthWrite: !!f.u32[i + H.depthMask],
+      depthFunc: GL_DEPTH[f.u32[i + H.depthFunc]] ?? THREE.LessDepth,
+      side,
+    });
+    if (blendOn) {
+      m.blending = THREE.CustomBlending;
+      m.blendEquation = THREE.AddEquation;
+      m.blendSrc = GL_BLEND[f.u32[i + H.blendSrc]] ?? THREE.OneFactor;
+      m.blendDst = GL_BLEND[f.u32[i + H.blendDst]] ?? THREE.ZeroFactor;
+    } else {
+      m.blending = THREE.NoBlending;
+    }
+    m.defaultAttributeValues = { aTex0: [0, 0, 0, 1], aTex1: [0, 0, 0, 1], aTex2: [0, 0, 0, 1], aNormal: [0, 0, 1], aColor: [1, 1, 1, 1] };
+    m.userData.shaderType = shaderType;
+    m.userData.uniformNames = [...src.uniforms].filter((n) => n in UNIFORM_INDEX);
+    materials.set(key, m);
+    return m;
+  }
+
+  function threeTexture(GL, name) {
+    if (!name) return black;
+    const glTex = GL.textures[name];
+    if (!glTex) return black;
+    const e = textureMirror.get(glTex);
+    if (!e || !e.data || !e.width) return black;
+    let t = textures.get(glTex);
+    if (t && t.version === e.version) return t.texture;
+    if (t) t.texture.dispose();
+    const tex = new THREE.DataTexture(toRGBA(e), e.width, e.height, THREE.RGBAFormat, THREE.UnsignedByteType);
+    tex.wrapS = GL_WRAP[e.params[0x2802]] ?? THREE.RepeatWrapping;
+    tex.wrapT = GL_WRAP[e.params[0x2803]] ?? THREE.RepeatWrapping;
+    tex.magFilter = GL_FILTER[e.params[0x2800]] ?? THREE.LinearFilter;
+    tex.minFilter = GL_FILTER[e.params[0x2801]] ?? THREE.NearestMipmapLinearFilter;
+    tex.generateMipmaps = tex.minFilter !== THREE.NearestFilter && tex.minFilter !== THREE.LinearFilter;
+    tex.unpackAlignment = 1;
+    tex.flipY = false;
+    tex.needsUpdate = true;
+    textures.set(glTex, { texture: tex, version: e.version });
+    return tex;
+  }
+
+  // Everything becomes 8-bit RGBA, as WebGL 2 dropped luminance formats.
+  function toRGBA(e) {
+    const n = e.width * e.height, src = e.data;
+    if (e.format === 0x1908 && e.type === 0x1401) return src;
+    const out = new Uint8Array(n * 4);
+    if (e.type !== 0x1401) {
+      const v = new Uint16Array(src.buffer, src.byteOffset, n);
+      for (let p = 0; p < n; p++) {
+        const x = v[p], q = p * 4;
+        if (e.type === 0x8033) { out[q] = (x >> 12) * 17; out[q + 1] = ((x >> 8) & 15) * 17; out[q + 2] = ((x >> 4) & 15) * 17; out[q + 3] = (x & 15) * 17; }
+        else if (e.type === 0x8034) { out[q] = (x >> 11) * 255 / 31; out[q + 1] = ((x >> 6) & 31) * 255 / 31; out[q + 2] = ((x >> 1) & 31) * 255 / 31; out[q + 3] = (x & 1) * 255; }
+        else { out[q] = (x >> 11) * 255 / 31; out[q + 1] = ((x >> 5) & 63) * 255 / 63; out[q + 2] = (x & 31) * 255 / 31; out[q + 3] = 255; }
+      }
+      return out;
+    }
+    for (let p = 0; p < n; p++) {
+      const q = p * 4;
+      switch (e.format) {
+        case 0x1907: out[q] = src[p * 3]; out[q + 1] = src[p * 3 + 1]; out[q + 2] = src[p * 3 + 2]; out[q + 3] = 255; break;
+        case 0x190A: out[q] = out[q + 1] = out[q + 2] = src[p * 2]; out[q + 3] = src[p * 2 + 1]; break;
+        case 0x1909: out[q] = out[q + 1] = out[q + 2] = src[p]; out[q + 3] = 255; break;
+        default: out[q + 3] = src[p]; // ALPHA
+      }
+    }
+    return out;
+  }
+
+  function bufferView(id, glType) {
+    const b = buffers.get(id);
+    if (!b) return null;
+    let v = b.views.get(glType);
+    if (!v) {
+      const bytes = b.bytes;
+      const Type = glType === 0x1402 ? Int16Array : glType === 0x1403 ? Uint16Array : glType === 0x1401 ? Uint8Array : glType === 0x1400 ? Int8Array : Float32Array;
+      v = new Type(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / Type.BYTES_PER_ELEMENT));
+      b.views.set(glType, v);
+    }
+    return v;
+  }
+
+  // A draw whose vertices and indices are in buffer objects (3D models).
+  function modelGeometry(f, i) {
+    const d = i + HEADER;
+    const parts = [];
+    for (let a = 0; a < 6; a++) parts.push(Array.from(f.u32.subarray(d + a * 6, d + a * 6 + 6)));
+    const indexBuffer = f.u32[d + 36], indexType = f.u32[d + 37], indexCount = f.u32[d + 38], indexOffset = f.u32[d + 39];
+    const key = JSON.stringify([parts, indexBuffer, indexType]);
+    let g = bufferGeometries.get(key);
+    if (!g) {
+      g = new THREE.BufferGeometry();
+      const names = ['position', 'aNormal', 'aColor', 'aTex0', 'aTex1', 'aTex2'];
+      const ids = [indexBuffer];
+      for (let a = 0; a < 6; a++) {
+        const [on, id, size, type, stride, offset] = parts[a];
+        if (!on) continue;
+        const view = bufferView(id, type);
+        if (!view) return null;
+        const bpe = view.BYTES_PER_ELEMENT;
+        const items = a === 1 ? 3 : size;
+        const strideEl = stride ? stride / bpe : items;
+        const normalized = a === 2 && type !== 0x1406;
+        const ib = new THREE.InterleavedBuffer(view, strideEl);
+        g.setAttribute(names[a], new THREE.InterleavedBufferAttribute(ib, items, offset / bpe, normalized));
+        ids.push(id);
+      }
+      const index = bufferView(indexBuffer, indexType);
+      if (!index) return null;
+      g.setIndex(new THREE.BufferAttribute(index, 1));
+      g.userData.ids = ids;
+      bufferGeometries.set(key, g);
+    }
+    const bpe = indexType === 0x1403 ? 2 : indexType === 0x1401 ? 1 : 4;
+    g.setDrawRange(indexOffset / bpe, indexCount);
+    return g;
+  }
+
+  const mvTmp = new THREE.Matrix4();
+
+  function setUniforms(m, f, i, GL) {
+    const u = m.uniforms;
+    u.uMV.value.fromArray(f.f32, i + H.mv);
+    u.uP.value.fromArray(f.f32, i + H.p);
+    u.uMVInv.value.copy(u.uMV.value).invert();
+    u.uNormalMatrix.value.getNormalMatrix(u.uMV.value);
+    u.uTexMat.value[0].fromArray(f.f32, i + H.texMat);
+    u.uColor.value.fromArray(f.f32, i + H.color);
+    u.uColorArray.value = f.u32[i + H.colorArray];
+    u.uTextured.value = f.u32[i + H.tex2D];
+    const fog = u.uFog.value;
+    fog.color.fromArray(f.f32, i + H.fogColor);
+    fog.start = f.f32[i + H.fogStart];
+    fog.end = f.f32[i + H.fogEnd];
+    fog.density = f.f32[i + H.fogDensity];
+    fog.scale = 1 / Math.max(1e-6, fog.end - fog.start);
+    u.uClip0.value.fromArray(f.f32, i + H.clip0);
+    u.uClip1.value.fromArray(f.f32, i + H.clip1);
+    u.uClipOn.value.set(f.u32[i + H.clip0On], f.u32[i + H.clip1On]);
+    u.uAlpha.value.set(f.u32[i + H.alphaOn], f.u32[i + H.alphaFunc], f.f32[i + H.alphaRef]);
+    for (const name of m.userData.uniformNames) {
+      if (name === 'texture0') u.texture0.value = threeTexture(GL, f.u32[i + H.tex0]);
+      else if (name === 'texture1') u.texture1.value = threeTexture(GL, f.u32[i + H.tex1]);
+      else if (name === 'landscapeInverseMatrix') u[name].value.fromArray(f.f32, i + H.mat4);
+      else if (name === 'tint') u[name].value.fromArray(f.f32, i + H.tint);
+      else u[name].value = f.f32[i + H.uniforms + UNIFORM_INDEX[name]];
+    }
+    if (u.texture0 && !m.userData.uniformNames.includes('texture0')) u.texture0.value = threeTexture(GL, f.u32[i + H.tex0]);
+    m.uniformsNeedUpdate = true;
+  }
+
+  function onBeforeRender(r, s, c, g, m) {
+    setUniforms(m, this.userData.f, this.userData.i, this.userData.GL);
+  }
+
+  function mesh(n) {
+    let me = meshes[n];
+    if (!me) {
+      me = new THREE.Mesh();
+      me.frustumCulled = false;
+      me.matrixAutoUpdate = false;
+      me.onBeforeRender = onBeforeRender;
+      meshes[n] = me;
+    }
+    return me;
+  }
+
+  function ensureVertexCapacity(floats) {
+    if (floats <= vertexData.length) return;
+    let n = vertexData.length;
+    while (n < floats) n *= 2;
+    vertexData = new Float32Array(n);
+    vertexBuffer = makeVertexBuffer(vertexData);
+  }
+
+  function frame(words, GL) {
+    const width = engineCanvas.width, height = engineCanvas.height;
+    if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
+
+    // Copy first: the engine reuses its memory as soon as this returns.
+    const u32 = new Uint32Array(words);
+    const f = { u32, f32: new Float32Array(u32.buffer), i32: new Int32Array(u32.buffer) };
+
+    // Pass 1: gather the triangles of every draw into one vertex buffer.
+    let floats = 0;
+    for (let i = 0; i < u32.length && u32[i + 1]; i += u32[i + 1])
+      if (u32[i] === CMD_DRAW && u32[i + H.kind] === KIND_TRIANGLES) floats += u32[i + H.count] * VERTEX_FLOATS;
+    ensureVertexCapacity(floats);
+    const offsets = new Map();
+    let used = 0;
+    for (let i = 0; i < u32.length && u32[i + 1]; i += u32[i + 1]) {
+      if (u32[i] !== CMD_DRAW || u32[i + H.kind] !== KIND_TRIANGLES) continue;
+      const count = u32[i + H.count];
+      vertexData.set(f.f32.subarray(i + HEADER, i + HEADER + count * VERTEX_FLOATS), used);
+      offsets.set(i, used / VERTEX_FLOATS);
+      used += count * VERTEX_FLOATS;
+    }
+    vertexBuffer.ib.clearUpdateRanges();
+    vertexBuffer.ib.addUpdateRange(0, Math.max(used, VERTEX_FLOATS));
+    vertexBuffer.ib.needsUpdate = true;
+
+    let n = 0, segmentStart = 0, viewport = null;
+    stats = { draws: 0, segments: 0 };
+    const flush = () => {
+      scene.children.length = 0;
+      for (let k = segmentStart; k < n; k++) scene.children.push(meshes[k]);
+      if (n > segmentStart) {
+        renderer.render(scene, camera);
+        stats.segments++;
+      }
+      segmentStart = n;
+    };
+
+    for (let i = 0; i < u32.length;) {
+      const cmd = u32[i], len = u32[i + 1];
+      if (!len) break;
+      if (cmd === CMD_CLEAR) {
+        flush();
+        const mask = u32[i + 2];
+        renderer.setScissorTest(false);
+        renderer.setClearColor(new THREE.Color(f.f32[i + 3], f.f32[i + 4], f.f32[i + 5]), 1);
+        renderer.clear(!!(mask & 0x4000), !!(mask & 0x100), false);
+      } else if (cmd === CMD_DRAW) {
+        const vp = f.i32.subarray(i + H.viewport, i + H.viewport + 4);
+        if (!viewport || vp[0] !== viewport[0] || vp[1] !== viewport[1] || vp[2] !== viewport[2] || vp[3] !== viewport[3]) {
+          flush();
+          viewport = Array.from(vp);
+          renderer.setViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+        }
+        const shaderType = f.i32[i + H.shader];
+        let geometry;
+        if (u32[i + H.kind] === KIND_TRIANGLES) {
+          geometry = triGeometry(n);
+          geometry.setDrawRange(offsets.get(i), u32[i + H.count]);
+        } else {
+          geometry = modelGeometry(f, i);
+        }
+        if (geometry) {
+          let mat;
+          try {
+            mat = material(f, i, shaderType === -1 ? FIXED_FUNCTION : shaderType);
+          } catch (e) {
+            if (!errors.has(shaderType)) { errors.add(shaderType); console.error('marathon3d material', shaderType, e); }
+          }
+          if (mat) {
+            const me = mesh(n++);
+            me.geometry = geometry;
+            me.material = mat;
+            me.userData.f = f;
+            me.userData.i = i;
+            me.userData.GL = GL;
+            stats.draws++;
+          }
+        }
+      }
+      i += len;
+    }
+    flush();
+    scene.children.length = 0;
+  }
+
+  return { shader, buffer, frame, renderer, canvas, get stats() { return stats; } };
+}

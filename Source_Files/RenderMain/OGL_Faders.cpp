@@ -32,6 +32,7 @@
 #include "OGL_Setup.h"
 #include "OGL_Faders.h"
 #include "OGL_Headers.h"
+#include "GLCapture.h" // browser: the three.js renderer records these draws
 
 #ifdef HAVE_OPENGL
 

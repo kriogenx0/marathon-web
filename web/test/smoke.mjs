@@ -119,6 +119,14 @@ try {
   const [r2, g2, b2] = await pixel(level, 150, 780);
   check(r1 > 150 && r1 > 2 * g1 && r1 > 2 * b1 && b2 > 150 && b2 > r2 + 80,
     `level running with overlay HUD (health bar rgb ${r1},${g1},${b1}; oxygen bar rgb ${r2},${g2},${b2})`);
+  // With WebGL 2 the 3D view is drawn by the three.js renderer
+  // (web/marathon3d-renderer.js) from what the engine records each frame.
+  const three = await page.evaluate(() => ({
+    webgl2: !!document.createElement('canvas').getContext('webgl2'),
+    stats: Module.marathon3d?.renderer?.stats ?? null,
+  }));
+  check(!three.webgl2 || three.stats?.draws > 10,
+    `3D view drawn by the three.js renderer (${three.webgl2 ? `${three.stats?.draws ?? 0} draws a frame` : 'no WebGL 2, OpenGL used'})`);
   const largestDraw = await page.evaluate(() => window.largestDraw);
   check(largestDraw > 5_000, `weapon in hand drawn as a 3D model (largest draw ${largestDraw} indices)`);
   // The page draws the weapon picture as vector art (web/hud-weapons.js)

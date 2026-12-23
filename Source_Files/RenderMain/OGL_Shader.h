@@ -116,6 +116,16 @@ private:
 	static const char* _uniform_names[NUMBER_OF_UNIFORM_LOCATIONS];
 	GLint _uniform_locations[NUMBER_OF_UNIFORM_LOCATIONS];
 	float _cached_floats[NUMBER_OF_UNIFORM_LOCATIONS];
+#ifdef __EMSCRIPTEN__
+	// The browser's three.js renderer (GLCapture.cpp) draws the world with
+	// these same shaders, so it needs their source and every uniform value,
+	// not only the ones sent to OpenGL.
+	float _cached_vec4s[NUMBER_OF_UNIFORM_LOCATIONS][4];
+	float _cached_mat4[16];
+	std::string _source_vert;
+	std::string _source_frag;
+	static Shader* _current;
+#endif
 
 	GLint getUniformLocation(UniformName name) { 
 		if (_uniform_locations[name] == -1) {
@@ -146,6 +156,17 @@ public:
 	int16 passes();
 
 	static void disable();
+
+#ifdef __EMSCRIPTEN__
+	static Shader* current() { return _current; }
+	int type() const { return static_cast<int>(this - &_shaders[0]); }
+	const float* cachedFloats() const { return _cached_floats; }
+	const float* cachedVec4(UniformName name) const { return _cached_vec4s[name]; }
+	const float* cachedMat4() const { return _cached_mat4; }
+	const std::string& sourceVert() const { return _source_vert; }
+	const std::string& sourceFrag() const { return _source_frag; }
+	static const char* uniformName(int i) { return _uniform_names[i]; }
+#endif
 };
 
 

@@ -844,7 +844,7 @@
 
   // The chosen game's data loader has to run before the engine.
   if (games.current) {
-    for (const src of ['hud-weapons.js', `${games.current.data}.data.js`, 'alephone.js']) {
+    for (const src of ['hud-weapons.js', `${games.current.data}.data.js`, 'marathon3d.js', 'alephone.js']) {
       const script = document.createElement('script');
       script.src = src;
       script.async = false;
