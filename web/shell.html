@@ -18,7 +18,8 @@
   #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   #hudweapon { position: fixed; pointer-events: none; }
   #hudweapon svg { display: block; width: 100%; height: 100%; }
-  canvas#canvas { display: block; width: 100%; height: 100%; object-fit: contain;
+  /* !important: going fullscreen, Emscripten sets a fixed size that a rotation would leave behind. */
+  canvas#canvas { display: block; width: 100% !important; height: 100% !important; object-fit: contain;
     image-rendering: pixelated; outline: none; background: #000; }
   #overlay { position: fixed; inset: 0; display: flex; overflow-y: auto;
     background: radial-gradient(ellipse at center, #0b1608 0%, #000 70%); }

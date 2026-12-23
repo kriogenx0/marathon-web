@@ -257,6 +257,9 @@ try {
   check(zoom === 1, `double tap doesn't zoom the page (scale ${zoom})`);
   // Rotating the phone: the engine draws at the page's new shape, and the
   // gun picture moves with it.
+  // Playwright can't resize a fullscreen page, and iPhones have no fullscreen.
+  await tp.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+  await sleep(500);
   const rotate = async (width, height, name) => {
     await tp.setViewportSize({ width, height });
     await sleep(1_500);
