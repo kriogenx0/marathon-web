@@ -26,10 +26,11 @@ RUN test -f "data/Scenarios/Marathon Infinity/Map.sceA" \
  && mkdir -p /out \
  && cp web/shell.html /out/index.html \
  && cp Resources/Windows/marathon-infinity.ico /out/favicon.ico \
- && cp web/hud-weapons.js web/hub.js /out/ \
+ && cp web/hud-weapons.js web/hub.js web/marathon3d.js web/marathon3d-renderer.js /out/ \
+ && cp -R web/vendor /out/vendor \
  && cp -R web/dpg /out/dpg \
  && cp build-web/alephone.js build-web/alephone.wasm build-web/game.data build-web/game.data.js /out/ \
- && gzip -9 -k /out/hud-weapons.js /out/alephone.js /out/alephone.wasm /out/game.data /out/game.data.js
+ && gzip -9 -k /out/hud-weapons.js /out/marathon3d-renderer.js /out/vendor/three.module.min.js /out/alephone.js /out/alephone.wasm /out/game.data /out/game.data.js
 
 FROM nginx:1.27-alpine
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf

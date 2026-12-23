@@ -164,6 +164,11 @@ May 3, 2003 (Br'fin (Jeremy Parsons))
 #include "OGL_Shader.h"
 
 #include <cmath>
+#ifdef __EMSCRIPTEN__
+#define GL_CAPTURE_IMPLEMENTATION // only the frame calls, OpenGL here draws as usual
+#include "GLCapture.h"
+#undef GL_CAPTURE_IMPLEMENTATION
+#endif
 
 extern bool use_lua_hud_crosshairs;
 
@@ -901,6 +906,25 @@ bool OGL_StartMain()
 	}
 	// Have to clear the Z-buffer before rendering, no matter what
 	else glClear(GL_DEPTH_BUFFER_BIT);
+
+#ifdef __EMSCRIPTEN__
+	// The three.js renderer draws the 3D view on a canvas underneath, so
+	// OpenGL leaves it transparent; the void colour is cleared there instead.
+	if (GLCapture::Enabled())
+	{
+		glClearColor(0, 0, 0, 0);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		GLfloat VoidColor[3] = {0, 0, 0};
+		if (TEST_FLAG(ConfigureData.Flags,OGL_Flag_VoidColor))
+		{
+			RGBColor& Void = ConfigureData.VoidColor;
+			VoidColor[0] = FogActive() ? CurrFogColor[0] : Void.red/65535.0F;
+			VoidColor[1] = FogActive() ? CurrFogColor[1] : Void.green/65535.0F;
+			VoidColor[2] = FogActive() ? CurrFogColor[2] : Void.blue/65535.0F;
+		}
+		GLCapture::BeginFrame(VoidColor);
+	}
+#endif
 	
 	// Static patterns; randomize all digits; the various offsets
 	// are to ensure that all the bits overlap.
@@ -943,6 +967,10 @@ bool OGL_EndMain()
 	
 	// Render OpenGL faders, if in use
 	OGL_DoFades(0,0,ViewWidth,ViewHeight);
+
+#ifdef __EMSCRIPTEN__
+	GLCapture::EndFrame();
+#endif
 	
 	return true;
 }

@@ -28,7 +28,7 @@ librendermain_a_SOURCES = AnimatedTextures.h collection_definition.h		   \
   Shaders/lit_model.frag Shaders/lit_model.vert							   \
   Shaders/weapon_model.frag Shaders/weapon_model.vert						   \
   AnimatedTextures.cpp Crosshairs_SDL.cpp ImageLoader_Shared.cpp			   \
-  ImageLoader_SDL.cpp OGL_Faders.cpp OGL_Model_Def.cpp OGL_Render.cpp		   \
+  ImageLoader_SDL.cpp OGL_Faders.cpp GLCapture.cpp GLCapture.h OGL_Model_Def.cpp OGL_Render.cpp		   \
   OGL_Setup.cpp OGL_Subst_Texture_Def.cpp OGL_Textures.cpp render.cpp		   \
   RenderPlaceObjs.cpp $(OPENGL_SOURCES) RenderRasterize.cpp RenderSortPoly.cpp \
   RenderVisTree.cpp scottish_textures.cpp shapes.cpp SW_Texture_Extras.cpp	   \
