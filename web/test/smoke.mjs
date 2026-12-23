@@ -1,8 +1,9 @@
 // Browser smoke test for the web build: loads the page, starts the engine,
-// reaches the main menu, starts a new game and checks the game is running,
-// the weapon in hand is a 3D model, audio is playing, the mouse turns the
-// player, releasing the mouse pauses with the controls shown, saved settings
-// survive a reload, reloading continues the game in progress, and on a touch
+// shows the main menu, opens and closes preferences, starts a new game and
+// checks the game is running, the weapon in hand is a 3D model, audio is
+// playing, the mouse turns the player, releasing the mouse pauses with the
+// controls shown, saved settings survive a reload, reloading continues the
+// game in progress, and on a touch
 // screen the on-screen controls appear, walk and turn the player.
 //
 //   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
@@ -84,15 +85,29 @@ try {
 
   await page.click('#play');
   await sleep(12_000);
-  const menu = await shot('1-main-menu');
-  check(menu.length > 150_000, `main menu rendered (${menu.length} byte screenshot)`);
+  await shot('1-main-menu');
+  const menuItems = await page.evaluate(() =>
+    [...document.querySelectorAll('#mainmenu button')].filter((b) => !b.hidden).map((b) => b.dataset.item));
+  check(await page.isVisible('#mainmenu') && ['1', '2', '5'].every((i) => menuItems.includes(i)),
+    `main menu shown with its items (${menuItems.join(', ')})`);
 
   const audio = await page.evaluate(() => Module.SDL2?.audioContext?.state ?? 'none');
   check(audio === 'running', `audio running (${audio})`);
 
-  // "Begin New Game", then accept the default difficulty.
-  await page.mouse.click(380, 323);
+  // Preferences opens the engine's dialog with the menu hidden; Escape closes
+  // it and the menu comes back.
+  await page.click('#mainmenu button[data-item="5"]');
+  await sleep(2_000);
+  await shot('1b-preferences');
+  check(await page.isHidden('#mainmenu'), 'the menu hides while preferences are open');
+  await page.keyboard.press('Escape');
+  await sleep(2_000);
+  check(await page.isVisible('#mainmenu'), 'the menu returns after closing preferences');
+
+  // New Game, then accept the default difficulty.
+  await page.click('#mainmenu button[data-item="1"]');
   await sleep(3_000);
+  check(await page.isHidden('#mainmenu'), 'the menu hides once a game starts');
   await page.keyboard.press('Enter');
   await sleep(15_000);
   // In a level the game view fills the screen and the overlay HUD
@@ -197,7 +212,7 @@ try {
   await tp.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
   await tp.tap('#play');
   await sleep(12_000);
-  await tp.touchscreen.tap(380, 323);
+  await tp.tap('#mainmenu button[data-item="1"]');
   await sleep(3_000);
   await tp.keyboard.press('Enter');
   await sleep(15_000);

@@ -36,6 +36,8 @@
   progress { width: 100%; height: .4rem; margin-top: .75rem; accent-color: var(--accent); }
   .help { margin-top: 1.5rem; font-size: .8rem; color: var(--dim); text-align: left; }
   .help kbd { color: var(--fg); }
+  .help .controls { font-size: inherit; }
+  .help + .help { margin-top: 1rem; }
   .credit { margin-top: 1rem; font-size: .7rem; color: #56664f; }
   .credit a { color: inherit; }
   /* In-game panels never take clicks: a click goes to the game, which resumes and captures the mouse. */
@@ -92,7 +94,30 @@
     white-space: nowrap; }
   @media (orientation: landscape) { #touch .tip.portrait { display: none; } }
   .touch-help { display: none; }
-  @media (pointer: coarse) { .touch-help { display: block; } }
+  @media (pointer: coarse) { .touch-help { display: block; } .desk-help { display: none; } }
+  /* The main menu: the engine's menu items as large buttons, covering its own menu. */
+  #mainmenu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow-y: auto;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: radial-gradient(ellipse at center, #0b1608 0%, #000 70%); }
+  #mainmenu .panel { width: min(100%, 26rem); padding: 1.5rem; box-sizing: border-box; text-align: center; }
+  #mainmenu h2 { margin: 0 0 1.25rem; font-size: 1.4rem; letter-spacing: .25em; color: var(--accent); }
+  #mainmenu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  #mainmenu button { width: 100%; min-height: 3rem; padding: .6rem 1rem; color: var(--fg); background: rgba(0, 0, 0, .5);
+    border: 1px solid #2c3a27; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+  #mainmenu button .note { color: var(--dim); font-size: .75rem; letter-spacing: .05em; }
+  #mainmenu button:hover, #mainmenu button:focus-visible { border-color: var(--accent); background: #0d1a09; }
+  #mainmenu button.primary { color: #000; background: var(--accent); border-color: var(--accent); }
+  #mainmenu button.primary:hover, #mainmenu button.primary:focus-visible { background: #b8f590; }
+  #mainmenu .secondary, #mainmenu .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6rem; }
+  #mainmenu .secondary { margin-top: .6rem; }
+  #mainmenu .pair { grid-column: 1 / -1; }
+  #mainmenu .secondary button, #mainmenu .pair button { justify-content: center; text-align: center; font-size: .85rem; }
+  @media (max-height: 30rem) and (orientation: landscape) {
+    #mainmenu .panel { width: min(100%, 40rem); padding: 1rem; }
+    #mainmenu h2 { margin-bottom: .75rem; font-size: 1.1rem; }
+    #mainmenu ul.main { grid-template-columns: 1fr 1fr; }
+    #mainmenu button { min-height: 2.75rem; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -134,6 +159,27 @@
     </dl>
   </div>
 </div>
+<nav id="mainmenu" aria-labelledby="mainmenu-title" hidden>
+  <div class="panel">
+    <h2 id="mainmenu-title">MARATHON INFINITY</h2>
+    <ul class="main">
+      <li><button type="button" class="primary" data-item="1">NEW GAME</button></li>
+      <li><button type="button" data-item="2">LOAD GAME <span class="note">saved in this browser</span></button></li>
+      <li><button type="button" data-item="5">PREFERENCES <span class="note">graphics, sound, controls</span></button></li>
+      <li class="pair">
+        <button type="button" data-item="3">HOST NETWORK GAME</button>
+        <button type="button" data-item="4">JOIN NETWORK GAME</button>
+      </li>
+      <li><button type="button" data-item="6">REPLAY LAST FILM</button></li>
+      <li><button type="button" data-item="7">SAVE LAST FILM</button></li>
+      <li><button type="button" data-item="8">REPLAY SAVED FILM</button></li>
+    </ul>
+    <div class="secondary">
+      <button type="button" data-item="9">CREDITS</button>
+      <button type="button" data-item="13">ABOUT</button>
+    </div>
+  </div>
+</nav>
 <div id="overlay" role="dialog" aria-labelledby="title">
   <div id="card">
     <h1 id="title">MARATHON INFINITY</h1>
@@ -142,16 +188,26 @@
     <div><button id="fresh" class="link" type="button" hidden>Start from the main menu instead</button></div>
     <progress id="progress" max="1" value="0" aria-label="Download progress"></progress>
     <div id="status" role="status" aria-live="polite">Downloading the engine and game data…</div>
-    <div class="help">
-      Click the game to capture the mouse and aim; <kbd>Esc</kbd> pauses and shows the controls.
-      Move <kbd>W A S D</kbd>, fire with the mouse, <kbd>Tab</kbd> to use switches and doors,
-      <kbd>M</kbd> for the map. <span id="where-saved">Saved games stay in this browser.</span>
+    <div class="help desk-help">
+      <dl class="controls">
+        <dt>Aim (click the game first)</dt><dd>Mouse</dd>
+        <dt>Move, sidestep</dt><dd><kbd>W</kbd> <kbd>S</kbd>, <kbd>A</kbd> <kbd>D</kbd></dd>
+        <dt>Fire</dt><dd>Left click</dd>
+        <dt>Use switches, doors</dt><dd><kbd>Tab</kbd></dd>
+        <dt>Map</dt><dd><kbd>M</kbd></dd>
+        <dt>Pause, show all controls</dt><dd><kbd>Esc</kbd></dd>
+      </dl>
     </div>
     <div class="help touch-help">
-      On a touch screen: drag on the left half to walk and sidestep (push to the edge to run),
-      drag on the right half to turn and look, and use the buttons to fire, use switches and doors,
-      change weapons and open the map. &#9776; opens the game menu. Tap menus to choose.
+      <dl class="controls">
+        <dt>Walk, sidestep</dt><dd>Drag on the left half (to the edge to run)</dd>
+        <dt>Turn, look</dt><dd>Drag on the right half</dd>
+        <dt>Fire, use, weapons, map</dt><dd>On-screen buttons</dd>
+        <dt>Game menu</dt><dd>&#9776;</dd>
+        <dt>Menus</dt><dd>Tap to choose</dd>
+      </dl>
     </div>
+    <p class="help" id="where-saved">Saved games stay in this browser.</p>
     <div class="credit">
       Marathon® is a trademark of Bungie, Inc. Game data released for free by Bungie.
       Engine: <a href="https://alephone.lhowon.org/" target="_blank" rel="noopener">Aleph One</a> (GPL).
@@ -451,6 +507,35 @@
     return true;
   };
 
+  // Main menu. The engine (Input/mouse_sdl.cpp) reports which of its main
+  // menu items work while the menu shows (a mask of 1 << item, 0 when it
+  // doesn't), and runs the item a button names.
+  const mainMenu = document.getElementById('mainmenu');
+  const menuButtons = [...mainMenu.querySelectorAll('button[data-item]')];
+  window.marathonMainMenu = (items) => {
+    const wasHidden = mainMenu.hidden;
+    for (const b of menuButtons) b.hidden = !(items & (1 << Number(b.dataset.item)));
+    for (const li of mainMenu.querySelectorAll('li')) li.hidden = [...li.children].every((b) => b.hidden);
+    mainMenu.hidden = !items;
+    if (items && wasHidden) (menuButtons.find((b) => !b.hidden) || mainMenu).focus({ preventScroll: true });
+    if (!items && mainMenu.contains(document.activeElement)) canvas.focus();
+  };
+  mainMenu.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-item]');
+    if (btn) call('marathon_menu_command', Number(btn.dataset.item));
+  });
+  // Keys on the menu stay with the buttons; the engine's own menu is hidden.
+  mainMenu.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const shown = menuButtons.filter((b) => !b.hidden);
+    const i = shown.indexOf(document.activeElement);
+    const next = e.key === 'ArrowDown' ? i + 1 : i - 1;
+    shown[(next + shown.length) % shown.length]?.focus();
+  });
+  mainMenu.addEventListener('keyup', (e) => e.stopPropagation());
+
   // A touch anywhere turns the controls on; using a real mouse turns them off.
   window.addEventListener('pointerdown', (e) => {
     const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
@@ -549,8 +634,8 @@
   touchEl.addEventListener('pointercancel', release);
 
   // The engine asks for fullscreen on the canvas, which would hide everything
-  // the page draws over it (touch controls, the vector weapon picture). The
-  // page goes fullscreen instead; the canvas already fills it.
+  // the page draws over it (main menu, touch controls, the vector weapon
+  // picture). The page goes fullscreen instead; the canvas already fills it.
   for (const name of ['requestFullscreen', 'webkitRequestFullscreen']) {
     const original = canvas[name];
     if (!original) continue;

@@ -222,6 +222,7 @@ enum {
 
 static uint32 touch_buttons = 0;
 static bool touch_menu_requested = false;
+static int main_menu_request = 0;	// iNewGame... from the page's main menu
 
 extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_buttons(uint32 buttons)
 {
@@ -241,6 +242,43 @@ extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_look(int delta_x, int delta_
 extern "C" EMSCRIPTEN_KEEPALIVE void marathon_touch_menu()
 {
 	touch_menu_requested = true;
+}
+
+// Runs a main menu item (iNewGame, iLoadGame...) chosen on the page's main
+// menu, from the main loop like marathon_touch_menu.
+extern "C" EMSCRIPTEN_KEEPALIVE void marathon_menu_command(int item)
+{
+	main_menu_request = item;
+}
+
+// Tells the page which main menu items work: a mask of 1 << item while the
+// main menu shows, 0 otherwise. Runs the item the page asked for.
+static void update_web_main_menu()
+{
+	static int shown_items = -1;
+	int items = 0;
+	if (get_game_state() == _display_main_menu)
+	{
+		for (int item = iNewGame; item <= iAbout; ++item)
+			if (item != iCenterButton && item != iPlaySingletonLevel && enabled_item(item))
+				items |= 1 << item;
+	}
+	const int request = main_menu_request;
+	main_menu_request = 0;
+	const bool run = items && request > 0 && request < 31 && (items & (1 << request));
+	// Hide the page's menu while the item runs: dialogs draw on the game.
+	if (run)
+		items = 0;
+	if (items != shown_items)
+	{
+		shown_items = items;
+		EM_ASM({ if (window.marathonMainMenu) window.marathonMainMenu($0); }, items);
+	}
+	if (run)
+	{
+		do_menu_item_command(mInterface, request, false);
+		shown_items = -1;
+	}
 }
 
 uint32 mouse_web_touch_flags()
@@ -283,6 +321,8 @@ void mouse_web_idle()
 {
 	static bool was_locked = false;
 	static int shown = -1;
+
+	update_web_main_menu();
 
 	// Not mouse_active: pausing turns mouse control off until the game resumes.
 	const bool in_game = input_preferences->input_device == _mouse_yaw_pitch && get_game_state() == _game_in_progress;
