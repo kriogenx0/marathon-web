@@ -326,7 +326,7 @@ def draw(mesh, skeleton, world, skin, yaw=0, height=300, width=300, scale=0.32, 
         i = src[tri]
         X, Y = x[i], y[i]
         det = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0])
-        if det >= -1e-9:
+        if det <= 1e-9:  # faces away
             continue
         x0, x1 = max(int(X.min()), 0), min(int(X.max()) + 2, width)
         y0, y1 = max(int(Y.min()), 0), min(int(Y.max()) + 2, height)

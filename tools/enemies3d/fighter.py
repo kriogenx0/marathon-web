@@ -32,8 +32,8 @@ BONES = {
 }
 for s, k in (("L", 1), ("R", -1)):
     flip = A([k, 1, 1])
-    hip = A([46, 505, 0]) * flip
-    shoulder = A([98, 712, -6]) * flip
+    hip = A([35, 505, 0]) * flip
+    shoulder = A([75, 712, -6]) * flip
     elbow = shoulder + ARM * flip * UPPER_ARM
     wrist = elbow + ARM * flip * FOREARM
     BONES |= {
@@ -58,6 +58,11 @@ J = RIG.joint
 
 # ---- shapes, for the creature's left; the right is mirrored ----
 
+def slim(f, share):
+    """The shape made narrower from side to side."""
+    return lambda p: f(p / A([share, 1, 1], np.float32)) * share
+
+
 def mirrored(f):
     return lambda p: f(p * A([-1, 1, 1], np.float32))
 
@@ -68,8 +73,8 @@ def chain(points, radii, k=8.0):
 
 def leg():
     h, k, a = J["ThighL"], J["ShinL"], J["FootL"]
-    thigh = union(cone(h + [2, 6, 0], h + [6, -80, 4], 40, 39), cone(h + [6, -80, 4], k + [0, 26, 2], 38, 25),
-                  ellipsoid((30, 78, 32), h + [14, -86, 14]), k=16)
+    thigh = union(cone(h + [2, 6, 0], h + [4, -80, 4], 33, 33), cone(h + [4, -80, 4], k + [0, 26, 2], 32, 21),
+                  ellipsoid((25, 78, 30), h + [10, -86, 12]), k=16)
     knee = union(ellipsoid((25, 30, 26), k + [0, 4, 10]), k=6)
     shin = union(cone(k, a + [0, 30, 0], 23, 14), ellipsoid((23, 70, 27), k + [2, -70, -14]), k=14)
     spur = chain([k + [0, -16, -16], k + [2, -32, -52], k + [3, -20, -86]], [13, 9, 2.5], 6)
@@ -100,8 +105,8 @@ def claws():
 
 def arm():
     s, e, w = J["UArmL"], J["LArmL"], J["HandL"]
-    return union(cone(s, e, 27, 19), ellipsoid((24, 44, 24), s + ARM * 50 + [2, 0, 4]),
-                 cone(e, e + ARM * 52, 21, 23), cone(e + ARM * 52, w, 22, 14), k=10)
+    return union(cone(s, e, 23, 16), ellipsoid((20, 44, 21), s + ARM * 50 + [2, 0, 4]),
+                 cone(e, e + ARM * 52, 17, 19), cone(e + ARM * 52, w, 18, 12), k=10)
 
 
 def arm_bones(p):
@@ -109,6 +114,7 @@ def arm_bones(p):
     return ["UArmL"] * len(p), ["LArmL"] * len(p), share * share * (3 - 2 * share)
 
 
+TRUNK = .75  # the width of the trunk and what is worn on it
 ACROSS = unit(np.cross(ARM, [0, 0, 1]))  # the knuckles' side of the closed fist
 
 
@@ -124,12 +130,12 @@ def hand():
 
 
 def torso():
-    ribs = union(ellipsoid((82, 88, 58), (0, 668, -4)), ellipsoid((40, 34, 24), (34, 690, 36)),
-                 ellipsoid((40, 34, 24), (-34, 690, 36)), cone((-78, 712, -6), (78, 712, -6), 34, 34), k=18)
+    ribs = union(ellipsoid((82, 88, 58), (0, 668, -4)), ellipsoid((40, 34, 24), (34, 690, 31)),
+                 ellipsoid((40, 34, 24), (-34, 690, 31)), cone((-78, 712, -6), (78, 712, -6), 34, 34), k=18)
     waist = loft_y([(500, 60, 44), (540, 50, 38), (590, 44, 34), (630, 60, 44)])
     neck = union(cone((0, 715, -4), (0, 775, 8), 38, 26), cone((36, 720, 22), (10, 772, 26), 9, 7),
                  cone((-36, 720, 22), (-10, 772, 26), 9, 7), k=10)
-    return union(ribs, waist, ellipsoid((66, 42, 46), (0, 508, -2)), neck, k=16)
+    return union(slim(union(ribs, waist, ellipsoid((66, 42, 46), (0, 508, -2)), k=16), TRUNK), neck, k=16)
 
 
 def loft_y(sections):
@@ -187,7 +193,7 @@ def cuirass():
                  cone((-44, 716, 60), (-8, 640, 66), 6, 6), k=6)
     pack = union(ellipsoid((44, 58, 26), (0, 690, -82)), torus_at((0, 690, -96), 33, 6), k=5)
     spine = union(*[ellipsoid((20, 11, 12), (0, y, -76)) for y in (636, 618, 600)])
-    return union(shell, keel, pack, spine, k=7)
+    return slim(union(shell, keel, pack, spine, k=7), TRUNK)
 
 
 def torus_at(c, radius, thick):
@@ -197,18 +203,18 @@ def torus_at(c, radius, thick):
 
 def pauldron():
     s = J["UArmL"]
-    cap = cut(ellipsoid((58, 58, 62), s + [4, -4, 0]), ellipsoid((49, 50, 53), s + [0, -12, 0]),
+    cap = cut(ellipsoid((44, 52, 54), s + [2, -4, 0]), ellipsoid((36, 44, 45), s + [-1, -12, 0]),
               place(box((120, 60, 120), r=2), at=s + [0, -88, 0], rz=-14), k=4)
-    lip = chain([s + [44, 26, -34], s + [70, 0, -4], s + [44, 18, 38]], [8, 6, 7], 8)
-    ridge = chain([s + [-20, 55, -20], s + [22, 56, 0], s + [46, 30, 4]], [8, 9, 6], 8)
+    lip = chain([s + [32, 24, -30], s + [51, 0, -4], s + [32, 16, 33]], [7, 5, 6], 8)
+    ridge = chain([s + [-16, 49, -18], s + [16, 50, 0], s + [34, 27, 4]], [7, 8, 5], 8)
     return union(cap, lip, ridge, k=8)
 
 
 def bracer():
     e, w = J["LArmL"], J["HandL"]
-    shell = cone(e - ARM * 10, w - ARM * 8, 40, 29)
+    shell = cone(e - ARM * 10, w - ARM * 8, 32, 23)
     ends = both(shell, lambda p: np.abs((p - A(e + ARM * 58, np.float32)) @ A(ARM, np.float32)) - 66)
-    fin = chain([e - ARM * 16 + ACROSS * 30, e + ARM * 30 + ACROSS * 44, w - ARM * 20 + ACROSS * 28], [10, 11, 6], 8)
+    fin = chain([e - ARM * 16 + ACROSS * 24, e + ARM * 30 + ACROSS * 35, w - ARM * 20 + ACROSS * 22], [8, 9, 5], 8)
     grooves = [lambda p, d=d: np.abs((p - A(e, np.float32)) @ A(ARM, np.float32) - d) - 2.2 for d in (26, 88)]
     shallow = [both(g, lambda p: -(shell(p) + 4)) for g in grooves]
     return cut(union(ends, fin, k=8), *shallow, k=2)
@@ -221,12 +227,12 @@ def loincloth():
     hips = union(ellipsoid((26, 46, 44), (70, 496, -4)), ellipsoid((26, 46, 44), (-70, 496, -4)))
     front = bump(place(front, at=(0, 0, 46)), lambda p: 3 * np.cos(p[:, 0] * .11))
     ribs = lambda p: 0.9 * np.sin(p[:, 1] * .16)
-    return union(belt, front, place(bump(back, ribs), at=(0, 0, -52)), hips, k=9)
+    return slim(union(belt, front, place(bump(back, ribs), at=(0, 0, -52)), hips, k=9), TRUNK)
 
 
 def thigh_plate():
     h = J["ThighL"]
-    return cut(ellipsoid((32, 84, 34), h + [30, -96, 10]), ellipsoid((40, 110, 44), h + [4, -92, 10]), k=4)
+    return cut(ellipsoid((27, 84, 31), h + [23, -96, 9]), ellipsoid((34, 110, 40), h + [1, -92, 9]), k=4)
 
 
 def on_staff(s, x=0.0, z=0.0):
@@ -385,11 +391,11 @@ def pose(pelvis=(0, 500, 0), hips=turn(), chest=None, head=None, foot_l=(80, 0, 
 
 
 GUARD = dict(pelvis=(0, 408, -20), hips=turn(4), chest=turn(10, -8), head=turn(-2, 0),
-             foot_l=(142, 0, 26), foot_r=(-158, 0, -14), toes_l=turn(0, 28), toes_r=turn(0, -30),
-             knee_l=(.75, 0, 1), knee_r=(-.8, 0, 1),
+             foot_l=(102, 0, 26), foot_r=(-116, 0, -14), toes_l=turn(0, 28), toes_r=turn(0, -30),
+             knee_l=(.54, 0, 1), knee_r=(-.58, 0, 1), elbow_l=(.55, -1, -.3), elbow_r=(-.55, -1, -.3),
              staff=(-46, 560, 150), staff_way=(-.41, .85, .27), grip_l=-72, grip_r=96)
 RUN = dict(hips=turn(8), chest=turn(13), head=turn(-3), staff=(34, 580, 156), staff_way=(.61, .71, .33),
-           grip_l=78, grip_r=-88, elbow_l=(1, -.7, -.2), elbow_r=(-1, -.3, -.5))
+           grip_l=78, grip_r=-88, elbow_l=(.6, -1, -.2), elbow_r=(-.7, -.8, -.5))
 
 
 def run():
