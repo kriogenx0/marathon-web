@@ -309,7 +309,10 @@ end
 local function draw_weapon(right, bottom, picture_at)
   local L = layout
   local weapon = Player.weapons.current
-  if not weapon then return end
+  if not weapon then   -- some levels take the player's weapons away
+    web_weapon(-1)
+    return
+  end
 
   local name = weapon.name or ""
   local nw, nh = L.font:measure_text(name)

@@ -51,7 +51,7 @@
   #games a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* Once a game is chosen, the three make one row of tabs above it. */
   #games.chosen { grid-template-columns: repeat(3, 1fr); gap: 0; }
-  #games.chosen a { height: 100%; box-sizing: border-box; padding: .5rem .3rem; text-align: center; font-size: .7rem;
+  #games.chosen a { height: 100%; box-sizing: border-box; padding: .5rem .3rem; text-align: center; font-size: .7rem; min-height: 2.75rem;
     display: flex; align-items: center; justify-content: center; }
   #games.chosen li + li a { border-left: 0; }
   #games.chosen strong { letter-spacing: .05em; }
@@ -136,6 +136,7 @@
     #mainmenu h2 { margin-bottom: .75rem; font-size: 1.1rem; }
     #mainmenu ul.main { grid-template-columns: 1fr 1fr; }
     #mainmenu button { min-height: 2.75rem; }
+    #mainmenu button .note { display: none; }
   }
   @media (max-height: 30rem) and (orientation: landscape) {
     #card { max-width: 40rem; padding: 1rem; }
