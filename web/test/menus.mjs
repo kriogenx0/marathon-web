@@ -251,27 +251,31 @@ const parts = {
       navigator.getGamepads = () => window.padOn ? [pad] : [];
       window.pads = {
         connect() { window.padOn = true; const e = new Event('gamepadconnected'); e.gamepad = pad; window.dispatchEvent(e); },
-        async press(i) {
+        async press(i, hold = 0) {
           const set = (on) => { pad.buttons[i] = { pressed: on, touched: on, value: on ? 1 : 0 }; pad.timestamp = performance.now(); };
+          // The menus look once a frame, however slowly those come, and a
+          // direction held for long repeats: count frames, not time.
+          const frames = async (n) => { while (n--) await new Promise((r) => requestAnimationFrame(r)); };
           set(true);
-          await new Promise((r) => setTimeout(r, 250));
+          await frames(2);
+          await new Promise((r) => setTimeout(r, hold));
           set(false);
-          await new Promise((r) => setTimeout(r, 250));
+          await frames(2);
         },
       };
     });
     check(await newGame(page, TERMINALS), 'a game starts');
-    const tap = (i) => page.evaluate((i) => pads.press(i), i);
+    const tap = (i, hold) => page.evaluate(([i, hold]) => pads.press(i, hold), [i, hold]);
     await page.evaluate(() => pads.connect());
     await tap(4);
     check(await page.evaluate(() => marathonInputDevice) === 3, 'the controller is recognized as a PlayStation one');
     await until('the terminal', () => page.evaluate(() => marathonReading()), 20_000);
     await sleep(3_000);
     await shot(page, 'controller-terminal');
-    await tap(1);
+    await tap(1, 300);   // the engine hears this one
     check(await until('the terminal closing', async () => !(await page.evaluate(() => marathonReading())), 10_000), 'Circle leaves a terminal');
     await sleep(1_200);   // Escape and Start don't pause right after a terminal
-    await tap(9);
+    await tap(9, 300);
     check(await until('the pause screen', () => visible(page, '#pause'), 10_000), 'Options pauses');
     await sleep(300);
     await tap(13);
@@ -283,7 +287,9 @@ const parts = {
     await tap(1);
     check(!(await visible(page, '#sheet')) && await visible(page, '#pause'), 'Circle goes back');
     await tap(9);
-    check(await until('the game', () => playing(page), 10_000), 'Options resumes');
+    check(await until('the game', async () => !(await visible(page, '#pause')), 10_000), 'Options resumes');
+    await sleep(1_500);
+    check(!(await visible(page, '#pause')), 'and the game keeps running');
     check(!page.problems.length, `no page errors (${page.problems})`);
     await page.context().close();
   },
