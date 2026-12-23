@@ -36,6 +36,7 @@ SLEEVE = M((36, 62, 37), gloss=.3, kind=M.CLOTH)    # the originals' green suit 
 SHELL = M((132, 14, 78), metal=.25, gloss=.6, kind=M.LEATHER)      # alien weapon
 # Marathon 1's own guns (web/plugins-marathon/3D Weapons).
 M1_GREY = M((150, 153, 160), metal=.65, gloss=.6, kind=M.METAL)
+M1_HULL = M((118, 120, 122), metal=.35, gloss=.35, kind=M.METAL)    # the launcher's mottled grey
 M1_DARK = M((70, 72, 78), metal=.6, gloss=.5, kind=M.METAL)
 HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
 M1_SHELL = M((168, 18, 116), metal=.15, gloss=.62, kind=M.LEATHER)
@@ -398,26 +399,30 @@ def m1_rifle():
 
 
 def m1_fusion():
-    """The grey fusion pistol: a wide head with three red lights, on a grip."""
-    head = union(box((120, 56, 150), (0, 170, -90), r=22), ellipsoid((66, 40, 60), (0, 180, -10)), k=20)
+    """The grey fusion pistol: a rounded head with a dark face holding three
+    red lights, over a dark muzzle, on a grip."""
+    head = union(ellipsoid((66, 40, 90), (0, 176, -80)), ellipsoid((52, 34, 50), (0, 168, 10)), k=24)
     body = [
-        Piece(head, M1_GREY, 3.5, .2),
-        Piece(box((70, 40, 120), (0, 110, -90), r=14), M1_DARK, 3),
-        Piece(cut(box((84, 30, 26), (0, 172, 54), r=8), box((70, 18, 30), (0, 172, 64), r=4)), M1_DARK, 2.6),
-        Piece(union(*[ellipsoid((9, 9, 6), (x, 174, 60)) for x in (-28, 0, 28)]), lamp((240, 30, 24), 1), 1.6),
+        Piece(cut(head, box((90, 26, 30), (0, 178, 62), r=8)), M1_GREY, 3.5, .2),
+        Piece(both(ellipsoid((60, 36, 60), (0, 176, 10)), box((84, 24, 26), (0, 178, 50), r=8)), BLACK, 2.6),
+        Piece(union(*[ellipsoid((9, 9, 7), (x, 178, 66)) for x in (-26, 0, 26)]), lamp((240, 30, 24), 1), 1.6),
+        Piece(union(ellipsoid((30, 28, 40), (0, 128, 10)), cyl(18, -200, -40, (0, 130), r=5)), M1_DARK, 3),
         Piece(place(box((27, 98, 34), r=12), at=(0, -14, 20), rx=-10), BLACK),
     ] + grip_hand(seed=4)
-    return {"body": body, "flash": flash(240, (0, 170, -260))}
+    return {"body": body, "flash": flash(240, (0, 150, -260))}
 
 
 def m1_launcher():
     """The shark-shaped rocket launcher on the shoulder: a long grey body
     with a fin on top, a hazard stripe and ribs along its underside."""
-    hull = union(ellipsoid((170, 160, 520), (0, 100, -260)), cone((0, 100, -260), (0, 70, -760), 150, 70), k=40)
+    def pits(p):
+        n = np.sin(p[:, 0] * .11 + 1.3) * np.sin(p[:, 1] * .13 + .4) * np.sin(p[:, 2] * .07 + 2.1)
+        return -6 * np.clip(n - .55, 0, 1) / .45
+    hull = bump(union(ellipsoid((170, 160, 520), (0, 100, -260)), cone((0, 100, -260), (0, 70, -760), 150, 70), k=40), pits)
     stripes = union(*[place(box((4, 26, 14), r=1), at=(-168, 70, z), rx=35) for z in range(-160, 40, 32)])
     body = [
-        Piece(cut(hull, cyl(70, -900, -700, (0, 70), r=2)), M1_GREY, 6, .2),
-        Piece(place(cone((0, 0, 0), (0, 150, -90), 40, 6), at=(10, 240, -140)), M1_GREY, 4),   # fin
+        Piece(cut(hull, cyl(70, -900, -700, (0, 70), r=2)), M1_HULL, 6, .2),
+        Piece(place(cone((0, 0, 0), (0, 150, -90), 40, 6), at=(10, 240, -140)), M1_HULL, 4),   # fin
         Piece(cut(box((10, 30, 220), (-162, 70, -60), r=3), stripes), HAZARD, 3),
         Piece(both(box((14, 30, 220), (-162, 70, -60), r=3), stripes), BLACK, 3),
         Piece(both(ellipsoid((174, 164, 524), (0, 100, -260)), box((400, 5, 1200), (0, 40, -260), r=1)), M1_DARK, 4),  # seam
@@ -450,17 +455,19 @@ def m1_flamethrower():
 
 
 def m1_alien():
-    """The alien gun: a lumpy magenta shell round the hand, with cyan eyes."""
+    """The alien gun: a lumpy magenta shell to the right of the hand that
+    holds it, with cyan eyes looking back at the player."""
     def lumps(p):
         return 14 * np.sin(p[:, 0] * .05 + p[:, 2] * .03) * np.sin(p[:, 1] * .045 + p[:, 2] * .02)
-    shell = bump(union(ellipsoid((190, 150, 300), (40, 70, -150)), ellipsoid((120, 110, 160), (-80, 120, 40)), k=60), lumps)
+    shell = bump(union(ellipsoid((180, 140, 280), (90, 70, -150)), ellipsoid((110, 100, 140), (20, 110, 20)), k=60), lumps)
     body = [
-        Piece(cut(shell, ellipsoid((60, 60, 120), (-30, 20, 90))), M1_SHELL, 6, .2),
-        Piece(ellipsoid((150, 110, 240), (60, 40, -170)), M1_SHELL_DARK, 6),
-        Piece(union(ellipsoid((40, 22, 30), (120, 140, -10)), ellipsoid((26, 16, 22), (190, 60, 20))), lamp((40, 200, 220), .8), 2.4),
-        Piece(place(box((27, 84, 32), r=13), at=(-30, -50, 60), rx=-10), BLACK),
-    ] + moved(grip_hand(seed=8), at=(-30, 0, 0))
-    return {"body": body, "flash": flash(300, (60, 60, -480))}
+        Piece(cut(shell, ellipsoid((70, 70, 140), (-90, 20, 80))), M1_SHELL, 6, .2),
+        Piece(ellipsoid((140, 100, 220), (100, 40, -170)), M1_SHELL_DARK, 6),
+        Piece(union(ellipsoid((44, 18, 20), (40, 110, 150)), ellipsoid((22, 12, 14), (170, 30, 110))),
+              lamp((40, 200, 220), .8), 2.4),
+        Piece(place(box((27, 84, 32), r=13), at=(-90, -50, 60), rx=-10), BLACK),
+    ] + moved(grip_hand(seed=8), at=(-90, 0, 0))
+    return {"body": body, "flash": flash(300, (90, 60, -460))}
 
 
 MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
