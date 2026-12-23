@@ -30,6 +30,8 @@
 
 #include <math.h>
 #ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/html5.h>
 #include <gl4esinit.h>
 #endif
 #include <ctype.h>
@@ -799,7 +801,13 @@ static bool need_mode_change(int window_width, int window_height,
 	}
 	
 	// are we switching resolution?
+#ifdef __EMSCRIPTEN__
+	// in the browser the page sizes the window; the resolution only sets the
+	// logical size, as in fullscreen
+	if (false) {
+#else
 	if (!screen_mode.fullscreen) {
+#endif
 		int w, h;
 		SDL_GetWindowSize(main_screen, &w, &h);
 		if (w != window_width || h != window_height) {
@@ -845,6 +853,38 @@ static int change_window_filter(void *ctx, SDL_Event *event)
 		return 0;
 	return 1;
 }
+
+#ifdef __EMSCRIPTEN__
+// SDL's own way to report a new window size, as its Emscripten driver does.
+// The public SDL_SetWindowSize() ignores fullscreen windows.
+extern "C" int SDL_SendWindowEvent(SDL_Window *window, Uint8 windowevent, int data1, int data2);
+
+/*
+ *  Fit the window and the canvas's pixels to the size the page shows the
+ *  canvas at. The page calls this whenever that changes, such as when a phone
+ *  is rotated: SDL only follows resizable windows that aren't fullscreen.
+ *  Everything drawn after this uses the new size.
+ */
+
+extern "C" EMSCRIPTEN_KEEPALIVE void marathon_fit_canvas()
+{
+	double css_w = 0, css_h = 0;
+	if (!main_screen || emscripten_get_element_css_size("#canvas", &css_w, &css_h) != EMSCRIPTEN_RESULT_SUCCESS)
+		return;
+	const int w = static_cast<int>(css_w), h = static_cast<int>(css_h);
+	if (w < 1 || h < 1)
+		return;
+
+	SDL_SendWindowEvent(main_screen, SDL_WINDOWEVENT_RESIZED, w, h);
+
+	int pixel_w = 0, pixel_h = 0, canvas_w = 0, canvas_h = 0;
+	SDL_GetWindowSizeInPixels(main_screen, &pixel_w, &pixel_h);
+	emscripten_get_canvas_element_size("#canvas", &canvas_w, &canvas_h);
+	// Setting the size clears the canvas, even to the size it has.
+	if (pixel_w != canvas_w || pixel_h != canvas_h)
+		emscripten_set_canvas_element_size("#canvas", pixel_w, pixel_h);
+}
+#endif
 
 #ifdef HAVE_NFD
 extern bool NFD_SetDisplayPropertiesFromSDLWindow(SDL_Window*);
@@ -1092,6 +1132,9 @@ static void change_screen_mode(int width, int height, int depth, bool nogl, bool
 	}
 #endif
 	} // end if need_window
+#ifdef __EMSCRIPTEN__
+	marathon_fit_canvas();
+#endif
 	if (nogl || screen_mode.acceleration == _no_acceleration) {
 		if (!main_render) {
 			main_render = SDL_CreateRenderer(main_screen, -1, 0);
