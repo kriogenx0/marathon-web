@@ -327,11 +327,24 @@ try {
     page.evaluate(async () => {
       const r = Module.marathon3d?.renderer;
       const before = r?.stats?.frames ?? 0;
-      await new Promise((done) => setTimeout(done, 2_000));
+      // How long the three.js renderer takes per frame, and the rest of the frame.
+      const times = [];
+      if (r) {
+        const draw = Module.marathon3d.frame;
+        Module.marathon3d.frame = (...args) => {
+          const t = performance.now();
+          draw(...args);
+          times.push(Math.round(performance.now() - t));
+        };
+      }
+      await new Promise((done) => setTimeout(done, 4_000));
+      const gl = document.createElement('canvas').getContext('webgl2');
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
       return { renderer: Module.marathon3d?.enabled ? 'three' : 'webgl', stats: r?.stats ?? null,
-        framesIn2s: (r?.stats?.frames ?? 0) - before, hidden: document.hidden };
+        framesIn4s: (r?.stats?.frames ?? 0) - before, msPerThreeFrame: times, hidden: document.hidden,
+        cores: navigator.hardwareConcurrency, gl: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null };
     }),
-    sleep(15_000).then(() => 'the page did not answer in 15 s'),
+    sleep(20_000).then(() => 'the page did not answer in 20 s'),
   ]).catch((err) => `could not ask the page: ${err.message}`);
   console.log(`page state after the exception: ${JSON.stringify(state)}`);
 }
