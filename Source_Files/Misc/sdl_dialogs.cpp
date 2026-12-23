@@ -2097,7 +2097,8 @@ void dialog::event(SDL_Event &e)
     }
     break;
   case SDL_WINDOWEVENT:
-    if (e.window.event == SDL_WINDOWEVENT_EXPOSED) {
+    // a new size (a phone rotated, in the browser) leaves the window blank
+    if (e.window.event == SDL_WINDOWEVENT_EXPOSED || e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
 		draw();
 		handled = true;
 	}

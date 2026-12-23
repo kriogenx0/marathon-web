@@ -20,9 +20,10 @@
   #hudweapon svg { display: block; width: 100%; height: 100%; }
   canvas#canvas { display: block; width: 100%; height: 100%; object-fit: contain;
     image-rendering: pixelated; outline: none; background: #000; }
-  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  #overlay { position: fixed; inset: 0; display: flex; overflow-y: auto;
     background: radial-gradient(ellipse at center, #0b1608 0%, #000 70%); }
-  #card { max-width: 34rem; padding: 2rem; text-align: center; }
+  /* Auto margins centre the card but, unlike align-items, never cut off its top. */
+  #card { max-width: 34rem; margin: auto; padding: 2rem; text-align: center; }
   h1 { font-size: 1.6rem; letter-spacing: .25em; margin: 0 0 .25rem; color: var(--accent); }
   .sub { color: var(--dim); margin: 0 0 1.5rem; }
   button { font: inherit; color: #000; background: var(--accent); border: 0; padding: .7rem 1.6rem;
@@ -117,6 +118,12 @@
     #mainmenu h2 { margin-bottom: .75rem; font-size: 1.1rem; }
     #mainmenu ul.main { grid-template-columns: 1fr 1fr; }
     #mainmenu button { min-height: 2.75rem; }
+  }
+  @media (max-height: 30rem) and (orientation: landscape) {
+    #card { max-width: 40rem; padding: 1rem; }
+    #card .sub { margin-bottom: .75rem; }
+    #card #status { margin-top: .5rem; }
+    #card .help { margin-top: .75rem; }
   }
   [hidden] { display: none !important; }
 </style>
@@ -483,29 +490,40 @@
 
   // The overlay HUD hands its weapon picture here so the page can draw the
   // vector version (hud-weapons.js) over the canvas, sharp at any size.
-  // Coordinates are canvas pixels; the canvas is letterboxed by object-fit.
   const hudWeapon = document.getElementById('hudweapon');
   let hudWeaponIndex = -1;
+  let hudWeaponBox = null;   // where the HUD last put it, in HUD coordinates
   window.marathonHudWeapon = (index, x, y, w, h, sw, sh) => {
     const art = window.MARATHON_HUD_WEAPONS && window.MARATHON_HUD_WEAPONS[index];
     if (!art || index < 0) { hudWeapon.hidden = true; hudWeaponIndex = -1; return false; }
     if (index !== hudWeaponIndex) { hudWeapon.innerHTML = art; hudWeaponIndex = index; }
-    const canvas = document.getElementById('canvas');
+    hudWeaponBox = { x, y, w, h, sw, sh };
+    placeHudWeapon();
+    hudWeapon.hidden = false;
+    return true;
+  };
+  function placeHudWeapon() {
+    if (!hudWeaponBox) return;
+    // The engine fits its sw x sh HUD into the canvas, centred, with black
+    // bars where the shapes differ.
+    const { x, y, w, h, sw, sh } = hudWeaponBox;
     const r = canvas.getBoundingClientRect();
-    // HUD coordinates span sw x sh, which on high-DPI screens is smaller
-    // than the canvas's pixel size; map through the drawn (letterboxed) area.
-    const fit = Math.min(r.width / canvas.width, r.height / canvas.height);
-    const dw = canvas.width * fit, dh = canvas.height * fit;
-    const k = dw / (sw || canvas.width);
-    const ox = r.left + (r.width - dw) / 2;
-    const oy = r.top + (r.height - dh) / 2;
+    const k = Math.min(r.width / sw, r.height / sh);
+    const ox = r.left + (r.width - sw * k) / 2;
+    const oy = r.top + (r.height - sh * k) / 2;
     Object.assign(hudWeapon.style, {
       left: (ox + x * k) + 'px', top: (oy + y * k) + 'px',
       width: (w * k) + 'px', height: (h * k) + 'px',
     });
-    hudWeapon.hidden = false;
-    return true;
-  };
+  }
+
+  // Rotating a phone or resizing the window: the engine's picture follows the
+  // canvas. This watches the canvas instead of the window's resize event,
+  // because iOS Safari can send that before the page has its new size.
+  new ResizeObserver(() => {
+    call('marathon_fit_canvas');
+    placeHudWeapon();   // a paused game doesn't redraw its HUD
+  }).observe(canvas);
 
   // Main menu. The engine (Input/mouse_sdl.cpp) reports which of its main
   // menu items work while the menu shows (a mask of 1 << item, 0 when it

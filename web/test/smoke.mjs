@@ -4,7 +4,8 @@
 // playing, the mouse turns the player, releasing the mouse pauses with the
 // controls shown, saved settings survive a reload, reloading continues the
 // game in progress, and on a touch
-// screen the on-screen controls appear, walk and turn the player.
+// screen the on-screen controls appear, walk and turn the player, and the
+// picture follows a rotation of the screen.
 //
 //   node web/test/smoke.mjs [url]          (default http://127.0.0.1:8080/)
 //
@@ -254,6 +255,25 @@ try {
   await sleep(800);
   const zoom = await tp.evaluate(() => window.visualViewport.scale);
   check(zoom === 1, `double tap doesn't zoom the page (scale ${zoom})`);
+  // Rotating the phone: the engine draws at the page's new shape, and the
+  // gun picture moves with it.
+  const rotate = async (width, height, name) => {
+    await tp.setViewportSize({ width, height });
+    await sleep(1_500);
+    await tp.screenshot({ path: `${SHOTS}/${name}.png` });
+    return tp.evaluate(() => {
+      const c = document.getElementById('canvas');
+      const g = document.getElementById('hudweapon').getBoundingClientRect();
+      return { canvas: [c.width, c.height], page: [innerWidth, innerHeight], dpr: devicePixelRatio,
+               gun: [g.left, g.top, g.right, g.bottom].map(Math.round) };
+    });
+  };
+  const fits = ({ canvas, page, dpr }) => canvas.every((n, i) => Math.abs(n - page[i] * dpr) <= dpr);
+  for (const [width, height, name] of [[500, 800, '9-portrait'], [800, 500, '10-landscape']]) {
+    const at = await rotate(width, height, name);
+    check(fits(at) && at.gun[0] >= 0 && at.gun[1] >= 0 && at.gun[2] <= width && at.gun[3] <= height,
+      `the game follows a rotation to ${width}x${height} (${JSON.stringify(at)})`);
+  }
   await phone.close();
 } catch (e) {
   check(false, `exception: ${e.message}`);
