@@ -96,15 +96,41 @@ node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
 ```
 
 CI (`.github/workflows/web.yml`) runs Aleph One's native unit tests on Linux,
-builds the Docker image, runs the smoke test against it, publishes it to GHCR
-and deploys it with Coolify to https://marathon.dancepartygames.com (details
-in `deployment.yaml`). Upstream's native release builds
-(`ci-build.yml`) run on demand only.
+builds the Docker image and runs the browser tests against it. It runs on
+release branches, release tags and pull requests, and by hand on any branch:
+`gh workflow run web.yml --ref <branch>`. Pushes to main run nothing, so run
+the tests before pushing. Upstream's native release builds (`ci-build.yml`) run
+on demand only.
 
 The image compiles the engine in a layer of its own, built only from
 `Source_Files` and the compile files in `web/`, so a change to the page, the
-plugins or the tests deploys without recompiling it. If the engine starts to
+plugins or the tests builds without recompiling it. If the engine starts to
 need another file, add it to that layer's `COPY` in the `Dockerfile`.
+
+## Release
+
+Work lands on `main`, which never deploys. https://marathon.dancepartygames.com
+changes only on a release, cut only when Alex says to release. Versions are
+semver and belong to this web build, not to Aleph One. Pick the next one (patch
+for fixes, minor for features) and cut a release branch from main:
+
+```sh
+git ls-remote --tags origin 'v*'     # released versions
+git fetch origin main
+git push origin origin/main:refs/heads/release/X.Y.Z
+```
+
+CI tests that branch, publishes the image to GHCR as `vX.Y.Z`, creates the
+`vX.Y.Z` tag, pins the Coolify app to it, deploys, checks the live site and
+creates the GitHub Release. Pushing a `vX.Y.Z` tag on main does the same.
+
+- If CI fails before the tag exists, commit the fix to the release branch and
+  push it. After that, release the next patch version.
+- Watch the run until it passes. Then bring any fixes made on the release branch
+  back to main (fast-forward or cherry-pick) and delete the branch
+  (`git push origin --delete release/X.Y.Z`). The tag keeps the release.
+- To roll back, set the Coolify app's image tag to an older `vX.Y.Z` and
+  redeploy. The app and server are in `deployment.yaml`.
 
 ## How the port works
 
