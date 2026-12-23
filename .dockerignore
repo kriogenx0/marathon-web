@@ -1,5 +1,7 @@
 .git
 build-web
+web/test
+site
 data/Scenarios/Marathon
 data/Scenarios/Marathon 2
 VisualStudio

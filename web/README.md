@@ -75,6 +75,11 @@ and deploys it with Coolify to https://marathon.dancepartygames.com (details
 in `deployment.yaml`). Upstream's native release builds
 (`ci-build.yml`) run on demand only.
 
+The image compiles the engine in a layer of its own, built only from
+`Source_Files` and the compile files in `web/`, so a change to the page, the
+plugins or the tests deploys without recompiling it. If the engine starts to
+need another file, add it to that layer's `COPY` in the `Dockerfile`.
+
 ## How the port works
 
 | Piece | Web build |

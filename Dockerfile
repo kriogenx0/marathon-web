@@ -13,10 +13,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends cmake xz-utils 
 COPY web/build-deps.sh web/build-deps.sh
 RUN DEPS=/deps DEPS_SRC=/deps-src web/build-deps.sh && rm -rf /deps-src
 
+# Then only what the engine is compiled from, so changes to the page, the
+# plugins or the tests reuse this layer too.
+COPY web/Makefile web/sources.py web/config.h web/confpaths.h web/gl4es_arb.c web/
+COPY Source_Files Source_Files
+RUN make -f web/Makefile DEPS=/deps -j"$(nproc)" && rm -rf build-web/obj
+
 COPY . .
 RUN test -f "data/Scenarios/Marathon Infinity/Map.sceA" \
       || { echo "Missing the Marathon Infinity data: check out the submodule first" >&2; exit 1; } \
- && make -f web/Makefile DEPS=/deps -j"$(nproc)" \
  && web/package-data.sh \
  && mkdir -p /out \
  && cp web/shell.html /out/index.html \
