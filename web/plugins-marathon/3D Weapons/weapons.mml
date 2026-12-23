@@ -58,7 +58,7 @@
       <key sequence="2" part="all" frame="1"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="-57" y="33" z="0" pitch="5" scale="1.16" yaw="-20">
+    <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="-8" y="82" z="0" pitch="20" scale="1.15" yaw="-15">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="13" part="flash" frame="0" glow="0.9"/>
@@ -67,7 +67,7 @@
       <key sequence="13" part="all" frame="1" z="14"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_alien.a1w" sequences="18,15,19" x="71" y="26" z="0" pitch="20" scale="1.45" yaw="40">
+    <weapon_model collection="1" file="models/m1_alien.a1w" sequences="18,15,19" x="120" y="45" z="0" pitch="15" scale="1.39" yaw="15">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="15" part="flash" frame="0" glow="0"/>
