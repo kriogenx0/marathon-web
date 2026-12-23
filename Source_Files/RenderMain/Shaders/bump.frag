@@ -24,6 +24,19 @@ float getFogFactor(float distance) {
 	}
 }
 
+// Smooth value noise over the wall's world-aligned texture coordinates,
+// a few tiles across, to vary colour and roughness between repeats.
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float macroNoise(vec2 uv) {
+	vec2 p = uv * 0.37;
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash(i), b = hash(i + vec2(1.0, 0.0));
+	float c = hash(i + vec2(0.0, 1.0)), e = hash(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, e, f.x), f.y);
+}
+
 void main (void) {
 	vec3 texCoords = vec3(gl_TexCoord[0].xy, 0.0);
 	vec3 normXY = normalize(viewXY);
@@ -45,18 +58,39 @@ void main (void) {
 		texCoords.x += h * viewv.x;
 		texCoords.y -= h * viewv.y;
 	}
-	vec3 norm = (texture2D(texture1, texCoords.xy).rgb - 0.5) * 2.0;
-	float diffuse = 0.5 + abs(dot(norm, viewv))*0.5;
+	// Material map (tools/texture-upscale/make_material_maps.py):
+	// RG = tangent normal xy, B = roughness, A = height. Lit like a real
+	// surface by the player's own light: diffuse falloff with angle plus a
+	// rough-metal highlight, both scaled by the room's light so dark areas
+	// stay dark, and a slow world-scale variation so tiles don't repeat.
+	vec4 mat = texture2D(texture1, texCoords.xy);
+	vec2 nxy = mat.rg * 2.0 - 1.0;
+	vec3 norm = vec3(nxy, sqrt(max(0.0, 1.0 - dot(nxy, nxy))));
+	float macro = macroNoise(gl_TexCoord[0].xy);
+	float rough = clamp(mat.b + (macro - 0.5) * 0.25, 0.08, 1.0);
+	float ndv = max(dot(norm, viewv), 0.0);
+	float diffuse = 0.55 + 0.45 * ndv;
+	vec4 color = texture2D(texture0, texCoords.xy);
+	color.rgb *= 0.92 + macro * 0.16;
+	// GGX with the light at the eye: half vector = view vector.
+	float a2 = rough * rough * rough * rough;
+	float d = ndv * ndv * (a2 - 1.0) + 1.0;
+	float ggx = a2 / (3.14159 * d * d);
+	float metal = clamp(1.0 - 4.0 * (max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b))), 0.0, 1.0);
+	vec3 f0 = mix(vec3(0.04), color.rgb, metal * 0.6);
+	vec3 spec = f0 * min(ggx, 8.0) * 0.12;
 	if (glow > 0.001) {
 		diffuse = 1.0;
+		spec = vec3(0.0);
 	}
-	vec4 color = texture2D(texture0, texCoords.xy);
+	vec3 light = clamp(intensity, glow, 1.0);
 	intensity = clamp(intensity * diffuse, glow, 1.0);
 #ifdef GAMMA_CORRECTED_BLENDING
 	intensity = intensity * intensity; // approximation of pow(intensity, 2.2)
 #endif
 	float fogFactor = getFogFactor(length(viewDir));
-	gl_FragColor = vec4(mix(gl_Fog.color.rgb, color.rgb * intensity, fogFactor), vertexColor.a * color.a);
+	vec3 lit = color.rgb * intensity + spec * light * light;
+	gl_FragColor = vec4(mix(gl_Fog.color.rgb, lit, fogFactor), vertexColor.a * color.a);
 }
 
 )"
