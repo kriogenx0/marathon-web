@@ -3,7 +3,7 @@ anti-aliased vector-style strokes.
 usage: retrace_lines.py IN.png OUT.png [SCALE]   (raster)
        retrace_lines.py --svg IN.png OUT.svg       (vector)
 Needs scikit-image. Input comes from extract_shapes.py SHAPES OUT 0."""
-import sys, numpy as np
+import collections, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from skimage.morphology import skeletonize, opening as binary_opening, dilation as binary_dilation
 
@@ -100,11 +100,25 @@ def rdp(pts, eps):
     if d[i] <= eps: return np.vstack([a, b])
     return np.vstack([rdp(pts[:i+1], eps)[:-1], rdp(pts[i:], eps)])
 
-def path_data(mask):
-    thick = binary_opening(mask, np.ones((7, 7), bool))
-    lines = mask & ~binary_dilation(thick, np.ones((3, 3), bool))
+def prune(paths, min_len=4):
+    """Drop short spurs (a loose end hanging off a junction): skeleton noise
+    from doubled or anti-aliased pixel lines."""
+    ends = collections.Counter(p for path in paths for p in (path[0], path[-1]))
+    keep = []
+    for path in paths:
+        a, b = ends[path[0]], ends[path[-1]]
+        if len(path) < min_len and path[0] != path[-1] and min(a, b) == 1 and max(a, b) >= 2:
+            continue
+        keep.append(path)
+    return keep
+
+def path_data(mask, drop_solids=False):
+    """Centreline paths of the mask's lines. With drop_solids, filled areas
+    (4x4 pixels or more) and their edges are left out instead of traced."""
+    thick = binary_opening(mask, np.ones((4, 4), bool)) if drop_solids else np.zeros_like(mask)
+    lines = mask & ~binary_dilation(thick, np.ones((5, 5), bool))
     d = []
-    for path in chains(skeletonize(lines)):
+    for path in prune(chains(skeletonize(lines))):
         pts = rdp(smooth(path), 0.08)
         d.append('M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in pts))
     return ' '.join(d), thick
@@ -129,10 +143,13 @@ def svg(src):
     h, w = g.shape
     # No background: only the line art sits over the game view.
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" overflow="visible">']
+    # Dim layer: ghost outlines and stippled detail stay as thin dim lines; its
+    # solid blocks are the empty ammo slots of the old panel, which the HUD
+    # already shows beside the round count, so they are left out.
+    # Bright layer: line art only (doubled lines become one centreline).
     for mask, colour, glow in (((g > 30) & (g <= 100), '#00460a', False), (g > 100, '#78ff96', True)):
-        d, thick = path_data(mask)
-        blocks = ''.join(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx=".4"/>'
-                         for x, y, bw, bh in solid_rects(thick))
+        d, _ = path_data(mask, drop_solids=not glow)
+        blocks = ''
         lines = f'<path d="{d}" fill="none" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>' if d else ''
         attrs = f' stroke="{colour}" fill="{colour}"'
         if glow:

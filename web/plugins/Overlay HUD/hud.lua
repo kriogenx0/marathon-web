@@ -24,6 +24,8 @@ local COLORS = {
   dim = {0.45, 0.55, 0.45},
   sensor = {0.20, 0.55, 0.25},
   sensor_bg = {0.02, 0.07, 0.03, 1},
+  round = {0.47, 1.0, 0.59},          -- matches the vector gun's line colour
+  round_empty = {0.47, 1.0, 0.59, 0.18},
   compass = {0.55, 1.0, 0.55},
   blip = {
     ["friend"] = {0.35, 1.0, 0.35},
@@ -257,19 +259,24 @@ local function draw_ammo_graphic(trigger, right, bottom)
   if bullets and bullets.across and bullets.across > 0 then
     -- The classic panel spaces bullets by width x height; draw each icon at
     -- exactly that size so the row ends where it should.
-    local bw = math.max(1, math.floor(bullets.width * k))
-    local bh = math.max(1, math.floor(bullets.height * k))
-    local full = weapon_picture(bullets.texture_index, bw, bh)
-    local empty = weapon_picture(bullets.empty_texture_index, bw, bh)
-    if not full then return 0, 0 end
+    -- Each round is drawn as a crisp shape (a body with a narrower tip)
+    -- rather than the classic bitmap, so it stays sharp beside the vector gun.
+    local bw = math.max(2, math.floor(bullets.width * k))
+    local bh = math.max(3, math.floor(bullets.height * k))
     local across, down = bullets.across, math.max(1, bullets.down or 1)
     local w, h = across * bw, down * bh
     local x0, y0 = right - w, bottom - h
+    local inset = math.max(1, math.floor(bw * 0.2))
+    local body_w = math.max(1, bw - 2 * inset)
+    local tip = math.max(1, math.floor(bh * 0.25))
+    local tip_in = math.floor(body_w * 0.25)
     for n = 0, across * down - 1 do
       local col, row = n % across, math.floor(n / across)
       if bullets.right_to_left then col = across - 1 - col end
-      local icon = n < trigger.rounds and full or empty
-      if icon then icon:draw(x0 + col * bw, y0 + row * bh) end
+      local c = n < trigger.rounds and COLORS.round or COLORS.round_empty
+      local x, y = x0 + col * bw + inset, y0 + row * bh + 1
+      Screen.fill_rect(x + tip_in, y, body_w - 2 * tip_in, tip, c)
+      Screen.fill_rect(x, y + tip, body_w, bh - tip - 2, c)
     end
     return w, h
   end
