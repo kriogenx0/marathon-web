@@ -170,6 +170,10 @@ def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0, share=.5,
     # palm and fingers stay brown. In the original pictures that green runs
     # as one panel from the outside of the thumb down the thumb side of the
     # wrist into the sleeve, so it is built that way.
+    # The flat back of the hand is green too (Alex); it shows in punches and
+    # in third person rather than in the idle views.
+    back = box((11, 36, 22), (r + 10, 10, 22), r=9)
+    pieces.append(Piece(both(lambda p: back(p) - 2.5, box((12, 40, 40), (r + 23, 10, 22), r=0)), SLEEVE, 1.6, .2))
     wr = union(cone((r * .45, -26, r + 18), wrist, 30, 23), cone(wrist, w2, 23, 26), k=10)
     pieces.append(Piece(both(lambda p: wr(p) - 2.5, box((40, 90, 90), (r * .45 - 44, -70, r + 30), r=0)), SLEEVE, 1.8, .2))
     if thumb:
@@ -605,16 +609,22 @@ def m1_fusion():
     body = [
         # Long rounded barrel with a groove down the middle (Alex), seen from
         # above in the recoil frame.
-        Piece(cut(union(box((36, 34, 200), (0, 44, -190), r=26), k=4),
+        Piece(cut(union(box((30, 28, 200), (0, 44, -190), r=22), k=4),
                   box((6, 20, 190), (0, 80, -200), r=3)), M1_STEEL, 3, .2),
-        # The back the player sees: dark steel with two rounded shoulders and a
-        # dip between them where the groove starts, three small red lights set
-        # into it, tapering down to a point above the hand.
-        Piece(union(ellipsoid((26, 30, 28), (-20, 54, 40)), ellipsoid((26, 30, 28), (20, 54, 40)),
-                    cone((0, 34, 40), (0, -8, 30), 30, 12), k=10), M1_STEEL, 2.4, .2),
-        Piece(box((36, 6, 6), (0, 34, 64), r=3), DARK, 2),
-        Piece(union(*[ellipsoid((4.5, 4.5, 3), (x, 34, 71)) for x in (-16, 0, 16)]), lamp((240, 30, 20), 1), 1.6),
-        Piece(ellipsoid((5, 5, 5), (0, -10, 38)), BRIGHT, 1.6, .3),                      # small stud above the hand
+        # The back the player sees, as in the original in-hand picture: a flat,
+        # blocky housing with a wide top (two rounded shoulders and a small
+        # bump in the middle of the top edge), the three red lights in a row
+        # across the middle of the flat back face, a darker band of small
+        # details under them, then narrowing down into the grip.
+        Piece(union(box((54, 26, 30), (0, 52, 34), r=12),
+                    ellipsoid((22, 16, 28), (-34, 74, 34)), ellipsoid((22, 16, 28), (34, 74, 34)),
+                    ellipsoid((9, 9, 18), (0, 80, 40)), k=8), M1_STEEL, 2.4, .2),
+        Piece(union(box((44, 16, 26), (0, 18, 32), r=10),
+                    cone((0, 10, 34), (0, -22, 30), 34, 16), k=10), DARK, 2.4, .2),
+        Piece(union(*[box((4, 7, 3), (x, 20, 58), r=1.5) for x in (-26, -14, -2, 10, 22)]), BLACK, 1.6),  # small dark details
+        Piece(union(*[cyl(7, 62, 66, (x, 44)) for x in (-24, 0, 24)]), DARK, 1.6),                     # sockets
+        Piece(union(*[ellipsoid((5.5, 5.5, 3), (x, 44, 67)) for x in (-24, 0, 24)]), lamp((240, 30, 20), 1), 1.4),
+        Piece(ellipsoid((5, 5, 5), (0, -14, 38)), BRIGHT, 1.6, .3),                      # small stud above the hand
         Piece(frame, M1_TEAL, 3.5, .2),
         Piece(box((6, 60, 26), (-35, -60, -300), r=4), lamp((200, 205, 210), .15), 2.4),  # pale panel
         Piece(box((6, 60, 26), (35, -60, -300), r=4), lamp((200, 205, 210), .15), 2.4),
@@ -711,7 +721,7 @@ def m1_flamethrower():
         Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-74, 10, -30), rz=18), BLACK, 2.6),  # left handle, fingers against the housing
         # the back of the right glove fills the space below the dial, going into the sleeve
         Piece(right_hand, GLOVE, 2, .3),
-        Piece(both(lambda p: back_r(p) - 2.5, box((60, 26, 30), (8, 40, 50), r=0)), SLEEVE, 1.6),  # green back of the hand (Alex)
+        Piece(both(lambda p: back_r(p) - 2.5, box((60, 20, 30), (8, 20, 50), r=0)), SLEEVE, 1.6),  # green back of the hand (Alex), kept below the dial
     ] + suit_arm((44, -44, 96), (330, -330, 380), 40, 58, 6) + [                     # sleeve out to the lower right, green outside
     ]
     # left arm comes in at a slant from the lower left, its fingers against the housing

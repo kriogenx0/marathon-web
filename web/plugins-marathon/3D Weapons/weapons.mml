@@ -24,7 +24,7 @@
       <key sequence="10" part="all" frame="4"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_fusion.a1w" sequences="12,16" x="-90" y="20" z="0" pitch="2" roll="-8" scale="2.3">
+    <weapon_model collection="1" file="models/m1_fusion.a1w" sequences="12,16" x="-110" y="120" z="0" pitch="-2" roll="-6" scale="1.8">
       <part name="all" pivot_y="0" pivot_z="60"/>
       <part name="flash" hidden="true"/>
       <key sequence="16" part="flash" frame="0" glow="1"/>
