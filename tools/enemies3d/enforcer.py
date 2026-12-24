@@ -226,12 +226,11 @@ def flutes_at(f, g):
 
 
 def gun_trim():
-    """A yellow rail on top of the rear half and one below the front half."""
+    """A yellow rail on top of the rear half, studs before it, and a rail below the
+    front half. Apart, because simplifying them together loses the small ones."""
     g = GUN_AT
-    rail = place(box((9, 134, 8), r=3), at=g + [0, 20, 33])
-    beads = [ellipsoid((8, 10, 8), g + [0, y, 40]) for y in range(170, 300, 40)]
-    low = place(box((9, 92, 8), r=3), at=g + [0, 226, -38])
-    return union(rail, *beads, low, k=2)
+    return [place(box((9, 134, 8), r=3), at=g + [0, 20, 33]), place(box((9, 92, 8), r=3), at=g + [0, 226, -41]),
+            *[ellipsoid((8, 12, 9), g + [0, y, 40]) for y in range(174, 330, 38)]]
 
 
 def parts():
@@ -251,7 +250,7 @@ def parts():
         two(hand(24, .2), SKIN, "Hand", voxel=3.4, keep=.2)[1],
         *two(leg(), SKIN, leg_bones, voxel=5, keep=.24),
         Part(gun_body(), GUN, "Gun", voxel=4, keep=.4),
-        Part(gun_trim(), TRIM, "Gun", voxel=3, keep=.45),
+        *[Part(shape, TRIM, "Gun", voxel=3.4, keep=.3) for shape in gun_trim()],
         *MUZZLE.parts(FLASH, 30, 18, voxel=3.4, keep=.3),
         *kit.gore((0, 640, -10), 1.4, GORE, spread=1.1),
     ]
