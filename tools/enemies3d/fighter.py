@@ -1,25 +1,25 @@
 """The Pfhor fighter, modelled after its sprites (Shapes collection 9)."""
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 import kit
-from kit import A, Biped, Creature, Material, chain, gem, loft_y, mirrored, scatter, sides, slim, tear
+from kit import A, Biped, Creature, Glow, Material, chain, gem, loft_y, mirrored, noise, scatter, sides, slim, smooth, tear, tube
 from rig import Part, Skeleton, aim, turn, unit
 from sdf import both, box, bump, cone, cut, ellipsoid, place, torus, union
 
-SKIN, ARMOUR, EYE, SHAFT, BLADE, CLAW, GORE, SPARK = range(8)
+SKIN, ARMOUR, EYE, SHAFT, BLADE, CLAW, GORE, SPARK, HAZE, SMOKE = range(10)
 
 # ---- bones ----
 
 THIGH, SHIN, UPPER_ARM, FOREARM, FIST = 228.0, 236.0, 136.0, 136.0, 42.0
 ARM = unit([0.5, -0.86, 0.06])
 STAFF_AT = A([430.0, 0, 0])
-# Sparks lie folded inside the blade and open when it strikes; gore hides in
-# the chest until it bursts.
-SPARKS = 9
-SPARK_AT = STAFF_AT + [0, 672, 0]
+SPARK_AT = STAFF_AT + [0, 660, 0]
+SHOCK = Glow("Shock", SPARK_AT)  # the charge round the blade
+TRAIL = [f"Wisp{i}" for i in range(22)]  # what it leaves behind in the air
 BODY = Biped(pelvis=(0, 520, 0), chest=(0, 575, -4), head=(0, 752, 6), hip=(35, 505, 0), thigh=THIGH, shin=SHIN,
              shoulder=(75, 712, -6), upper=UPPER_ARM, fore=FOREARM, fist=FIST, arm=ARM, prop=("Staff", STAFF_AT + [0, 400, 0]),
-             more={f"Spark{i}": ("Staff", tuple(SPARK_AT)) for i in range(SPARKS)}
+             more={name + twin: (None, tuple(SPARK_AT)) for name in ("Shock", *TRAIL) for twin in ("", "2")}
              | kit.gore_bones((0, 672, -22)))
 RIG = Skeleton(BODY.bones)
 J = RIG.joint
@@ -28,13 +28,14 @@ J = RIG.joint
 # ---- shapes, for the creature's left; the right is mirrored ----
 
 def leg():
+    """Long and lean; a small spur on the knee, a longer one that hooks down behind it."""
     h, k, a = J["ThighL"], J["ShinL"], J["FootL"]
-    thigh = union(cone(h + [2, 6, 0], h + [4, -80, 4], 33, 33), cone(h + [4, -80, 4], k + [0, 26, 2], 32, 21),
-                  ellipsoid((25, 78, 30), h + [10, -86, 12]), k=16)
-    knee = union(ellipsoid((25, 30, 26), k + [0, 4, 10]), k=6)
-    shin = union(cone(k, a + [0, 30, 0], 23, 14), ellipsoid((23, 70, 27), k + [2, -70, -14]), k=14)
-    spur = chain([k + [0, -16, -16], k + [2, -32, -52], k + [3, -20, -86]], [13, 9, 2.5], 6)
-    return union(thigh, knee, shin, spur, cone(a + [0, 34, 0], a + [0, 0, 0], 14, 16), k=12)
+    thigh = tube([h + [2, 6, 0], h + [8, -70, 8], h + [6, -150, 8], k + [0, 20, 2]], [30, 33, 26, 18])
+    knee = ellipsoid((21, 27, 23), k + [0, 2, 8])
+    shin = tube([k, k + [2, -62, -10], k + [1, -140, -6], a + [0, 6, 0]], [19, 24, 15, 13])
+    front = chain([k + [4, 12, 18], k + [6, 22, 40], k + [8, 38, 54]], [11, 7, 2], 6)
+    spur = chain([k + [0, -14, -14], k + [2, -26, -46], k + [3, -52, -66], k + [3, -80, -66]], [13, 10, 7, 2], 6)
+    return union(thigh, knee, shin, front, spur, k=10)
 
 
 def leg_bones(p):
@@ -78,16 +79,16 @@ def hand():
     w = J["HandL"]
     grip = w + ARM * FIST
     out = [ellipsoid((19, 19, 32), w + ARM * 22 + ACROSS * 12), cone(w - ARM * 8, w + ARM * 14, 15, 16)]
-    for i, z in enumerate((-27, -9, 9, 27)):
+    for i, z in enumerate((-22, -7.5, 7.5, 22)):
         ring = [grip + ARM * (21 * np.cos(t)) + ACROSS * (21 * np.sin(t)) + [0, 0, z] for t in (2.2, 1.1, 0.0, -1.2, -2.3)]
-        out.append(chain(ring, [9.5, 9.5, 9, 8.5, 7], 3))
+        out.append(chain(ring, [8.5, 8.5, 8, 7.5, 6], 2))
     thumb = chain([w + ARM * 14 + [0, 0, 26], grip - ARM * 8 - ACROSS * 27 + [0, 0, 24], grip + ARM * 20 - ACROSS * 25 + [0, 0, 14]], [12, 10, 8], 4)
-    return union(*out, thumb, k=4)
+    return union(*out, thumb, k=2.5)
 
 
 def torso():
-    ribs = union(ellipsoid((82, 88, 58), (0, 668, -4)), ellipsoid((40, 34, 24), (34, 690, 31)),
-                 ellipsoid((40, 34, 24), (-34, 690, 31)), cone((-78, 712, -6), (78, 712, -6), 34, 34), k=18)
+    ribs = union(ellipsoid((82, 88, 58), (0, 668, -4)), ellipsoid((40, 32, 30), (32, 716, 32)),
+                 ellipsoid((40, 32, 30), (-32, 716, 32)), cone((-78, 712, -6), (78, 712, -6), 34, 34), k=18)
     waist = loft_y([(500, 60, 44), (540, 50, 38), (590, 44, 34), (630, 60, 44)])
     neck = union(cone((0, 715, -4), (0, 775, 8), 38, 26), cone((36, 720, 22), (10, 772, 26), 9, 7),
                  cone((-36, 720, 22), (-10, 772, 26), 9, 7), k=10)
@@ -102,47 +103,46 @@ def torso_bones(p):
 
 
 def skull():
-    dome = union(ellipsoid((38, 41, 46), (0, 822, 6)), ellipsoid((31, 34, 44), (0, 832, -26)),
-                 ellipsoid((29, 36, 28), (0, 795, 26)), k=16)
-    # The skull tapers into a horn that hooks down behind.
-    horn = chain([(0, 838, -46), (0, 822, -84), (0, 792, -112), (0, 756, -128)], [23, 12, 7, 1.5], 9)
-    brow = union(cone((-27, 838, 36), (0, 856, 40), 8, 9), cone((27, 838, 36), (0, 856, 40), 8, 9), k=6)
-    crest = cone((0, 862, 20), (0, 852, -44), 6, 7)
-    sockets = [ellipsoid((12.5, 11.5, 10), at) for at in EYES]
-    return cut(union(dome, horn, brow, crest, k=11), *sockets, k=4)
+    """A smooth cap over three eyes that sit close together, drawn out behind into a thin horn."""
+    dome = union(ellipsoid((43, 40, 50), (0, 838, 2)), ellipsoid((34, 34, 40), (0, 836, -34)), ellipsoid((31, 38, 28), (0, 806, 22)), k=16)
+    horn = tube([(0, 838, -56), (0, 828, -92), (0, 806, -122), (0, 792, -150), (0, 794, -172)], [22, 14, 9, 5.5, 1.5])
+    brow = tube([(-36, 836, 34), (-22, 862, 42), (0, 871, 44), (22, 862, 42), (36, 836, 34)], [7, 8, 8, 8, 7])
+    return cut(union(dome, horn, brow, k=11), ellipsoid((29, 25, 14), (0, 837, 55)), k=5)
 
 
-EYES = [(0, 849, 45), (-18, 825, 46), (18, 825, 46)]
+EYES = [(0, 850, 45), (-15.5, 829, 46), (15.5, 829, 46)]
 
 
 def eyes():
-    return union(*[ellipsoid((12, 10.5, 9.5), at) for at in EYES])
+    return union(*[ellipsoid((13, 12, 11), at) for at in EYES])
 
 
 def mask():
-    shell = union(ellipsoid((37, 44, 38), (0, 784, 34)), ellipsoid((17, 46, 22), (0, 780, 58)), k=10)
-    slots = [place(box((2.8, 24, 14), r=1.5), at=(x, 780, 76), rz=x * .5) for x in (-15, -6, 6, 15)]
-    return cut(shell, *slots, ellipsoid((60, 17, 44), (0, 830, 46)), k=3)
+    """A long muzzle over the mouth, slotted down its front."""
+    shell = tube([(0, 812, 38), (0, 786, 48), (0, 752, 48)], [33, 34, 25])
+    keel = cone((0, 812, 68), (0, 750, 68), 10, 8)
+    slots = [place(box((2.6, 26, 16), r=1.5), at=(x, 780, 82), rz=x * .3) for x in (-20, -8, 8, 20)]
+    return cut(slim(union(shell, keel, k=8), .92), *slots, ellipsoid((60, 16, 44), (0, 834, 60)), k=3)
 
 
 def tubes():
-    path = [(28, 772, 44), (52, 762, 38), (68, 768, 4), (60, 762, -36), (40, 740, -58)]
-    rings = lambda f: bump(f, lambda p: 1.8 * np.sin(np.hypot(p[:, 2], p[:, 0] - 20) * .55))
-    left = rings(chain(path, [8] * 5, 6))
+    """Breathing tubes: out of the mask, up in a loop beside the neck, down into the back."""
+    line = tube([(26, 768, 46), (52, 772, 36), (76, 796, 14), (84, 800, -16), (74, 776, -46), (48, 736, -70)], [8.5] * 6, 6)
+    left = bump(line, lambda p: 1.7 * np.sin((p[:, 2] - p[:, 0]) * .42))
     return union(left, mirrored(left))
 
 
 def cuirass():
-    """Chest and back plates, open at the throat and above the bare waist."""
-    body = ellipsoid((104, 104, 80), (0, 676, -10))
-    low = box((160, 130, 160), (0, 742, 0), r=6)
-    throat = place(ellipsoid((44, 66, 90), (0, 0, 0)), at=(0, 756, 76), rx=-12)
-    shell = cut(both(body, low), ellipsoid((92, 100, 68), (0, 672, -8)), throat, cone((0, 700, -4), (0, 830, 8), 48, 54), k=5)
-    keel = union(cone((0, 690, 72), (0, 628, 58), 7, 6), cone((44, 716, 60), (8, 640, 66), 6, 6),
-                 cone((-44, 716, 60), (-8, 640, 66), 6, 6), k=6)
-    pack = union(ellipsoid((44, 58, 26), (0, 690, -82)), torus_at((0, 690, -96), 33, 6), k=5)
-    spine = union(*[ellipsoid((20, 11, 12), (0, y, -76)) for y in (636, 618, 600)])
-    return slim(union(shell, keel, pack, spine, k=7), TRUNK)
+    """Smooth plates over chest and back, wide open at the collar, drawn to a point over the belly."""
+    body = union(ellipsoid((112, 92, 80), (0, 676, -8)), ellipsoid((58, 60, 52), (0, 618, 6)), k=26)
+    throat = ellipsoid((70, 58, 74), (0, 746, 66))
+    hollow = union(ellipsoid((96, 80, 64), (0, 676, -10)), ellipsoid((50, 60, 42), (0, 616, 4)), k=20)
+    shell = cut(body, hollow, throat, cone((0, 700, -4), (0, 830, 8), 52, 58), lambda p: p[:, 1] - 582 - .35 * np.abs(p[:, 0]), k=6)
+    rim = tube([(-70, 770, 24), (-58, 720, 54), (-28, 692, 72), (0, 686, 76), (28, 692, 72), (58, 720, 54), (70, 770, 24)], [6, 7, 7, 7, 7, 7, 6])
+    folds = [tube([(x * 92, 716, 26), (x * 54, 668, 66), (x * 8, 632, 62)], [4, 6, 4]) for x in (-1, 1)]
+    pack = union(ellipsoid((46, 62, 28), (0, 690, -80)), torus_at((0, 692, -99), 32, 6), k=6)
+    spine = union(*[ellipsoid((24 - i * 3, 12, 14), (0, 636 - i * 18, -72 + i * 3)) for i in range(3)])
+    return slim(union(shell, rim, *folds, pack, spine, k=8), TRUNK)
 
 
 def torus_at(c, radius, thick):
@@ -151,37 +151,37 @@ def torus_at(c, radius, thick):
 
 
 def pauldron():
+    """Slopes off the shoulder and ends in two torn points."""
     s = J["UArmL"]
-    cap = cut(ellipsoid((44, 52, 54), s + [2, -4, 0]), ellipsoid((36, 44, 45), s + [-1, -12, 0]),
-              place(box((120, 60, 120), r=2), at=s + [0, -88, 0], rz=-14), k=4)
-    lip = chain([s + [32, 24, -30], s + [51, 0, -4], s + [32, 16, 33]], [7, 5, 6], 8)
-    ridge = chain([s + [-16, 49, -18], s + [16, 50, 0], s + [34, 27, 4]], [7, 8, 5], 8)
-    return union(cap, lip, ridge, k=8)
+    cap = cut(ellipsoid((50, 50, 56), s + [2, 0, 0]), ellipsoid((40, 44, 46), s + [-2, -12, 0]), place(box((120, 60, 120), r=2), at=s + [0, -84, 0], rz=-18), k=4)
+    points = [tube([s + [20, 18, z], s + [46, -4, z * 1.15], s + [66, -26, z * 1.3]], [19, 15, 2]) for z in (-26, 18)]
+    ridge = tube([s + [-30, 42, 30], s + [10, 50, 8], s + [38, 20, -8]], [9, 9, 6])
+    return union(cap, *points, ridge, k=9)
 
 
 def bracer():
+    """A drop of armour, thickest at the elbow, where it ends in a blunt point."""
     e, w = J["LArmL"], J["HandL"]
-    shell = cone(e - ARM * 10, w - ARM * 8, 32, 23)
-    ends = both(shell, lambda p: np.abs((p - A(e + ARM * 58, np.float32)) @ A(ARM, np.float32)) - 66)
-    fin = chain([e - ARM * 16 + ACROSS * 24, e + ARM * 30 + ACROSS * 35, w - ARM * 20 + ACROSS * 22], [8, 9, 5], 8)
-    grooves = [lambda p, d=d: np.abs((p - A(e, np.float32)) @ A(ARM, np.float32) - d) - 2.2 for d in (26, 88)]
-    shallow = [both(g, lambda p: -(shell(p) + 4)) for g in grooves]
-    return cut(union(ends, fin, k=8), *shallow, k=2)
+    shell = tube([e - ARM * 34, e - ARM * 8, e + ARM * 34, w - ARM * 40, w - ARM * 4], [8, 29, 34, 25, 17])
+    seam = [lambda p: np.abs((p - A(e, np.float32)) @ A(ARM, np.float32) - 96) - 2, lambda p: -(shell(p) + 3)]
+    ridge = tube([e - ARM * 40 + ACROSS * 6, e + ARM * 10 + ACROSS * 33, w - ARM * 20 + ACROSS * 22], [5, 7, 4])
+    return cut(union(shell, ridge, k=8), both(*seam), k=2)
 
 
 def loincloth():
-    belt = both(ellipsoid((82, 70, 62), (0, 520, -4)), box((100, 21, 90), (0, 528, 0), r=5))
-    front = loft_y([(338, 9, 7), (380, 30, 9), (450, 50, 12), (530, 60, 15)])
-    back = loft_y([(300, 16, 9), (345, 42, 13), (430, 62, 17), (530, 66, 18)])
-    hips = union(ellipsoid((26, 46, 44), (70, 496, -4)), ellipsoid((26, 46, 44), (-70, 496, -4)))
-    front = bump(place(front, at=(0, 0, 46)), lambda p: 3 * np.cos(p[:, 0] * .11))
-    ribs = lambda p: 0.9 * np.sin(p[:, 1] * .16)
-    return slim(union(belt, front, place(bump(back, ribs), at=(0, 0, -52)), hips, k=9), TRUNK)
+    """A narrow tongue in front, a broad one behind, round over the hips."""
+    belt = both(ellipsoid((84, 74, 64), (0, 512, -4)), box((100, 25, 90), (0, 524, 0), r=6))
+    front = loft_y([(316, 3, 4), (380, 15, 8), (450, 31, 12), (530, 60, 15)])
+    back = loft_y([(306, 10, 8), (335, 27, 13), (430, 45, 18), (530, 66, 20)])
+    hips = [ellipsoid((30, 44, 48), (x * 66, 496, -6)) for x in (-1, 1)]
+    crease = lambda p: 2.4 * np.cos(p[:, 0] * .15)
+    return slim(union(belt, place(bump(front, crease), at=(0, 0, 46)), place(back, at=(0, 0, -50)), *hips, k=11), TRUNK)
 
 
 def thigh_plate():
+    """A long leaf down the outside of the thigh."""
     h = J["ThighL"]
-    return cut(ellipsoid((27, 84, 31), h + [23, -96, 9]), ellipsoid((34, 110, 40), h + [1, -92, 9]), k=4)
+    return cut(ellipsoid((30, 88, 32), h + [20, -92, 9]), ellipsoid((34, 120, 42), h + [-3, -92, 9]), k=4)
 
 
 def on_staff(s, x=0.0, z=0.0):
@@ -196,23 +196,15 @@ def shaft():
 
 
 def collar():
-    ribs = [chain([on_staff(556, 11 * np.cos(t), 11 * np.sin(t)), on_staff(588, 25 * np.cos(t), 25 * np.sin(t)),
-                   on_staff(632, 27 * np.cos(t), 27 * np.sin(t))], [9, 10, 3], 6) for t in np.arange(4) * np.pi / 2 + .4]
-    return union(*ribs, ellipsoid((22, 16, 22), on_staff(566)), k=5)
+    """A knot of bright beads that holds the blade."""
+    beads = [ellipsoid((15, 19, 15), on_staff(576 + 24 * (i % 2), 19 * np.cos(i * 1.05), 19 * np.sin(i * 1.05))) for i in range(6)]
+    return union(*beads, ellipsoid((17, 20, 17), on_staff(560)), k=3)
 
 
 def blade():
-    return union(gem(on_staff(672), 108, 34, 22), gem(on_staff(645, 23, 5), 74, 19, 16, -11),
-                 gem(on_staff(652, -23, -5), 82, 19, 16, 11), gem(on_staff(640, 0, 17), 62, 15, 17), k=2)
-
-
-def spark(i):
-    # Folded along the blade; opens towards SPARK_WAYS[i].
-    return place(cone((0, 4, 0), (0, 52 + 7 * (i % 3), 0), 6.5, 1.0), at=SPARK_AT + [0, -20, 0])
-
-
-SPARK_WAYS = [unit([np.cos(i * 2.4) * np.sqrt(1 - z * z), z, np.sin(i * 2.4) * np.sqrt(1 - z * z)])
-              for i, z in enumerate(np.linspace(-.85, .85, SPARKS))]
+    """Leaves of crystal, folded round a long point."""
+    leaves = [gem(on_staff(654 + 14 * (i % 2), 19 * np.cos(a), 15 * np.sin(a)), 70, 20, 15, -11 * np.cos(a)) for i, a in enumerate(np.arange(4) * np.pi / 2 + .5)]
+    return union(gem(on_staff(692), 114, 30, 22), *leaves, k=2)
 
 
 def parts():
@@ -235,24 +227,32 @@ def parts():
         Part(shaft(), SHAFT, "Staff", voxel=4, keep=.28),
         Part(collar(), CLAW, "Staff", voxel=3.4, keep=.22),
         Part(blade(), BLADE, "Staff", voxel=3.4, keep=.16),
-        *[Part(spark(i), SPARK, f"Spark{i}", voxel=3, keep=.25, scene=False) for i in range(SPARKS)],
         *kit.gore((0, 672, -22), 1, GORE),
+        Part(ellipsoid((52, 52, 52), SPARK_AT), SPARK, kit.twins("Shock"), voxel=9, keep=.5, scene=False),
+        Part(ellipsoid((118, 118, 118), SPARK_AT), HAZE, kit.twins("Shock"), voxel=14, keep=.5, scene=False),
+        *[Part(ellipsoid((48, 112, 48), SPARK_AT), SMOKE, kit.twins(name), voxel=8, keep=.3, scene=False) for name in TRAIL],
     ]
 
 
 # ---- poses ----
 
-def pose(sparks=0.0, gores=None, apart=(), **body):
-    """Biped.pose with the staff as the prop, the sparks opened, gore set free."""
+def pose(shock=0.0, trail=(), gores=None, apart=(), **body):
+    """Biped.pose with the staff as the prop, gore set free. shock: how strong the
+    charge round its blade is; trail: where it hangs in the air, which way, and how thick."""
     w = BODY.pose(RIG, **{"pelvis": (0, 500, 0), "grip_l": -70, "grip_r": 70, **body})
-    staff_r, at = w["Staff"]
-    middle = at + staff_r @ (SPARK_AT - J["Staff"])
-    for i, d in enumerate(SPARK_WAYS):
-        out = unit(unit([0, 1, 0]) * (1 - sparks) + d * sparks)
-        w[f"Spark{i}"] = (staff_r @ aim([0, 1, 0], [0, 0, 1], out, [.3, .1, 1]), middle + staff_r @ (out * 46 * sparks))
+    kit.put_away(RIG, w, *(name + twin for name in ("Shock", *TRAIL) for twin in ("", "2")))
+    if shock:
+        kit.swell(w, "Shock", "Shock2", tip(w), w["Staff"][0] @ A([0, 1, 0]), shock)
+    for name, (at, way, size) in zip(TRAIL, trail):
+        kit.swell(w, name, name + "2", at, way, size)
     scatter(RIG, w, gores)
     tear(RIG, w, apart)
     return w
+
+
+def tip(world):
+    r, at = world["Staff"]
+    return at + r @ (SPARK_AT - J["Staff"])
 
 
 GUARD = dict(pelvis=(0, 408, -20), hips=turn(4), chest=turn(10, -8), head=turn(-2, 0),
@@ -267,17 +267,52 @@ def run():
     return [pose(**{**RUN, **legs}) for legs in kit.stride()]
 
 
+RAISED = {**GUARD, "chest": turn(-8, -14), "prop": (-52, 752, 70), "prop_way": (.42, .72, -.55), "grip_l": -84, "grip_r": 70,
+          "pelvis": (0, 424, -30), "elbow_l": (.8, .1, .6), "elbow_r": (-1, 0, .3)}
+STRUCK = {**GUARD, "chest": turn(26, 22), "head": turn(4, 0), "prop": (30, 455, 196), "prop_way": (-.30, -.56, .77), "grip_l": -96, "grip_r": 34,
+          "pelvis": (0, 396, 14), "foot_l": (150, 0, -30), "foot_r": (-168, 0, 60), "elbow_l": (1, 0, -.4), "elbow_r": (-1, .1, -.3)}
+
+
+def between(a, b, u):
+    """The arguments of a pose on the way from one to another."""
+    out = {}
+    for name in a:
+        x, y = A(a[name], float), A(b[name], float)
+        if x.shape == (3, 3):
+            q = Rotation.from_matrix(x)
+            out[name] = (q * Rotation.from_rotvec((q.inv() * Rotation.from_matrix(y)).as_rotvec() * u)).as_matrix()
+        else:
+            out[name] = x + (y - x) * u
+    return out
+
+
+def swing(t):
+    """t in ticks: it charges the staff, lifts it and brings it down on the 12th."""
+    if t < 9:
+        return between(GUARD, RAISED, smooth(1, 8, t))
+    return between(RAISED, STRUCK, smooth(9.5, 13, t))
+
+
 def attack():
-    return [
-        pose(**GUARD),
-        pose(**{**GUARD, "sparks": 1.0}),
-        pose(**{**GUARD, "chest": turn(-6, -14), "prop": (-60, 742, 118), "prop_way": (.40, .84, -.10),
-                "grip_l": -84, "grip_r": 70, "sparks": 1.0, "pelvis": (0, 424, -30),
-                "elbow_l": (.8, .1, .6), "elbow_r": (-1, 0, .3)}),
-        pose(**{**GUARD, "chest": turn(26, 22), "head": turn(4, 0), "prop": (30, 455, 196), "prop_way": (-.30, -.56, .77),
-                "grip_l": -96, "grip_r": 34, "sparks": 1.15, "pelvis": (0, 396, 14),
-                "foot_l": (150, 0, -30), "foot_r": (-168, 0, 60), "elbow_l": (1, 0, -.4), "elbow_r": (-1, .1, -.3)}),
-    ]
+    out = []
+    for t in range(17):
+        # The wisps lie along the last ticks' way as two strands that wind about each
+        # other, thinner the older they are.
+        past = np.linspace(t, max(t - 5.5, 3), 24)
+        path = np.array([tip(pose(**swing(at))) for at in past])
+        run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        on = lambda d: A([np.interp(d, run, path[:, k]) for k in range(3)])
+        trail = []
+        for i in range(len(TRAIL)):
+            d = 40 + 46 * i
+            if d < run[-1]:
+                way = on(d + 25) - on(d - 25)
+                side = np.cross(way, [.3, .2, 1])
+                side /= np.linalg.norm(side) + 1e-6
+                old = i / len(TRAIL)
+                trail.append((on(d) + side * (22 + 14 * old) * np.sin(1.3 * i + np.pi * (i % 2)), way, .95 - .7 * old))
+        out.append(pose(**swing(t), shock=float(smooth(.5, 3, t)), trail=trail))
+    return out
 
 
 HIT = dict(pelvis=(0, 505, -34), hips=turn(-6, 14), chest=turn(-20, 20), head=turn(-34, 10), foot_l=(28, 0, 20), foot_r=(-18, 26, -84),
@@ -347,20 +382,40 @@ BONE = ramp("14140f", "29271e", "514e3c", "7a765a", "a29d78", "cbc496", "e1ddc3"
 RED = ramp("270000", "620000", "9d0000", "d80000", "ff1a10", "ff5a40", "ffc0b0", "ffffff")
 WOOD = ramp("0a0606", "211113", "321c1f", "432322", "65393a", "815450", "a36f67", "cfa093")
 YELLOW = ramp("282700", "4f4f00", "767500", "9d9d00", "c5c400", "eceb00", "ffff60", "ffffd0")
-WHITE = ramp("d8e8ff", "f4fbff", "fffbe8", "ffffff")
+# Warm enough for the shader to burn it like fire, not smoke.
+FLARE = ramp("000000", "6a6030", "b8a85a", "f0e098", "fff0a8")
+CHARGE = ramp("000000", "5a5a50", "a5a290", "dcd8b0", "fff8d8")
+
+
+def hide(p, n, ao, edge):
+    """Smooth, stretched over long muscles, dark where the light doesn't reach."""
+    v = .43 + .46 * (noise(p * [.10, .015, .10], 4) - .5) + .28 * (noise(p * .02, 1) - .5) + .05 * n[:, 1] + .10 * n[:, 2]
+    v = v * (.62 + .38 * smooth(60, 330, p[:, 1]) + .34 * smooth(735, 790, p[:, 1]))  # dusty towards the feet, a pale skull
+    return np.clip(v + .2 * (edge - .5), 0, 1) * (.04 + .96 * smooth(.2, 1.0, ao) ** 1.4)
+
+
+def shell(p, n, ao, edge):
+    """Lacquer, light above and nearly black below, as the sprite is painted."""
+    return np.clip(kit.lacquer(p, n, ao, edge) * (.74 + .42 * n[:, 1] + .16 * n[:, 2]), 0, .95)
+
+
+def crackle(p, n, ao, edge):
+    return .55 + 1.1 * (noise(p * .05, 6) - .5) + .5 * (noise(p * .12, 7) - .5)
 
 
 MATERIALS = [
-    Material([BONE] * 5, kit.flesh, gloss=.12),
-    Material([v[0] for v in VARIANTS], kit.plate, gloss=lambda v: .30 + .30 * v),
-    Material([RED] * 5, kit.eye, glow=.8, gloss=.9),
-    Material([WOOD] * 5, kit.grain, gloss=.25),
-    Material([v[1] for v in VARIANTS], kit.crystal, glow=lambda v: .30 * v, gloss=.85),
+    Material([BONE] * 5, hide, gloss=.22, relief=.6, grain=.45),
+    Material([v[0] for v in VARIANTS], shell, gloss=lambda v: .30 + .30 * v, relief=.5, grain=.6),
+    Material([RED] * 5, kit.level(kit.eye, .3, .62), glow=.7, gloss=.55, relief=0),
+    Material([WOOD] * 5, kit.level(kit.grain, 0, .6), gloss=.25),
+    Material([v[1] for v in VARIANTS], kit.level(kit.crystal, 0, .72), glow=lambda v: .15 * v, gloss=.7),
     Material([v[0] for v in VARIANTS], kit.horn, gloss=lambda v: .30 + .30 * v),
     Material([YELLOW] * 5, kit.wet, gloss=.6),
-    Material([WHITE] * 5, kit.bright, glow=1.0, gloss=.12),
+    Material([CHARGE] * 5, kit.level(kit.bright, .85, .95), glow=1, gloss=kit.GLASS, relief=0),
+    Material([FLARE] * 5, kit.level(crackle, .6, .95), glow=kit.LASTING, gloss=kit.CLOUD, relief=0),
+    Material([FLARE] * 5, kit.level(crackle, .5, .9), glow=kit.LASTING, gloss=kit.CLOUD, relief=0),
 ]
 
 if __name__ == "__main__":
     Creature("fighter", "The Pfhor fighter", 9, RIG, parts, sequences(), MATERIALS, scale=.95,
-             stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.", detail=1.4).main()
+             stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.", detail=1.4, flash=(SHOCK, (.5, .48, .32), 300)).main()

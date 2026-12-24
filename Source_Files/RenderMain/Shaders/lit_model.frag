@@ -152,8 +152,9 @@ void main(void) {
 		color = skin / thick * (0.35 + 0.85 * facing) + vec3(0.35) * pow(facing, 6.0) * skin.g;
 		if (surface.b > 0.9) {
 			// Smoke or fire: it billows, and thins out as it gets old. What is grey
-			// needs light to be seen by.
-			float age = tint.g;
+			// needs light to be seen by. What glows a little less than fully (kit.LASTING)
+			// keeps its age for as long as it is there.
+			float age = surface.r > 0.965 ? tint.g : 0.42;
 			vec3 q = place / 110.0;
 			float cloud = billows(q - vec3(0.0, 0.0, 1.5 * age));
 			float roll = billows(q * 1.9 + 11.0);

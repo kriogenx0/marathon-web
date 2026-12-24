@@ -633,6 +633,7 @@ def blend(ramps):
 
 
 GLASS, CLOUD = "glass", "cloud"  # as a gloss
+LASTING = .93  # as the glow of a CLOUD: it doesn't thin out while its sequence plays
 
 
 class Material:

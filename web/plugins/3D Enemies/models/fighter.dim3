@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="809.6,1014.4,971.1" offset="-14.6,620.2,405.4"/>
+<Bound_Box size="844.1,974.2,1056.7" offset="7.2,587.2,446.4"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,520"/>
 <Bone tag="Chest" c3="-4,0,575" parent="Pelvis"/>
@@ -17,15 +17,51 @@
 <Bone tag="UArmR" c3="-6,75,712" parent="Chest"/>
 <Bone tag="LArmR" c3="2.2,143.2,594.6" parent="UArmR"/>
 <Bone tag="HandR" c3="10.4,211.5,477.3" parent="LArmR"/>
-<Bone tag="Spark0" c3="0,-430,672" parent="Staff"/>
-<Bone tag="Spark1" c3="0,-430,672" parent="Staff"/>
-<Bone tag="Spark2" c3="0,-430,672" parent="Staff"/>
-<Bone tag="Spark3" c3="0,-430,672" parent="Staff"/>
-<Bone tag="Spark4" c3="0,-430,672" parent="Staff"/>
-<Bone tag="Spark5" c3="0,-430,672" parent="Staff"/>
-<Bone tag="Spark6" c3="0,-430,672" parent="Staff"/>
-<Bone tag="Spark7" c3="0,-430,672" parent="Staff"/>
-<Bone tag="Spark8" c3="0,-430,672" parent="Staff"/>
+<Bone tag="Shock" c3="0,-430,660"/>
+<Bone tag="Shock2" c3="0,-430,660"/>
+<Bone tag="Wisp0" c3="0,-430,660"/>
+<Bone tag="Wisp02" c3="0,-430,660"/>
+<Bone tag="Wisp1" c3="0,-430,660"/>
+<Bone tag="Wisp12" c3="0,-430,660"/>
+<Bone tag="Wisp2" c3="0,-430,660"/>
+<Bone tag="Wisp22" c3="0,-430,660"/>
+<Bone tag="Wisp3" c3="0,-430,660"/>
+<Bone tag="Wisp32" c3="0,-430,660"/>
+<Bone tag="Wisp4" c3="0,-430,660"/>
+<Bone tag="Wisp42" c3="0,-430,660"/>
+<Bone tag="Wisp5" c3="0,-430,660"/>
+<Bone tag="Wisp52" c3="0,-430,660"/>
+<Bone tag="Wisp6" c3="0,-430,660"/>
+<Bone tag="Wisp62" c3="0,-430,660"/>
+<Bone tag="Wisp7" c3="0,-430,660"/>
+<Bone tag="Wisp72" c3="0,-430,660"/>
+<Bone tag="Wisp8" c3="0,-430,660"/>
+<Bone tag="Wisp82" c3="0,-430,660"/>
+<Bone tag="Wisp9" c3="0,-430,660"/>
+<Bone tag="Wisp92" c3="0,-430,660"/>
+<Bone tag="Wisp10" c3="0,-430,660"/>
+<Bone tag="Wisp102" c3="0,-430,660"/>
+<Bone tag="Wisp11" c3="0,-430,660"/>
+<Bone tag="Wisp112" c3="0,-430,660"/>
+<Bone tag="Wisp122" c3="0,-430,660"/>
+<Bone tag="Wisp13" c3="0,-430,660"/>
+<Bone tag="Wisp132" c3="0,-430,660"/>
+<Bone tag="Wisp14" c3="0,-430,660"/>
+<Bone tag="Wisp142" c3="0,-430,660"/>
+<Bone tag="Wisp15" c3="0,-430,660"/>
+<Bone tag="Wisp152" c3="0,-430,660"/>
+<Bone tag="Wisp16" c3="0,-430,660"/>
+<Bone tag="Wisp162" c3="0,-430,660"/>
+<Bone tag="Wisp17" c3="0,-430,660"/>
+<Bone tag="Wisp172" c3="0,-430,660"/>
+<Bone tag="Wisp18" c3="0,-430,660"/>
+<Bone tag="Wisp182" c3="0,-430,660"/>
+<Bone tag="Wisp19" c3="0,-430,660"/>
+<Bone tag="Wisp192" c3="0,-430,660"/>
+<Bone tag="Wisp20" c3="0,-430,660"/>
+<Bone tag="Wisp202" c3="0,-430,660"/>
+<Bone tag="Wisp21" c3="0,-430,660"/>
+<Bone tag="Wisp212" c3="0,-430,660"/>
 <Bone tag="Gore0" c3="-22,0,672"/>
 <Bone tag="Gore1" c3="-22,0,672"/>
 <Bone tag="Gore2" c3="-22,0,672"/>
