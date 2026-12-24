@@ -47,7 +47,7 @@
       <key sequence="11" part="all" frame="2"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_launcher.a1w" sequences="7,2,9" x="-330" y="110" z="0" pitch="-6" roll="-12" scale="2.1" yaw="50">
+    <weapon_model collection="1" file="models/m1_launcher.a1w" sequences="7,2,9" x="-40" y="170" z="0" pitch="-14" roll="22" scale="3.0" yaw="-15">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="2" part="flash" frame="0" glow="1"/>
