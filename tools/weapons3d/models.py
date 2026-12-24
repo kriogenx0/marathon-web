@@ -642,16 +642,21 @@ def m1_alien():
                 + 3 * np.sin(p[:, 0] * .09 + p[:, 1] * .07) * np.sin(p[:, 2] * .08 + p[:, 1] * .05))
     shell = union(ellipsoid((190, 150, 300), (150, 10, -120)),                  # main body beside and over the hand
                   ellipsoid((150, 120, 150), (60, 70, 40)),                     # curve over the hand
+                  ellipsoid((120, 140, 130), (-30, 150, 60)),                   # tall lobe arching over the hand
                   ellipsoid((120, 95, 160), (230, -70, -330)),                  # lower front snout
                   place(ellipsoid((40, 66, 34)), at=(150, 150, -330), rx=30),   # lobes at the front top
                   place(ellipsoid((36, 58, 30)), at=(240, 140, -300), rx=25), k=60)
     opening = union(ellipsoid((85, 80, 110), (-95, 10, 70)), cyl(70, 0, 400, (-20, -30), r=20), k=30)  # hand reaches in at the back left
     slot = box((70, 30, 40), (230, -150, -380), r=10)
+    oval_at = dict(at=(-50, 40, -160), ry=10, rx=-10)
+    socket = place(ellipsoid((30, 40, 90)), **oval_at)
     body = [
-        Piece(bump(cut(shell, union(opening, slot)), flesh), M1_SHELL, 6, .2),
+        Piece(bump(cut(shell, union(opening, slot, socket)), flesh), M1_SHELL, 6, .2),
+        Piece(both(bump(shell, flesh), lambda p: socket(p) - 8), M1_SHELL_DARK, 4, .2),   # dark socket round the oval
+        Piece(both(bump(shell, flesh), lambda p: slot(p) - 8), BLACK, 4),                 # dark slot holding the ribs
         Piece(both(bump(shell, flesh), lambda p: -opening(p) - 14), M1_SHELL_DARK, 6, .2),
-        Piece(union(*[box((7, 20, 8), (x, -152, -380), r=3) for x in range(165, 300, 26)]), lamp((70, 210, 225), .45), 2),  # cyan ribs (Alex)
-        Piece(place(ellipsoid((14, 26, 70)), at=(-38, 40, -160), ry=10, rx=-10), lamp((60, 200, 220), .5), 2.4),  # long cyan oval
+        Piece(union(*[box((6, 18, 8), (x, -150, -380), r=3) for x in range(180, 290, 20)]), lamp((70, 200, 215), .4), 2),  # cyan ribs (Alex)
+        Piece(place(ellipsoid((18, 28, 74)), at=(-32, 40, -160), ry=10, rx=-10), lamp((34, 140, 160), .3), 2.4),  # long cyan oval
         Piece(ellipsoid((12, 14, 12), (290, 140, -330)), lamp((90, 220, 235), .9), 2),  # small eye
     ]
     body += moved(grip_hand(elbow=(-60, -420, 460), seed=5), at=(0, 0, 0), rx=-15)
