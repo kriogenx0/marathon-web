@@ -418,7 +418,8 @@ def m1_fist():
 
 def m1_magnum():
     """Marathon 1's magnum, built from its pickup picture (a side view): a long
-    near-black slide, a long scope along most of the top (Alex; seen from above in the
+    near-black slide, a bright fluted revolver cylinder bulging out on the right, level
+    with the hammer (Alex), a long scope along most of the top (Alex; seen from above in the
     recoil and reload frames) whose rear lens is the
     bright circle seen in the hand, the hammer just behind the slide below the
     scope, a narrow barrel reaching past the scope, a rounded brown foregrip
@@ -435,6 +436,9 @@ def m1_magnum():
         Piece(place(box((5, 13, 7), r=2), at=(0, 196, 40), rx=25), M1_GREY, 2),       # hammer
         Piece(box((38, 42, 105), (0, 140, -235), r=30), M1_MAROON, 3),                # brown foregrip, wider than the barrel (Alex)
         Piece(cut(cyl(20, -490, -460, (0, 182), r=5), cyl(9, -500, -440, (0, 182), r=1)), DARK, 2.4),  # muzzle on the narrow barrel
+        Piece(cut(cyl(34, -90, 15, (14, 168), r=8),
+                  union(*[cyl(7, -100, 25, (14 + 34 * np.cos(q), 168 + 34 * np.sin(q)), r=2)
+                          for q in np.linspace(0, 2 * np.pi, 6, endpoint=False)])), BRIGHT, 2.2, .3),  # revolver cylinder (Alex)
         Piece(torus(36, 7, (0, 100, -90), axis=0), M1_GREY, 2.4),                     # trigger guard
         Piece(union(cone((0, 128, -96), (0, 100, -100), 6, 5), cone((0, 100, -100), (0, 82, -86), 5, 4)), BRIGHT, 1.8),  # trigger
         # Ergonomic grip as in the pickup: finger grooves on the front, a flared
