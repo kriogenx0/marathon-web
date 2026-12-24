@@ -41,6 +41,7 @@ M1_DARK = M((70, 72, 78), metal=.6, gloss=.5, kind=M.METAL)
 HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
 M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion pistol's frame
 M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
+M1_OLIVE = M((86, 92, 52), metal=.3, gloss=.45, kind=M.METAL)
 M1_SHELL = M((168, 18, 116), metal=.15, gloss=.62, kind=M.LEATHER)
 M1_SHELL_DARK = M((96, 8, 66), metal=.15, gloss=.5, kind=M.LEATHER)
 SHELL_DARK = M((78, 6, 50), metal=.25, gloss=.5, kind=M.LEATHER)
@@ -430,28 +431,34 @@ def m1_magnum():
 
 
 def m1_rifle():
-    """Marathon 1's assault rifle, built from its pickup picture (a side
-    view): a big drum round the barrel made of bright fins running along it
-    over a dark core (from behind, the fins read as the arc of white slats),
-    a long receiver on top with three red lights on its rail, a rounded cowl
-    at the back, a slanted grip and a thin curved stock. It points straight
-    ahead and no hands show. Origin = grip; -z = muzzle."""
-    fins = union(*[place(box((5, 16, 180), r=3), at=(108 * np.sin(t), -5 + 108 * np.cos(t), -340), rz=-np.degrees(t))
-                   for t in np.linspace(0, 2 * np.pi, 22, endpoint=False)])
+    """Marathon 1's assault rifle. The player pictures and the reload frame
+    show a chunky bundle held at the hip: a thick barrel housing with a
+    slatted cage round its middle, stepped rings at the muzzle, a red light
+    on its side, and two big ribbed tubes alongside it at the lower left, which hold the
+    grenades (Alex), their rounded noses showing at the back ends.
+    In first person you look along it from behind, so the rounded back is
+    the bell shape, the muzzle rings the peak, the cage the white slats.
+    Origin = the back end of the housing; -z = muzzle."""
+    housing = union(cyl(100, -520, -40, r=30), ellipsoid((100, 100, 70), (0, 0, -40)), k=30)
+    cage_core = cyl(82, -420, -180, r=6)
+    slats = union(*[place(box((9, 6, 115), r=3), at=(96 * np.cos(t), 96 * np.sin(t), -300))
+                    for t in np.linspace(0, 2 * np.pi, 20, endpoint=False)])
+    rings = union(cyl(86, -600, -520, r=10), cyl(70, -660, -600, r=8), cyl(54, -700, -660, r=6))
+    tubes = union(*[cut(cyl(64, -420, 30, (x, y), r=26), cyl(46, 10, 60, (x, y))) for x, y in ((-120, -120), (-90, -220))])
+    ribs = union(*[cyl(68, z - 8, z + 8, (x, y), r=4) for x, y in ((-120, -120), (-90, -220)) for z in range(-380, 0, 70)])
     body = [
-        Piece(cyl(100, -520, -160, (0, -5), r=14), BLACK, 4),                       # drum core
-        Piece(fins, M1_GREY, 3, .16),
-        Piece(union(box((34, 42, 300), (0, 128, -260), r=14),
-                    ellipsoid((60, 70, 120), (0, 110, 0)), k=40), DARK, 4, .2),       # receiver and cowl
-        Piece(cyl(16, -720, -520, (0, 130), r=4), DARK, 3),                          # barrel tip
-        Piece(box((14, 12, 90), (0, 180, -300), r=4), M1_DARK, 2.4),                 # top rail
-        Piece(union(*[ellipsoid((6, 5, 6), (0, 194, z)) for z in (-360, -300, -240)]), lamp((240, 30, 20), .9), 2),
-        Piece(union(cone((0, 130, 100), (0, 90, 260), 10, 8), cone((0, 90, 260), (0, 20, 300), 8, 7),
-                    cone((0, 40, 40), (0, -10, 240), 7, 6), k=8), M1_DARK, 2.4),      # curved stock
-        Piece(place(box((20, 85, 28), r=10), at=(0, -60, 10), rx=-25), BLACK, 3),     # grip
-        Piece(torus(30, 6, (0, -20, -60), axis=0), M1_DARK, 2.4),
-    ]
-    return {"body": body, "flash": flash(420, (0, 130, -760))}
+        Piece(cut(housing, cyl(104, -430, -170)), M1_GREY, 5, .2),
+        Piece(cage_core, BLACK, 4),
+        Piece(slats, M1_GREY, 2.6),
+        Piece(rings, M1_GREY, 4, .2),
+        Piece(cyl(28, -720, -690, r=3), BLACK, 2.6),
+        Piece(union(tubes, ribs, k=4), DARK, 5, .2),
+        Piece(union(*[ellipsoid((9, 9, 9), (100 * np.cos(t), 100 * np.sin(t), -120)) for t in (2.2, 2.55)]), lamp((240, 30, 20), .9), 2),
+        Piece(box((8, 12, 210), (0, 104, -230), r=4), M1_GREY, 2.6),                 # top rib
+        Piece(union(*[ellipsoid((40, 40, 26), (x, y, 34)) for x, y in ((-120, -120), (-90, -220))]), M1_OLIVE, 3, .2),  # grenade noses in the tube ends
+        Piece(place(box((22, 70, 30), r=10), at=(0, -150, -160), rx=-12), BLACK, 3),     # grip
+    ] + moved(grip_hand(elbow=(260, -420, 420), seed=4), at=(0, -150, -160), rx=-12)
+    return {"body": body, "flash": flash(380, (0, 0, -740))}
 
 
 def m1_fusion():
