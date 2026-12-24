@@ -98,7 +98,7 @@ def fingers(chains, k=5.0):
     return union(*per, k=k)
 
 
-def suit_arm(a, b, ra, rb, seed=0.0, outer=(1, 0, 0)):
+def suit_arm(a, b, ra, rb, seed=0.0, outer=(1, 0, 0), share=.1):
     """The player's forearm: a brown suit sleeve (Alex) with a green panel
     down its outer side, as the original in-hand pictures show."""
     arm = forearm(a, b, ra, rb, seed)
@@ -109,12 +109,20 @@ def suit_arm(a, b, ra, rb, seed=0.0, outer=(1, 0, 0)):
     o /= np.linalg.norm(o)
     rad = (ra + rb) / 2
 
-    def panel(p):
-        return np.maximum(arm(p) - 1.6, -.1 * rad - (p - a_) @ o)
-    return [Piece(arm, SUIT, 4.5, .3), Piece(panel, SLEEVE, 3, .3)]
+    # Split the sleeve along a plane so the green panel and the brown suit
+    # meet at one clean seam instead of a layer that flickers through.
+    def side(p):
+        return -share * rad - (p - a_) @ o
+
+    def brown(p):
+        return np.maximum(arm(p), -side(p))
+
+    def green(p):
+        return np.maximum(arm(p), side(p))
+    return [Piece(brown, SUIT, 3, .3), Piece(green, SLEEVE, 3, .3)]
 
 
-def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
+def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0, share=.5, outer=(-1, 0, 0)):
     """Right hand closed round an upright handle at the origin, seen from
     behind, with human proportions: the back of the hand and the knuckles on
     the outer (+x) side, four separate jointed fingers wrapping round the
@@ -157,11 +165,13 @@ def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
     glove = union(glove, cone((r * .45, -26, r + 18), wrist, 30, 23), cone(wrist, w2, 23, 26), k=10)
     s0 = wrist + (np.array(elbow) - wrist) * .06
     pieces = [Piece(glove, GLOVE, 2.2, .2),
-              ] + suit_arm(s0, elbow, 46, 62, seed)
+              ] + suit_arm(s0, elbow, 46, 62, seed, outer=outer, share=share)
     # Alex: the back of the hand is green, like the outside of the thumb;
-    # palm and fingers stay brown. A thin green layer over the back.
-    back = union(box((11, 38, 24), (r + 10, 10, 22), r=9), knuckles, k=4)
-    pieces.append(Piece(both(lambda p: back(p) - 1.6, box((14, 46, 44), (r + 26, 8, 14), r=0)), SLEEVE, 2.0, .2))
+    # palm and fingers stay brown. In the original pictures that green runs
+    # as one panel from the outside of the thumb down the thumb side of the
+    # wrist into the sleeve, so it is built that way.
+    wr = union(cone((r * .45, -26, r + 18), wrist, 30, 23), cone(wrist, w2, 23, 26), k=10)
+    pieces.append(Piece(both(lambda p: wr(p) - 2.5, box((40, 90, 90), (r * .45 - 44, -70, r + 30), r=0)), SLEEVE, 1.8, .2))
     if thumb:
         # The originals' gloves are green on the outside of the thumb only.
         base, j1, j2, tp = thumb_parts
@@ -701,11 +711,11 @@ def m1_flamethrower():
         Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-74, 10, -30), rz=18), BLACK, 2.6),  # left handle, fingers against the housing
         # the back of the right glove fills the space below the dial, going into the sleeve
         Piece(right_hand, GLOVE, 2, .3),
-        Piece(both(lambda p: back_r(p) - 1.6, box((60, 30, 30), (8, 38, 50), r=0)), SLEEVE, 1.8),  # green back of the hand (Alex)
+        Piece(both(lambda p: back_r(p) - 2.5, box((60, 26, 30), (8, 40, 50), r=0)), SLEEVE, 1.6),  # green back of the hand (Alex)
     ] + suit_arm((44, -44, 96), (330, -330, 380), 40, 58, 6) + [                     # sleeve out to the lower right, green outside
     ]
     # left arm comes in at a slant from the lower left, its fingers against the housing
-    body += moved(grip_hand(elbow=(430, -330, 300), seed=7), at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
+    body += moved(grip_hand(elbow=(430, -330, 300), seed=7, share=-.3, outer=(0, 0, 1)), at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
     return {"body": body,
             "pilot": [Piece(ellipsoid((9, 9, 20), (0, 70, -470)), lamp((90, 150, 255), 1), 2)],
             "flash": flash(330, (0, 70, -500))}
