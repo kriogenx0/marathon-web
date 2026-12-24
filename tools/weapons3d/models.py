@@ -14,7 +14,7 @@ import numpy as np
 
 REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref")  # Bungie's in-hand pictures traced by relief.py
 
-from relief import Picture, PX
+from relief import Picture, PX, rect2d, line2d, decal
 from scipy import ndimage
 from sdf import (Material, Piece, both, box, build_part, bump, cone, cut, cyl, ellipsoid,
                  flash_quad, loft, place, torus, union, write_model)
@@ -40,8 +40,8 @@ SLEEVE = M((36, 62, 37), gloss=.3, kind=M.CLOTH)    # the originals' green suit 
 SHELL = M((132, 14, 78), metal=.25, gloss=.6, kind=M.LEATHER)      # alien weapon
 # Marathon 1's own guns (web/plugins-marathon/3D Weapons).
 M1_GREY = M((150, 153, 160), metal=.65, gloss=.6, kind=M.METAL)
-M1_HULL = M((112, 114, 117), metal=.2, gloss=.4, kind=M.PLAIN)    # the launcher's mottled grey
-M1_HULL_PALE = M((150, 152, 155), metal=.2, gloss=.4, kind=M.PLAIN)  # its worn pale top
+M1_HULL = M((74, 76, 78), metal=.2, gloss=.38, kind=M.PLAIN)    # the launcher's mottled grey
+M1_HULL_PALE = M((140, 142, 145), metal=.2, gloss=.4, kind=M.PLAIN)  # its worn pale top
 M1_HULL_DARK = M((30, 31, 34), metal=.2, gloss=.3, kind=M.PLAIN)     # its seam and spots
 M1_HULL_LOW = M((62, 60, 58), metal=.2, gloss=.35, kind=M.PLAIN)     # its darker lower section
 M1_SOCKET = M((40, 3, 28), metal=.1, gloss=.4, kind=M.LEATHER)        # the alien gun's dark sockets
@@ -437,34 +437,30 @@ def m1_fist():
     LEFT hand, palm and thumb toward the player, fingers closed round a rod,
     the same brown glove with green on the outside of the thumb). The arm
     rises from the lower left into an upright fist. Its four fingers are
-    folded one above the other, parallel to the studded steel bar across the
-    knuckles; a wire runs round the wrist and the green sleeve has a pale band."""
+    folded one above the other, the thumb folded across their front, and a
+    studded steel bar runs over the top of the fist and down the knuckles.
+    A wire runs round the wrist and the green sleeve has a pale band."""
     pic = Picture(os.path.join(REF, "m1_fist.png"), cropped=("bottom",))
     rows, cols = pic.grid()
-    band = _clean(pic, pic.mask(lambda r, g, b: r + g + b > 3 * 80) & (rows > 58) & (rows < pic.h0 - 1) & (cols < 35), 2)
-    green = _clean(pic, pic.mask(lambda r, g, b: (g > r + 6) & (g >= b)), 3) & ~band
-    grey = pic.mask(lambda r, g, b: (abs(r - g) < 16) & (abs(g - b) < 16) & (r + g + b > 3 * 50)) & ~band
-    top = (rows < 11) | (cols > 67)                  # the studded bar: along the top and down the knuckles
-    metal = _largest(ndimage.binary_fill_holes(ndimage.binary_closing(grey & top, iterations=2)) & pic.alpha & ~green)
-    wire = grey & ~green & (cols < 42) & (rows > 6) & (rows < pic.h0 - 1) & ~top
-    brown = pic.alpha & ~green & ~band & ~metal & ~wire
+    sleeve = pic.alpha & (cols < 33 + (rows - 21) * .3) & (rows > 15)   # green all round the forearm
+    brown = pic.alpha & ~sleeve
     below = rows - (11 + .42 * (cols - 37))          # rows below the knuckle bar, along its slope
     fingers = [brown & (below > 7 + i * 8.5) & (below < 14.5 + i * 8.5) & (cols > 31) for i in range(4)]
     kw = dict(depth=200, detail=6)
     body = [Piece(pic.relief(pic.alpha, **kw), GLOVE, 2.4, .3)]
     body += [Piece(pic.relief(f, lift=1, bulge=9, smooth=1.5, **kw), GLOVE, 2) for f in fingers]
+    body += [Piece(pic.relief(sleeve, lift=2, bulge=3, smooth=2, **kw), SLEEVE, 2.4)]
+    bar = [(5, 45), (4, 62), (12, 71), (19, 75), (27, 77)]
+    thumb = [(50, 37), (46, 47), (44, 56)]
     body += [
-        Piece(pic.relief(green, lift=2, smooth=2, **kw), SLEEVE, 2.4),
-        Piece(pic.relief(band, lift=3, bulge=4, smooth=2, **kw), M1_GREY, 2),
-        Piece(pic.relief(metal, lift=4, bulge=6, smooth=1.2, **kw), M1_STEEL, 1.6),
-        Piece(pic.relief(wire, lift=2, bulge=2, smooth=0, **kw), M1_GREY, 1.2),
+        Piece(decal(pic, line2d(pic, thumb, 4), lift=10, bulge=6, round_px=4), GLOVE, 1.6),
+        Piece(decal(pic, line2d(pic, [(52, 35), (49, 41)], 2.2), lift=13, bulge=2), SLEEVE, 1.2),
+        Piece(decal(pic, line2d(pic, bar, 2.3), lift=12, bulge=4, round_px=2.3), M1_STEEL, 1.2),
+        Piece(decal(pic, line2d(pic, [(62, 9), (72, 30)], 2.6), lift=4, bulge=3, round_px=2.6), M1_GREY, 1.2),
+        Piece(decal(pic, line2d(pic, [(8, 41), (16, 33), (30, 27), (46, 22), (58, 18)], .7), lift=4, bulge=1, round_px=.7), M1_GREY, 1),
     ]
-    hi = metal & pic.mask(lambda r, g, b: r + g + b > 3 * 150)
-    lab, n = ndimage.label(hi)
-    studs = [ellipsoid((7, 7, 6), pic.at(r - pic.top, c - pic.left))
-             for r, c in ndimage.center_of_mass(hi, lab, range(1, n + 1))]
-    if studs:
-        body.append(Piece(union(*studs), BRIGHT, 1.6))
+    studs = [(4, 55), (11, 70), (18, 74.5), (25, 76.5)]
+    body.append(Piece(decal(pic, union(*[line2d(pic, [st], 1.6) for st in studs]), lift=16, bulge=4, round_px=1.6), BRIGHT, 1))
     return {"body": body}
 
 
@@ -586,40 +582,48 @@ def m1_fusion():
 
 def m1_launcher():
     """Marathon 1's rocket launcher, traced from its in-hand picture: carried
-    on the left shoulder and seen nearly side-on from beside the head, its grey
-    body falls from the top left in one S-shaped slope to a small nose with a
-    short fin above it. The caution tape (Alex) sits above one straight seam;
+    on the left shoulder and seen nearly side-on from beside the head, its
+    dark grey body falls from the top left in one S-shaped slope to a small
+    nose with a short fin above it, with a light band along that top edge.
+    A flat strip of caution tape (Alex) sits above one straight, level seam;
     below the seam the hull is darker, with dark red ribs along the bottom.
-    Small dark spots are scattered over the upper hull. The rockets (Alex: the
-    two tubes of the pickup) are out of view, ahead of the nose."""
+    Small dark spots are scattered over the hull. The rockets (Alex: the two
+    tubes of the pickup) are out of view, ahead of the nose."""
     pic = Picture(os.path.join(REF, "m1_launcher.png"), cropped=("left", "bottom"))
     rows, cols = pic.grid()
-    yellow = pic.mask(lambda r, g, b: (r > 120) & (g > 120) & (b < 70))
-    tape = ndimage.binary_fill_holes(ndimage.binary_closing(yellow, iterations=3)) & pic.alpha
-    seam_row = rows[tape].max() + 4
-    seam = pic.alpha & (abs(rows - seam_row) < .6) & (cols > 20)
+    seam_row = 90
+    edge = ndimage.distance_transform_edt(pic.alpha)
+    pale = pic.alpha & (edge < 7) & (rows < 72)                  # the light band along the sloping top
     low = pic.alpha & (rows > seam_row)
     red = _clean(pic, pic.mask(lambda r, g, b: (r > g + 18) & (r > b + 18)) & (rows > seam_row + 8), 1)
+    lum = pic.rgb.mean(-1)
+    spots = pic.alpha & (lum < ndimage.gaussian_filter(lum, 4) - 20) & (rows < seam_row - 3) & (rows > 0) & (cols > 0) & (edge > 10)
+    spots &= ~((rows > 74) & (rows < 89) & (cols > 37) & (cols < 76))
     kw = dict(depth=420, detail=5)
     body = [
         Piece(pic.relief(pic.alpha, **kw), M1_HULL, 3, .25),
+        Piece(pic.relief(pale, lift=1.5, smooth=2.5, **kw), M1_HULL_PALE, 2.4),
         Piece(pic.relief(low, lift=.6, smooth=0, **kw), M1_HULL_LOW, 2.4),
-        Piece(pic.relief(seam, lift=1.2, smooth=0, **kw), M1_HULL_DARK, 1.2),
-        Piece(pic.relief(tape, lift=1.2, **kw), BLACK, 1.6),
-        Piece(pic.relief(yellow & tape, lift=2, smooth=0, **kw), HAZARD, 1.2),
         Piece(pic.relief(red, lift=2, bulge=5, **kw), M1_MAROON, 2.4),
-        Piece(ellipsoid((5, 5, 3), pic.at(seam_row, 19)), M1_GREY, 1.2),     # the bolt at the seam's end
     ]
-    spots = pic.mask(lambda r, g, b: r + g + b < 3 * 72) & (rows < seam_row - 4) & ~tape
+    pic.relief(pic.alpha, **kw)                       # parts below sit on the hull's own front
+    tape = rect2d(pic, 81.5, 56.5, 35, 10.5, r=.4)
+    stripes = union(*[rect2d(pic, 81.5, c, 3.6, 16, angle=-24) for c in range(38, 80, 7)])
+    seam_end = max(c for c in range(pic.w0) if pic.alpha[seam_row + pic.top, c + pic.left])
+    body += [
+        Piece(decal(pic, tape, lift=1.4, bulge=.4, round_px=1), BLACK, 1),
+        Piece(decal(pic, both(tape, stripes), lift=1.9, bulge=.4, round_px=1), HAZARD, 1),
+        Piece(decal(pic, rect2d(pic, seam_row, (20 + seam_end) / 2, seam_end - 20, 1.1), lift=.9), M1_HULL_DARK, 1),
+        Piece(decal(pic, line2d(pic, [(seam_row, 19)], 1.3), lift=2, bulge=1.5, round_px=1.3), M1_GREY, 1),
+    ]
     lab, n = ndimage.label(spots)
     dots = []
     for i, (r, c) in enumerate(ndimage.center_of_mass(spots, lab, range(1, n + 1))):
         size = (lab == i + 1).sum()
-        if 1 < size < 40:
-            rad = min(3.5, .5 + .7 * np.sqrt(size)) * PX
-            dots.append(ellipsoid((rad, rad, 1.2), pic.at(r - pic.top, c - pic.left)))
+        if size <= 60:
+            dots.append(line2d(pic, [(r - pic.top, c - pic.left)], min(2.6, .5 + .55 * np.sqrt(size))))
     if dots:
-        body.append(Piece(union(*dots), M1_HULL_DARK, 1.2))
+        body.append(Piece(decal(pic, union(*dots), lift=1.6), M1_HULL_DARK, 1))
     return {"body": body, "flash": flash(500, (260, -60, -200))}
 
 
@@ -662,26 +666,34 @@ def m1_alien():
     the player's right side, the back of the glove shows through its inner
     opening, and a row of cyan ribs sits at the lower front). The picture's
     outline is the model's profile from the game camera, with rounded depth
-    behind it. The cyan oval sits sunk in a dark socket, the ribs in a dark
-    slot, and the glove and sleeve fill the opening at the left."""
+    behind it and deep creases where the original is darkest. The cyan oval
+    sits sunk in a dark socket, two thin ribs in a dark slot, and the glove
+    and green sleeve fill the opening at the left."""
     pic = Picture(os.path.join(REF, "m1_alien.png"), cropped=("bottom",))
     rows, cols = pic.grid()
     cyan = pic.mask(lambda r, g, b: (b > r + 30) & (g > r + 10))
     oval = _clean(pic, _largest(cyan & (rows < 55)), 1)
-    ribs = cyan & ~ndimage.binary_dilation(oval, iterations=2) & (rows > 55) & (rows < pic.h0 - 1)
-    ribs = ndimage.binary_dilation(ribs, iterations=1) & pic.alpha
-    left = cols < 44
-    green = _clean(pic, pic.mask(lambda r, g, b: (g > r + 6) & (g >= b)) & left, 3)
-    brown = _clean(pic, pic.mask(lambda r, g, b: (r >= g) & (b <= g + 8) & (r < 110)) & (cols < 35), 2) & ~green
-    kw = dict(depth=300, detail=10)
+    green = _clean(pic, pic.mask(lambda r, g, b: (g > r + 6) & (g >= b)) & (cols < 44), 3)
+    green |= pic.alpha & (rows >= pic.h0 - 2) & (cols > 5) & (cols < 30)          # the forearm runs on below the picture
+    brown = _clean(pic, pic.mask(lambda r, g, b: (r >= g) & (b <= g + 8) & (r < 110)) & (cols < 35) & (rows < pic.h0 - 2), 2) & ~green
+    lum = pic.rgb.mean(-1)
+    crease = (pic.alpha & ~green & ~brown & ~ndimage.binary_dilation(oval, iterations=3)
+              & (lum < ndimage.gaussian_filter(lum, 3) - 10) & (rows < pic.h0))
+    crease = ndimage.binary_opening(ndimage.gaussian_filter(crease.astype(np.float32), 1.2) > .45, iterations=1)
+    kw = dict(depth=300, detail=22)
     body = [
         Piece(pic.relief(pic.alpha, **kw), M1_SHELL, 3, .25),
+        Piece(pic.relief(crease, lift=.3, smooth=1.2, **kw), M1_SOCKET, 2),
         Piece(pic.relief(green, lift=6, bulge=5, smooth=2, **kw), SLEEVE, 2.4),
         Piece(pic.relief(brown, lift=4, bulge=4, smooth=2, **kw), GLOVE, 2.4),
         Piece(pic.relief(ndimage.binary_dilation(oval, iterations=2) & ~oval, lift=4, bulge=2, **kw), M1_SOCKET, 2),
-        Piece(pic.relief(oval, lift=.5, bulge=4, **kw), lamp((24, 110, 128), .22), 2),
-        Piece(pic.relief(ndimage.binary_dilation(ribs, iterations=2), lift=1, **kw), M1_SOCKET, 2),
-        Piece(pic.relief(ribs, lift=2, bulge=4, smooth=0, **kw), lamp((40, 170, 190), .3), 1.6),
+        Piece(pic.relief(oval, lift=.5, bulge=4, **kw), lamp((22, 100, 118), .2), 2),
+    ]
+    pic.relief(pic.alpha, **kw)
+    ribs = [[(69, 83), (75.5, 87.5)], [(74, 80.5), (78, 82.5)]]
+    body += [
+        Piece(decal(pic, union(*[line2d(pic, rb, 2.6) for rb in ribs]), lift=1), M1_SOCKET, 1.2),
+        Piece(decal(pic, union(*[line2d(pic, rb, .9) for rb in ribs]), lift=2.5, bulge=1.5, round_px=.9), lamp((40, 170, 190), .3), 1),
     ]
     return {"body": body, "flash": flash(300, (150, -40, -60))}
 

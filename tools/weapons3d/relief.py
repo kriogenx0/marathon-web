@@ -95,3 +95,59 @@ class Picture:
         def f(p):
             return np.maximum(D2(p), np.maximum(p[:, 2] - FR(p), BK(p) - p[:, 2]))
         return f
+
+
+# ---- clean parts placed on the traced surface ----
+# Small parts (tape, seams, bars, studs, ribs) are drawn as simple 2D shapes
+# in the original picture's pixels and laid on the traced front, so their
+# edges are clean instead of following the picture's pixels.
+
+def _xy(pic, row, col):
+    return (col + pic.left + .5 - pic.cx) * PX, (pic.cy - row - pic.top - .5) * PX
+
+
+def rect2d(pic, row, col, w, h, angle=0.0, r=0.0):
+    """A w x h rectangle (original pixels) centred at row, col, turned by
+    angle degrees (clockwise on screen), corners rounded by r pixels."""
+    cx, cy = _xy(pic, row, col)
+    a = np.radians(angle)
+    c, s = np.cos(a), np.sin(a)
+    hw, hh, rr = w / 2 * PX, h / 2 * PX, r * PX
+
+    def d(p):
+        x, y = p[:, 0] - cx, p[:, 1] - cy
+        u, v = c * x - s * y, s * x + c * y
+        qx, qy = np.abs(u) - (hw - rr), np.abs(v) - (hh - rr)
+        return (np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - rr).astype(F)
+    return d
+
+
+def line2d(pic, points, radius):
+    """A rounded stroke through (row, col) points, radius in original pixels."""
+    pts = [np.array(_xy(pic, r, c), F) for r, c in points]
+    rad = radius * PX
+
+    def d(p):
+        q = p[:, :2]
+        best = np.full(len(p), 1e9, F)
+        for a, b in zip(pts[:-1], pts[1:]) if len(pts) > 1 else [(pts[0], pts[0])]:
+            ab = b - a
+            t = np.clip(((q - a) @ ab) / max(float(ab @ ab), 1e-6), 0, 1)
+            best = np.minimum(best, np.linalg.norm(q - a - t[:, None] * ab, axis=1))
+        return best - rad
+    return d
+
+
+def decal(pic, d, lift=1.0, bulge=0.0, round_px=2.0, thick=6.0):
+    """A part shaped by the 2D distance d, laid on the picture's traced front:
+    its top sits lift above the surface and rises by bulge in its middle
+    (rounded over round_px pixels from its edge)."""
+    base = pic.base
+    B = lambda p: pic._lookup(base, p, 0)
+
+    def f(p):
+        dd = d(p)
+        t = np.clip(-dd / (round_px * PX), 0, 1)
+        top = B(p) + lift + bulge * np.sqrt(1 - (1 - t) ** 2)
+        return np.maximum(dd, np.maximum(p[:, 2] - top, B(p) - thick - p[:, 2]))
+    return f
