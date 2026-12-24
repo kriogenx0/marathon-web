@@ -355,6 +355,19 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 					render_object->rectangle.NextModelFrame = data.NextFrame;
 					render_object->rectangle.MixFrac = data.Ticks > 0 ?
 						float(data.Phase)/float(data.Ticks) : 0;
+
+					// A model with more poses than the sprite has frames spreads them evenly
+					// over the same time, its last pose at the very end.
+					const shape_animation_data* animation = get_shape_animation_data(object->shape);
+					const short poses = ModelPtr->Model.NumSeqFrames(ModelSequence);
+					if (animation && animation->frames_per_view > 0 && poses > animation->frames_per_view)
+					{
+						const float at = (data.Frame + render_object->rectangle.MixFrac) * (poses - 1) / animation->frames_per_view;
+						const short pose = std::min<short>(short(at), poses - 2);
+						render_object->rectangle.ModelFrame = pose;
+						render_object->rectangle.NextModelFrame = pose + 1;
+						render_object->rectangle.MixFrac = at - pose;
+					}
 					render_object->rectangle.Azimuth = object->facing;
 					render_object->rectangle.LightDepth = LightDepth;
 					objlist_copy(render_object->rectangle.LightDirection,LightDirection,3);

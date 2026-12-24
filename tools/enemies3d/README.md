@@ -23,7 +23,9 @@ python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 
 - One file for each enemy: its bones, shapes, poses and colours. There is one pose
   for each frame of each of the sprite's sequences, in the same order, so the game's
   timing (when a blow lands, how long a death takes) is unchanged; the engine
-  blends between them.
+  blends between them. A sequence can have more poses than the sprite has frames:
+  the engine spreads them over the same time, for a death that keeps moving
+  (`bursting()` in `hummer.py`).
 - `web/plugins/3D Enemies/*.mml`: which sequences each model replaces, and the
   skin of each colour variant.
 
@@ -34,4 +36,6 @@ a model can have at most 21,845 triangles (`kit.py` checks; lower `detail`).
 A shot lights the creature that fires it: `Creature(flash=(burst, colour, reach))`
 writes a `<flash>` element for each frame in which the burst shows, and the shader
 lights the body from there. Keep the burst itself small.
+A `Material` with `gloss=kit.GLASS` is see-through; with `glow=1` as well it is a soft
+ball of light or gas.
 Drawing is in `Source_Files/RenderMain/LitModels.cpp`.

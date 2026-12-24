@@ -8,7 +8,11 @@ varying vec3 eyeNormal;
 varying vec3 eyeUp;
 varying float classicDepth;
 void main(void) {
-	vec4 vertex = vec4(mix(gl_Vertex.xyz, gl_MultiTexCoord1.xyz, poseMix), 1.0);
+	// A part that one of the two poses hides is held at the limit of its numbers.
+	// It appears or goes at once instead of flying there.
+	vec3 far = max(abs(gl_Vertex.xyz), abs(gl_MultiTexCoord1.xyz));
+	float blend = max(far.x, max(far.y, far.z)) > 32766.0 ? step(0.5, poseMix) : poseMix;
+	vec4 vertex = vec4(mix(gl_Vertex.xyz, gl_MultiTexCoord1.xyz, blend), 1.0);
 	gl_Position = gl_ModelViewProjectionMatrix * vertex;
 	classicDepth = gl_Position.z / 8192.0;
 #ifndef DISABLE_CLIP_VERTEX

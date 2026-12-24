@@ -1,10 +1,11 @@
 """The S'pht'Kr's flying drone, or hummer, modelled after its sprites (Shapes collection 15)."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+from scipy.spatial.transform import Rotation
 
 import kit
 from kit import A, Creature, Glow, Material, chain, loft_y, rest, sides, smooth, tube
-from rig import Part, Skeleton, noise, turn
+from rig import Part, Skeleton, aim, noise, turn, unit
 from sdf import both, box, cone, cut, cyl, ellipsoid, place, union
 
 BONE, BLUE, EYE, JET, DARK, BOLT, GUTS, CHIN, PLASMA = range(9)
@@ -13,9 +14,11 @@ BONE, BLUE, EYE, JET, DARK, BOLT, GUTS, CHIN, PLASMA = range(9)
 
 GUN_AT = A([0, 6, 122.0])
 SHOT = Glow("Shot", GUN_AT + [0, -2, 32])
+PUFFS, PUFF_AT = 9, (0, 200, 0)  # each has two bones, see swell()
 RIG = Skeleton({"Body": (None, (0, 200, -60)), "Head": ("Body", (0, 300, -20)), "Eyes": ("Head", (0, 268, 190)), "Wing": ("Body", (0, 330, -120)),
                 "Jet": ("Body", (0, 118, -90)), "Fire": ("Jet", (0, 122, -200)), "Jaw": ("Body", (0, -58, -40)), "Aerial": ("Wing", (0, 425, -50)),
-                "Guts": (None, (0, 0, 0)), "Cloud": (None, (0, 200, 0))} | SHOT.bones())
+                "Guts": (None, (0, 0, 0))} | SHOT.bones()
+               | {f"{half}{i}": (None, PUFF_AT) for i in range(PUFFS) for half in ("Puff", "Turn")})
 
 # ---- shapes ----
 
@@ -48,7 +51,10 @@ def body():
     trunk = loft_y([(392, 70, 40, -80), (320, 76, 62, -72), (230, 92, 92, -42), (170, 98, 118, -6), (110, 91, 116, 34), (50, 86, 112, 16), (-6, 73, 98, 0), (-34, 46, 80, -16), (-56, 20, 50, -30)])
     straps = [tube([(x * .84, 366, -72), (x * .98, 326, -26), (x, 250, 34), (x * .94, 180, 82), (x * .66, 124, 118), (x * .26, 84, 126)], [26, 30, 31, 32, 31, 24]) for x in (-80, 80)]
     tail = union(chain([(0, -44, -40), (0, -38, -100), (0, 0, -140)], [30, 32, 38], 12), place(box((90, 40, 38), r=32), at=(0, 26, -148)), k=20)
+    # The arms that carry the engine grow out of the straps and flare into the sides.
+    arms = [tube([(x * .74, 196, 74), (x * .92, 160, 40), (x * 1.05, 134, 0), (x * 1.09, 124, -44), (x * 1.1, 122, -100)], [32, 36, 34, 30, 28]) for x in (-106, 106)]
     shell = union(trunk, *straps, k=34)
+    shell = union(shell, *arms, k=46)
     shell = union(shell, tail, k=20)
     vents = [box((36, 46, 58), (x, 45, -14), r=22) for x in (-96, 96)]
     mouth = tube([(0, 78, 170), (0, 30, 140), (0, -24, 104), (0, -60, 40)], [18, 30, 32, 28])
@@ -66,22 +72,18 @@ def crossbar():
     """Carries the two blue balls. Its underside is a wedge seen from behind, with
     a round boss above that a nozzle sticks out of."""
     wedge = lambda p: (226 + .55 * np.abs(p[:, 0]) + .35 * np.maximum(p[:, 2] + 150, 0) - p[:, 1]) * .8
-    bar = cut(place(box((108, 88, 78), r=30), at=(0, 318, -122)), lambda p: -wedge(p), k=12)
+    bar = cut(place(box((112, 84, 80), r=16), at=(0, 322, -122)), lambda p: -wedge(p), k=12)
     boss = ellipsoid((44, 52, 26), (0, 352, -190))
     return cut(union(bar, boss, k=9), ellipsoid((19, 17, 30), (0, 398, -208)), k=5)
 
 
-def rings():
-    """The dark gaps between the bar and its balls, and the nozzle's inside."""
-    return union(*[place(cyl(80, -7, 7, r=3), at=(x, 326, -122), ry=90) for x in (-107, 107)], ellipsoid((18, 16, 18), (0, 398, -190)))
+def nozzle():
+    """The dark inside of the hole in the boss."""
+    return ellipsoid((17, 13, 14), (0, 392, -186))
 
 
 def orb():
-    return both(ellipsoid((82, 80, 88), (113, 326, -122)), lambda p: 114 - p[:, 0])
-
-
-def strut():
-    return tube([(70, 206, 32), (88, 158, 24), (104, 130, 0), (114, 126, -46), (118, 124, -100)], [26, 28, 28, 28, 28])
+    return both(ellipsoid((82, 80, 88), (113, 326, -122)), lambda p: 102 - p[:, 0])
 
 
 def casing():
@@ -145,14 +147,14 @@ def shards():
     return union(*out)
 
 
-def cloud():
-    """Puffs of green plasma with short torn tips."""
-    r = np.random.RandomState(2)
-    out = [ellipsoid(r.uniform(55, 105, 3), r.uniform(-110, 110, 3)) for _ in range(9)]
-    for i, z in enumerate(np.linspace(-.92, .92, 34)):
-        way = A([np.cos(i * 2.4) * np.sqrt(1 - z * z), np.sin(i * 2.4) * np.sqrt(1 - z * z), z], float)
-        out.append(kit.chain([way * 60, way * 130, way * r.uniform(160, 215) + r.uniform(-14, 14, 3)], [44, 26, 5], 6))
-    return lambda p, f=union(*out, k=22): f(p - A([0, 200, 0], np.float32))
+def puff(i):
+    """A ball of burning plasma with torn tips, longest along y."""
+    r = np.random.RandomState(20 + i)
+    out = [ellipsoid(r.uniform((70, 95, 70), (95, 130, 95)), (0, 0, 0))]
+    for k, z in enumerate(np.linspace(-.9, .95, 13)):
+        way = A([np.cos(k * 2.4) * np.sqrt(1 - z * z), z, np.sin(k * 2.4) * np.sqrt(1 - z * z)], float)
+        out.append(kit.chain([way * 50, way * 105, way * r.uniform(130, 185)], [44, 28, 6], 6))
+    return place(union(*out, k=24), at=PUFF_AT)
 
 
 def parts():
@@ -164,9 +166,8 @@ def parts():
         Part(body(), BONE, "Body", voxel=5, keep=.26),
         Part(grille(), DARK, "Body", voxel=4, keep=.2),
         Part(crossbar(), BONE, "Wing", voxel=5, keep=.26),
-        Part(rings(), DARK, "Wing", voxel=4, keep=.2),
+        Part(nozzle(), DARK, "Wing", voxel=4, keep=.2),
         *two(orb(), BLUE, "Wing", voxel=5, keep=.3),
-        *two(strut(), BONE, "Jet", voxel=5, keep=.3),
         Part(casing(), BLUE, "Jet", voxel=5, keep=.26),
         Part(jet(), JET, "Fire", voxel=4.4, keep=.2),
         Part(cold_jet(), DARK, "Jet", voxel=5, keep=.1),
@@ -175,27 +176,50 @@ def parts():
         Part(gun(), JET, "Body", voxel=3, keep=.3),
         Part(spot(), EYE, "Body", voxel=3, keep=.3),
         Part(aerial(), DARK, "Aerial", voxel=2.4, keep=.2),
-        Part(ellipsoid((31, 31, 31), SHOT.at), BOLT, "Shot", voxel=4, keep=.3, scene=False),
         Part(guts(), GUTS, "Guts", voxel=5, keep=.2, scene=False),
         Part(shards(), BONE, "Guts", voxel=5, keep=.2, scene=False),
-        Part(cloud(), PLASMA, "Cloud", voxel=8, keep=.2, scene=False),
+        Part(ellipsoid((44, 44, 44), SHOT.at), BOLT, "Shot", voxel=4, keep=.3, scene=False),
+        *[Part(puff(i), PLASMA, lambda p, i=i: ([f"Puff{i}"] * len(p), [f"Turn{i}"] * len(p), np.full(len(p), .5)), voxel=8, keep=.2, scene=False) for i in range(PUFFS)],
     ]
 
 
 # ---- poses ----
 
-def pose(gape=0.0, flash=False, cloud=None, guts=False, broken=False, **moves):
+def pose(gape=0.0, flash=False, guts=False, broken=False, **moves):
     w = rest(RIG, Jaw=turn(gape), **moves)
     SHOT.place(RIG, w, flash)
-    if cloud is None:
-        kit.put_away(RIG, w, "Cloud")
-    else:
-        w["Cloud"] = (turn(*cloud), RIG.joint["Cloud"])
+    for i in range(PUFFS):
+        kit.put_away(RIG, w, f"Puff{i}", f"Turn{i}")
     if broken:
         kit.put_away(RIG, w, "Eyes", "Fire")
     if not guts:
         kit.put_away(RIG, w, "Guts")
     return w
+
+
+def swell(w, i, at, way, width):
+    """Bones can't scale. A puff's corners lie halfway between two bones instead:
+    turned apart around its length they draw it in, down to a line at a half turn."""
+    along = aim([0, 1, 0], [0, 0, 1], way, [.3, .2, 1])
+    half = np.degrees(np.arccos(np.clip(width, 0, 1)))
+    w[f"Puff{i}"] = (along @ turn(yaw=-half), A(at, float))
+    w[f"Turn{i}"] = (along @ turn(yaw=half), A(at, float))
+
+
+def between(a, b, t):
+    """The turn part of the way from a to b."""
+    return a @ Rotation.from_rotvec(Rotation.from_matrix(a.T @ b).as_rotvec() * t).as_matrix()
+
+
+def tilt(nod, roll, **kw):
+    """Hit: it hangs askew, and what it is made of works loose."""
+    k = nod / 14
+    return pose(broken=True, Body=turn(nod, 0, roll), Head=turn(14 * k, 10 * k, -8 * k), Jet=turn(-16 * k, 14 * k, 0), Aerial=turn(-30 * k, 40 * k), **kw)
+
+
+def falling():
+    """Shudders on its way down, for as long as the fall takes: the end meets the start."""
+    return [tilt(11 + 5 * np.sin(a), 22 + 11 * np.sin(a + .5), gape=10 + 10 * np.sin(a + 1)) for a in np.linspace(-1.2, 2 * np.pi - 1.2, 13)]
 
 
 def wreck(yaw=0.0):
@@ -210,11 +234,44 @@ def wreck(yaw=0.0):
     return w
 
 
+def bursting(count=10):
+    """It blows apart in green plasma. The shell flies off; the wings, the jet and
+    what was inside come down where the wreck lies."""
+    first, last = tilt(14, 30, gape=16), wreck()
+    out = []
+    for t in np.linspace(0, 1, count):
+        w = {name: place for name, place in first.items()}
+        up = 4 * t * (1 - t)
+        for name, high, spin in (("Wing", 190, turn(-70, 50)), ("Jet", 110, turn(60, -60))):
+            (r0, p0), (r1, p1) = first[name], last[name]
+            r = between(r0, r1, t) @ between(np.eye(3), spin, up)
+            kit.drop(RIG, w, name, r, p0 + (p1 - p0) * t + [0, high * up, 0])
+        # The shell goes while the fire hides it.
+        if t < .5:
+            kit.tear(RIG, w, [("Head", A([-30, 330 * t - 260 * t * t, 420 * t]), turn(-120 * t, 60 * t)),
+                              ("Jaw", A([60 * t, -40 * t, 380 * t]), turn(150 * t, 40 * t))])
+        else:
+            kit.put_away(RIG, w, "Head", "Jaw", "Aerial")
+        if t > .4:
+            w["Body"] = kit.AWAY
+            drop = smooth(.4, 1, t)
+            w["Guts"] = (turn(yaw=40 * (1 - drop)), A([10 * drop, 150 * (1 - drop) ** 1.5, 45 * drop]))
+        kit.put_away(RIG, w, "Eyes", "Fire")
+        for i in range(PUFFS):
+            z = 1 - 2 * (i + .5) / PUFFS
+            way = unit(A([np.cos(i * 2.4) * np.sqrt(1 - z * z), z * .8 + .15, np.sin(i * 2.4) * np.sqrt(1 - z * z)]))
+            late = .03 * (i % 3)
+            grown = smooth(-.12 + late, .38 + late, t) * smooth(1.0, .55 + late, t)
+            if grown > .2:
+                swell(w, i, A([0, 190, 0]) + way * (50 + 230 * t ** .7), way, grown)
+        out.append(w)
+    return out
+
+
 def sequences():
-    tilt = lambda a, b, **kw: pose(broken=True, Body=turn(a, 0, b), Head=turn(14, 10, -8), Jet=turn(-16, 14, 0), Aerial=turn(-30, 40), **kw)
     return {0: ("moving", [pose()]), 1: ("firing", [pose(36), pose(36), pose(36), pose(42, True, Body=turn(-3))]),
-            2: ("dying", [tilt(8, 16), tilt(14, 30, gape=16)]), 3: ("exploding", [tilt(18, 40, cloud=(0, 0)), tilt(24, 50, gape=30, cloud=(50, 90)), tilt(30, 64, gape=40, cloud=(20, 200))]),
-            4: ("dead", [wreck(0), wreck(70), wreck(160), wreck(250)])}
+            2: ("dying", falling()), 3: ("exploding", bursting()),
+            4: ("dead", [wreck()] * 4)}
 
 
 # ---- skin ----
@@ -239,9 +296,9 @@ def plasma(p, n, ao, edge):
 
 
 def fumes(p, n, ao, edge):
-    """Bright inside, dark green out at the torn edges."""
-    far = np.linalg.norm(p - A([0, 200, 0]), axis=1)
-    return plasma(p, n, ao, edge) * (.22 + .78 * smooth(200, 95, far))
+    """Bright inside, dark green out at the torn tips."""
+    far = np.linalg.norm(p - A(PUFF_AT), axis=1)
+    return plasma(p, n, ao, edge) * (.62 + .38 * smooth(165, 90, far))
 
 
 MATERIALS = [
@@ -250,12 +307,12 @@ MATERIALS = [
     Material(3, lambda p, n, ao, edge: .62 + .3 * n[:, 1], glow=.3, gloss=.8, relief=0),
     Material(4, lambda p, n, ao, edge: .6 + .5 * (noise(p * .12, 2) - .5), glow=.9, gloss=.2, relief=0),
     Material(2, kit.level(kit.metal, 0, .32), gloss=.4),
-    Material(4, plasma, glow=.75, gloss=.1, relief=0),
+    Material(4, kit.level(plasma, .7, .95), glow=1, gloss=kit.GLASS, relief=0),
     Material(5, kit.level(kit.wet, 0, .8), gloss=.6),
     Material(1, chin, gloss=.55, relief=.2),
-    Material(4, fumes, glow=.7, gloss=.1, relief=0),
+    Material(4, fumes, glow=1, gloss=kit.GLASS, relief=0),
 ]
 
 if __name__ == "__main__":
     Creature("hummer", "The flying drone", 15, RIG, parts, sequences(), MATERIALS, stays="Its bolt (5), the bolt's burst (6) and the sparks (7) stay sprites.", detail=1.2,
-             flash=(SHOT, (.12, 1.8, .22), 330)).main()
+             flash=(SHOT, (.08, 1.1, .15), 40)).main()

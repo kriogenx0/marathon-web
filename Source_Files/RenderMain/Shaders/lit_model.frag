@@ -88,7 +88,13 @@ void main(void) {
 		color += flashColor.rgb * (bright * 2.4 + 0.3 * glint) * strength;
 	}
 	float alpha = 1.0;
-	if (gloss > 0.97 && effect < 0.5) {
+	if (gloss > 0.97 && surface.r > 0.9 && effect < 0.5) {
+		// A soft ball of light or gas: bright inside, fading to nothing at its edge.
+		if (dot(eyeNormal, eyePos) > 0.0) discard;
+		alpha = smoothstep(0.08, 0.75, facing);
+		if (alpha < 0.04) discard;
+		color = skin * (0.35 + 0.85 * facing) + vec3(0.35) * pow(facing, 6.0) * skin.g;
+	} else if (gloss > 0.97 && effect < 0.5) {
 		// Smoky glass: darker towards its edge, with a broad glare on top and a
 		// small glint beside it wherever you stand. Only models that say they have
 		// glass are blended.

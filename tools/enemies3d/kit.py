@@ -526,7 +526,8 @@ class Material:
     """ramp: which of the sprite's colour ramps, a tuple of ramps that the sprite
     dithers together, or a list with the colours of each variant. glow shines in the dark; glow and gloss can be functions of the shade.
     relief: how much the surface's details stand out, 0 to 1. GLASS as gloss makes it
-    see-through; parts of glass come last, with scene=False."""
+    see-through, and with a glow of 1 a soft ball of light or gas; parts of glass come
+    last, with scene=False."""
 
     def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0):
         self.ramp, self.surface, self.glow, self.gloss, self.relief = ramp, surface, glow, gloss, relief
@@ -539,7 +540,9 @@ MOST = 65535 // 3  # the engine numbers the triangles' corners in 16 bits
 
 class Creature:
     """sequences: the sprite's sequence -> (what it is, poses for its frames, or
-    the number of the sequence that has them)."""
+    the number of the sequence that has them). With more poses than the sprite has
+    frames, the engine spreads them over the same time: the first is the start, the
+    last the end."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
                  stays="", variants=None, detail=1.0, flash=None):
@@ -646,8 +649,11 @@ class Creature:
             if isinstance(poses, int) or (only and k not in only):
                 continue
             views = self.sprite.sequence(k)
-            if len(views[0]) != len(poses):
-                raise SystemExit(f"sequence {k} has {len(views[0])} frames, not {len(poses)}")
+            frames = len(views[0])
+            if len(poses) < frames:
+                raise SystemExit(f"sequence {k} has {frames} frames, not {len(poses)}")
+            if len(poses) > frames:  # the middle of each frame's time
+                poses = [poses[int((f + .5) / frames * (len(poses) - 1))] for f in range(frames)]
             turns = {1: [0], 4: [0, 90], 5: [0, 45, 90, 180], 8: [0, 45, 90, 180]}[len(views)]
             for view, yaw in enumerate(turns):
                 # Views come every 45 degrees (every 90 when there are four).

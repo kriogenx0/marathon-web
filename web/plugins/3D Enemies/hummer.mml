@@ -6,13 +6,13 @@
 <marathon>
   <opengl>
     <model coll="15" type="dim3" file="models/hummer.dim3" file1="models/hummer-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true">
+           lit="true" scale="1" side="0" force_sprite_depth="true" glass="true">
       <seq_map seq="0" model_seq="0"/>  <!-- moving -->
       <seq_map seq="1" model_seq="1"/>  <!-- firing -->
       <seq_map seq="2" model_seq="2"/>  <!-- dying -->
       <seq_map seq="3" model_seq="3"/>  <!-- exploding -->
       <seq_map seq="4" model_seq="4"/>  <!-- dead -->
-      <flash model_seq="1" frame="3" x="154" y="0" z="4" reach="330" red="0.12" green="1.8" blue="0.22"/>
+      <flash model_seq="1" frame="3" x="154" y="0" z="4" reach="40" red="0.08" green="1.1" blue="0.15"/>
       <skin clut="0" normal_image="models/hummer0.jpg" glow_image="models/hummer-surface.jpg"/>
       <skin clut="1" normal_image="models/hummer1.jpg" glow_image="models/hummer-surface.jpg"/>
       <skin clut="2" normal_image="models/hummer2.jpg" glow_image="models/hummer-surface.jpg"/>
