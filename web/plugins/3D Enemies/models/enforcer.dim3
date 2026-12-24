@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="1045,993.1,1192.3" offset="2.5,480.7,350.4"/>
+<Bound_Box size="923.1,906.4,1256.1" offset="62.5,376.3,325.3"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,470"/>
 <Bone tag="Chest" c3="0,0,560" parent="Pelvis"/>
@@ -35,5 +35,7 @@
 <Bone tag="Gore3" c3="-10,0,640"/>
 <Bone tag="Gore4" c3="-10,0,640"/>
 <Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
 </Bones><Packed file="enforcer.a1m"/></Model>

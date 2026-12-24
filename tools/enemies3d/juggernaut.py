@@ -7,7 +7,7 @@ from rig import Part, Skeleton, noise, turn, unit
 import sdf
 from sdf import both, box, bump, cone, cut, ellipsoid, place, torus, union
 
-BODY, DARK, TIP, LIGHT, EYE, TEETH, RING, SHADE, STRUT, NECK = range(10)
+BODY, DARK, TIP, LIGHT, EYE, TEETH, RING, SHADE, STRUT, NECK, FIRE, SMOKE = range(12)
 
 # ---- bones ----
 
@@ -20,6 +20,10 @@ for s, k in (("L", 1), ("R", -1)):
     BONES |= {"Pod" + s: ("Trunk", tuple(POD_AT * flip)), "Hatch" + s: ("Pod" + s, tuple(HATCH_AT * flip)), "Lid" + s: ("Pod" + s, tuple(HATCH_AT * flip)),
               "Arm" + s: ("Trunk", tuple(ARM_AT * flip)),
               "Disc" + s: ("Trunk", tuple(DISC_AT * flip))}
+# Where it catches fire as it goes down, and when in the 30 ticks: (place, tick, size).
+BLASTS = [((560, 1330, 260), 1, 1.0), ((-250, 760, 250), 5, .8), ((-660, 700, 120), 9, 1.0), ((60, 1560, 120), 13, 1.1), ((420, 420, 60), 16, .8), ((-520, 1350, 60), 20, 1.1)]
+PUFFS = len(BLASTS) * 2  # each blast leaves a cloud of smoke; each puff has two bones, see kit.swell()
+BONES |= {f"{half}{i}": (None, (0, 0, 0)) for i in range(PUFFS) for half in ("Puff", "Turn")}
 RIG = Skeleton(BONES)
 sdf.REACH = 1860
 VOXEL = 15
@@ -190,10 +194,10 @@ def disc():
     shell = ellipsoid((335, 335, 400), (0, 0, -60))
     front = lambda p: p[:, 2] - 40
     hollow = ellipsoid((292, 292, 210), (0, 0, 60))
-    return place_in(cut(both(shell, front), hollow, k=14))
+    return wherein(cut(both(shell, front), hollow, k=14))
 
 
-def place_in(f):
+def wherein(f):
     r = FACE.astype(np.float32)
     at = DISC_AT.astype(np.float32)
     return lambda p: f((p - at) @ r)
@@ -203,7 +207,7 @@ def vanes():
     """Pale struts inside, and a scoop on the outer side."""
     fin = cone((30, -200, -10), (20, 0, -70), 62, 6)
     strut = tube([(10, 190, -90), (-30, 40, -100), (-120, -80, -50), (-230, -130, 0)], [30, 34, 28, 14])
-    return place_in(union(fin, strut, k=4))
+    return wherein(union(fin, strut, k=4))
 
 
 def scoop():
@@ -211,11 +215,11 @@ def scoop():
     shell = ellipsoid((364, 364, 430), (0, 0, -60))
     core = lambda p: -ellipsoid((312, 312, 376), (0, 0, -60))(p)
     outline = cone((330, 120, -40), (330, -60, -330), 30, 170)
-    return place_in(cut(shell, lambda p: -core(p), lambda p: -outline(p), k=22))
+    return wherein(cut(shell, lambda p: -core(p), lambda p: -outline(p), k=22))
 
 
 def ring():
-    return place_in(torus(300, 14, (0, 0, 38)))
+    return wherein(torus(300, 14, (0, 0, 38)))
 
 
 def scrap(seed):
@@ -233,6 +237,13 @@ def scrap(seed):
             out.append(place(cone((-r.uniform(90, 230), 0, 0), (r.uniform(90, 230), 0, 0), 26, 15), at=at, **spin))
     mound = ellipsoid((430, 120, 350), (0, 0, 0))
     return both(union(*out, *([mound] if seed == 1 else []), k=8), lambda p: 2 - p[:, 1])
+
+
+def puff(i):
+    """A billow, longest along y."""
+    r = np.random.RandomState(40 + i)
+    out = [ellipsoid((190, 220, 190))] + [ellipsoid(r.uniform(90, 150, 3), unit(r.normal(size=3)) * 150) for _ in range(6)]
+    return union(*out, k=60)
 
 
 def parts():
@@ -261,6 +272,8 @@ def parts():
         *two(ring(), RING, "Disc", voxel=9, keep=.24),
     ]
     out += [Part(scrap(1), DARK, "Scrap", voxel=15, keep=.09, scene=False), Part(scrap(2), BODY, "Scrap", voxel=13, keep=.09, scene=False)]
+    out += [Part(puff(i), FIRE if i < len(BLASTS) else SMOKE, lambda p, i=i: ([f"Puff{i}"] * len(p), [f"Turn{i}"] * len(p), np.full(len(p), .5)), voxel=26, keep=.2, scene=False)
+            for i in range(PUFFS)]
     return out
 
 
@@ -270,16 +283,38 @@ def pose(flash=False, opened=False, whole=(turn(), (0, 0, 0)), **moves):
     """flash: whether its shots light it, or from where."""
     w = rest(RIG, Trunk=whole, **moves)
     GLOW.place(RIG, w, flash)
-    kit.put_away(RIG, w, "Scrap")
+    kit.put_away(RIG, w, "Scrap", *(f"{half}{i}" for i in range(PUFFS) for half in ("Puff", "Turn")))
     for side in "LR":
         w[("Hatch" if opened else "Lid") + side] = kit.AWAY
     return w
 
 
-def dying():
-    return [pose(whole=(turn(4, 16, 5), (0, -20, 0)), ArmL=turn(10), ArmR=turn(-6)),
-            pose(whole=(turn(10, 30, -9), (0, -60, 0)), ArmL=turn(16), ArmR=turn(12), Head=turn(6)),
-            pose(whole=(turn(16, 44, 12), (0, -110, 0)), ArmL=turn(24, 0, 8), ArmR=turn(18), Head=turn(12), DiscL=turn(0, 0, 14))]
+def dying(ticks=30):
+    """Lurches as it comes down, bursting into flames here and there. The game repeats
+    this until it hits the ground, so the end meets the start."""
+    out = []
+    for t in range(ticks + 1):
+        a = 2 * np.pi * t / ticks
+        nod, sway = 9 * (1 - np.cos(a)) + 2 * np.sin(5 * a), np.sin(a)
+        whole = turn(nod, 13 * sway, 9 * sway + 5 * np.sin(2 * a) + 1.5 * np.sin(7 * a))
+        w = pose(whole=(whole, (0, -20 * (1 - np.cos(a)), 0)), Head=turn(4 * (1 - np.cos(a)), 5 * np.sin(2 * a)),
+                 ArmL=turn(12 * (1 - np.cos(a)), 0, 5 * sway), ArmR=turn(8 * (1 - np.cos(a)), 0, 7 * np.sin(2 * a)),
+                 DiscL=turn(5 * np.sin(2 * a), 0, 7 * sway), DiscR=turn(-6 * sway, 0, 5 * np.sin(2 * a)))
+        r, at = w["Trunk"]
+        for i, (where, start, size) in enumerate(BLASTS):
+            spot = at + r @ (A(where, float) - RIG.joint["Trunk"])
+            age = t - start
+            if 0 <= age < 9:
+                burn = kit.smooth(-1, 2, age) * kit.smooth(9, 3, age)
+                if burn > .08:
+                    kit.swell(w, f"Puff{i}", f"Turn{i}", spot + [0, 14 * age, 0], (.2, 1, .1), size * burn)
+            if 3 <= age and t < ticks:
+                drift = kit.smooth(2, 7, age) * kit.smooth(ticks - .2, ticks - 7, t)
+                if drift > .08:
+                    j = i + len(BLASTS)
+                    kit.swell(w, f"Puff{j}", f"Turn{j}", spot + [0, 60 + 46 * age, -8 * age], (0, 1, .1 * (i % 3 - 1)), drift)
+        out.append(w)
+    return out
 
 
 def blast():
@@ -299,7 +334,7 @@ def sequences():
     whole = pose()
     return {0: ("idle", [whole]), 1: ("firing", [pose(), pose(True, ArmL=(turn(), (0, 0, -40)), ArmR=(turn(), (0, 0, -40)))]),
             2: ("missile shot", [pose(opened=True), pose(opened=True), pose((0, 1790, 140), opened=True)]),
-            5: ("dying", dying()), 6: ("exploding", [blast()]), 7: ("teleporting", [whole, whole]), 8: ("dead", [wreck(), wreck(150)])}
+            5: ("dying", dying()), 6: ("exploding", [blast()]), 7: ("teleporting", [whole, whole]), 8: ("dead", [wreck()] * 2)}
 
 
 def big(surface):
@@ -320,6 +355,10 @@ def hull(low, high):
     return f
 
 
+def billow(p, n, ao, edge):
+    return .62 + .9 * (noise(p * .012, 6) - .5) + .5 * (noise(p * .04, 7) - .5)
+
+
 MATERIALS = [
     Material(1, hull(.09, .72), gloss=lambda v: .22 + .30 * v, relief=.4),
     Material(1, hull(.10, .34), gloss=.3, relief=.5),
@@ -331,6 +370,8 @@ MATERIALS = [
     Material(1, hull(.03, .12), gloss=.35, relief=.4),
     Material(1, kit.level(big(kit.lacquer), .1, .6), gloss=.4, relief=.3),
     Material(1, hull(.22, 1.2), gloss=.35, relief=.4),
+    Material([[(40, 0, 0), (190, 30, 0), (255, 130, 10), (255, 225, 110), (255, 255, 220)]] * 8, billow, glow=1, gloss=kit.CLOUD),
+    Material([[(0, 0, 0), (60, 60, 64), (150, 150, 156)]] * 8, kit.level(billow, .45, .8), glow=1, gloss=kit.CLOUD),
 ]
 
 if __name__ == "__main__":

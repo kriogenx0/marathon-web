@@ -21,7 +21,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.29" yrot="-14.00" zrot="-1.16" move="10,0,-173.7"/>
@@ -45,7 +47,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.1"><Bones>
 <Bone tag="Pelvis" xrot="1.45" yrot="-13.93" zrot="5.82" move="10,0,-198.6"/>
@@ -69,7 +73,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.2"><Bones>
 <Bone tag="Pelvis" xrot="0.29" yrot="-14.00" zrot="1.16" move="10,0,-173.7"/>
@@ -93,7 +99,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.3"><Bones>
 <Bone tag="Pelvis" xrot="-1.45" yrot="-13.93" zrot="-5.82" move="10,0,-198.6"/>
@@ -117,7 +125,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="2.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-10.00" zrot="-0.00" move="-10,0,-287"/>
@@ -141,7 +151,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="2.1"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-4.00" zrot="-0.00" move="-10,0,-215"/>
@@ -165,81 +177,427 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.0"><Bones>
-<Bone tag="Pelvis" xrot="-0.00" yrot="6.00" zrot="-0.00" move="-40,0,-245"/>
-<Bone tag="Chest" xrot="-2.99" yrot="15.81" zrot="7.42" move="0,0,0"/>
-<Bone tag="Head" xrot="5.75" yrot="23.72" zrot="-5.58" move="-0,-0,0"/>
-<Bone tag="ThighL" xrot="-11.06" yrot="57.99" zrot="9.44" move="0,0,0"/>
-<Bone tag="ShinL" xrot="-0.00" yrot="-110.62" zrot="-0.00" move="0,0,0"/>
-<Bone tag="FootL" xrot="-3.69" yrot="46.17" zrot="-14.04" move="0,0,0"/>
-<Bone tag="UArmL" xrot="-5.36" yrot="12.25" zrot="18.10" move="-0,0,0"/>
-<Bone tag="LArmL" xrot="5.10" yrot="-0.02" zrot="-0.53" move="-0,0,0"/>
-<Bone tag="HandL" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="ThighR" xrot="9.65" yrot="43.95" zrot="-10.41" move="0,0,0"/>
-<Bone tag="ShinR" xrot="0.00" yrot="-113.26" zrot="-0.00" move="-0,0,0"/>
-<Bone tag="FootR" xrot="1.85" yrot="62.65" zrot="14.04" move="-0,0,-0"/>
-<Bone tag="UArmR" xrot="33.68" yrot="-14.12" zrot="-43.30" move="-0,-0,0"/>
-<Bone tag="LArmR" xrot="-56.44" yrot="-4.80" zrot="8.94" move="-0,0,-0"/>
-<Bone tag="HandR" xrot="0.00" yrot="-0.00" zrot="-0.00" move="-0,0,0"/>
-<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Splash" xrot="-2.99" yrot="21.81" zrot="7.42" move="-109,6.5,702.2"/>
-<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-</Bones></Pose>
-<Pose name="3.1"><Bones>
-<Bone tag="Pelvis" xrot="-0.00" yrot="14.00" zrot="-0.00" move="-60,0,-285"/>
-<Bone tag="Chest" xrot="5.57" yrot="19.59" zrot="-8.32" move="0,0,0"/>
-<Bone tag="Head" xrot="-8.98" yrot="29.65" zrot="4.42" move="-0,0,-0"/>
-<Bone tag="ThighL" xrot="-14.16" yrot="63.35" zrot="0.99" move="0,0,0"/>
-<Bone tag="ShinL" xrot="0.00" yrot="-115.72" zrot="-0.00" move="0,-0,0"/>
-<Bone tag="FootL" xrot="2.10" yrot="37.99" zrot="-14.04" move="-0,0,0"/>
-<Bone tag="UArmL" xrot="-59.08" yrot="-30.39" zrot="64.47" move="-0,0,-0"/>
-<Bone tag="LArmL" xrot="77.44" yrot="-22.25" zrot="-27.56" move="-0,0,0"/>
-<Bone tag="HandL" xrot="-0.00" yrot="0.00" zrot="0.00" move="0,0,0"/>
-<Bone tag="ThighR" xrot="14.49" yrot="58.86" zrot="-0.57" move="0,0,0"/>
-<Bone tag="ShinR" xrot="-0.00" yrot="-118.47" zrot="0.00" move="-0,-0,0"/>
-<Bone tag="FootR" xrot="-3.69" yrot="45.09" zrot="14.04" move="0,0,0"/>
-<Bone tag="UArmR" xrot="25.89" yrot="17.88" zrot="-16.37" move="-0,-0,-0"/>
-<Bone tag="LArmR" xrot="-23.75" yrot="-0.55" zrot="2.60" move="0,0,0"/>
-<Bone tag="HandR" xrot="-0.00" yrot="-0.00" zrot="0.00" move="-0,-0,0"/>
-<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Splash" xrot="5.57" yrot="33.59" zrot="-8.32" move="-173.5,-13.1,646.4"/>
-<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-</Bones></Pose>
-<Pose name="3.2"><Bones>
-<Bone tag="Pelvis" xrot="-0.00" yrot="40.00" zrot="-0.00" move="-100,0,-455"/>
-<Bone tag="Chest" xrot="-0.00" yrot="18.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Head" xrot="-0.00" yrot="22.00" zrot="-0.00" move="-0,0,-0"/>
-<Bone tag="ThighL" xrot="-12.70" yrot="83.94" zrot="173.71" move="0,0,0"/>
-<Bone tag="ShinL" xrot="-0.00" yrot="119.38" zrot="180.00" move="-0,-0,0"/>
-<Bone tag="FootL" xrot="-1.78" yrot="-3.64" zrot="-14.04" move="0,0,0"/>
-<Bone tag="UArmL" xrot="-44.73" yrot="-29.61" zrot="34.57" move="0,0,-0"/>
-<Bone tag="LArmL" xrot="52.17" yrot="-3.74" zrot="-7.63" move="0,0,-0"/>
-<Bone tag="HandL" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-0"/>
-<Bone tag="ThighR" xrot="14.25" yrot="84.12" zrot="-176.07" move="0,0,0"/>
-<Bone tag="ShinR" xrot="0.00" yrot="124.30" zrot="180.00" move="0,-0,0"/>
-<Bone tag="FootR" xrot="4.65" yrot="1.24" zrot="14.04" move="0,0,0"/>
-<Bone tag="UArmR" xrot="30.32" yrot="-19.20" zrot="-26.38" move="0,0,-0"/>
-<Bone tag="LArmR" xrot="-26.86" yrot="-0.71" zrot="2.99" move="-0,0,-0"/>
+<Bone tag="Pelvis" xrot="-0.00" yrot="-10.00" zrot="-0.00" move="-10,0,-287"/>
+<Bone tag="Chest" xrot="-0.00" yrot="-8.00" zrot="-0.00" move="0,0,-0"/>
+<Bone tag="Head" xrot="-0.00" yrot="4.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="ThighL" xrot="-17.55" yrot="60.82" zrot="4.73" move="-0,0,0"/>
+<Bone tag="ShinL" xrot="-0.00" yrot="-123.80" zrot="0.00" move="-0,-0,0"/>
+<Bone tag="FootL" xrot="7.23" yrot="71.19" zrot="-4.70" move="-0,0,0"/>
+<Bone tag="UArmL" xrot="-9.60" yrot="14.83" zrot="74.58" move="-0,0,0"/>
+<Bone tag="LArmL" xrot="56.57" yrot="-4.84" zrot="-8.99" move="-0,0,0"/>
+<Bone tag="HandL" xrot="0.00" yrot="0.00" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="ThighR" xrot="16.67" yrot="71.93" zrot="-4.16" move="-0,0,0"/>
+<Bone tag="ShinR" xrot="-0.00" yrot="-123.56" zrot="0.00" move="0,0,0"/>
+<Bone tag="FootR" xrot="-4.05" yrot="60.42" zrot="4.70" move="0,0,0"/>
+<Bone tag="UArmR" xrot="9.60" yrot="14.83" zrot="-74.58" move="-0,0,0"/>
+<Bone tag="LArmR" xrot="-56.57" yrot="-4.84" zrot="8.99" move="-0,-0,0"/>
 <Bone tag="HandR" xrot="-0.00" yrot="0.00" zrot="0.00" move="-0,-0,0"/>
 <Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
-<Bone tag="Splash" xrot="-0.00" yrot="58.00" zrot="-0.00" move="-309,0,409.9"/>
+<Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="3.1"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="-0.35" zrot="-0.00" move="-27.6,0,-258.2"/>
+<Bone tag="Chest" xrot="-1.47" yrot="7.33" zrot="5.59" move="0,0,0"/>
+<Bone tag="Head" xrot="3.01" yrot="16.56" zrot="-4.94" move="-0,-0,0"/>
+<Bone tag="ThighL" xrot="-12.94" yrot="58.54" zrot="8.01" move="0,0,0"/>
+<Bone tag="ShinL" xrot="0.29" yrot="-114.68" zrot="0.06" move="0,0,0"/>
+<Bone tag="FootL" xrot="-0.20" yrot="55.59" zrot="-11.46" move="0,-0,0"/>
+<Bone tag="UArmL" xrot="-9.34" yrot="15.30" zrot="35.62" move="-0,0,0"/>
+<Bone tag="LArmL" xrot="20.30" yrot="5.65" zrot="2.04" move="-0,0,0"/>
+<Bone tag="HandL" xrot="0.00" yrot="-0.00" zrot="0.00" move="-0,0,0"/>
+<Bone tag="ThighR" xrot="12.00" yrot="53.70" zrot="-8.71" move="0,0,0"/>
+<Bone tag="ShinR" xrot="-0.13" yrot="-116.52" zrot="0.00" move="0,0,0"/>
+<Bone tag="FootR" xrot="-0.01" yrot="62.24" zrot="10.90" move="0,0,-0"/>
+<Bone tag="UArmR" xrot="25.89" yrot="-7.12" zrot="-56.08" move="-0,-0,0"/>
+<Bone tag="LArmR" xrot="-59.24" yrot="-3.95" zrot="9.55" move="-0,-0,-0"/>
+<Bone tag="HandR" xrot="-0.00" yrot="0.00" zrot="0.00" move="-0,0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="11.48" yrot="-65.76" zrot="-24.22" move="43.7,-5.9,722.3"/>
+<Bone tag="Splash2" xrot="11.48" yrot="-65.76" zrot="69.97" move="43.7,-5.9,722.3"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="3.2"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="6.00" zrot="-0.00" move="-40,0,-245"/>
+<Bone tag="Chest" xrot="-2.99" yrot="15.81" zrot="7.42" move="0,0,0"/>
+<Bone tag="Head" xrot="5.75" yrot="23.72" zrot="-5.58" move="-0,-0,0"/>
+<Bone tag="ThighL" xrot="-11.06" yrot="57.99" zrot="9.44" move="0,0,0"/>
+<Bone tag="ShinL" xrot="-0.00" yrot="-110.62" zrot="-0.00" move="0,0,0"/>
+<Bone tag="FootL" xrot="-3.69" yrot="46.17" zrot="-14.04" move="0,0,-0"/>
+<Bone tag="UArmL" xrot="-5.36" yrot="12.25" zrot="18.10" move="-0,0,0"/>
+<Bone tag="LArmL" xrot="5.10" yrot="-0.02" zrot="-0.53" move="-0,0,0"/>
+<Bone tag="HandL" xrot="0.00" yrot="0.00" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="ThighR" xrot="9.65" yrot="43.95" zrot="-10.41" move="0,0,0"/>
+<Bone tag="ShinR" xrot="0.00" yrot="-113.26" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="FootR" xrot="1.85" yrot="62.65" zrot="14.04" move="-0,0,-0"/>
+<Bone tag="UArmR" xrot="33.68" yrot="-14.12" zrot="-43.30" move="-0,-0,0"/>
+<Bone tag="LArmR" xrot="-56.44" yrot="-4.80" zrot="8.94" move="-0,0,-0"/>
+<Bone tag="HandR" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="12.77" yrot="-50.44" zrot="-18.25" move="-26.4,-5.1,765.4"/>
+<Bone tag="Splash2" xrot="12.77" yrot="-50.44" zrot="40.30" move="-26.4,-5.1,765.4"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.3"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="8.60" zrot="-0.00" move="-46.3,0,-248.2"/>
+<Bone tag="Chest" xrot="-1.97" yrot="17.55" zrot="4.80" move="0,0,0"/>
+<Bone tag="Head" xrot="3.90" yrot="26.27" zrot="-3.43" move="-0,-0,0"/>
+<Bone tag="ThighL" xrot="-11.52" yrot="59.53" zrot="8.53" move="0,-0,0"/>
+<Bone tag="ShinL" xrot="-0.35" yrot="-112.05" zrot="0.52" move="0,0,0"/>
+<Bone tag="FootL" xrot="-3.05" yrot="43.51" zrot="-13.97" move="0,-0,0"/>
+<Bone tag="UArmL" xrot="-14.76" yrot="8.53" zrot="21.95" move="-0,0,0"/>
+<Bone tag="LArmL" xrot="17.29" yrot="-1.45" zrot="-7.12" move="0,0,0"/>
+<Bone tag="HandL" xrot="0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="ThighR" xrot="10.17" yrot="44.40" zrot="-9.62" move="0,0,0"/>
+<Bone tag="ShinR" xrot="0.34" yrot="-114.65" zrot="-0.71" move="-0,-0,-0"/>
+<Bone tag="FootR" xrot="0.86" yrot="60.99" zrot="13.91" move="-0,0,0"/>
+<Bone tag="UArmR" xrot="35.35" yrot="-6.10" zrot="-36.23" move="-0,-0,0"/>
+<Bone tag="LArmR" xrot="-47.33" yrot="-6.45" zrot="6.79" move="-0,-0,-0"/>
+<Bone tag="HandR" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="10.58" yrot="-46.58" zrot="1.92" move="-51,-3.2,772.3"/>
+<Bone tag="Splash2" xrot="10.58" yrot="-46.58" zrot="26.32" move="-51,-3.2,772.3"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="3.4"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="10.18" zrot="-0.00" move="-50.6,0,-256.9"/>
+<Bone tag="Chest" xrot="0.89" yrot="18.57" zrot="-0.65" move="0,0,0"/>
+<Bone tag="Head" xrot="-1.09" yrot="28.21" zrot="0.16" move="-0,0,-0"/>
+<Bone tag="ThighL" xrot="-12.17" yrot="61.50" zrot="6.75" move="0,0,0"/>
+<Bone tag="ShinL" xrot="-0.93" yrot="-113.99" zrot="1.28" move="0,-0,-0"/>
+<Bone tag="FootL" xrot="-1.07" yrot="41.90" zrot="-13.98" move="-0,0,0"/>
+<Bone tag="UArmL" xrot="-34.90" yrot="1.47" zrot="32.65" move="-0,0,-0"/>
+<Bone tag="LArmL" xrot="42.45" yrot="-4.71" zrot="-12.80" move="-0,0,0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="ThighR" xrot="11.38" yrot="49.69" zrot="-7.48" move="0,0,0"/>
+<Bone tag="ShinR" xrot="1.00" yrot="-117.32" zrot="-1.85" move="-0,-0,0"/>
+<Bone tag="FootR" xrot="-1.27" yrot="56.79" zrot="13.75" move="-0,-0,0"/>
+<Bone tag="UArmR" xrot="33.34" yrot="6.65" zrot="-26.25" move="-0,-0,-0"/>
+<Bone tag="LArmR" xrot="-36.73" yrot="-4.21" zrot="3.66" move="-0,0,-0"/>
+<Bone tag="HandR" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="6.19" yrot="-44.66" zrot="15.33" move="-66.3,-1.2,765.9"/>
+<Bone tag="Splash2" xrot="6.19" yrot="-44.66" zrot="24.58" move="-66.3,-1.2,765.9"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="3.5"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="11.68" zrot="-0.00" move="-54.6,0,-269.6"/>
+<Bone tag="Chest" xrot="3.96" yrot="19.03" zrot="-6.01" move="0,0,0"/>
+<Bone tag="Head" xrot="-6.40" yrot="29.25" zrot="3.29" move="-0,0,-0"/>
+<Bone tag="ThighL" xrot="-13.02" yrot="63.03" zrot="4.23" move="0,0,0"/>
+<Bone tag="ShinL" xrot="-1.07" yrot="-115.50" zrot="1.39" move="0,-0,0"/>
+<Bone tag="FootL" xrot="1.04" yrot="40.38" zrot="-14.03" move="-0,0,0"/>
+<Bone tag="UArmL" xrot="-52.96" yrot="-15.02" zrot="50.88" move="-0,0,-0"/>
+<Bone tag="LArmL" xrot="66.98" yrot="-12.28" zrot="-19.13" move="0,0,0"/>
+<Bone tag="HandL" xrot="0.00" yrot="-0.00" zrot="-0.00" move="-0,-0,0"/>
+<Bone tag="ThighR" xrot="12.84" yrot="55.75" zrot="-4.35" move="0,0,0"/>
+<Bone tag="ShinR" xrot="1.26" yrot="-119.18" zrot="-2.02" move="-0,0,0"/>
+<Bone tag="FootR" xrot="-3.22" yrot="51.13" zrot="13.81" move="-0,0,-0"/>
+<Bone tag="UArmR" xrot="28.69" yrot="16.34" zrot="-18.98" move="-0,-0,-0"/>
+<Bone tag="LArmR" xrot="-27.74" yrot="-1.74" zrot="2.55" move="-0,0,0"/>
+<Bone tag="HandR" xrot="0.00" yrot="0.00" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="1.93" yrot="-42.80" zrot="2.92" move="-80.2,0.1,748.2"/>
+<Bone tag="Splash2" xrot="1.93" yrot="-42.80" zrot="46.01" move="-80.2,0.1,748.2"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="3.6"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="14.00" zrot="-0.00" move="-60,0,-285"/>
+<Bone tag="Chest" xrot="5.57" yrot="19.59" zrot="-8.32" move="0,0,0"/>
+<Bone tag="Head" xrot="-8.98" yrot="29.65" zrot="4.42" move="-0,0,-0"/>
+<Bone tag="ThighL" xrot="-14.16" yrot="63.35" zrot="0.99" move="0,0,0"/>
+<Bone tag="ShinL" xrot="0.00" yrot="-115.72" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="FootL" xrot="2.10" yrot="37.99" zrot="-14.04" move="-0,0,-0"/>
+<Bone tag="UArmL" xrot="-59.08" yrot="-30.39" zrot="64.47" move="-0,0,-0"/>
+<Bone tag="LArmL" xrot="77.44" yrot="-22.25" zrot="-27.56" move="0,0,0"/>
+<Bone tag="HandL" xrot="0.00" yrot="0.00" zrot="0.00" move="0,0,0"/>
+<Bone tag="ThighR" xrot="14.49" yrot="58.86" zrot="-0.57" move="0,0,0"/>
+<Bone tag="ShinR" xrot="-0.00" yrot="-118.47" zrot="0.00" move="-0,0,-0"/>
+<Bone tag="FootR" xrot="-3.69" yrot="45.09" zrot="14.04" move="0,0,-0"/>
+<Bone tag="UArmR" xrot="25.89" yrot="17.88" zrot="-16.37" move="-0,-0,-0"/>
+<Bone tag="LArmR" xrot="-23.75" yrot="-0.55" zrot="2.60" move="0,0,0"/>
+<Bone tag="HandR" xrot="0.00" yrot="0.00" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="0.18" yrot="-39.76" zrot="-14.05" move="-100,-0.2,720.5"/>
+<Bone tag="Splash2" xrot="0.18" yrot="-39.76" zrot="63.84" move="-100,-0.2,720.5"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="3.7"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="18.39" zrot="-0.00" move="-70,0,-314.4"/>
+<Bone tag="Chest" xrot="5.00" yrot="20.14" zrot="-6.81" move="-0,0,0"/>
+<Bone tag="Head" xrot="-7.72" yrot="29.48" zrot="3.44" move="-0,0,-0"/>
+<Bone tag="ThighL" xrot="-21.59" yrot="63.18" zrot="-20.83" move="0,0,0"/>
+<Bone tag="ShinL" xrot="17.18" yrot="-112.57" zrot="-14.87" move="0,-0,0"/>
+<Bone tag="FootL" xrot="1.50" yrot="29.80" zrot="-14.21" move="-0,0,0"/>
+<Bone tag="UArmL" xrot="-57.06" yrot="-30.18" zrot="59.19" move="-0,0,-0"/>
+<Bone tag="LArmL" xrot="74.30" yrot="-17.02" zrot="-22.19" move="0,0,0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="ThighR" xrot="22.82" yrot="59.38" zrot="21.28" move="0,0,0"/>
+<Bone tag="ShinR" xrot="-17.28" yrot="-114.21" zrot="16.54" move="-0,-0,0"/>
+<Bone tag="FootR" xrot="-2.01" yrot="35.00" zrot="14.51" move="0,0,-0"/>
+<Bone tag="UArmR" xrot="26.83" yrot="11.28" zrot="-17.47" move="-0,-0,-0"/>
+<Bone tag="LArmR" xrot="-24.18" yrot="-0.01" zrot="2.41" move="-0,0,0"/>
+<Bone tag="HandR" xrot="0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="1.45" yrot="-34.95" zrot="-35.86" move="-133.9,-1.3,669.7"/>
+<Bone tag="Splash2" xrot="1.45" yrot="-34.95" zrot="79.35" move="-133.9,-1.3,669.7"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="3.8"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="24.83" zrot="-0.00" move="-83.3,0,-361.3"/>
+<Bone tag="Chest" xrot="3.18" yrot="19.95" zrot="-3.87" move="-0,0,0"/>
+<Bone tag="Head" xrot="-4.63" yrot="28.24" zrot="1.90" move="-0,0,-0"/>
+<Bone tag="ThighL" xrot="-31.59" yrot="76.32" zrot="-84.88" move="0,-0,0"/>
+<Bone tag="ShinL" xrot="61.07" yrot="-148.41" zrot="-74.14" move="0,0,0"/>
+<Bone tag="FootL" xrot="-0.04" yrot="15.63" zrot="-14.36" move="-0,0,0"/>
+<Bone tag="UArmL" xrot="-52.38" yrot="-27.36" zrot="49.19" move="-0,0,-0"/>
+<Bone tag="LArmL" xrot="66.97" yrot="-9.71" zrot="-14.72" move="0,0,-0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="0.00" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="ThighR" xrot="33.83" yrot="73.67" zrot="84.20" move="0,0,0"/>
+<Bone tag="ShinR" xrot="-58.97" yrot="-149.37" zrot="76.76" move="-0,-0,0"/>
+<Bone tag="FootR" xrot="0.86" yrot="20.23" zrot="14.76" move="-0,0,0"/>
+<Bone tag="UArmR" xrot="28.86" yrot="0.83" zrot="-20.66" move="-0,-0,-0"/>
+<Bone tag="LArmR" xrot="-25.62" yrot="0.82" zrot="2.03" move="-0,0,-0"/>
+<Bone tag="HandR" xrot="0.00" yrot="-0.00" zrot="-0.00" move="-0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="3.75" yrot="-28.79" zrot="-62.71" move="-178.6,-1.6,590.3"/>
+<Bone tag="Splash2" xrot="3.75" yrot="-28.79" zrot="99.09" move="-178.6,-1.6,590.3"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="3.9"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="32.36" zrot="-0.00" move="-95,0,-412.6"/>
+<Bone tag="Chest" xrot="1.06" yrot="19.13" zrot="-1.15" move="0,0,0"/>
+<Bone tag="Head" xrot="-1.45" yrot="25.75" zrot="0.57" move="-0,0,-0"/>
+<Bone tag="ThighL" xrot="-21.17" yrot="88.10" zrot="-152.52" move="0,0,0"/>
+<Bone tag="ShinL" xrot="32.17" yrot="127.06" zrot="-167.54" move="0,-0,0"/>
+<Bone tag="FootL" xrot="-1.46" yrot="2.25" zrot="-14.17" move="-0,0,0"/>
+<Bone tag="UArmL" xrot="-47.27" yrot="-26.88" zrot="40.24" move="-0,0,-0"/>
+<Bone tag="LArmL" xrot="58.53" yrot="-5.33" zrot="-9.96" move="-0,0,-0"/>
+<Bone tag="HandL" xrot="0.00" yrot="0.00" zrot="0.00" move="0,0,-0"/>
+<Bone tag="ThighR" xrot="23.75" yrot="87.29" zrot="150.39" move="0,0,0"/>
+<Bone tag="ShinR" xrot="-32.16" yrot="131.92" zrot="165.95" move="0,0,0"/>
+<Bone tag="FootR" xrot="3.53" yrot="6.94" zrot="14.38" move="0,0,0"/>
+<Bone tag="UArmR" xrot="30.25" yrot="-10.53" zrot="-24.47" move="-0,-0,-0"/>
+<Bone tag="LArmR" xrot="-26.91" yrot="0.94" zrot="2.06" move="-0,0,0"/>
+<Bone tag="HandR" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="5.76" yrot="-21.95" zrot="-74.13" move="-224.3,-0.8,494.7"/>
+<Bone tag="Splash2" xrot="5.76" yrot="-21.95" zrot="105.87" move="-224.3,-0.8,494.7"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-85.62" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="85.62" move="-19.9,0,0"/>
+</Bones></Pose>
+<Pose name="3.10"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="40.00" zrot="-0.00" move="-100,0,-455"/>
+<Bone tag="Chest" xrot="-0.00" yrot="18.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="22.00" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="ThighL" xrot="-12.70" yrot="83.94" zrot="173.71" move="0,0,0"/>
+<Bone tag="ShinL" xrot="-0.00" yrot="119.38" zrot="-180.00" move="-0,-0,-0"/>
+<Bone tag="FootL" xrot="-1.78" yrot="-3.64" zrot="-14.04" move="0,0,0"/>
+<Bone tag="UArmL" xrot="-44.73" yrot="-29.61" zrot="34.57" move="0,0,-0"/>
+<Bone tag="LArmL" xrot="52.17" yrot="-3.74" zrot="-7.63" move="-0,-0,-0"/>
+<Bone tag="HandL" xrot="0.00" yrot="-0.00" zrot="-0.00" move="0,0,-0"/>
+<Bone tag="ThighR" xrot="14.25" yrot="84.12" zrot="-176.07" move="0,0,0"/>
+<Bone tag="ShinR" xrot="0.00" yrot="124.30" zrot="180.00" move="0,0,0"/>
+<Bone tag="FootR" xrot="4.65" yrot="1.24" zrot="14.04" move="0,0,-0"/>
+<Bone tag="UArmR" xrot="30.32" yrot="-19.20" zrot="-26.38" move="0,0,-0"/>
+<Bone tag="LArmR" xrot="-26.86" yrot="-0.71" zrot="2.99" move="-0,0,-0"/>
+<Bone tag="HandR" xrot="0.00" yrot="-0.00" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="6.56" yrot="-15.30" zrot="-74.91" move="-261.3,0,397.2"/>
+<Bone tag="Splash2" xrot="6.56" yrot="-15.30" zrot="105.09" move="-261.3,0,397.2"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-77.98" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="77.98" move="-19.9,0,0"/>
+</Bones></Pose>
+<Pose name="3.11"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="44.28" zrot="-0.00" move="-97.5,0,-473.6"/>
+<Bone tag="Chest" xrot="-0.00" yrot="17.27" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.69" yrot="19.48" zrot="0.07" move="0,0,-0"/>
+<Bone tag="ThighL" xrot="-10.93" yrot="80.38" zrot="161.31" move="0,0,0"/>
+<Bone tag="ShinL" xrot="-10.77" yrot="121.65" zrot="176.87" move="-0,-0,-0"/>
+<Bone tag="FootL" xrot="-1.19" yrot="-1.63" zrot="-15.60" move="0,0,-0"/>
+<Bone tag="UArmL" xrot="-45.32" yrot="-31.42" zrot="31.38" move="0,0,-0"/>
+<Bone tag="LArmL" xrot="50.36" yrot="-4.08" zrot="-7.39" move="-0,-0,-0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="-0.00" zrot="0.00" move="0,-0,0"/>
+<Bone tag="ThighR" xrot="11.63" yrot="80.79" zrot="-163.42" move="0,-0,0"/>
+<Bone tag="ShinR" xrot="10.99" yrot="126.70" zrot="-176.45" move="0,0,0"/>
+<Bone tag="FootR" xrot="4.06" yrot="3.13" zrot="15.42" move="0,0,0"/>
+<Bone tag="UArmR" xrot="29.50" yrot="-21.09" zrot="-26.39" move="0,0,-0"/>
+<Bone tag="LArmR" xrot="-24.88" yrot="-4.35" zrot="6.25" move="-0,0,-0"/>
+<Bone tag="HandR" xrot="0.00" yrot="0.00" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="6.56" yrot="-11.74" zrot="-74.94" move="-275.6,0,322.7"/>
+<Bone tag="Splash2" xrot="6.56" yrot="-11.74" zrot="105.06" move="-275.6,0,322.7"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-70.11" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="70.11" move="-19.9,0,0"/>
+</Bones></Pose>
+<Pose name="3.12"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="50.74" zrot="-0.00" move="-86.2,0,-498.7"/>
+<Bone tag="Chest" xrot="-0.00" yrot="15.95" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="Head" xrot="-3.83" yrot="15.75" zrot="0.32" move="0,0,0"/>
+<Bone tag="ThighL" xrot="-9.10" yrot="73.25" zrot="144.56" move="0,-0,0"/>
+<Bone tag="ShinL" xrot="-23.69" yrot="128.49" zrot="175.91" move="-0,0,0"/>
+<Bone tag="FootL" xrot="1.97" yrot="7.80" zrot="-22.78" move="0,0,0"/>
+<Bone tag="UArmL" xrot="-48.26" yrot="-31.62" zrot="22.68" move="0,0,0"/>
+<Bone tag="LArmL" xrot="49.76" yrot="-6.08" zrot="-8.41" move="-0,0,-0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="0.00" zrot="0.00" move="0,-0,-0"/>
+<Bone tag="ThighR" xrot="8.56" yrot="73.84" zrot="-146.34" move="0,0,0"/>
+<Bone tag="ShinR" xrot="23.35" yrot="133.02" zrot="-175.00" move="0,-0,0"/>
+<Bone tag="FootR" xrot="0.05" yrot="11.79" zrot="21.60" move="0,0,0"/>
+<Bone tag="UArmR" xrot="26.71" yrot="-18.75" zrot="-26.65" move="0,0,0"/>
+<Bone tag="LArmR" xrot="-16.78" yrot="-15.12" zrot="17.30" move="-0,-0,-0"/>
+<Bone tag="HandR" xrot="0.00" yrot="0.00" zrot="-0.00" move="-0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-61.82" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="61.82" move="-19.9,0,0"/>
+</Bones></Pose>
+<Pose name="3.13"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="59.86" zrot="-0.00" move="-59.9,0,-528.7"/>
+<Bone tag="Chest" xrot="-0.00" yrot="13.73" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="Head" xrot="-11.02" yrot="10.53" zrot="0.76" move="0,0,0"/>
+<Bone tag="ThighL" xrot="-9.33" yrot="60.79" zrot="123.10" move="0,0,0"/>
+<Bone tag="ShinL" xrot="-34.68" yrot="148.32" zrot="176.24" move="0,-0,-0"/>
+<Bone tag="FootL" xrot="19.00" yrot="28.93" zrot="-39.05" move="0,0,-0"/>
+<Bone tag="UArmL" xrot="-53.84" yrot="-24.89" zrot="1.62" move="0,-0,0"/>
+<Bone tag="LArmL" xrot="52.41" yrot="-10.58" zrot="-11.77" move="0,0,0"/>
+<Bone tag="HandL" xrot="0.00" yrot="-0.00" zrot="-0.00" move="0,-0,-0"/>
+<Bone tag="ThighR" xrot="6.96" yrot="61.57" zrot="-124.41" move="0,0,0"/>
+<Bone tag="ShinR" xrot="32.31" yrot="149.24" zrot="-176.16" move="0,0,0"/>
+<Bone tag="FootR" xrot="-17.97" yrot="30.80" zrot="33.42" move="0,-0,-0"/>
+<Bone tag="UArmR" xrot="20.60" yrot="-7.50" zrot="-28.77" move="0,0,0"/>
+<Bone tag="LArmR" xrot="5.80" yrot="-35.21" zrot="36.07" move="0,-0,-0"/>
+<Bone tag="HandR" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-52.83" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="52.83" move="-19.9,0,0"/>
+</Bones></Pose>
+<Pose name="3.14"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="72.20" zrot="-0.00" move="-12.4,0,-561.2"/>
+<Bone tag="Chest" xrot="-0.00" yrot="10.24" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-23.32" yrot="3.47" zrot="1.26" move="0,0,0"/>
+<Bone tag="ThighL" xrot="-16.58" yrot="42.52" zrot="94.63" move="0,0,0"/>
+<Bone tag="ShinL" xrot="-29.00" yrot="-167.50" zrot="175.04" move="0,-0,0"/>
+<Bone tag="FootL" xrot="77.12" yrot="52.78" zrot="-59.35" move="0,0,0"/>
+<Bone tag="UArmL" xrot="-55.25" yrot="-2.13" zrot="-42.21" move="-0,-0,0"/>
+<Bone tag="LArmL" xrot="60.78" yrot="-16.42" zrot="-17.85" move="0,0,-0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="0.00" zrot="0.00" move="0,0,0"/>
+<Bone tag="ThighR" xrot="11.05" yrot="43.39" zrot="-95.05" move="0,0,0"/>
+<Bone tag="ShinR" xrot="26.25" yrot="-177.08" zrot="-178.39" move="0,0,0"/>
+<Bone tag="FootR" xrot="-70.59" yrot="69.12" zrot="26.32" move="0,-0,0"/>
+<Bone tag="UArmR" xrot="12.30" yrot="17.33" zrot="-36.96" move="-0,0,0"/>
+<Bone tag="LArmR" xrot="49.05" yrot="-74.28" zrot="47.69" move="0,-0,-0"/>
+<Bone tag="HandR" xrot="0.00" yrot="-0.00" zrot="0.00" move="0,-0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-42.60" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="42.60" move="-19.9,0,0"/>
+</Bones></Pose>
+<Pose name="3.15"><Bones>
+<Bone tag="Pelvis" xrot="-0.00" yrot="86.00" zrot="-0.00" move="50,0,-586.3"/>
+<Bone tag="Chest" xrot="-0.00" yrot="6.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-37.97" yrot="-4.54" zrot="1.56" move="0,0,0"/>
+<Bone tag="ThighL" xrot="-35.49" yrot="27.44" zrot="57.37" move="0,0,0"/>
+<Bone tag="ShinL" xrot="0.00" yrot="-143.13" zrot="-180.00" move="0,-0,-0"/>
+<Bone tag="FootL" xrot="29.35" yrot="-110.68" zrot="117.04" move="0,-0,-0"/>
+<Bone tag="UArmL" xrot="-42.10" yrot="15.48" zrot="-84.13" move="-0,-0,0"/>
+<Bone tag="LArmL" xrot="72.76" yrot="-14.36" zrot="-19.41" move="-0,-0,0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="-0.00" zrot="0.00" move="0,0,-0"/>
+<Bone tag="ThighR" xrot="25.03" yrot="26.91" zrot="-56.94" move="0,0,0"/>
+<Bone tag="ShinR" xrot="0.00" yrot="-155.50" zrot="-180.00" move="0,-0,-0"/>
+<Bone tag="FootR" xrot="-38.28" yrot="-140.25" zrot="-118.23" move="-0,0,0"/>
+<Bone tag="UArmR" xrot="10.19" yrot="46.26" zrot="-49.32" move="-0,0,0"/>
+<Bone tag="LArmR" xrot="61.37" yrot="173.53" zrot="-10.89" move="-0,-0,-0"/>
+<Bone tag="HandR" xrot="0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
+<Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-29.77" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="29.77" move="-19.9,0,0"/>
+</Bones></Pose>
+<Pose name="3.16"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="86.00" zrot="-0.00" move="50,0,-589"/>
 <Bone tag="Chest" xrot="-0.00" yrot="6.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Head" xrot="-37.97" yrot="-4.54" zrot="1.56" move="0,0,0"/>
@@ -261,7 +619,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-19.9,0,0"/>
 </Bones></Pose>
 <Pose name="4.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="86.00" zrot="-0.00" move="50,0,-589"/>
@@ -285,31 +645,35 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-19.9,0,0"/>
 </Bones></Pose>
 <Pose name="4.1"><Bones>
-<Bone tag="Pelvis" xrot="-0.00" yrot="-86.00" zrot="180.00" move="-30,-0,-589"/>
+<Bone tag="Pelvis" xrot="-0.00" yrot="86.00" zrot="-0.00" move="50,0,-589"/>
 <Bone tag="Chest" xrot="-0.00" yrot="6.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Head" xrot="-37.97" yrot="-4.54" zrot="1.56" move="0,0,0"/>
 <Bone tag="ThighL" xrot="-35.49" yrot="27.44" zrot="57.37" move="0,0,0"/>
-<Bone tag="ShinL" xrot="0.00" yrot="-143.13" zrot="-180.00" move="0,-0,0"/>
+<Bone tag="ShinL" xrot="-0.00" yrot="-143.13" zrot="-180.00" move="0,-0,0"/>
 <Bone tag="FootL" xrot="29.35" yrot="-110.68" zrot="117.04" move="0,0,0"/>
-<Bone tag="UArmL" xrot="-20.45" yrot="44.41" zrot="27.34" move="-0,0,0"/>
-<Bone tag="LArmL" xrot="-5.45" yrot="179.97" zrot="0.56" move="0,0,-0"/>
-<Bone tag="HandL" xrot="-0.00" yrot="-0.00" zrot="0.00" move="-0,0,0"/>
+<Bone tag="UArmL" xrot="-42.10" yrot="15.48" zrot="-84.13" move="-0,0,0"/>
+<Bone tag="LArmL" xrot="72.76" yrot="-14.36" zrot="-19.41" move="-0,-0,0"/>
+<Bone tag="HandL" xrot="0.00" yrot="0.00" zrot="0.00" move="0,0,0"/>
 <Bone tag="ThighR" xrot="25.03" yrot="26.91" zrot="-56.94" move="0,0,0"/>
-<Bone tag="ShinR" xrot="-0.00" yrot="-155.50" zrot="180.00" move="0,-0,0"/>
-<Bone tag="FootR" xrot="-38.28" yrot="-140.25" zrot="-118.23" move="-0,0,0"/>
+<Bone tag="ShinR" xrot="0.00" yrot="-155.50" zrot="-180.00" move="0,0,0"/>
+<Bone tag="FootR" xrot="-38.28" yrot="-140.25" zrot="-118.23" move="0,0,0"/>
 <Bone tag="UArmR" xrot="10.19" yrot="46.26" zrot="-49.32" move="-0,0,0"/>
-<Bone tag="LArmR" xrot="61.37" yrot="173.53" zrot="-10.89" move="-0,0,0"/>
-<Bone tag="HandR" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="LArmR" xrot="61.37" yrot="173.53" zrot="-10.89" move="0,-0,-0"/>
+<Bone tag="HandR" xrot="0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="19.9,0,0"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-19.9,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-19.9,0,0"/>
 </Bones></Pose>
 <Pose name="5.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-4.00" zrot="-0.00" move="-10,0,-215"/>
@@ -333,7 +697,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="6.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-4.00" zrot="-0.00" move="-10,0,-215"/>
@@ -357,7 +723,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="7.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-10.00" zrot="-0.00" move="-10,0,-287"/>
@@ -381,7 +749,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="7.1"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-4.00" zrot="-0.00" move="-10,0,-215"/>
@@ -405,13 +775,15 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999045"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 </Poses><Animations>
 <Animation name="0"><Poses><Pose name="0.0"/></Poses></Animation>
 <Animation name="1"><Poses><Pose name="1.0"/><Pose name="1.1"/><Pose name="1.2"/><Pose name="1.3"/></Poses></Animation>
 <Animation name="2"><Poses><Pose name="2.0"/><Pose name="2.1"/></Poses></Animation>
-<Animation name="3"><Poses><Pose name="3.0"/><Pose name="3.1"/><Pose name="3.2"/><Pose name="3.3"/></Poses></Animation>
+<Animation name="3"><Poses><Pose name="3.0"/><Pose name="3.1"/><Pose name="3.2"/><Pose name="3.3"/><Pose name="3.4"/><Pose name="3.5"/><Pose name="3.6"/><Pose name="3.7"/><Pose name="3.8"/><Pose name="3.9"/><Pose name="3.10"/><Pose name="3.11"/><Pose name="3.12"/><Pose name="3.13"/><Pose name="3.14"/><Pose name="3.15"/><Pose name="3.16"/></Poses></Animation>
 <Animation name="4"><Poses><Pose name="4.0"/><Pose name="4.1"/></Poses></Animation>
 <Animation name="5"><Poses><Pose name="5.0"/></Poses></Animation>
 <Animation name="6"><Poses><Pose name="6.0"/></Poses></Animation>

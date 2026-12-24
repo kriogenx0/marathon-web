@@ -302,8 +302,8 @@ def remains(yaw=0.0):
 
 def sequences():
     return {0: ("running", run()), 1: ("standing", [pose(**STAND)]), 2: ("firing", [fire(0), fire(0.0), fire(1.0)]),
-            3: ("dying (hard)", dying_hard()), 6: ("dead (hard)", [remains(), remains(140)]), 7: ("being hit", [pose(**HIT)]),
-            9: ("dying (soft)", dying_soft()), 10: ("dead (soft)", [lying(0, 1.1), lying(180, .8)])}
+            3: ("dying (hard)", kit.play(RIG, pose(**STAND), dying_hard(), 4)), 6: ("dead (hard)", [remains()] * 2), 7: ("being hit", [pose(**HIT)]),
+            9: ("dying (soft)", kit.play(RIG, pose(**STAND), dying_soft(), 5)), 10: ("dead (soft)", [lying(0, 1.1, 0)] * 2)}
 
 
 def polished(p, n, ao, edge):

@@ -11,7 +11,7 @@
 <Bone tag="Aerial" c3="-50,0,425" parent="Wing"/>
 <Bone tag="Guts" c3="0,0,0"/>
 <Bone tag="Shot" c3="154,0,4"/>
-<Bone tag="ShotTurn" c3="154,0,4"/>
+<Bone tag="Shot2" c3="154,0,4"/>
 <Bone tag="Puff0" c3="0,0,200"/>
 <Bone tag="Turn0" c3="0,0,200"/>
 <Bone tag="Puff1" c3="0,0,200"/>

@@ -251,8 +251,8 @@ def die():
 
 def sequences():
     attack = [pose(**RAISED), pose(**ACROSS)]
-    return {0: ("stationary", [pose(**CROUCH)]), 1: ("running", run()), 2: ("throwing", attack), 3: ("dying", die()),
-            4: ("dead", [lying(0, 1.1), lying(180, .8, 1)]), 9: ("being hit", [pose(**{**TALL, "chest": turn(-10, 8), "head": turn(-16), "hand_l": (200, 620, 180), "hand_r": (-200, 620, 180)})]),
+    return {0: ("stationary", [pose(**CROUCH)]), 1: ("running", run()), 2: ("throwing", attack), 3: ("dying", kit.play(RIG, pose(**CROUCH), die(), 4)),
+            4: ("dead", [lying(0, 1.1)] * 2), 9: ("being hit", [pose(**{**TALL, "chest": turn(-10, 8), "head": turn(-16), "hand_l": (200, 620, 180), "hand_r": (-200, 620, 180)})]),
             12: ("flinching", [pose(**{**TALL, "chest": turn(-6, -14), "head": turn(-10)})]), 13: ("striking", attack)}
 
 

@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="4" type="dim3" file="models/smoke.dim3" file1="models/smoke-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" glass="true" linger_seq="1" linger="48">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="3159" glass="true" linger_seq="1" linger="48">
       <seq_map seq="2" model_seq="0"/>  <!-- trail of a rocket -->
       <skin clut="0" normal_image="models/smoke0.jpg" glow_image="models/smoke-surface.jpg"/>
     </model>

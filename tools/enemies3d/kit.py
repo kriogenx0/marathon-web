@@ -16,7 +16,9 @@ from multiprocessing import get_context
 
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import binary_closing
+from scipy.spatial.transform import Rotation
 
 from rig import TO_ENGINE, Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
 import sdf  # found by rig.py
@@ -117,7 +119,8 @@ def put_away(rig, world, *names):
 
 def gore_bones(at):
     """The bones of what gore() makes; at is where it hides in the chest."""
-    return {f"Gore{i}": (None, at) for i in range(5)} | {"Splash": (None, (0, 0, 0)), "Puddle": (None, (0, 0, 0))}
+    return {f"Gore{i}": (None, at) for i in range(5)} | {
+        n: (None, (0, 0, 0)) for n in ("Splash", "Splash2", "Puddle", "Puddle2")}
 
 
 def scatter(rig, world, gores=None):
@@ -137,6 +140,8 @@ def scatter(rig, world, gores=None):
         world["Puddle"] = (turn(), (at + world["Pelvis"][1]) / 2 * [1, 0, 1])
     elif gores is not None and len(gores) > 5:
         world["Splash"] = (turn(0, 50), np.asarray(gores[5], float))
+    for name in ("Splash", "Puddle"):
+        world[name + "2"] = world[name]
 
 
 def carry(rig, world, name, by=None, turned=None, move=(0, 0, 0)):
@@ -199,19 +204,117 @@ def swell(world, name, twin, at, way, width):
 def gore(at, size, material, spread=1.0):
     """What a body spills: lumps, a splash and a puddle, for the bones of gore_bones()."""
     return lumps(at, size, material, spread=spread) + [
-        Part(splash(size), material, "Splash", voxel=7, keep=.18, scene=False),
-        Part(puddle(size), material, "Puddle", voxel=7, keep=.1, scene=False)]
+        Part(splash(size), material, twins("Splash"), voxel=7, keep=.18, scene=False),
+        Part(puddle(size), material, twins("Puddle"), voxel=7, keep=.1, scene=False)]
+
+
+def twins(name):
+    """Hangs a part halfway between a bone and its twin, for swell()."""
+    return lambda p: ([name] * len(p), [name + "2"] * len(p), np.full(len(p), .5))
+
+
+def there(place):
+    return place[1][0] < AWAY[1][0]
+
+
+def play(rig, start, keys, ticks, land=.72, shake=9.0, gush=(.02, .72)):
+    """The poses of a death, one for each tick: from start through the keys, each reached
+    in the middle of the sprite frame it stands for, and down into the last one, which
+    is the body that stays. The game picks any of the sprite's corpses for it, so make
+    them all that pose. land: when in the last frame it hits the ground, shaking.
+    Blood sprays up out of the wound and falls, and the puddle spreads.
+    gush: from when to when it sprays, as shares of the whole."""
+    total = len(keys) * ticks
+    when = [0.0] + [(i + .5) * ticks for i in range(len(keys) - 1)] + [total - ticks * (1 - land)]
+    poses = [start] + keys
+    blood = ("Splash", "Splash2", "Puddle", "Puddle2")
+    tracks = {}
+    for name in rig.names:
+        if name in blood:
+            continue
+        shown = [there(w[name]) for w in poses]
+        if not any(shown):
+            continue
+        # What only comes out later starts where it hides in the chest; what vanishes stays put until then.
+        places = []
+        for w, on in zip(poses, shown):
+            chest = w["Chest"] if there(w["Chest"]) else None
+            if on:
+                places.append(w[name])
+            elif name.startswith("Gore") and chest:
+                places.append((chest[0], chest[1] + chest[0] @ (rig.joint[name] - rig.joint["Chest"])))
+            else:
+                places.append(places[-1] if places else poses[shown.index(True)][name])
+        parent = rig.parent[name]
+        if parent:
+            # Turns are blended as they are in the room: within the parent, a knee that faces another way whips the leg about.
+            hung = [(r, pr.T @ (at - pat)) for (r, at), (pr, pat) in zip(places, tracks[parent]["places"])]
+        else:
+            hung = places
+        q = np.stack([Rotation.from_matrix(r).as_quat() for r, _ in hung])
+        for i in range(1, len(q)):
+            q[i] *= np.sign(q[i] @ q[i - 1]) or 1
+        tracks[name] = dict(places=places, shown=shown, move=PchipInterpolator(when, np.hstack([q, np.stack([at for _, at in hung])])))
+    wound = rig.joint["Gore0"] - rig.joint["Chest"]
+    out = []
+    for tick in range(total + 1):
+        t = min(tick, when[-1])
+        # The last stretch is a fall, faster and faster.
+        if t > when[-2]:
+            u = (t - when[-2]) / (when[-1] - when[-2])
+            t = when[-2] + (when[-1] - when[-2]) * (.45 * u + .55 * u * u)
+        since = (tick - when[-1]) / max(total - when[-1], 1)
+        world = dict.fromkeys(rig.names, AWAY)
+        for name in tracks:
+            m = tracks[name]["move"](t)
+            r, at = Rotation.from_quat(m[:4]).as_matrix(), m[4:]
+            if rig.parent[name]:
+                pr, pat = world[rig.parent[name]]
+                at = pat + pr @ at
+            elif since > 0:
+                at = at + [0, shake * np.sin(np.pi * since) * (1 - since), 0]
+            world[name] = (r, at)
+        nearest = int(np.searchsorted(when, t + 1e-6)) - 1
+        for name, track in tracks.items():
+            # Gore comes loose as soon as it moves, the rest shows or goes with its key pose.
+            show = track["shown"][nearest] or (name.startswith("Gore") and any(track["shown"][nearest:nearest + 2]))
+            if not show:
+                world[name] = AWAY
+        bleeding(rig, world, wound, tick / total, poses[-1], gush)
+        out.append(world)
+    out[0], out[-1] = start, keys[-1]
+    return out
+
+
+def bleeding(rig, world, wound, t, end, gush):
+    """The spray opens at the wound, rises, falls and runs dry; the puddle spreads under the body."""
+    r, at = world["Chest"] if there(world["Chest"]) else (turn(), A([0, 300, 0], float))
+    if gush[0] < t < gush[1]:
+        u = (t - gush[0]) / (gush[1] - gush[0])
+        put = at + r @ wound
+        put = put + r @ A([0, 0, 90.0]) + [0, 260 * u - 420 * u * u, 0]
+        put[1] = max(put[1], 20)
+        swell(world, "Splash", "Splash2", put, r @ A([.12, .3, 1.0]), np.sin(np.pi * min(u * 1.25 + .12, 1)) ** .7)
+    else:
+        world["Splash"] = world["Splash2"] = AWAY
+    if there(end["Puddle"]) and t > .55:
+        rp, ap = end["Puddle"]
+        turned = np.degrees(np.arccos(np.clip(1 - (1 - t) / .45 * .95, 0, 1)))
+        world["Puddle"], world["Puddle2"] = (rp @ turn(yaw=-turned), ap), (rp @ turn(yaw=turned), ap)
+    else:
+        world["Puddle"] = world["Puddle2"] = AWAY
 
 
 def splash(size):
+    """Drops flying apart: large ones near the wound, small ones ahead, each with a tail that points back."""
     r = np.random.RandomState(5)
-    out = [ellipsoid(r.uniform(28, 46, 3) * size, r.uniform(-40, 40, 3) * size) for _ in range(5)]
-    for i, z in enumerate(np.linspace(-.8, .95, 17)):
+    out = [ellipsoid(r.uniform(10, 24, 3) * size, r.uniform(-44, 44, 3) * size) for _ in range(7)]
+    for i, z in enumerate(np.linspace(-.85, .97, 34)):
         way = A([np.cos(i * 2.4) * np.sqrt(1 - z * z), np.sin(i * 2.4) * np.sqrt(1 - z * z), z], float)
-        end = way * r.uniform(150, 260) * size
-        bend = way * 90 * size + r.uniform(-18, 18, 3) * size
-        out += [chain([way * 0, bend, end], [30 * size, 13 * size, 4 * size], 8), ellipsoid(r.uniform(6, 11, 3) * size, end)]
-    return union(*out, k=12)
+        far, fat = r.uniform(110, 320) * size, r.uniform(7, 19) * size
+        head = way * far + r.uniform(-14, 14, 3) * size
+        out += [ellipsoid((fat, fat, fat), head), cone(head, head - way * fat * r.uniform(2.5, 6), fat * .8, 1.0)]
+    return union(*out, k=5)
 
 
 def puddle(size):
@@ -450,7 +553,7 @@ def strew(rig, world, yaw=0.0, size=1.0):
             carry(rig, world, n)
     for i, at in enumerate(((60, 14, -60), (-70, 12, 10), (10, 16, 110), (150, 10, 40), (-150, 10, -50))):
         world[f"Gore{i}"] = (turn(90 * i, 50 * i), q @ (A(at, float) * size))
-    world["Puddle"] = (q, A([0, 0, 0], float))
+    world["Puddle"] = world["Puddle2"] = (q, A([0, 0, 0], float))
 
 
 # ---- surfaces: brightness (0 to 1) from place, direction, occlusion and edges ----

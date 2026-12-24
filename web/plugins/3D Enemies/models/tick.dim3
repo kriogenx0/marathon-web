@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="1016.7,1030.3,850.1" offset="-11,512.2,165.3"/>
+<Bound_Box size="1016.9,1030.3,862" offset="-11,512.2,169.8"/>
 <Bones>
 <Bone tag="Body" c3="0,0,205"/>
 <Bone tag="Flesh" c3="0,0,205" parent="Body"/>
@@ -9,13 +9,13 @@
 <Bone tag="LipR" c3="215,0,345" parent="Body"/>
 <Bone tag="TopR" c3="0,0,20" parent="Body"/>
 <Bone tag="StalkFL" c3="124,-124,90" parent="Body"/>
-<Bone tag="PaddleFL" c3="124,-369,90" parent="StalkFL"/>
+<Bone tag="BladeFL" c3="124,-369,90" parent="StalkFL"/>
 <Bone tag="StalkFR" c3="124,124,90" parent="Body"/>
-<Bone tag="PaddleFR" c3="124,-121,90" parent="StalkFR"/>
+<Bone tag="BladeFR" c3="124,-121,90" parent="StalkFR"/>
 <Bone tag="StalkBL" c3="-124,-124,90" parent="Body"/>
-<Bone tag="PaddleBL" c3="-124,-369,90" parent="StalkBL"/>
+<Bone tag="BladeBL" c3="-124,-369,90" parent="StalkBL"/>
 <Bone tag="StalkBR" c3="-124,124,90" parent="Body"/>
-<Bone tag="PaddleBR" c3="-124,-121,90" parent="StalkBR"/>
+<Bone tag="BladeBR" c3="-124,-121,90" parent="StalkBR"/>
 <Bone tag="HangL" c3="0,0,0"/>
 <Bone tag="HangR" c3="0,0,0"/>
 <Bone tag="CurlL" c3="0,0,0"/>
@@ -39,9 +39,9 @@
 <Bone tag="Gore3" c3="0,0,200"/>
 <Bone tag="Gore4" c3="0,0,200"/>
 <Bone tag="Spray" c3="0,0,0"/>
-<Bone tag="SprayTurn" c3="0,0,0"/>
+<Bone tag="Spray2" c3="0,0,0"/>
 <Bone tag="Splash" c3="0,0,0"/>
-<Bone tag="SplashTurn" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Splat" c3="0,0,0"/>
-<Bone tag="SplatTurn" c3="0,0,0"/>
+<Bone tag="Splat2" c3="0,0,0"/>
 </Bones><Packed file="tick.a1m"/></Model>

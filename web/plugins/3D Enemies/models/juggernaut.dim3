@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="1896.1,2143.3,1864.3" offset="16.7,821.2,861.4"/>
+<Bound_Box size="1851.7,2160.3,1884.9" offset="-3.9,871.7,933.9"/>
 <Bones>
 <Bone tag="Glow" c3="460,0,560"/>
 <Bone tag="Scrap" c3="0,0,0"/>
@@ -15,4 +15,28 @@
 <Bone tag="LidR" c3="-230,700,1470" parent="PodR"/>
 <Bone tag="ArmR" c3="60,690,640" parent="Trunk"/>
 <Bone tag="DiscR" c3="-120,385,335" parent="Trunk"/>
+<Bone tag="Puff0" c3="0,0,0"/>
+<Bone tag="Turn0" c3="0,0,0"/>
+<Bone tag="Puff1" c3="0,0,0"/>
+<Bone tag="Turn1" c3="0,0,0"/>
+<Bone tag="Puff2" c3="0,0,0"/>
+<Bone tag="Turn2" c3="0,0,0"/>
+<Bone tag="Puff3" c3="0,0,0"/>
+<Bone tag="Turn3" c3="0,0,0"/>
+<Bone tag="Puff4" c3="0,0,0"/>
+<Bone tag="Turn4" c3="0,0,0"/>
+<Bone tag="Puff5" c3="0,0,0"/>
+<Bone tag="Turn5" c3="0,0,0"/>
+<Bone tag="Puff6" c3="0,0,0"/>
+<Bone tag="Turn6" c3="0,0,0"/>
+<Bone tag="Puff7" c3="0,0,0"/>
+<Bone tag="Turn7" c3="0,0,0"/>
+<Bone tag="Puff8" c3="0,0,0"/>
+<Bone tag="Turn8" c3="0,0,0"/>
+<Bone tag="Puff9" c3="0,0,0"/>
+<Bone tag="Turn9" c3="0,0,0"/>
+<Bone tag="Puff10" c3="0,0,0"/>
+<Bone tag="Turn10" c3="0,0,0"/>
+<Bone tag="Puff11" c3="0,0,0"/>
+<Bone tag="Turn11" c3="0,0,0"/>
 </Bones><Packed file="juggernaut.a1m"/></Model>

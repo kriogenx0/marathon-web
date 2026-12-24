@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="725.4,693.3,941" offset="46.3,356.3,466.4"/>
+<Bound_Box size="731.1,700.3,945.3" offset="46.5,356.9,468.6"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,430"/>
 <Bone tag="Chest" c3="0,0,500" parent="Pelvis"/>
@@ -38,5 +38,7 @@
 <Bone tag="Gore3" c3="0,0,620"/>
 <Bone tag="Gore4" c3="0,0,620"/>
 <Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
 </Bones><Packed file="cyborg.a1m"/></Model>

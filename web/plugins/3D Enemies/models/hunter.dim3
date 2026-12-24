@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="891.8,1077.1,1046" offset="-53.4,532.7,435.2"/>
+<Bound_Box size="870.8,1102.6,1064.6" offset="-66.4,575.3,425.3"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,560"/>
 <Bone tag="Chest" c3="-6,0,650" parent="Pelvis"/>
@@ -46,5 +46,7 @@
 <Bone tag="Gore3" c3="-20,0,730"/>
 <Bone tag="Gore4" c3="-20,0,730"/>
 <Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
 </Bones><Packed file="hunter.a1m"/></Model>

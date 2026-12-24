@@ -364,8 +364,8 @@ def remains(yaw=0.0):
 
 
 def sequences():
-    return {0: ("stationary", [pose(**HOLD)]), 1: ("moving", glide()), 2: ("firing", fire()), 3: ("dying (soft)", dying_soft()),
-            4: ("dead (soft)", [lying(0, 1.2), lying(180, .9)]), 6: ("dying (hard)", dying_hard()), 7: ("dead (hard)", [remains(), remains(160)])}
+    return {0: ("stationary", [pose(**HOLD)]), 1: ("moving", glide()), 2: ("firing", fire()), 3: ("dying (soft)", kit.play(RIG, pose(**HOLD), dying_soft(), 4)),
+            4: ("dead (soft)", [lying(0, 1.2)] * 2), 6: ("dying (hard)", kit.play(RIG, pose(**HOLD), dying_hard(), 4, gush=(.12, .9))), 7: ("dead (hard)", [remains()] * 2)}
 
 
 def glitter(p, n, ao, edge):

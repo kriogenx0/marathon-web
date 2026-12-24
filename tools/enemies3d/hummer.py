@@ -18,7 +18,7 @@ PUFFS, PUFF_AT = 15, (0, 200, 0)  # each has two bones, see kit.swell()
 FIRE = 11  # of them burn, the others smoke
 RIG = Skeleton({"Body": (None, (0, 200, -60)), "Head": ("Body", (0, 300, -20)), "Eyes": ("Head", (0, 268, 190)), "Wing": ("Body", (0, 330, -120)),
                 "Jet": ("Body", (0, 118, -90)), "Fire": ("Jet", (0, 122, -200)), "Jaw": ("Body", (0, -58, -40)), "Aerial": ("Wing", (0, 425, -50)),
-                "Guts": (None, (0, 0, 0))} | SHOT.bones() | {"ShotTurn": (None, SHOT.at)}
+                "Guts": (None, (0, 0, 0))} | SHOT.bones() | {"Shot2": (None, SHOT.at)}
                | {f"{half}{i}": (None, PUFF_AT) for i in range(PUFFS) for half in ("Puff", "Turn")})
 
 # ---- shapes ----
@@ -205,7 +205,7 @@ def parts():
         Part(aerial(), DARK, "Aerial", voxel=2.4, keep=.2),
         Part(guts(), GUTS, "Guts", voxel=5, keep=.2, scene=False),
         Part(shards(), BONE, "Guts", voxel=5, keep=.2, scene=False),
-        Part(ellipsoid((44, 44, 44), SHOT.at), BOLT, lambda p: (["Shot"] * len(p), ["ShotTurn"] * len(p), np.full(len(p), .5)), voxel=4, keep=.3, scene=False),
+        Part(ellipsoid((44, 44, 44), SHOT.at), BOLT, lambda p: (["Shot"] * len(p), ["Shot2"] * len(p), np.full(len(p), .5)), voxel=4, keep=.3, scene=False),
         *[Part(puff(i), PLASMA if i < FIRE else SMOKE, lambda p, i=i: ([f"Puff{i}"] * len(p), [f"Turn{i}"] * len(p), np.full(len(p), .5)), voxel=11, keep=.25, scene=False) for i in range(PUFFS)],
     ]
 
@@ -215,9 +215,9 @@ def parts():
 def pose(gape=0.0, flash=0.0, guts=False, broken=False, **moves):
     w = rest(RIG, Jaw=turn(gape), **moves)
     if flash > 0:
-        kit.swell(w, "Shot", "ShotTurn", SHOT.at, (0, 1, 0), flash)
+        kit.swell(w, "Shot", "Shot2", SHOT.at, (0, 1, 0), flash)
     else:
-        kit.put_away(RIG, w, "Shot", "ShotTurn")
+        kit.put_away(RIG, w, "Shot", "Shot2")
     for i in range(PUFFS):
         kit.put_away(RIG, w, f"Puff{i}", f"Turn{i}")
     if broken:

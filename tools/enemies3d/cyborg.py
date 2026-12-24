@@ -215,7 +215,7 @@ def die():
 def wreck():
     w = pose(crust=True, gone=TOP, **REST)
     w["Head"] = (turn(-60, -40, 40), A([-230, 100, 200.0]))
-    w["Puddle"] = (turn(), A([0, 0, 0], float))
+    w["Puddle"] = w["Puddle2"] = (turn(), A([0, 0, 0], float))
     return w
 
 

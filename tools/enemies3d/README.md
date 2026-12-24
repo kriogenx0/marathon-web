@@ -36,6 +36,11 @@ a model can have at most 21,845 triangles (`kit.py` checks; lower `detail`).
 A shot lights the creature that fires it: `Creature(flash=(burst, colour, reach))`
 writes a `<flash>` element for each frame in which the burst shows, and the shader
 lights the body from there. Keep the burst itself small.
+Bone names have at most seven letters: the engine compares eight characters, and a
+longer name silently never gets its poses (`rig.py` refuses them).
+`kit.play()` turns a few key poses into a moving death, one pose for each tick, with
+flying drops and a spreading puddle. The game picks any of the sprite's corpses for
+the body that stays, so every corpse pose has to equal the one the death ends in.
 A `Material` with `gloss=kit.GLASS` is see-through; with `glow=1` as well it is a soft
 ball of light or gas.
 Drawing is in `Source_Files/RenderMain/LitModels.cpp`.

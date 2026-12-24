@@ -285,8 +285,8 @@ def dying():
 
 def sequences():
     return {0: ("running", run()), 1: ("standing", [pose(**AIM)]), 2: ("firing", [fire(0), fire(1.0)]),
-            3: ("dying", dying()), 4: ("being hit", [pose(**HIT)]), 6: ("unused", 1),
-            7: ("dead", [lying(0, 1.1, 0), lying(180, .5, 1), lying(75, .8, 2), lying(260, .2, 0)]),
+            3: ("dying", kit.play(RIG, pose(**AIM), dying(), 4)), 4: ("being hit", [pose(**HIT)]), 6: ("unused", 1),
+            7: ("dead", [lying(0, 1.1, 0)] * 4),
             9: ("firing a grenade", [fire(0), fire(.0), fire(1.0)])}
 
 

@@ -18,7 +18,7 @@ SHOT = Glow("Shot", EYE_AT + [0, 0, 45])
 FILMS = {"Storm": (468, 469), "Sheet": (454, 469), "Fire": (440, 469), "Embers": (420, 455), "Last": (315, 525)}
 RIG = Skeleton({"Body": (None, (60, 520, -100)), "Head": ("Body", tuple(HEAD_AT)), "Tail": ("Body", (92, 400, -125)), "Tip": ("Tail", (92, 90, -20)),
                 "Arm": ("Body", (215, 560, -60)), "Claw": ("Body", (-160, 430, -90))}
-               | {name + half: (None, (0, y, 0)) for name, (r, y) in FILMS.items() for half in ("", "Turn")} | SHOT.bones() | {"ShotTurn": (None, SHOT.at)})
+               | {name + half: (None, (0, y, 0)) for name, (r, y) in FILMS.items() for half in ("", "2")} | SHOT.bones() | {"Shot2": (None, SHOT.at)})
 
 # ---- shapes ----
 
@@ -172,11 +172,11 @@ def parts():
         Part(arm(), HIDE, "Arm", voxel=6, keep=.24),
         Part(claw(), HIDE, "Claw", voxel=6, keep=.24),
         Part(ellipsoid((82, 47, 62), EYE_AT), EYE, "Arm", voxel=4.5, keep=.4),
-        *[Part(film(name, seed, share, coarse), m, lambda p, name=name: ([name] * len(p), [name + "Turn"] * len(p), np.full(len(p), .5)), voxel=11, keep=.11, scene=False)
+        *[Part(film(name, seed, share, coarse), m, lambda p, name=name: ([name] * len(p), [name + "2"] * len(p), np.full(len(p), .5)), voxel=11, keep=.11, scene=False)
           for name, m, seed, share, coarse in (("Storm", STORM, 9, .565, 1.7), ("Sheet", STORM, 14, .60, 1.9), ("Fire", FIRE, 21, .56, 1.6),
                                                ("Embers", FIRE, 33, .50, 2.0), ("Last", FIRE, 45, .44, 2.2))],
         Part(ellipsoid((191, 191, 191), HEAD_AT), GLASS, "Head", voxel=12, keep=.4, scene=False),
-        *[Part(ellipsoid((size, size, size), SHOT.at), m, lambda p: (["Shot"] * len(p), ["ShotTurn"] * len(p), np.full(len(p), .5)), voxel=size / 11, keep=.3, scene=False)
+        *[Part(ellipsoid((size, size, size), SHOT.at), m, lambda p: (["Shot"] * len(p), ["Shot2"] * len(p), np.full(len(p), .5)), voxel=size / 11, keep=.3, scene=False)
           for size, m in ((62, SPARK), (118, HAZE), (105, SPRAY), (150, SPRAY))],
     ]
 
@@ -190,17 +190,17 @@ def pose(flash=0.0, gone=False, films=None, **moves):
     w = rest(RIG, **moves)
     if flash > 0:
         at, to = w["Arm"]
-        kit.swell(w, "Shot", "ShotTurn", to + at @ (A(SHOT.at) - RIG.joint["Arm"]), (0, 0, 1), flash)
+        kit.swell(w, "Shot", "Shot2", to + at @ (A(SHOT.at) - RIG.joint["Arm"]), (0, 0, 1), flash)
     else:
-        kit.put_away(RIG, w, "Shot", "ShotTurn")
+        kit.put_away(RIG, w, "Shot", "Shot2")
     for name in FILMS:
         if name in (films or {}):
             nod, yaw, wide = films[name]
             half = np.degrees(np.arccos(np.clip(wide, 0, 1)))
-            for bone, way in ((name, -half), (name + "Turn", half)):
+            for bone, way in ((name, -half), (name + "2", half)):
                 w[bone] = (turn(nod) @ turn(yaw=yaw + way), RIG.joint[bone])
         else:
-            kit.put_away(RIG, w, name, name + "Turn")
+            kit.put_away(RIG, w, name, name + "2")
     if gone:
         kit.put_away(RIG, w, "Body")
     return w

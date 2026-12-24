@@ -28,7 +28,7 @@ for s in "LR":
     BONES |= {"Lip" + s: ("Body", tuple(HIGH)), "Top" + s: ("Body", tuple(FOOT))}
 for name, (x, z) in LEGS.items():
     root = ROOT * [x, 1, z]
-    BONES |= {"Stalk" + name: ("Body", tuple(root)), "Paddle" + name: ("Stalk" + name, tuple(root + LEG * STALK))}
+    BONES |= {"Stalk" + name: ("Body", tuple(root)), "Blade" + name: ("Stalk" + name, tuple(root + LEG * STALK))}
 FEELERS = ["Hang", "Curl", "Arc"]
 BONES |= {f + s: (None, (0, 0, 0)) for f in FEELERS for s in "LR"}
 # In death the shell is torn into shreds, each hinged at its foot, and the paddles shrivel.
@@ -38,7 +38,7 @@ HINGES = [A([60 * np.sin(a), 24, 60 * np.cos(a)]) for a in ROUND]
 BONES |= {f"Shred{i}": (None, tuple(HINGES[i])) for i in range(SHREDS)}
 BONES |= {"Rag" + name: (None, (0, 0, 0)) for name in LEGS} | {f"Gore{i}": (None, (0, 200, 0)) for i in range(5)}
 SLIME = ["Spray", "Splash", "Splat"]  # each has two bones, see kit.swell()
-BONES |= {name + turned: (None, (0, 0, 0)) for name in SLIME for turned in ("", "Turn")}
+BONES |= {name + turned: (None, (0, 0, 0)) for name in SLIME for turned in ("", "2")}
 RIG = Skeleton(BONES)
 
 # ---- shapes ----
@@ -196,14 +196,14 @@ def parts():
            Part(guts(), INSIDE, "Guts", voxel=7, keep=.3, scene=False)]
     for name in LEGS:
         at = RIG.joint["Stalk" + name]
-        out += [Part(stalk(at), HIDE, "Stalk" + name, voxel=3.5, keep=.2), Part(paddle(at), PADDLE, "Paddle" + name, voxel=4, keep=.24)]
+        out += [Part(stalk(at), HIDE, "Stalk" + name, voxel=3.5, keep=.2), Part(paddle(at), PADDLE, "Blade" + name, voxel=4, keep=.24)]
     for name in FEELERS:
         out += [Part(feeler(name), STRAND, name + "L", voxel=4.5, keep=.2, scene=False),
                 Part(mirrored(feeler(name)), STRAND, name + "R", voxel=4.5, keep=.2, scene=False)]
     out += [Part(shred(i), TORN, f"Shred{i}", voxel=8, keep=.32, scene=False) for i in range(SHREDS)]
     out += [Part(rag(i), HIDE, "Rag" + name, voxel=4.5, keep=.2, scene=False) for i, name in enumerate(LEGS)]
     slime = {"Spray": (spray(), 5.5), "Splash": (kit.splash(1.7), 9), "Splat": (splat(), 7)}
-    out += [Part(shape, STRAND, lambda p, name=name: ([name] * len(p), [name + "Turn"] * len(p), np.full(len(p), .5)), voxel=v, keep=.16, scene=False)
+    out += [Part(shape, STRAND, lambda p, name=name: ([name] * len(p), [name + "2"] * len(p), np.full(len(p), .5)), voxel=v, keep=.16, scene=False)
             for name, (shape, v) in slime.items()]
     return out + kit.lumps((0, 200, 0), 1.2, STRAND)
 
@@ -226,7 +226,7 @@ def pose(up=0.0, legs=(), gape=0.0, feelers=None, roll=turn()):
     w = rest(RIG, Body=(roll, (0, up, 0)))
     r, at = w["Body"]
     kit.put_away(RIG, w, "Guts", *(f"Shred{i}" for i in range(SHREDS)), *("Rag" + name for name in LEGS),
-                 *(f"Gore{i}" for i in range(5)), *(name + turned for name in SLIME for turned in ("", "Turn")))
+                 *(f"Gore{i}" for i in range(5)), *(name + turned for name in SLIME for turned in ("", "2")))
     for s, x in (("L", 1), ("R", -1)):
         foot = at + r @ (FOOT - RIG.joint["Body"])
         w["Top" + s] = (r, foot)
@@ -237,7 +237,7 @@ def pose(up=0.0, legs=(), gape=0.0, feelers=None, roll=turn()):
         one, two = [r @ (flat * np.cos(np.radians(a)) + A([0, 1, 0]) * np.sin(np.radians(a))) for a in (rise, tilt)]
         root = at + r @ (RIG.joint["Stalk" + name] - RIG.joint["Body"])
         w["Stalk" + name] = (aim(LEG, [0, 1, 0], one, [0, 1, .01]), root)
-        w["Paddle" + name] = (aim(LEG, [0, 0, 1], two, [0, 1, .01] if tilt < 45 else -flat), root + one * STALK)
+        w["Blade" + name] = (aim(LEG, [0, 0, 1], two, [0, 1, .01] if tilt < 45 else -flat), root + one * STALK)
     for name in FEELERS:
         for s in "LR":
             if name == feelers:
@@ -295,11 +295,11 @@ def ruin(up, legs, open_, sink=0.0, roll=turn(), spray=0.0, splash=0.0, splat=0.
     if limp is not None:
         for name, way in limp.items():
             root = w["Stalk" + name][1]
-            kit.put_away(RIG, w, "Stalk" + name, "Paddle" + name)
+            kit.put_away(RIG, w, "Stalk" + name, "Blade" + name)
             w["Rag" + name] = (aim(LEG, [0, 1, 0], unit(way), [0, 1, .01]), root)
     for name, wide, y in (("Spray", spray, base[1] + 60), ("Splash", splash, at[1]), ("Splat", splat, 0)):
         if wide > .03:
-            kit.swell(w, name, name + "Turn", A([0, y, 0]), (0, 1, 0), wide)
+            kit.swell(w, name, name + "2", A([0, y, 0]), (0, 1, 0), wide)
     if lumps is not None:
         for i in range(5):
             away = A([np.sin(i * 2.4 + 1), 0, np.cos(i * 2.4 + 1)])

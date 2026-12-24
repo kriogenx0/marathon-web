@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="983.9,713.2,1036.4" offset="-28.5,360.3,485.8"/>
+<Bound_Box size="909.9,741.4,1037" offset="-100.5,371.4,488.3"/>
 <Bones>
 <Bone tag="Pelvis" c3="-10,0,685"/>
 <Bone tag="Chest" c3="-10,0,805" parent="Pelvis"/>
@@ -22,5 +22,7 @@
 <Bone tag="Gore3" c3="0,0,955"/>
 <Bone tag="Gore4" c3="0,0,955"/>
 <Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
 </Bones><Packed file="yeti.a1m"/></Model>

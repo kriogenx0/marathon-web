@@ -37,7 +37,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -77,7 +79,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.1"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-2.00" zrot="-0.00" move="0,0,0"/>
@@ -117,7 +121,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.2"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="2.00" zrot="-0.00" move="0,0,0"/>
@@ -157,7 +163,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="2.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -197,7 +205,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="2.1"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -237,7 +247,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -277,7 +289,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-2.07" yrot="11.82" zrot="9.79" move="-24.6,4.3,617.4"/>
+<Bone tag="Splash2" xrot="-2.07" yrot="11.82" zrot="9.79" move="-24.6,4.3,617.4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.1"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -317,7 +331,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-6.72" yrot="18.88" zrot="18.88" move="-38.6,14,612.8"/>
+<Bone tag="Splash2" xrot="-6.72" yrot="18.88" zrot="18.88" move="-38.6,14,612.8"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.2"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -357,7 +373,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-16.24" yrot="25.58" zrot="30.29" move="-49.7,33.6,603.9"/>
+<Bone tag="Splash2" xrot="-16.24" yrot="25.58" zrot="30.29" move="-49.7,33.6,603.9"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.3"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999570"/>
@@ -397,7 +415,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.4"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999570"/>
@@ -437,7 +457,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.5"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999570"/>
@@ -477,7 +499,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 </Bones></Pose>
 <Pose name="4.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -517,7 +541,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.1"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -557,7 +583,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.2"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -597,7 +625,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.3"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -637,7 +667,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="5.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999570"/>
@@ -677,7 +709,9 @@
 <Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999380"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 </Bones></Pose>
 </Poses><Animations>
 <Animation name="0"><Poses><Pose name="0.0"/></Poses></Animation>

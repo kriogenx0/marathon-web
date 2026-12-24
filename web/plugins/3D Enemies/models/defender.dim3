@@ -8,15 +8,15 @@
 <Bone tag="Arm" c3="-60,-215,560" parent="Body"/>
 <Bone tag="Claw" c3="-90,160,430" parent="Body"/>
 <Bone tag="Storm" c3="0,0,469"/>
-<Bone tag="StormTurn" c3="0,0,469"/>
+<Bone tag="Storm2" c3="0,0,469"/>
 <Bone tag="Sheet" c3="0,0,469"/>
-<Bone tag="SheetTurn" c3="0,0,469"/>
+<Bone tag="Sheet2" c3="0,0,469"/>
 <Bone tag="Fire" c3="0,0,469"/>
-<Bone tag="FireTurn" c3="0,0,469"/>
+<Bone tag="Fire2" c3="0,0,469"/>
 <Bone tag="Embers" c3="0,0,455"/>
-<Bone tag="EmbersTurn" c3="0,0,455"/>
+<Bone tag="Embers2" c3="0,0,455"/>
 <Bone tag="Last" c3="0,0,525"/>
-<Bone tag="LastTurn" c3="0,0,525"/>
+<Bone tag="Last2" c3="0,0,525"/>
 <Bone tag="Shot" c3="307,-352,425"/>
-<Bone tag="ShotTurn" c3="307,-352,425"/>
+<Bone tag="Shot2" c3="307,-352,425"/>
 </Bones><Packed file="defender.a1m"/></Model>

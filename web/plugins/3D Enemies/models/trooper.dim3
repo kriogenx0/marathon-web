@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="901.4,818.3,945" offset="68.1,465.6,388.2"/>
+<Bound_Box size="908.5,786.5,932.7" offset="47,526,391.6"/>
 <Bones>
 <Bone tag="Pelvis" c3="-20,0,450"/>
 <Bone tag="Chest" c3="-25,0,520" parent="Pelvis"/>
@@ -24,5 +24,7 @@
 <Bone tag="Gore3" c3="-40,0,640"/>
 <Bone tag="Gore4" c3="-40,0,640"/>
 <Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
 </Bones><Packed file="trooper.a1m"/></Model>

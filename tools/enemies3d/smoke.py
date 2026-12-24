@@ -7,7 +7,7 @@ from rig import Part, Skeleton, unit
 from sdf import ellipsoid, union
 
 SMOKE, FIRE, POP, CLOUDY = range(4)
-RIG = Skeleton({name: (None, (0, 0, 0)) for name in ("Puff", "PuffTurn", "Fire", "FireTurn", "Pop", "PopTurn", "Spark", "SparkTurn", "Big", "BigTurn", "Small", "SmallTurn")})
+RIG = Skeleton({name: (None, (0, 0, 0)) for name in ("Puff", "Puff2", "Fire", "Fire2", "Pop", "Pop2", "Spark", "Spark2", "Big", "Big2", "Small", "Small2")})
 
 
 def billow(size, lumps, seed):
@@ -19,7 +19,7 @@ def billow(size, lumps, seed):
 
 def halves(name):
     """Half on each of two bones, so that kit.swell() can size it."""
-    return lambda p: ([name] * len(p), [name + "Turn"] * len(p), np.full(len(p), .5))
+    return lambda p: ([name] * len(p), [name + "2"] * len(p), np.full(len(p), .5))
 
 
 def parts():
@@ -53,11 +53,11 @@ def left_behind():
         for name, at, begin in (("Pop", (75, 200, 80), 0), ("Spark", (-95, 110, -40), 4)):
             size = smooth(begin - 2, begin + 2.5, t) * smooth(begin + 11, begin + 5, t)
             if size > .05:
-                kit.swell(w, name, name + "Turn", A(at, float) / grown, (0, 1, 0), size * .55 / grown)
+                kit.swell(w, name, name + "2", A(at, float) / grown, (0, 1, 0), size * .55 / grown)
         for name, at, begin, lean, up in (("Big", (40, 190, 50), 8, (120, 60), 330), ("Small", (-70, 130, -40), 12, (-150, -90), 210)):
             age = max(t - begin, 0) / (LINGER - begin)
             if age > 0:
-                kit.swell(w, name, name + "Turn", (A(at, float) + A([lean[0], 0, lean[1]], float) * age + [0, up * age ** .8, 0]) / grown,
+                kit.swell(w, name, name + "2", (A(at, float) + A([lean[0], 0, lean[1]], float) * age + [0, up * age ** .8, 0]) / grown,
                           (0, 1, 0), smooth(-3, 7, t - begin))
         out.append(w)
     return out
@@ -68,9 +68,9 @@ def trail():
     out = []
     for t in range(9):
         w = nothing()
-        kit.swell(w, "Puff", "PuffTurn", A([0, 6 * t, 0], float), (0, 1, 0), .5 + .5 * smooth(0, 3, t))
+        kit.swell(w, "Puff", "Puff2", A([0, 6 * t, 0], float), (0, 1, 0), .5 + .5 * smooth(0, 3, t))
         if t < 3:
-            kit.swell(w, "Fire", "FireTurn", A([0, 0, 0], float), (0, 1, 0), 1 - .3 * t)
+            kit.swell(w, "Fire", "Fire2", A([0, 0, 0], float), (0, 1, 0), 1 - .3 * t)
         out.append(w)
     return out
 

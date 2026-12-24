@@ -321,10 +321,10 @@ def remains(yaw=0.0):
 
 
 def sequences():
-    corpses = [lying(0, 1.0, 0), lying(75, .4, 1), lying(150, 1.1, 2), lying(215, .2, 0), lying(280, .8, 1), lying(330, 0, 2)]
-    return {0: ("moving", run()), 1: ("dying (hard)", dying_hard()), 2: ("attacking", attack()),
-            3: ("dying (soft)", dying_soft()), 4: ("being hit", [pose(**HIT)]), 5: ("dead (soft)", corpses),
-            6: ("dead (hard)", [remains(), remains(140)]), 7: ("stationary", [pose(**GUARD)]), 12: ("teleporting", 7)}
+    corpses = [lying(knees=1.15)] * 6
+    return {0: ("moving", run()), 1: ("dying (hard)", kit.play(RIG, pose(**GUARD), dying_hard(), 3)), 2: ("attacking", attack()),
+            3: ("dying (soft)", kit.play(RIG, pose(**GUARD), dying_soft(), 6)), 4: ("being hit", [pose(**HIT)]), 5: ("dead (soft)", corpses),
+            6: ("dead (hard)", [remains()] * 2), 7: ("stationary", [pose(**GUARD)]), 12: ("teleporting", 7)}
 
 
 # ---- skin ----

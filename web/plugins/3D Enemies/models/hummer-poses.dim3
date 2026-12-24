@@ -10,7 +10,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -53,7 +53,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -96,7 +96,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -139,7 +139,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -182,7 +182,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -225,7 +225,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -268,7 +268,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -311,7 +311,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -354,7 +354,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -397,7 +397,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -440,7 +440,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -483,7 +483,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -526,7 +526,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-46.56" move="0,0,0"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="79.96" move="0,0,0"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="79.96" move="0,0,0"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -569,7 +569,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -612,7 +612,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-20.17" move="0,0,0"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="53.57" move="0,0,0"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="53.57" move="0,0,0"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -655,7 +655,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-0,0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -698,7 +698,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -741,7 +741,7 @@
 <Bone tag="Aerial" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -784,7 +784,7 @@
 <Bone tag="Aerial" xrot="-4.19" yrot="12.94" zrot="17.64" move="0,0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -827,7 +827,7 @@
 <Bone tag="Aerial" xrot="-6.37" yrot="15.65" zrot="21.61" move="-0,-0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -870,7 +870,7 @@
 <Bone tag="Aerial" xrot="-10.52" yrot="19.36" zrot="27.45" move="-0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -913,7 +913,7 @@
 <Bone tag="Aerial" xrot="-15.96" yrot="22.64" zrot="33.39" move="-0,0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -956,7 +956,7 @@
 <Bone tag="Aerial" xrot="-20.96" yrot="24.65" zrot="37.94" move="-0,0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -999,7 +999,7 @@
 <Bone tag="Aerial" xrot="-23.63" yrot="25.42" zrot="40.15" move="0,0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1042,7 +1042,7 @@
 <Bone tag="Aerial" xrot="-22.90" yrot="25.23" zrot="39.55" move="-0,-0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1085,7 +1085,7 @@
 <Bone tag="Aerial" xrot="-19.06" yrot="23.98" zrot="36.29" move="-0,0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1128,7 +1128,7 @@
 <Bone tag="Aerial" xrot="-13.63" yrot="21.40" zrot="31.02" move="0,-0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1171,7 +1171,7 @@
 <Bone tag="Aerial" xrot="-8.57" yrot="17.79" zrot="24.91" move="-0,-0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1214,7 +1214,7 @@
 <Bone tag="Aerial" xrot="-5.22" yrot="14.31" zrot="19.63" move="0,0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1257,7 +1257,7 @@
 <Bone tag="Aerial" xrot="-3.83" yrot="12.41" zrot="16.89" move="0,-0,0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1300,7 +1300,7 @@
 <Bone tag="Aerial" xrot="-4.19" yrot="12.94" zrot="17.64" move="0,0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1343,7 +1343,7 @@
 <Bone tag="Aerial" xrot="-18.75" yrot="23.86" zrot="36.01" move="0,-0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-64.31" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="97.71" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="-49.37" move="15.1,16.5,34.7"/>
@@ -1386,7 +1386,7 @@
 <Bone tag="Aerial" xrot="-18.75" yrot="23.86" zrot="36.01" move="0,-0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-40.51" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="73.90" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="-35.56" move="28.9,31.5,75.4"/>
@@ -1429,7 +1429,7 @@
 <Bone tag="Aerial" xrot="-18.75" yrot="23.86" zrot="36.01" move="0,-0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-8.97" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="42.37" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="-19.04" move="36,39.3,96.3"/>
@@ -1472,7 +1472,7 @@
 <Bone tag="Aerial" xrot="-18.75" yrot="23.86" zrot="36.01" move="0,-0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="-0.45" move="41.7,45.6,113.3"/>
@@ -1515,7 +1515,7 @@
 <Bone tag="Aerial" xrot="-18.75" yrot="23.86" zrot="36.01" move="0,-0,-0"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="39.37" move="0.7,-0.2,146.5"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="20.07" move="46.7,51,128.1"/>
@@ -1558,7 +1558,7 @@
 <Bone tag="Aerial" xrot="3.58" yrot="-95.85" zrot="-56.36" move="868418.6,215664.8,-1482884.8"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="33.33" move="7.5,-1.7,114.1"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="51.3,56,141.5"/>
@@ -1601,7 +1601,7 @@
 <Bone tag="Aerial" xrot="3.01" yrot="-91.47" zrot="-52.93" move="972270,142412.6,-1426205.6"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="23.32" move="18.8,-4.2,66.8"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="55.5,60.5,153.9"/>
@@ -1644,7 +1644,7 @@
 <Bone tag="Aerial" xrot="6.33" yrot="-80.70" zrot="-45.73" move="1211048.3,-92392.4,-1234712.2"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="12.40" move="31.1,-6.9,25.9"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="59.4,64.8,165.4"/>
@@ -1687,7 +1687,7 @@
 <Bone tag="Aerial" xrot="11.43" yrot="-62.82" zrot="-32.75" move="1450136.7,-492165.9,-809069.7"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="3.61" move="40.9,-9.1,4.1"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="63.1,68.8,176.3"/>
@@ -1730,7 +1730,7 @@
 <Bone tag="Aerial" xrot="13.69" yrot="-36.97" zrot="-12.36" move="1427099.1,-977778.8,-84267.4"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="45,-10,0"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
 <Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="66.6,72.7,186.7"/>
@@ -1773,7 +1773,7 @@
 <Bone tag="Aerial" xrot="13.69" yrot="-36.97" zrot="-12.36" move="1427099.1,-977778.8,-84267.4"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="45,-10,0"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1816,7 +1816,7 @@
 <Bone tag="Aerial" xrot="13.69" yrot="-36.97" zrot="-12.36" move="1427099.1,-977778.8,-84267.4"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="45,-10,0"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1859,7 +1859,7 @@
 <Bone tag="Aerial" xrot="13.69" yrot="-36.97" zrot="-12.36" move="1427099.1,-977778.8,-84267.4"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="45,-10,0"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
@@ -1902,7 +1902,7 @@
 <Bone tag="Aerial" xrot="13.69" yrot="-36.97" zrot="-12.36" move="1427099.1,-977778.8,-84267.4"/>
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="45,-10,0"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
+<Bone tag="Shot2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>

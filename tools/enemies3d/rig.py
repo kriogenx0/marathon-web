@@ -55,6 +55,9 @@ class Skeleton:
 
     def __init__(self, bones):
         self.names = list(bones)
+        long = [n for n in self.names if len(n) > 7]
+        if long:  # its frames would be lost without a word, see BoneTagSize in Dim3_Loader.cpp
+            raise ValueError(f"the engine knows bones by 7 letters: {long}")
         self.parent = {n: p for n, (p, _) in bones.items()}
         self.joint = {n: np.asarray(j, float) for n, (_, j) in bones.items()}
 
