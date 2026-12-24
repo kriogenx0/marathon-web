@@ -44,7 +44,7 @@ M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's 
 M1_OLIVE = M((86, 92, 52), metal=.3, gloss=.45, kind=M.METAL)
 M1_STEEL = M((92, 94, 98), metal=.85, gloss=.6, kind=M.METAL)
 M1_GUNMETAL = M((24, 25, 28), metal=.9, gloss=.75, kind=M.METAL)   # near-black with sharp highlights
-M1_SHELL = M((118, 10, 82), metal=.15, gloss=.62, kind=M.LEATHER)
+M1_SHELL = M((104, 8, 72), metal=.1, gloss=.45, kind=M.LEATHER)
 M1_SHELL_DARK = M((96, 8, 66), metal=.15, gloss=.5, kind=M.LEATHER)
 SHELL_DARK = M((78, 6, 50), metal=.25, gloss=.5, kind=M.LEATHER)
 HIDE = M((206, 188, 22), metal=.1, gloss=.55, kind=M.LEATHER)
@@ -615,37 +615,35 @@ def m1_flamethrower():
 
 
 def m1_alien():
-    """Marathon 1's alien gun, built from its pickup picture (a side view):
-    a smooth, organic magenta head with a rounded back, a glassy cyan bulb
-    on the back, a small cyan eye near the top, two lobes like ears on top
-    at the front, slit gills on the flank and a row of cyan teeth along the
-    lower front edge. The player's arm reaches into a hollow in the back,
-    so in the hand only the green sleeve shows inside it, beside the bulb.
-    Origin = inside the hollow; -z = front."""
+    """Marathon 1's alien gun. Alex's notes: it wraps the player's right
+    side, worn from the shoulder down, and the hand reaches in through an
+    opening on its left ("top of hand"); a row of upright cyan ribs sits in
+    a dark slot along the lower front, where the shot comes out. In first
+    person you look down at it from the shoulder: the magenta flesh curves up
+    and over the hand, then slopes down to the right, with a long cyan oval
+    on its flank and the first ribs at the lower right. From the pickup: two
+    lobes like ears at the front top and a small cyan eye.
+    Origin = the hand; -z = front."""
     def flesh(p):
-        return (9 * np.sin(p[:, 0] * .05 + p[:, 2] * .03) * np.sin(p[:, 1] * .045 + p[:, 2] * .02)
-                + 3 * np.sin(p[:, 0] * .08 + p[:, 1] * .06) * np.sin(p[:, 2] * .07 + p[:, 1] * .04))
-    head = union(ellipsoid((150, 130, 260), (40, 20, -200)),        # main body
-                 ellipsoid((140, 120, 120), (20, 30, -20)),         # rounded back
-                 ellipsoid((110, 70, 150), (40, -60, -330)),        # jaw
-                 place(ellipsoid((40, 70, 34)), at=(40, 150, -350), rx=25),   # front lobe
-                 place(ellipsoid((36, 60, 30)), at=(40, 135, -260), rx=15),   # rear lobe
-                 k=60)
-    hollow = ellipsoid((85, 90, 150), (130, -20, 110))
-    shell = bump(cut(head, hollow), flesh)
-    gills = union(*[place(box((6, 30, 3), r=2), at=(190, 70 - 3 * i, -120 - 22 * i), rz=15) for i in range(4)])
-    teeth = union(*[place(ellipsoid((14, 22, 12)), at=(40 + 70 * np.sin(t), -105, -330 + 100 * np.cos(t)))
-                    for t in np.linspace(-1.3, 1.3, 9) if np.cos(t) > -0.2])
+        return (8 * np.sin(p[:, 0] * .05 + p[:, 2] * .03) * np.sin(p[:, 1] * .045 + p[:, 2] * .02)
+                + 3 * np.sin(p[:, 0] * .09 + p[:, 1] * .07) * np.sin(p[:, 2] * .08 + p[:, 1] * .05))
+    shell = union(ellipsoid((190, 150, 300), (150, 10, -120)),                  # main body beside and over the hand
+                  ellipsoid((150, 120, 150), (60, 70, 40)),                     # curve over the hand
+                  ellipsoid((120, 95, 160), (230, -70, -330)),                  # lower front snout
+                  place(ellipsoid((40, 66, 34)), at=(150, 150, -330), rx=30),   # lobes at the front top
+                  place(ellipsoid((36, 58, 30)), at=(240, 140, -300), rx=25), k=60)
+    opening = union(ellipsoid((85, 80, 110), (-95, 10, 70)), cyl(70, 0, 400, (-20, -30), r=20), k=30)  # hand reaches in at the back left
+    slot = box((70, 30, 40), (230, -150, -380), r=10)
     body = [
-        Piece(cut(shell, gills), M1_SHELL, 6, .2),
-        Piece(both(head, union(hollow, ellipsoid((100, 105, 165), (130, -20, 110)))), M1_SHELL_DARK, 6, .2),
-        Piece(teeth, lamp((70, 210, 225), .35), 2.4),
-        Piece(place(cone((0, 0, 0), (0, 0, 50), 34, 12), at=(170, 50, -60), ry=80, rx=-20), lamp((60, 200, 220), .5), 2.4),  # bulb
-        Piece(ellipsoid((14, 18, 14), (-88, 60, -300)), lamp((90, 220, 235), .9), 2),      # eye
-        Piece(ellipsoid((14, 18, 14), (168, 60, -300)), lamp((90, 220, 235), .9), 2),
-        Piece(cone((130, -20, 40), (150, -330, 560), 58, 70), SLEEVE, 5),             # arm inside the gun
+        Piece(bump(cut(shell, union(opening, slot)), flesh), M1_SHELL, 6, .2),
+        Piece(both(bump(shell, flesh), lambda p: -opening(p) - 14), M1_SHELL_DARK, 6, .2),
+        Piece(union(*[box((7, 20, 8), (x, -152, -380), r=3) for x in range(165, 300, 26)]), lamp((70, 210, 225), .45), 2),  # cyan ribs (Alex)
+        Piece(place(ellipsoid((14, 26, 70)), at=(-38, 40, -160), ry=10, rx=-10), lamp((60, 200, 220), .5), 2.4),  # long cyan oval
+        Piece(ellipsoid((12, 14, 12), (290, 140, -330)), lamp((90, 220, 235), .9), 2),  # small eye
     ]
-    return {"body": body, "flash": flash(300, (40, -20, -480))}
+    body += moved(grip_hand(elbow=(-60, -420, 460), seed=5), at=(0, 0, 0), rx=-15)
+    # built on the left and mirrored, so it sits on the right arm with the hand opening on its inner side
+    return {"body": moved(body, mirror=True), "flash": flash(300, (-230, -150, -500))}
 
 
 MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
