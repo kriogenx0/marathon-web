@@ -119,12 +119,16 @@ def suit_hand(handle, thumb, seed=0.0, length=330):
     arm = forearm((-3, 0, 6), (-3, 0, length), 25, 50, seed, smooth=14)
     suit = union(both(lambda p: hand.skin(p) - LEATHER - hand.creases(p), lambda p: p[:, 2] - 14), arm, k=16)
 
-    # The green parts are panels in that surface: the back of the hand and the
-    # outside of the thumb, running into the arm, which is green from the wrist
-    # on. As in the original fist, that starts at a slanting fold.
+    # The green parts are panels in that surface: the back of the hand, the
+    # outside of the thumb, and the arm from a slanting fold at the wrist on, as
+    # in the original fist. The side the player sees behind a gun, from the
+    # thumb's base down the arm, stays brown as in the originals (Alex).
     def wrist(p):
-        return 1 - .3 * p[:, 1] - .15 * p[:, 0] + 2 * np.sin(p[:, 1] * .13) - p[:, 2]
-    strip = cone(tuple(hand.joints["thumb-metacarpal"] + [-2, 14, 0]), (-6, 27, 44), 13, 19)
+        x, y, z = p.T
+        fold = 1 - .3 * y - .15 * x + 2 * np.sin(y * .13) - z
+        brown = np.maximum(np.maximum(np.abs(x - 4 - 2 * np.sin(z * .06)) - 19 + z * .03, 3 - y), z - 170)
+        return np.maximum(fold, -brown)
+    strip = cone(tuple(hand.joints["thumb-metacarpal"] + [-8, 8, 0]), (-30, 12, 44), 10, 14)
     green = union(hand.back, hand.thumb, strip, k=10)
 
     def panels(p):          # the hand's are drawn in a little: more of it is brown (Alex)
@@ -590,44 +594,45 @@ def m1_rifle():
 
 
 def m1_fusion():
-    """Marathon 1's fusion pistol, built from its pickup picture (a side
-    view): a dark boxy upper body with a rail, a rounded silver back with
-    three small red lights set into it (what the player sees: two
-    shoulders with a dip, tapering to a point over the hand), a long barrel
-    with a groove down the middle (Alex), a teal frame below that
-    runs from a front block with a pale panel round to the grip, enclosing
-    the fingers, and a small trigger. Held in the left hand like the magnum.
-    Origin = grip; -z = muzzle."""
-    frame = union(box((34, 90, 38), (0, -70, -300), r=12),                     # front block
-                  box((32, 22, 130), (0, -150, -150), r=10),                    # bottom bar
-                  place(box((26, 85, 34), r=12), at=(0, -70, -10), rx=-8), k=14)  # grip
+    """Marathon 1's fusion pistol, from its pickup picture (a side view) and
+    its four in-hand pictures: idle, and three of the kick, the last of which
+    shows the top and how short the gun is. The upper body is
+    one broad steel shell as wide as the back, two rounded ridges with a deep
+    groove between them (Alex: "groove down the middle"). Its back has a thin
+    line over three small red lights, and narrows below them to a point with a
+    bright stud over the hand. Under it a teal frame runs from a front block
+    with a pale panel round to the grip, enclosing the fingers. Held in the
+    left hand like the magnum. Origin = grip; -z = muzzle."""
+    frame = union(box((30, 76, 20), (0, -54, -100), r=11),                     # front block
+                  box((28, 17, 52), (0, -130, -56), r=9),                      # bottom bar
+                  place(box((26, 78, 34), r=12), at=(0, -64, -10), rx=-8), k=12)  # grip
+    # The groove is widest at the muzzle and runs out in a point near the back.
+    groove = cone((0, 80, 34), (0, 78, -130), 5, 19)
+    dip = cyl(46, -300, 300, (0, 124))          # the two shoulders seen from behind
+
+    def shell(p):                    # a little narrower towards the muzzle
+        q = p * np.float32([1, 1, 1])
+        q[:, 0] /= 1 - .0009 * np.clip(40 - p[:, 2], 0, 200)
+        return .85 * box((52, 36, 88), (0, 56, -24), r=26)(q)
     body = [
-        # Long rounded barrel with a groove down the middle (Alex), seen from
-        # above in the recoil frame.
-        Piece(cut(union(box((30, 28, 200), (0, 44, -190), r=22), k=4),
-                  box((6, 20, 190), (0, 80, -200), r=3)), M1_STEEL, 3, .2),
-        # The back the player sees, as in the original in-hand picture: a flat,
-        # blocky housing with a wide top (two rounded shoulders and a small
-        # bump in the middle of the top edge), the three red lights in a row
-        # across the middle of the flat back face, a darker band of small
-        # details under them, then narrowing down into the grip.
-        Piece(union(box((54, 26, 30), (0, 52, 34), r=12),
-                    ellipsoid((22, 16, 28), (-34, 74, 34)), ellipsoid((22, 16, 28), (34, 74, 34)),
-                    ellipsoid((9, 9, 18), (0, 80, 40)), k=8), M1_STEEL, 2.4, .2),
+        Piece(cut(cut(shell, dip, k=8), groove, k=5), M1_STEEL, 2, .35),
+        Piece(both(cut(shell, dip, k=8), lambda p: groove(p) - 2, lambda p: -groove(p) - .4), DARK, 1.4, .35),       # the groove's dark floor
+        Piece(box((31, .8, 1.6), (0, 59, 63.6), r=.6), BLACK, .9, .6),                                # thin line over the lights
+        Piece(cut(cyl(14, -124, -90, (0, 50), r=4), cyl(8, -140, -105, (0, 50), r=1)), DARK, 2),       # muzzle
         # its back is cut flat, so it meets the housing in one straight line (Alex)
-        Piece(both(union(box((46, 16, 26), (0, 18, 32), r=8),
-                         cone((0, 10, 34), (0, -22, 30), 34, 16), k=10), lambda p: p[:, 2] - 57), DARK, 2.4, .2),
-        Piece(union(*[box((4, 7, 3), (x, 20, 58), r=1.5) for x in (-26, -14, -2, 10, 22)]), BLACK, 1.6),  # small dark details
-        Piece(union(*[cyl(7, 62, 66, (x, 44)) for x in (-24, 0, 24)]), DARK, 1.6),                     # sockets
+        Piece(both(union(box((40, 7, 26), (0, 24, 32), r=5),
+                         *[cone((x, 16, 40), (0, -20, 36), 14, 13) for x in (-24, 0, 24)], k=8), lambda p: p[:, 2] - 57), DARK, 2, .3),
+        Piece(union(*[box((3.4, 6, 3), (x, 17, 56), r=1.4) for x in (-20, -10, 0, 10, 20)]), BLACK, 1.6),  # small dark details
+        Piece(union(*[cyl(7, 60, 66, (x, 44)) for x in (-24, 0, 24)]), DARK, 1.4),                     # sockets
         Piece(union(*[ellipsoid((4.6, 4.6, 2.2), (x, 44, 66)) for x in (-24, 0, 24)]), lamp((150, 20, 14), .3), 1.2),  # subtle (Alex)
-        Piece(ellipsoid((5, 5, 5), (0, -14, 38)), BRIGHT, 1.6, .3),                      # small stud above the hand
-        Piece(frame, M1_TEAL, 3.5, .2),
-        Piece(box((6, 60, 26), (-35, -60, -300), r=4), lamp((200, 205, 210), .15), 2.4),  # pale panel
-        Piece(box((6, 60, 26), (35, -60, -300), r=4), lamp((200, 205, 210), .15), 2.4),
-        Piece(union(cone((0, -4, -86), (0, -40, -92), 6, 5), cone((0, -40, -92), (0, -60, -80), 5, 4)), BRIGHT, 1.8),
+        Piece(ellipsoid((5, 5, 5), (0, -20, 50)), BRIGHT, 1.4, .4),                      # small stud above the hand
+        Piece(frame, M1_TEAL, 3, .2),
+        Piece(box((6, 52, 12), (-31, -54, -100), r=4), lamp((200, 205, 210), .15), 2.4),  # pale panel
+        Piece(box((6, 52, 12), (31, -54, -100), r=4), lamp((200, 205, 210), .15), 2.4),
+        Piece(union(cone((0, 14, -66), (0, -22, -72), 6, 5), cone((0, -22, -72), (0, -40, -62), 5, 4)), BRIGHT, 1.8),
     ]
     body += held((.17, -.4, 1), size=HAND / 1.86, seed=4, at=(0, -40, -8), radius=28, rx=-8, mirror=True)
-    return {"body": body, "flash": flash(300, (0, 40, -420))}
+    return {"body": body, "flash": flash(150, (0, 40, -112))}
 
 
 def m1_launcher():
@@ -684,27 +689,29 @@ def m1_flamethrower():
     goes into ("where hand goes", "see right hand here"). The left hand holds
     a handle on the left side. Origin = back of the sleeve; -z = barrel."""
     gauge = dict(at=(0, 78, 66), rx=-12)
-    arm = cyl(46, -420, 40, (0, 70), r=8)
+    arm = union(cyl(42, -420, -20, (0, 80), r=8), cyl(28, -40, 42, (0, 86), r=4))
     body = [
         Piece(arm, M1_GREY, 3.5, .2),                                                  # silver upper arm
-        Piece(box((40, 18, 46), (0, 132, 0), r=8), M1_DARK, 2.6),                       # cap on top at the back
+        Piece(both(box((40, 34, 49), (0, 116, 2), r=20), box((40, 22, 49), (0, 128, 2), r=3)), M1_DARK, 2, .5),  # cap on top at the back, its top corners well rounded (Alex)
         # A flat rectangular frame closes the back end, with a rivet in each
         # corner (Alex); a rounded housing bulges out of it, with the dial in a
         # small half-round window sunk into it.
-        Piece(box((56, 36, 9), (0, 77, 46), r=5), M1_DARK, 2, .4),
-        Piece(union(*[ellipsoid((5, 5, 4), (x, y, 55)) for x in (-48, 48) for y in (49, 105)]), M1_GREY, 1.2, .5),
-        Piece(cut(both(cyl(41, 32, 106, (0, 36), axis=1, r=9), lambda p: 40 - p[:, 2]),
+        Piece(box((56, 27, 9), (0, 86, 46), r=5), M1_DARK, 2, .4),
+        Piece(union(*[ellipsoid((5, 5, 4), (x, y, 55)) for x in (-48, 48) for y in (66, 106)]), M1_GREY, 1.2, .5),
+        Piece(cut(both(cyl(41, 51, 107, (0, 36), axis=1, r=9), lambda p: 40 - p[:, 2]),
                   place(both(cyl(20, -2, 40, r=2), box((40, 34, 40), (0, 30, 0), r=0)), **gauge)), M1_GUNMETAL, 1.8, .5),
-        Piece(box((33, 5, 12), (0, 33, 56), r=4), M1_GREY, 1.8),                                  # silver lip under it
+        Piece(box((19, 5, 11), (-21, 52, 62), r=4), M1_GREY, 1.6),                                # silver lip under it
+        # and at the lip's end a round silver piece that sticks out toward the player's face (Alex)
+        Piece(union(cyl(8, 40, 100, (3, 48), r=3), cyl(11, 84, 104, (3, 48), r=6), k=3), M1_GREY, 1.4, .5),
         Piece(place(both(cyl(19, -6, 2, r=1), box((40, 34, 10), (0, 30, 0), r=0)), **gauge), lamp((232, 232, 226), .2), 1.6),
         Piece(place(box((20, 2.5, 5), (0, -3, 1), r=2), **gauge), M1_GREY, 1.2),                     # clamp below the dial
-        Piece(cyl(19, 140, 166, (0, 0), axis=1, r=6), M1_DARK, 1.6, .8),                      # short, wide stub on the top block, in its colour (Alex)
+        Piece(cyl(15, 140, 166, (0, 0), axis=1, r=5), M1_DARK, 1.6, .8),                      # short stub on the top block, in its colour (Alex)
         Piece(union(box((12, 26, 26), (70, 92, 26), r=5), cone((76, 30, 10), (76, 110, 10), 11, 11), k=4), M1_GREY, 2),  # silver pieces at the right
-        Piece(cut(cyl(40, -480, -410, (0, 70), r=6), cyl(26, -500, -440, (0, 70))), M1_DARK, 2.4),  # barrel (Alex)
-        Piece(cyl(25, -470, -440, (0, 70)), lamp((250, 120, 20), 1), 2),                 # red and yellow glow inside
-        Piece(ellipsoid((14, 14, 8), (0, 70, -452)), lamp((240, 40, 16), 1), 2),
+        Piece(cut(cyl(40, -480, -410, (0, 80), r=6), cyl(26, -500, -440, (0, 80))), M1_DARK, 2.4),  # barrel (Alex)
+        Piece(cyl(25, -470, -440, (0, 80)), lamp((250, 120, 20), 1), 2),                 # red and yellow glow inside
+        Piece(ellipsoid((14, 14, 8), (0, 80, -452)), lamp((240, 40, 16), 1), 2),
         Piece(cone((0, 30, -400), (0, 10, -520), 6, 4), BLACK, 1.8),                     # thin prong under the barrel
-        Piece(box((46, 36, 170), (0, 4, -200), r=16), DARK, 3.5, .2),                    # dark body
+        Piece(box((46, 36, 170), (0, 6, -200), r=16), DARK, 3.5, .2),                    # dark body
         Piece(cone((62, 112, 36), (62, -30, 36), 9, 9), M1_GREY, 1.8),                         # silver tube down the right side
         Piece(cyl(46, -200, -30, (20, -18), r=14), M1_GREY, 3, .3),                              # silver sleeve, closed: the hand covers its mouth
         Piece(cone((0, -30, -60), (0, -420, -40), 14, 14), BLACK, 2.6),                  # hose to the backpack
@@ -712,15 +719,15 @@ def m1_flamethrower():
     ]
     # The right hand is closed round the grip inside the sleeve, right below
     # the dial.
-    body += held((-.2, -.5, 1), size=HAND / 1.9, seed=6, at=(14, -30, 20), rx=-12)
+    body += held((-.2, -.5, 1), size=HAND / 1.9, seed=6, at=(14, -14, 20), rx=-12)
     # left arm comes in at a slant from the lower left, its fingers against the housing
     body += held((-.15, -.5, 1), size=HAND / 1.9, seed=7, at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
     return {"body": body,
             # The dial's needle, straight up; weapons.mml puts it on the dial,
             # tilted like it, and turns it with the ammo left (Alex).
             "needle": [Piece(cone((0, -1, 4), (0, 14.5, 4), 1.7, .9), lamp((205, 26, 14), .3), .8, .6)],
-            "pilot": [Piece(ellipsoid((9, 9, 20), (0, 70, -470)), lamp((90, 150, 255), 1), 2)],
-            "flash": flash(330, (0, 70, -500))}
+            "pilot": [Piece(ellipsoid((9, 9, 20), (0, 80, -470)), lamp((90, 150, 255), 1), 2)],
+            "flash": flash(330, (0, 80, -500))}
 
 
 def m1_alien():
