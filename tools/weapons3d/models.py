@@ -514,15 +514,19 @@ def m1_magnum():
                   cyl(28, -330, 30, (0, 182), r=12), cyl(17, -470, -300, (0, 182), r=6), k=16)
     body = [
         Piece(slide, DARK, 3, .2),
-        Piece(union(cyl(26, -330, 30, (0, 240), r=10), union(box((10, 12, 30), (0, 216, -60), r=4), box((10, 12, 30), (0, 216, -260), r=4))), DARK, 2.6),  # scope
-        Piece(cyl(10, 30, 37, (0, 240), r=3), BRIGHT, 2),                             # scope's rear lens
+        # Scope: an open tube, so the clear glass lets you see through it
+        # (Alex); a thin bright edge marks each lens.
+        Piece(cut(union(cyl(26, -330, 30, (0, 240), r=10), union(box((10, 12, 30), (0, 216, -60), r=4), box((10, 12, 30), (0, 216, -260), r=4))),
+                  cyl(18, -360, 60, (0, 240), r=2)), DARK, 2),
+        Piece(cut(cyl(19, 18, 22, (0, 240), r=1), cyl(16.5, 10, 30, (0, 240))), BRIGHT, 1.2),       # rear lens edge
+        Piece(cut(cyl(19, -322, -318, (0, 240), r=1), cyl(16.5, -330, -310, (0, 240))), BRIGHT, 1.2),  # front lens edge
         Piece(torus(15, 4, (0, 240, 33)), BLACK, 2),
         Piece(place(box((5, 13, 7), r=2), at=(0, 196, 40), rx=25), M1_GREY, 2),       # hammer
         Piece(box((38, 42, 155), (0, 140, -285), r=30), M1_MAROON, 3),                # brown foregrip from the guard almost to the muzzle, wider than the barrel (Alex)
         Piece(cut(cyl(20, -490, -460, (0, 182), r=5), cyl(9, -500, -440, (0, 182), r=1)), DARK, 2.4),  # muzzle on the narrow barrel
-        Piece(cut(cyl(34, -140, -40, (14, 168), r=8),
-                  union(*[cyl(7, -150, -30, (14 + 34 * np.cos(q), 168 + 34 * np.sin(q)), r=2)
-                          for q in np.linspace(0, 2 * np.pi, 6, endpoint=False)])), BRIGHT, 2.2, .3),  # revolver cylinder (Alex)
+        Piece(cut(cyl(40, -140, -40, (0, 168), r=8),
+                  union(*[cyl(8, -150, -30, (40 * np.cos(q), 168 + 40 * np.sin(q)), r=2)
+                          for q in np.linspace(0, 2 * np.pi, 6, endpoint=False)])), BRIGHT, 2.2, .3),  # revolver cylinder, bulging on both sides (Alex)
         Piece(torus(36, 7, (0, 100, -90), axis=0), M1_GREY, 2.4),                     # trigger guard
         Piece(union(cone((0, 128, -96), (0, 100, -100), 6, 5), cone((0, 100, -100), (0, 82, -86), 5, 4)), BRIGHT, 1.8),  # trigger
         # Ergonomic grip as in the pickup: finger grooves on the front, a flared
@@ -532,7 +536,8 @@ def m1_magnum():
                     at=(0, 60, 18), rx=-18), M1_MAROON),
         Piece(place(cyl(6, 22, 26, (-50, 6), r=1, axis=0), at=(0, 60, 18), rx=-18), BRIGHT, 2),  # screw
     ]
-    body += moved(grip_hand(elbow=(-420, -420, 520), seed=3), at=(0, 98, 14), rx=-18, mirror=True)
+    # Left hand closed round the pistol grip (Alex), not round the trigger guard.
+    body += moved(grip_hand(elbow=(-420, -420, 520), seed=3), at=(0, 72, 22), rx=-18, mirror=True)
     return {"body": body, "flash": flash(260, (0, 182, -520))}
 
 
