@@ -36,7 +36,7 @@ SLEEVE = M((36, 62, 37), gloss=.3, kind=M.CLOTH)    # the originals' green suit 
 SHELL = M((132, 14, 78), metal=.25, gloss=.6, kind=M.LEATHER)      # alien weapon
 # Marathon 1's own guns (web/plugins-marathon/3D Weapons).
 M1_GREY = M((150, 153, 160), metal=.65, gloss=.6, kind=M.METAL)
-M1_HULL = M((118, 120, 122), metal=.35, gloss=.35, kind=M.METAL)    # the launcher's mottled grey
+M1_HULL = M((78, 80, 82), metal=.35, gloss=.35, kind=M.METAL)    # the launcher's mottled grey
 M1_DARK = M((70, 72, 78), metal=.6, gloss=.5, kind=M.METAL)
 HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
 M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion pistol's frame
@@ -496,14 +496,14 @@ def m1_launcher():
     def pits(p):
         n = np.sin(p[:, 0] * .11 + 1.3) * np.sin(p[:, 1] * .13 + .4) * np.sin(p[:, 2] * .07 + 2.1)
         return -6 * np.clip(n - .55, 0, 1) / .45
-    head = bump(union(ellipsoid((80, 105, 200), (0, 20, 0)),
+    head = bump(union(ellipsoid((80, 125, 150), (0, 40, 20)),
                       cone((0, 0, 80), (0, -40, 220), 85, 62),
                       cone((0, 30, -120), (0, 25, -230), 80, 80), k=40), pits)
     tubes = union(cyl(46, -800, -200, (0, 68), r=10), cyl(46, -760, -200, (0, -22), r=10), k=8)
     bores = union(cyl(30, -830, -740, (0, 68), r=2), cyl(30, -790, -700, (0, -22), r=2))
     ribs = union(*[both(union(cyl(50, z0, z1, (0, 68), r=2), cyl(50, z0, z1, (0, -22), r=2)), box((80, 140, 400), (0, 23, -400)))
                    for z0, z1 in ((-700, -665), (-635, -600), (-250, -220))])
-    stripes = union(*[place(box((10, 20, 5), r=1), at=(-82, -18, z), rx=35) for z in range(10, 140, 18)])
+    stripes = union(*[place(box((10, 20, 5), r=1), at=(-76, -18, z), rx=35) for z in range(110, 240, 18)])
     eye = dict(at=(-78, 30, -110), ry=90)
     body = [
         Piece(head, M1_HULL, 6, .2),
@@ -512,9 +512,9 @@ def m1_launcher():
         Piece(place(torus(34, 10), **eye), BLACK, 3),                                  # eye ring
         Piece(place(cyl(26, -4, 6, r=3), **eye), M1_DARK, 3),
         Piece(place(union(cone((0, 0, 0), (0, 40, 14), 16, 8), cone((0, 40, 14), (0, 56, 46), 8, 2), k=4), at=(0, 62, 175)), M1_HULL, 3),  # hooked fin
-        Piece(cut(box((8, 16, 70), (-80, -18, 75), r=3), stripes), HAZARD, 2.4),
-        Piece(both(box((12, 16, 70), (-80, -18, 75), r=3), stripes), BLACK, 2.4),
-        Piece(box((6, 5, 150), (-68, -52, 60), r=2), M1_DARK, 2.4),                     # rail
+        Piece(cut(box((8, 16, 70), (-74, -18, 175), r=3), stripes), HAZARD, 2.4),
+        Piece(both(box((12, 16, 70), (-74, -18, 175), r=3), stripes), BLACK, 2.4),
+        Piece(box((6, 5, 170), (-66, -52, 120), r=2), M1_DARK, 2.4),                     # rail
         Piece(ellipsoid((6, 7, 7), (-72, -52, -60)), BRIGHT, 2),                       # bolt
         Piece(union(*[cone((x, -72, z), (x, -110, z + 6), 11, 3) for z in range(-10, 200, 26) for x in (-40, 40)]),
               M1_MAROON, 2.4),                                                         # teeth
