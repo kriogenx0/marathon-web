@@ -406,7 +406,13 @@ def m1_magnum():
         Piece(box((18, 38, 100), (0, 96, -255), r=10), M1_MAROON, 3),                 # barrel panel
         Piece(cut(cyl(28, -390, -350, (0, 182), r=6), cyl(11, -400, -330, (0, 182), r=1)), DARK, 2.4),
         Piece(torus(36, 7, (0, 100, -90), axis=0), M1_GREY, 2.4),                     # trigger guard
-        Piece(place(box((22, 82, 32), r=12), at=(0, 60, 18), rx=-18), M1_MAROON),     # grip
+        Piece(union(cone((0, 128, -96), (0, 100, -100), 6, 5), cone((0, 100, -100), (0, 82, -86), 5, 4)), BRIGHT, 1.8),  # trigger
+        # Ergonomic grip as in the pickup: finger grooves on the front, a flared
+        # base and a screw on the side, sloping back.
+        Piece(place(cut(union(box((22, 80, 30), (0, 0, 0), r=12), box((26, 16, 40), (0, -78, 8), r=10), k=14),
+                        union(*[cyl(13, -40, 40, (y, -40), r=2, axis=0) for y in (40, 10, -20)])),
+                    at=(0, 60, 18), rx=-18), M1_MAROON),
+        Piece(place(cyl(6, 22, 26, (-50, 6), r=1, axis=0), at=(0, 60, 18), rx=-18), BRIGHT, 2),  # screw
     ]
     body += moved(grip_hand(elbow=(-420, -420, 520), seed=3), at=(0, 100, 20), scale=.8, mirror=True)
     return {"body": body, "flash": flash(260, (0, 182, -420))}
@@ -447,23 +453,40 @@ def m1_fusion():
 
 
 def m1_launcher():
-    """The shark-shaped rocket launcher on the shoulder: a long grey body
-    with a fin on top, a hazard stripe and ribs along its underside."""
+    """Marathon 1's rocket launcher, built from its pickup picture (a side
+    view) and carried on the left shoulder: two ribbed grey tubes in front,
+    and at the back, beside the player's head, a mottled shark-like head with
+    a big dark eye ring, a hooked fin, a hazard stripe over a rail on its
+    side and brown teeth along its underside. Origin = middle of the head;
+    -z = muzzle."""
     def pits(p):
         n = np.sin(p[:, 0] * .11 + 1.3) * np.sin(p[:, 1] * .13 + .4) * np.sin(p[:, 2] * .07 + 2.1)
         return -6 * np.clip(n - .55, 0, 1) / .45
-    hull = bump(union(ellipsoid((170, 160, 520), (0, 100, -260)), cone((0, 100, -260), (0, 70, -760), 150, 70), k=40), pits)
-    stripes = union(*[place(box((4, 26, 14), r=1), at=(-168, 70, z), rx=35) for z in range(-160, 40, 32)])
+    head = bump(union(ellipsoid((80, 105, 200), (0, 20, 0)),
+                      cone((0, 0, 80), (0, -20, 250), 80, 18),
+                      cone((0, 30, -120), (0, 25, -230), 80, 80), k=40), pits)
+    tubes = union(cyl(46, -800, -200, (0, 68), r=10), cyl(46, -760, -200, (0, -22), r=10), k=8)
+    bores = union(cyl(30, -830, -740, (0, 68), r=2), cyl(30, -790, -700, (0, -22), r=2))
+    ribs = union(*[both(union(cyl(50, z0, z1, (0, 68), r=2), cyl(50, z0, z1, (0, -22), r=2)), box((80, 140, 400), (0, 23, -400)))
+                   for z0, z1 in ((-700, -665), (-635, -600), (-250, -220))])
+    stripes = union(*[place(box((4, 30, 12), r=1), at=(84, -18, z), rx=35) for z in range(-110, 20, 30)])
+    eye = dict(at=(80, 22, 40), ry=90)
     body = [
-        Piece(cut(hull, cyl(70, -900, -700, (0, 70), r=2)), M1_HULL, 6, .2),
-        Piece(place(cone((0, 0, 0), (0, 150, -90), 40, 6), at=(10, 240, -140)), M1_HULL, 4),   # fin
-        Piece(cut(box((10, 30, 220), (-162, 70, -60), r=3), stripes), HAZARD, 3),
-        Piece(both(box((14, 30, 220), (-162, 70, -60), r=3), stripes), BLACK, 3),
-        Piece(both(ellipsoid((174, 164, 524), (0, 100, -260)), box((400, 5, 1200), (0, 40, -260), r=1)), M1_DARK, 4),  # seam
-        Piece(union(*[box((22, 50, 30), (40, -40, z), r=6) for z in range(-200, 120, 56)]), M1_DARK, 4),
-        Piece(union(ellipsoid((12, 12, 12), (-150, 40, 40))), BRIGHT, 2),
-    ] + moved(grip_hand(elbow=(240, -300, 280), seed=5), at=(120, -120, 40), rx=-8)
-    return {"body": body, "flash": flash(500, (0, 70, -800))}
+        Piece(head, M1_HULL, 6, .2),
+        Piece(cut(tubes, bores), M1_GREY, 4, .2),
+        Piece(ribs, M1_DARK, 3),
+        Piece(place(torus(34, 10), **eye), BLACK, 3),                                  # eye ring
+        Piece(place(cyl(26, -4, 6, r=3), **eye), M1_DARK, 3),
+        Piece(place(cone((0, 0, 0), (0, 110, 70), 30, 4), at=(0, 115, -60)), M1_HULL, 3),  # hooked fin
+        Piece(cut(box((8, 16, 70), (80, -18, -45), r=3), stripes), HAZARD, 2.4),
+        Piece(both(box((10, 16, 70), (80, -18, -45), r=3), stripes), BLACK, 2.4),
+        Piece(box((6, 5, 150), (68, -52, 0), r=2), M1_DARK, 2.4),                     # rail
+        Piece(ellipsoid((6, 7, 7), (72, -52, -120)), BRIGHT, 2),                       # bolt
+        Piece(union(*[cone((x, -72, z), (x, -110, z + 6), 11, 3) for z in range(-10, 200, 26) for x in (-40, 40)]),
+              M1_MAROON, 2.4),                                                         # teeth
+        Piece(place(box((20, 85, 28), r=8), at=(0, -150, -470), rx=-15), M1_MAROON, 3),  # grip
+    ]
+    return {"body": body, "flash": flash(500, (0, 23, -860))}
 
 
 def m1_flamethrower():
