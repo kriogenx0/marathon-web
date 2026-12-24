@@ -12,6 +12,7 @@
       <seq_map seq="3" model_seq="2"/>  <!-- being hit -->
       <seq_map seq="6" model_seq="3"/>  <!-- dying -->
       <seq_map seq="8" model_seq="4"/>  <!-- teleporting -->
+      <flash model_seq="1" frame="1" x="309" y="-352" z="444" reach="520" red="0.12" green="1.8" blue="0.22"/>
       <skin clut="0" normal_image="models/defender0.jpg" glow_image="models/defender-surface.jpg"/>
       <skin clut="1" normal_image="models/defender1.jpg" glow_image="models/defender-surface.jpg"/>
       <skin clut="2" normal_image="models/defender2.jpg" glow_image="models/defender-surface.jpg"/>
