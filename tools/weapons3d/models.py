@@ -518,36 +518,36 @@ def m1_launcher():
 
 def m1_flamethrower():
     """Marathon 1's flamethrower, built from its pickup picture (a side view).
-    In the hands it faces the other way from the model's -z (the placement
-    turns it round), so the tank is in front, the dial on the near end on top,
-    and the two handles at the near end, as the original shows:
+    In the hands the tank is nearest the camera, so the round grey shape with
+    the dial in the original is the back of the tank, with its cap above, and
+    the hands hold handles on either side of it:
     an upright fuel tank at the back with a hazard-striped band and a capped
     top, a dark rounded body running forward from it with a grey top plate,
     a pressure dial on top at the back, red and yellow lights by the nozzle,
     a pale cylinder underneath, and two handles that both hands hold.
     Origin = between the hands; -z = nozzle."""
-    gauge = dict(at=(30, 112, -322), ry=180, rx=-40)
-    tank = cyl(75, -170, 240, (0, 90), axis=1, r=30)
+    gauge = dict(at=(0, 85, 160), rx=-15)
+    tank = cyl(75, -170, 120, (0, 90), axis=1, r=30)
     band = cyl(77, -70, 50, (0, 90), axis=1, r=2)
     diag = union(*[place(box((200, 7, 300), r=1), at=(0, y, 90), rz=40) for y in range(-160, 160, 26)])
     body = [
         Piece(cut(tank, cyl(78, -70, 50, (0, 90), axis=1, r=1)), M1_GREY, 4, .2),
         Piece(cut(band, diag), HAZARD, 3),
         Piece(both(band, diag), BLACK, 3),
-        Piece(union(ellipsoid((50, 26, 50), (0, 250, 90)), cyl(14, 250, 290, (0, 90), axis=1, r=4), k=10), DARK, 3),  # capped top
+        Piece(union(ellipsoid((50, 26, 50), (0, 130, 90)), cyl(14, 130, 170, (0, 90), axis=1, r=4), k=10), DARK, 3),  # capped top
         Piece(box((60, 85, 175), (0, 35, -145), r=34), DARK, 4, .2),                   # body
         Piece(box((50, 10, 120), (0, 122, -120), r=6), M1_GREY, 3),                    # top plate
-        Piece(place(cut(cyl(28, -10, 10, r=4), cyl(22, 4, 30, r=1)), **gauge), BRIGHT, 2.2),  # dial
-        Piece(place(cyl(22, -4, 7, r=1), **gauge), lamp((235, 235, 230), .22), 2.2),
-        Piece(place(cone((0, 0, 9), (13, 8, 9), 2.4, 1.5), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
+        Piece(place(cut(cyl(40, -10, 10, r=4), cyl(33, 4, 30, r=1)), **gauge), BRIGHT, 2.2),  # dial
+        Piece(place(cyl(33, -4, 7, r=1), **gauge), lamp((235, 235, 230), .22), 2.2),
+        Piece(place(cone((0, 0, 9), (20, 12, 9), 3, 2), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
         Piece(union(*[ellipsoid((5, 6, 6), (x, y, -290)) for x in (-62, 62) for y in (40, 20)]), lamp((240, 40, 20), .9), 2),
         Piece(union(*[ellipsoid((5, 6, 6), (x, 0, -290)) for x in (-62, 62)]), lamp((240, 200, 30), .9), 2),
         Piece(cyl(18, -380, -310, (0, -10), r=4), M1_DARK, 2.6),                      # nozzle
         Piece(cyl(70, -150, 30, (0, -125), r=20), M1_GREY, 4, .2),                    # pale cylinder
-        Piece(union(cyl(14, -60, 50, (72, -350), axis=1, r=4), cyl(14, -60, 50, (-72, -350), axis=1, r=4)), BLACK, 2.6),  # handles
+        Piece(union(place(cyl(14, -60, 50, axis=1, r=4), at=(92, -60, 60), rz=-30), place(cyl(14, -60, 50, axis=1, r=4), at=(-92, -60, 60), rz=30)), BLACK, 2.6),  # handles
     ]
-    body += moved(grip_hand(elbow=(260, -420, 420), seed=6), at=(72, 0, -350), rx=-10)
-    body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-72, 0, -350), rx=-10, mirror=True)
+    body += moved(grip_hand(elbow=(260, -420, 420), seed=6), at=(92, -60, 60), rx=-10, rz=-30)
+    body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-92, -60, 60), rx=-10, rz=30, mirror=True)
     return {"body": body,
             "pilot": [Piece(ellipsoid((9, 9, 20), (0, -10, -392)), lamp((90, 150, 255), 1), 2)],
             "flash": flash(330, (0, -10, -400))}
