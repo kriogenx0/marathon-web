@@ -513,10 +513,20 @@ def level(f, low, high):
     return lambda *a: low + (high - low) * np.clip(f(*a), 0, 1)
 
 
+def blend(ramps):
+    """The average of colour ramps, stretched to the longest."""
+    most = max(len(r) for r in ramps)
+    return np.mean([[np.interp(np.linspace(0, len(r) - 1, most), range(len(r)), channel) for channel in np.transpose(r)] for r in ramps], axis=0).T
+
+
+GLASS = "glass"  # as a gloss
+
+
 class Material:
     """ramp: which of the sprite's colour ramps, a tuple of ramps that the sprite
     dithers together, or a list with the colours of each variant. glow shines in the dark; glow and gloss can be functions of the shade.
-    relief: how much the surface's details stand out, 0 to 1."""
+    relief: how much the surface's details stand out, 0 to 1. GLASS as gloss makes it
+    see-through; parts of glass come last, with scene=False."""
 
     def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0):
         self.ramp, self.surface, self.glow, self.gloss, self.relief = ramp, surface, glow, gloss, relief
@@ -584,7 +594,7 @@ class Creature:
         skins = []
         for i in range(self.variants):
             own_ramps = self.sprite.ramps(i)
-            ramps = [m.ramp[i] if isinstance(m.ramp, list) else np.mean([own_ramps[r] for r in np.atleast_1d(m.ramp)], axis=0) for m in self.materials]
+            ramps = [m.ramp[i] if isinstance(m.ramp, list) else blend([own_ramps[r] for r in np.atleast_1d(m.ramp)]) for m in self.materials]
             skins.append(colour(value, material, ramps))
             skins[-1].save(os.path.join(models, f"{self.name}{i}.jpg"), quality=86)
         # Red: what shines in the dark. Green: gloss. Blue: how high the surface stands.
@@ -592,7 +602,8 @@ class Creature:
         surface = np.zeros(value.shape + (3,))
         for k, m in enumerate(self.materials):
             here = material == k
-            surface[here, 0], surface[here, 1] = of(m.glow)[here], of(m.gloss)[here]
+            clear = m.gloss == GLASS
+            surface[here, 0], surface[here, 1] = of(m.glow)[here], 1 if clear else np.minimum(of(m.gloss)[here], .92)
             surface[here, 2] = .5 + (height[here] - .5) * m.relief
         Image.fromarray((np.clip(surface, 0, 1) * 255).astype(np.uint8)).save(
             os.path.join(models, f"{self.name}-surface.jpg"), quality=88, subsampling=0)
@@ -600,10 +611,11 @@ class Creature:
         lines = ["<!--", f"  {self.title} as a 3D model in place of its sprites, collection {self.collection}.",
                  f"  Written by tools/enemies3d/{self.name}.py; see the README there for how it works."]
         lines += [f"  {self.stays}"] if self.stays else []
+        glass = ' glass="true"' if any(m.gloss == GLASS for m in self.materials) else ""
         lines += ["-->", "<marathon>", "  <opengl>",
                   f'    <model coll="{self.collection}" type="dim3" file="models/{self.name}.dim3"'
                   f' file1="models/{self.name}-poses.dim3"',
-                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true">']
+                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true"{glass}>']
         for k, (what, poses) in self.sequences.items():
             lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
         if self.flash:

@@ -7,7 +7,7 @@ from kit import A, Burst, Creature, Material, rest, smooth, tube
 from rig import Part, Skeleton, noise, turn, unit
 from sdf import both, bump, cut, ellipsoid, union
 
-HIDE, GLASS, EYE, SPARK, STORM, FIRE = range(6)
+HIDE, GLASS, EYE, SPARK, STORM, FIRE, FACE, NOSE, SPECK = range(9)
 
 # ---- bones ----
 
@@ -113,6 +113,27 @@ def claw():
     return supple(union(union(root, outer, k=26), inner, k=20), 3)
 
 
+def on_face(x, y, out=.80):
+    """A place on the face: right and up as seen from the front, in shares of the ball."""
+    return HEAD_AT + 191 * A([x, y, np.sqrt(max(out * out - x * x - y * y, 0))])
+
+
+# Where the sprites show an eye on each side, far round the head.
+SOCKETS = [HEAD_AT + 191 * A([side * .74, -.17, .22]) for side in (-1, 1)]
+
+
+def face():
+    """What looks out of the glass: a heavy brow, round cheeks and an open mouth."""
+    skull = ellipsoid((158, 158, 156), HEAD_AT + [0, 0, -6])
+    skull = cut(skull, *[ellipsoid((30, 17, 20), on_face(x, -.25, .84)) for x in (-.33, .40)], k=10)
+    brows = [tube([on_face(s * .10 + .05, -.02, .81), on_face(s * .34 + .03, -.07, .815), on_face(s * .60, -.12, .82)], [10, 15, 8]) for s in (-1, 1)]
+    cheeks = [ellipsoid((49, 46, 40), on_face(-.37, -.50, .76)), ellipsoid((32, 32, 30), on_face(.47, -.50, .78))]
+    skull = union(union(skull, *brows, k=26), *cheeks, k=16)
+    mouth = tube([on_face(.05, -.58, .80), on_face(.20, -.60, .80), on_face(.34, -.70, .82)], [22, 31, 22])
+    skull = cut(skull, mouth, *[ellipsoid((30, 27, 36), s) for s in SOCKETS], k=9)
+    return union(skull, ellipsoid((15, 17, 17), on_face(.15, -.68, .74)), *[ellipsoid((17, 14, 17), HEAD_AT + (s - HEAD_AT) * .88) for s in SOCKETS], k=3)
+
+
 def film(name, seed, share, coarse):
     """A torn film around a ball, its holes drawn out from pole to pole."""
     radius, y = FILMS[name]
@@ -138,7 +159,9 @@ def unit_rows(v):
 def parts():
     return [
         Part(body(), HIDE, "Body", voxel=6.5, keep=.24),
-        Part(ellipsoid((191, 191, 191), HEAD_AT), GLASS, "Head", voxel=8, keep=.5),
+        Part(face(), FACE, "Head", voxel=5.5, keep=.17),
+        Part(tube([on_face(.05, .26, .795), on_face(.05, .04, .795), on_face(.05, -.20, .785)], [9, 14, 19]), NOSE, "Head", voxel=5, keep=.25),
+        *[Part(ellipsoid((5, 5, 5), on_face(x, y, .885)), SPECK, "Head", voxel=3, keep=.3) for x, y in ((-.05, -.03), (.15, -.03))],
         Part(tail(0, 6), HIDE, kit.fold("Body", "Tail", (0, -1, 0), -470, -380), voxel=6, keep=.24),
         Part(tail(4, 11), HIDE, kit.fold("Tail", "Tip", (0, 0, 1), -90, 0), voxel=4.5, keep=.22),
         Part(arm(), HIDE, "Arm", voxel=6, keep=.24),
@@ -149,6 +172,7 @@ def parts():
         Part(film("Fire", 21, .56, 1.6), FIRE, "Fire", voxel=11, keep=.10, scene=False),
         Part(film("Embers", 33, .50, 2.0), FIRE, "Embers", voxel=11, keep=.10, scene=False),
         Part(film("Last", 45, .44, 2.2), FIRE, "Last", voxel=9, keep=.10, scene=False),
+        Part(ellipsoid((191, 191, 191), HEAD_AT), GLASS, "Head", voxel=12, keep=.4, scene=False),
     ]
 
 
@@ -197,12 +221,22 @@ def hide(p, n, ao, edge):
 
 
 def glass(p, n, ao, edge):
-    """A dark ball, with a soft glare above and something murky in its lower half."""
-    q = unit_rows(p - HEAD_AT)
-    glare = np.clip(q @ unit([.03, .62, .60]), 0, 1)
-    murk = np.clip(noise(q * 3.2, 3) - .5, 0, 1) * smooth(.15, -.35, q[:, 1]) * (q[:, 2] > 0)
-    v = .05 + .10 * smooth(-.2, .7, q[:, 1]) + .24 * glare ** 7 + .42 * glare ** 28 + .55 * murk
-    return np.clip(v, 0, 1)
+    return np.full(len(p), .24)
+
+
+def flesh(p, n, ao, edge):
+    """Murky and mottled, lost in the dark at the back and in the hollows."""
+    q = (p - HEAD_AT) / 191
+    v = .40 + .22 * (noise(p * .028, 41) - .5) + .2 * (noise(p * .08, 42) - .5) + .35 * np.clip(edge - .35, 0, 1)
+    v = v + .4 * smooth(.27, .08, np.linalg.norm(q[:, :2] - [-.37, -.50], axis=1)) + .3 * smooth(.20, .06, np.linalg.norm(q[:, :2] - [.47, -.50], axis=1))
+    v = v + .25 * smooth(.10, .03, np.abs(q[:, 1] + .02 + .16 * np.abs(q[:, 0]))) * smooth(.62, .40, np.abs(q[:, 0])) - .2 * smooth(.09, .03, np.abs(q[:, 1] + .27)) * smooth(.75, .5, np.abs(q[:, 0]))
+    v = v * (1 - .85 * smooth(.20, .09, np.linalg.norm((q[:, :2] - [.17, -.62]) * [.75, 1.25], axis=1)) * smooth(.80, .76, np.linalg.norm(q, axis=1)))
+    return np.clip(v, .03, 1) * (.12 + .88 * ao ** 1.7) * smooth(-.35, .25, q[:, 2])
+
+
+def nose(p, n, ao, edge):
+    """Pale at the bridge, brown below."""
+    return .14 + .36 * smooth(-.12, .16, (p[:, 1] - HEAD_AT[1]) / 191) * (.4 + .6 * ao)
 
 
 def pupil(p, n, ao, edge):
@@ -231,11 +265,14 @@ LIGHTNING = [(0, 0, 0), (4, 0, 70), (8, 0, 170), (10, 0, 245), (90, 95, 240), (1
 
 MATERIALS = [
     Material(2, hide, gloss=.45, relief=.6),
-    Material(1, glass, gloss=.8, relief=0),
+    Material(1, glass, gloss=kit.GLASS, relief=0),
     Material(3, pupil, glow=.12, gloss=.9),
     Material(3, kit.level(kit.bright, 0, .95), glow=1.0, gloss=.1),
     Material([LIGHTNING] * 8, lightning, glow=.75, gloss=.1, relief=0),
     Material(0, blaze, glow=.7, gloss=.1, relief=0),
+    Material((1, 4), flesh, glow=.1, gloss=.3),
+    Material(5, nose, glow=.1, gloss=.3),
+    Material(6, glass, glow=.8, gloss=.3),
 ]
 
 if __name__ == "__main__":

@@ -249,7 +249,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		light = 1;
 	if (glow_pass) light = flare = self_luminosity = 0;
 
-	if (effect == 3)
+	if (effect == 3 || model.Glass)
 	{
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

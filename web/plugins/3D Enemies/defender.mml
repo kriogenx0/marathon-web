@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="10" type="dim3" file="models/defender.dim3" file1="models/defender-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true">
+           lit="true" scale="1" side="0" force_sprite_depth="true" glass="true">
       <seq_map seq="0" model_seq="0"/>  <!-- moving -->
       <seq_map seq="2" model_seq="1"/>  <!-- firing -->
       <seq_map seq="3" model_seq="2"/>  <!-- being hit -->

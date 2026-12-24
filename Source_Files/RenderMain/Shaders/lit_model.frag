@@ -1,7 +1,7 @@
 R"(
 
 uniform sampler2D texture0; // the skin
-uniform sampler2D texture1; // red: glow, green: gloss, blue: how high the surface stands
+uniform sampler2D texture1; // red: glow, green: gloss (full: glass), blue: how high the surface stands
 uniform float light;        // where the creature stands, 0 to 1
 uniform float flare;        // what the player's shots light up, as on walls
 uniform float selfLuminosity;
@@ -87,9 +87,21 @@ void main(void) {
 		vec3 bright = mix(skin, vec3(dot(skin, vec3(0.3, 0.6, 0.1))), 0.8);
 		color += flashColor.rgb * (bright * 2.4 + 0.3 * glint) * strength;
 	}
+	float alpha = 1.0;
+	if (gloss > 0.97 && effect < 0.5) {
+		// Smoky glass: darker towards its edge, with a broad glare on top and a
+		// small glint beside it wherever you stand. Only models that say they have
+		// glass are blended.
+		if (dot(eyeNormal, eyePos) > 0.0) discard; // the far side
+		float glare = max(dot(n, normalize(up * 0.6 + v)), 0.0);
+		float glint = max(dot(n, normalize(vec3(0.58, 0.0, 0.0) + v)), 0.0);
+		float gleam = (0.75 * pow(glare, 14.0) + 0.7 * pow(glint, 260.0)) * amount;
+		float smoke = mix(0.96, 0.25, smoothstep(0.15, 0.85, facing));
+		alpha = clamp(smoke + gleam, 0.0, 1.0);
+		color = (skin * amount * (0.4 + 0.6 * above) * smoke + vec3(gleam)) / alpha;
+	}
 	color = clamp(color, 0.0, 1.0);
 
-	float alpha = 1.0;
 	if (effect > 2.5) {
 		color *= 0.15;
 		alpha = clamp(tint.a + 0.35 * rim, 0.0, 1.0);

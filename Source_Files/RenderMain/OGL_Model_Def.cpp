@@ -702,6 +702,7 @@ void parse_mml_opengl_model(const InfoTree& root)
 	read_sign_val(root, "depth_type", def.DepthType);
 	root.read_attr("force_sprite_depth", def.ForceSpriteDepth);
 	root.read_attr("lit", def.Lit);
+	root.read_attr("glass", def.Glass);
 	if (def.Lit) def.Poses = std::make_shared<ModelPoses>();
 	root.read_path("file", def.ModelFile);
 	root.read_path("file1", def.ModelFile1);
