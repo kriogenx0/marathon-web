@@ -684,15 +684,20 @@ def m1_flamethrower():
     goes into ("where hand goes", "see right hand here"). The left hand holds
     a handle on the left side. Origin = back of the sleeve; -z = barrel."""
     gauge = dict(at=(0, 78, 66), rx=-12)
-    arm = union(cyl(50, -420, 20, (0, 70), r=16), ellipsoid((50, 50, 46), (0, 70, 20)), k=20)
+    arm = cyl(46, -420, 40, (0, 70), r=8)
     body = [
         Piece(arm, M1_GREY, 3.5, .2),                                                  # silver upper arm
         Piece(box((40, 18, 46), (0, 132, 0), r=8), M1_DARK, 2.6),                       # cap on top at the back
-        # dark housing over the back end, with the dial (Alex) in a small half-round window sunk into it
-        Piece(cut(union(box((48, 42, 34), (0, 72, 44), r=24), ellipsoid((54, 48, 30), (0, 70, 52)), k=10), place(both(cyl(20, -2, 40, r=2), box((40, 34, 40), (0, 30, 0), r=0)), **gauge)),
-              M1_GUNMETAL, 2, .5),
+        # A flat rectangular frame closes the back end, with a rivet in each
+        # corner (Alex); a rounded housing bulges out of it, with the dial in a
+        # small half-round window sunk into it.
+        Piece(box((56, 36, 9), (0, 77, 46), r=5), M1_DARK, 2, .4),
+        Piece(union(*[ellipsoid((5, 5, 4), (x, y, 55)) for x in (-48, 48) for y in (49, 105)]), M1_GREY, 1.2, .5),
+        Piece(cut(both(cyl(41, 32, 106, (0, 36), axis=1, r=9), lambda p: 40 - p[:, 2]),
+                  place(both(cyl(20, -2, 40, r=2), box((40, 34, 40), (0, 30, 0), r=0)), **gauge)), M1_GUNMETAL, 1.8, .5),
+        Piece(box((33, 5, 12), (0, 33, 56), r=4), M1_GREY, 1.8),                                  # silver lip under it
         Piece(place(both(cyl(19, -6, 2, r=1), box((40, 34, 10), (0, 30, 0), r=0)), **gauge), lamp((232, 232, 226), .2), 1.6),
-        Piece(place(box((27, 5, 10), (0, -6, 2), r=3), **gauge), M1_GREY, 1.6),                     # clamp below the dial
+        Piece(place(box((20, 2.5, 5), (0, -3, 1), r=2), **gauge), M1_GREY, 1.2),                     # clamp below the dial
         Piece(cyl(19, 140, 166, (0, 0), axis=1, r=6), M1_DARK, 1.6, .8),                      # short, wide stub on the top block, in its colour (Alex)
         Piece(union(box((12, 26, 26), (70, 92, 26), r=5), cone((76, 30, 10), (76, 110, 10), 11, 11), k=4), M1_GREY, 2),  # silver pieces at the right
         Piece(cut(cyl(40, -480, -410, (0, 70), r=6), cyl(26, -500, -440, (0, 70))), M1_DARK, 2.4),  # barrel (Alex)
@@ -700,7 +705,6 @@ def m1_flamethrower():
         Piece(ellipsoid((14, 14, 8), (0, 70, -452)), lamp((240, 40, 16), 1), 2),
         Piece(cone((0, 30, -400), (0, 10, -520), 6, 4), BLACK, 1.8),                     # thin prong under the barrel
         Piece(box((46, 36, 170), (0, 4, -200), r=16), DARK, 3.5, .2),                    # dark body
-        Piece(union(*[ellipsoid((5, 5, 4), at) for at in ((-40, 104, 70), (40, 104, 70), (-46, 40, 66), (46, 40, 66))]), M1_GREY, 1.4),  # bolts on the housing
         Piece(cone((62, 112, 36), (62, -30, 36), 9, 9), M1_GREY, 1.8),                         # silver tube down the right side
         Piece(cyl(46, -200, -30, (20, -18), r=14), M1_GREY, 3, .3),                              # silver sleeve, closed: the hand covers its mouth
         Piece(cone((0, -30, -60), (0, -420, -40), 14, 14), BLACK, 2.6),                  # hose to the backpack
