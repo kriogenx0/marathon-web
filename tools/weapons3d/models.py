@@ -123,65 +123,82 @@ def suit_arm(a, b, ra, rb, seed=0.0, outer=(1, 0, 0), share=.1):
 
 
 def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0, share=.5, outer=(-1, 0, 0)):
-    """Right hand closed round an upright handle at the origin, seen from
-    behind, with human proportions: the back of the hand and the knuckles on
-    the outer (+x) side, four separate jointed fingers wrapping round the
-    front of the handle with their tips curled in on the far side, the palm
-    and its heel behind the handle, the web between thumb and forefinger
-    wrapping the back of the grip, and a full two-jointed thumb along the
-    inner side. The hand narrows at the wrist before the cuff. Units are
-    millimetres-ish: a finger is about 20 thick, the palm about 85 wide."""
+    """Right hand closed round an upright handle at the origin (mirror it for
+    the left hand), built like a real hand in a glove (Alex: "make it an
+    actual hand"). Seen from behind (+z): the knuckle line runs up the outer
+    (+x) side of the handle, each finger is three phalanges that get shorter
+    and thinner towards the tip, bending at real joints round the handle so
+    the tips end on its far side; the four metacarpals fan from the wrist to
+    the knuckles under a convex back of the hand; the palm has its thenar
+    (thumb) and hypothenar pads; the thumb is a metacarpal and two
+    phalanges lying along the inner side, pointing forward. Sizes are an adult
+    hand plus glove leather (palm about 90 wide, middle finger about 95
+    long). The hand narrows at the wrist before the cuff."""
     r = radius
-    ch = []
-    # index, middle, ring, little: slightly different lengths and thicknesses
-    for i, (y, rad, back, ln) in enumerate(((46, 10.5, 0, 1.0), (22, 11, 2, 1.06),
-                                             (-2, 10.5, 5, 1.0), (-25, 9, 9, .86))):
-        mcp = (r + 16, y, 18 + back)                      # knuckle
-        pip = (r + 9, y - 2, -r * ln - 8 + back * .5)     # first joint, front of the handle
-        dip = (-r * .2, y - 3, -r * ln - 16)              # second joint, across the front
-        tip = (-r - 6, y - 4, -r * .55)                   # tip curled in on the far side
-        ch.append(([mcp, pip, dip, tip], rad))
-    digits = fingers(ch, k=1.2)                           # creases between fingers
-    knuckles = union(*[ellipsoid((8, 9.5, 10), (r + 24, y, 18 + back))
-                       for y, back in ((46, 0), (22, 2), (-2, 5), (-25, 9))])
-    # Back of the hand and palm: wide across the knuckles, flat, wrapping the
-    # back of the grip in a curve (the web), with the heel below.
-    palm = union(box((11, 38, 24), (r + 10, 10, 22), r=9),
-                 box((r + 6, 30, 10), (4, 6, r + 10), r=9),
-                 ellipsoid((22, 24, 15), (-r * .3, -26, r + 12)), k=10)
-    web = cone((r + 6, 54, 20), (-r * .2, 52, r + 8), 13, 11)
-    glove = union(digits, palm, web, knuckles, k=4)
+    R = r + 11.5                                   # finger centre line round the handle
+    # (height, start angle, phalanx lengths, radius) for index..little finger.
+    # Angles go round the handle from the back-outer side (+x, +z) towards the
+    # front (-z) and on round to the far side (-x).
+    spec = ((40, 28, (41, 25, 20), 11.2), (18, 30, (45, 28, 21), 11.6),
+            (-3, 31, (42, 27, 20), 11.0), (-23, 33, (34, 21, 18), 9.8))
+    digits, knuckles, chains = [], [], []
+    for y0, ang, lens, rad in spec:
+        th = np.radians(ang)
+        pts = [np.array([R * np.cos(th) + 6, y0, R * np.sin(th) + 4])]
+        for i, ln in enumerate(lens):
+            th -= ln / R * (1.0 if i < 2 else .9)
+            y = y0 - 1.5 * (i + 1)
+            pts.append(np.array([R * np.cos(th), y, R * np.sin(th)]))
+        rads = (rad, rad * .93, rad * .86, rad * .8)
+        segs = [cone(pts[i], pts[i + 1], rads[i], rads[i + 1]) for i in range(3)]
+        joints = [ellipsoid((rads[i] * 1.06,) * 3, tuple(pts[i])) for i in (1, 2)]
+        tip = ellipsoid((rads[3] * .95, rads[3] * .9, rads[3]), tuple(pts[3]))
+        digits.append(union(*segs, *joints, tip, k=3))
+        knuckles.append(ellipsoid((9, rad * .95, 9), tuple(pts[0] + np.array([5, 0, 3]))))
+        chains.append(pts)
+    fingers_ = union(*digits)                      # separate fingers, touching
+    # Wrist and the metacarpals fanning to the knuckles: the back of the hand.
+    wrist = np.array([r * .45, -78, r + 30])
+    meta = [cone(wrist + np.array([4 - 6 * i, 18 - 2 * i, -6]), c[0], 12.5, 11) for i, c in enumerate(chains)]
+    back_ = union(*meta, *knuckles, k=12)
+    # Palm side: the hypothenar pad along the little finger's edge and the
+    # body of the palm pressed against the back of the handle.
+    palm_body = union(ellipsoid((26, 46, 18), (r * .55, 4, r + 14)),
+                      ellipsoid((15, 30, 16), (r * .2, -42, r + 20)), k=10)
+    hand = union(back_, palm_body, k=10)
     thumb_parts = None
     if thumb:
-        base = np.array([-r * .4, 0, r + 16]); j1 = np.array([-r - 6, 36, 14])
-        j2 = np.array([-r - 10, 46, -22]); tp = np.array([-r - 8, 48, -46])
-        thumb_parts = (base, j1, j2, tp)
-        th = union(cone(base, j1, 18, 14), cone(j1, j2, 14, 12), cone(j2, tp, 12, 10),
-                   ellipsoid((9, 6, 6), tuple(tp + (2, 6, -2))), k=5)
-        glove = union(glove, th, k=6)
-    # Narrow wrist, then the cuff.
-    wrist = np.array([r * .45, -78, r + 30])
+        cmc = np.array([-r * .05, -50, r + 30])            # thumb root, near the wrist
+        mcp = np.array([-r * .55, -4, r + 20])
+        ip = np.array([-r - 7, 20, 6])
+        tp = np.array([-r - 4, 27, -19])           # tip resting against the index finger
+        thumb_parts = (mcp, ip, tp)
+        thenar = ellipsoid((20, 30, 17), tuple((cmc + mcp) / 2 + np.array([-4, 0, -2])))
+        th_ = union(cone(cmc, mcp, 15, 13.5), cone(mcp, ip, 13, 11.5), cone(ip, tp, 11.5, 10),
+                    ellipsoid((10, 9.5, 10), tuple(ip)), ellipsoid((9.5, 8.5, 9.5), tuple(tp)), k=4)
+        hand = union(hand, thenar, k=12)
+        hand = union(hand, th_, k=5)
+    web = cone(chains[0][0] + np.array([-4, 4, 4]), (-r * .45, 22, r + 14), 9, 9)    # skin between thumb and index
+    hand = union(hand, web, k=8)
+    glove = union(fingers_, hand, k=2.5)
+    # Glove leather: fine creases across the backs of the finger joints.
     w2 = wrist + (np.array(elbow) - wrist) * .16
-    glove = union(glove, cone((r * .45, -26, r + 18), wrist, 30, 23), cone(wrist, w2, 23, 26), k=10)
+    wr = union(cone((r * .45, -26, r + 18), wrist, 31, 24), cone(wrist, w2, 24, 27), k=10)
+    glove = union(glove, wr, k=10)
     s0 = wrist + (np.array(elbow) - wrist) * .06
-    pieces = [Piece(glove, GLOVE, 2.2, .2),
+    pieces = [Piece(glove, GLOVE, 1.8, .2),
               ] + suit_arm(s0, elbow, 46, 62, seed, outer=outer, share=share)
-    # Alex: the back of the hand is green, like the outside of the thumb;
-    # palm and fingers stay brown. In the original pictures that green runs
-    # as one panel from the outside of the thumb down the thumb side of the
-    # wrist into the sleeve, so it is built that way.
-    # The flat back of the hand is green too (Alex); it shows in punches and
-    # in third person rather than in the idle views.
-    back = box((11, 36, 22), (r + 10, 10, 22), r=9)
-    pieces.append(Piece(both(lambda p: back(p) - 2.5, box((12, 40, 40), (r + 23, 10, 22), r=0)), SLEEVE, 1.6, .2))
-    wr = union(cone((r * .45, -26, r + 18), wrist, 30, 23), cone(wrist, w2, 23, 26), k=10)
-    pieces.append(Piece(both(lambda p: wr(p) - 2.5, box((40, 90, 90), (r * .45 - 44, -70, r + 30), r=0)), SLEEVE, 1.8, .2))
+    # Alex: the back of the hand is green, like the outside of the thumb; palm
+    # and fingers stay brown. A clean green panel over the back of the hand
+    # (stopping short of the knuckles), and one from the outside of the thumb
+    # down the thumb side of the wrist into the sleeve.
+    pieces.append(Piece(both(lambda p: back_(p) - 2.2, lambda p: (r + 6) - p[:, 0],
+                             lambda p: p[:, 2] - (r + 46)), SLEEVE, 1.6, .2))
+    pieces.append(Piece(both(lambda p: wr(p) - 2.2, box((40, 90, 90), (r * .45 - 44, -70, r + 30), r=0)), SLEEVE, 1.8, .2))
     if thumb:
-        # The originals' gloves are green on the outside of the thumb only.
-        base, j1, j2, tp = thumb_parts
-        outside = union(cone(base, j1, 19.5, 15.5), cone(j1, j2, 15.5, 13.5),
-                        cone(j2, tp, 13.5, 11.5), k=5)
-        pieces.append(Piece(both(outside, box((28, 120, 140), (-r - 14, 20, 0))), SLEEVE, 2.0, .2))
+        mcp, ip, tp = thumb_parts
+        outside = union(cone(mcp, ip, 15.2, 13.7), cone(ip, tp, 13.7, 12.2), k=4)
+        pieces.append(Piece(both(outside, box((28, 120, 140), (-r - 14, 20, 0))), SLEEVE, 1.6, .2))
     return pieces
 
 
