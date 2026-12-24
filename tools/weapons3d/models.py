@@ -501,6 +501,16 @@ def m1_magnum():
     return {"body": body, "flash": flash(260, (0, 182, -520))}
 
 
+def _sheen(dark, light, x0=10, x1=150):
+    """Paint for a dark housing whose right side catches a soft light."""
+    dark, light = np.array(dark, np.float32), np.array(light, np.float32)
+
+    def f(v):
+        t = np.clip((v[:, 0] - x0) / (x1 - x0), 0, 1)[:, None] ** 1.5
+        return np.clip(dark + (light - dark) * t, 0, 255).astype(np.uint8)
+    return f
+
+
 def m1_rifle():
     """Marathon 1's assault rifle. In first person (what players see all the
     time, so it wins where the pictures clash) you look along it from behind
@@ -517,17 +527,18 @@ def m1_rifle():
     housing = union(ellipsoid((146, 146, 34), (0, 0, 0)),
                     cyl(142, -240, 0, r=30),
                     cone((0, 0, -240), (0, 0, -360), 130, 66), k=30)
-    window = both(cyl(160, -215, -140), box((170, 110, 60), (0, 110, -178), r=0))
+    window = both(cyl(160, -220, -136), box((175, 120, 60), (0, 100, -178), r=0))
     core = cyl(84, -250, -100, r=6)
     plates = union(*[place(box((5, 30, 36), (0, 112, 0), r=1.5), at=(0, 0, -178), rz=a)
-                     for a in np.linspace(-72, 72, 13)])
+                     for a in np.linspace(-86, 86, 15)])
     tip = union(cyl(64, -420, -350, r=10), cyl(50, -470, -420, r=8),
                 ellipsoid((40, 40, 30), (0, 0, -476)), k=4)
-    tube_at = [(-42, -190), (42, -190), (-42, -250), (42, -250)]
+    # in hand the pale grenade cylinders show at both lower corners, so they ring the lower housing
+    tube_at = [(-150, -64), (150, -64), (-118, -132), (118, -132)]
     tubes = union(*[cyl(28, -400, -60, (x, y), r=20) for x, y in tube_at])
-    bands = union(*[cyl(30, -250, -215, (x, y), r=3) for x, y in tube_at])
+    bands = union(*[cyl(30.5, -250, -215, (x, y), r=3) for x, y in tube_at])
     body = [
-        Piece(cut(housing, window), M1_GUNMETAL, 5, .2),
+        Piece(cut(housing, window), M1_GUNMETAL.painted(_sheen((22, 23, 26), (120, 123, 128))), 5, .2),  # soft light on its right
         Piece(core, BLACK, 4),
         Piece(plates, BRIGHT, 2, .3),                                                # heat sink plates (Alex)
         Piece(tip, M1_GUNMETAL, 3.5, .2),                                            # bullet barrel (Alex)
@@ -535,13 +546,14 @@ def m1_rifle():
         Piece(box((5, 6, 70), (0, 143, -70), r=2), BRIGHT, 1.8, .3),                 # thin bright rib
         Piece(union(*[ellipsoid((6.5, 6.5, 6.5), at) for at in ((-62, 128, -112), (-84, 116, -62), (-102, 100, -14))]),
               lamp((240, 30, 20), .9), 2),                                           # red lights (Alex: 3)
-        Piece(tubes, M1_STEEL, 3, .3),                                               # grenade cylinders (Alex)
+        Piece(tubes, M1_SILVER, 3, .3),                                              # grenade cylinders (Alex)
         Piece(bands, BLACK, 2.4),
         Piece(cyl(16, -450, -400, (0, -220), r=4), BLACK, 2),                        # grenade barrel
         Piece(place(box((22, 90, 30), r=10), at=(0, -300, 60), rx=-22), BLACK, 3),   # pistol grip
         Piece(union(cone((0, -270, -60), (0, -360, 10), 7, 7), cone((0, -360, 10), (0, -400, 100), 7, 7), k=6), M1_GREY, 2, .3),  # pale guard
         Piece(cone((0, -280, -20), (0, -330, -24), 7, 5), BLACK, 1.8),               # trigger (Alex)
-        Piece(cut(box((22, 55, 150), (0, -120, 200), r=12), box((40, 32, 118), (0, -120, 200), r=8)), M1_GUNMETAL, 3, .2),  # open stock frame
+        Piece(cut(box((22, 55, 165), (0, -120, 185), r=12), box((40, 32, 118), (0, -120, 215), r=8)), M1_GUNMETAL, 3, .2),  # open stock frame, joined to the housing
+        Piece(box((30, 70, 70), (0, -175, 10), r=14), M1_GUNMETAL, 3, .2),       # joins housing, grip and stock
         Piece(union(cone((0, -170, 110), (0, -200, 260), 6, 6), cone((0, -200, 260), (0, -235, 360), 6, 5), k=6), M1_GREY, 2, .3),
     ] + moved(grip_hand(elbow=(260, -420, 420), seed=4), at=(0, -300, 60), rx=-22)
     return {"body": body, "flash": flash(380, (0, 0, -530))}
@@ -639,9 +651,14 @@ def m1_flamethrower():
     body = [
         Piece(arm, M1_GREY, 3.5, .2),                                                  # silver upper arm
         Piece(box((40, 18, 46), (0, 132, 0), r=8), M1_DARK, 2.6),                       # cap on top at the back
-        Piece(place(cut(cyl(34, -8, 8, r=3), cyl(28, 3, 20, r=1)), **gauge), BRIGHT, 2),  # dial on the back end (Alex)
-        Piece(place(cyl(28, -3, 5, r=1), **gauge), lamp((235, 235, 230), .22), 2),
-        Piece(place(cone((0, 0, 7), (16, 10, 7), 2.5, 1.5), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
+        # dark housing over the back end, with the dial (Alex) in a small half-round window sunk into it
+        Piece(cut(box((48, 42, 36), (0, 72, 44), r=16), place(both(cyl(30, -2, 40, r=2), box((40, 34, 40), (0, 26, 0), r=0)), **gauge)),
+              M1_GUNMETAL, 2.6, .25),
+        Piece(place(both(cyl(29, -6, 2, r=1), box((40, 34, 10), (0, 26, 0), r=0)), **gauge), lamp((232, 232, 226), .2), 1.6),
+        Piece(place(cone((0, 4, 4), (-14, 22, 4), 2.2, 1.4), **gauge), lamp((225, 30, 16), .4), 1, .5),
+        Piece(place(box((40, 7, 12), (0, -6, 2), r=3), **gauge), M1_GREY, 1.6),                     # clamp below the dial
+        Piece(cone((0, 150, 0), (0, 182, -6), 11, 8), M1_GREY, 1.8),                                 # nozzle on the top block
+        Piece(union(box((12, 26, 26), (70, 92, 26), r=5), cone((76, 30, 10), (76, 110, 10), 11, 11), k=4), M1_GREY, 2),  # silver pieces at the right
         Piece(cut(cyl(40, -480, -410, (0, 70), r=6), cyl(26, -500, -440, (0, 70))), M1_DARK, 2.4),  # barrel (Alex)
         Piece(cyl(25, -470, -440, (0, 70)), lamp((250, 120, 20), 1), 2),                 # red and yellow glow inside
         Piece(ellipsoid((14, 14, 8), (0, 70, -452)), lamp((240, 40, 16), 1), 2),
@@ -649,11 +666,11 @@ def m1_flamethrower():
         Piece(box((46, 36, 170), (0, 4, -200), r=16), DARK, 3.5, .2),                    # dark body
         Piece(cut(cyl(54, -200, 30, (28, -62), r=12), cyl(44, -60, 60, (28, -62))), M1_GREY, 3, .3),  # silver sleeve
         Piece(cone((0, -30, -60), (0, -420, -40), 14, 14), BLACK, 2.6),                  # hose to the backpack
-        Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-82, -40, -110), rz=18), BLACK, 2.6),  # left handle
+        Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-74, 10, -30), rz=18), BLACK, 2.6),  # left handle, fingers against the housing
         Piece(cone((28, -62, -70), (60, -120, 110), 40, 38), GLOVE, 3, .2),             # right glove going into the sleeve
         Piece(forearm((60, -120, 110), (220, -380, 440), 44, 60, 6), SLEEVE, 4.5, .3),  # right forearm
     ]
-    body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-82, -40, -110), rx=-10, rz=18, mirror=True)
+    body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
     return {"body": body,
             "pilot": [Piece(ellipsoid((9, 9, 20), (0, 70, -470)), lamp((90, 150, 255), 1), 2)],
             "flash": flash(330, (0, 70, -500))}

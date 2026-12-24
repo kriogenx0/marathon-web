@@ -34,7 +34,7 @@
       <key sequence="16" part="all" frame="3"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11" x="0" y="-150" z="0" pitch="42" scale="2.0">
+    <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11" x="0" y="-224" z="0" pitch="42" scale="2.0">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="11" part="flash" frame="0" glow="1"/>
