@@ -517,57 +517,68 @@ def m1_launcher():
 
 
 def m1_flamethrower():
-    """Marathon 1's flamethrower, built from its pickup picture (a side view).
-    In the hands the tank is nearest the camera, so the round grey shape with
-    the dial in the original is the back of the tank, with its cap above, and
-    the hands hold handles on either side of it:
-    an upright fuel tank at the back with a hazard-striped band and a capped
-    top, a dark rounded body running forward from it with a grey top plate,
-    a pressure dial on top at the back, red and yellow lights by the nozzle,
-    a pale cylinder underneath, and two handles that both hands hold.
-    Origin = between the hands; -z = nozzle."""
-    gauge = dict(at=(0, 85, 160), rx=-15)
-    tank = cyl(75, -170, 120, (0, 90), axis=1, r=30)
-    band = cyl(77, -70, 50, (0, 90), axis=1, r=2)
-    diag = union(*[place(box((200, 7, 300), r=1), at=(0, y, 90), rz=40) for y in range(-160, 160, 26)])
+    """Marathon 1's flamethrower. The player pictures show it is two parts:
+    fuel tanks with hazard stripes worn as a backpack, and a hose down to a
+    separate gun held in front in both hands. Only the gun shows in first
+    person: a round grey rear housing with the pressure dial on its back and
+    a cap on top, a dark body running forward to the nozzle with a grey top
+    plate, red and yellow lights by the nozzle, a pale cylinder underneath,
+    and the hose leaving from below. Origin = between the hands; -z = nozzle."""
+    gauge = dict(at=(0, 70, 112), rx=-15)
+    rear = union(place(cyl(78, -40, 100, r=34), at=(0, 40, 0)), ellipsoid((60, 50, 70), (0, 60, 10)), k=30)
     body = [
-        Piece(cut(tank, cyl(78, -70, 50, (0, 90), axis=1, r=1)), M1_GREY, 4, .2),
-        Piece(cut(band, diag), HAZARD, 3),
-        Piece(both(band, diag), BLACK, 3),
-        Piece(union(ellipsoid((50, 26, 50), (0, 130, 90)), cyl(14, 130, 170, (0, 90), axis=1, r=4), k=10), DARK, 3),  # capped top
-        Piece(box((60, 85, 175), (0, 35, -145), r=34), DARK, 4, .2),                   # body
-        Piece(box((50, 10, 120), (0, 122, -120), r=6), M1_GREY, 3),                    # top plate
+        Piece(rear, M1_GREY, 4, .2),                                                      # rear housing
+        Piece(union(ellipsoid((40, 22, 40), (0, 120, 20)), cyl(12, 120, 160, (0, 20), axis=1, r=4), k=10), DARK, 3),  # cap
+        Piece(box((58, 62, 170), (0, 30, -190), r=30), DARK, 4, .2),                      # body
+        Piece(box((46, 10, 120), (0, 92, -170), r=6), M1_GREY, 3),                       # top plate
         Piece(place(cut(cyl(40, -10, 10, r=4), cyl(33, 4, 30, r=1)), **gauge), BRIGHT, 2.2),  # dial
         Piece(place(cyl(33, -4, 7, r=1), **gauge), lamp((235, 235, 230), .22), 2.2),
         Piece(place(cone((0, 0, 9), (20, 12, 9), 3, 2), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
-        Piece(union(*[ellipsoid((5, 6, 6), (x, y, -290)) for x in (-62, 62) for y in (40, 20)]), lamp((240, 40, 20), .9), 2),
-        Piece(union(*[ellipsoid((5, 6, 6), (x, 0, -290)) for x in (-62, 62)]), lamp((240, 200, 30), .9), 2),
-        Piece(cyl(18, -380, -310, (0, -10), r=4), M1_DARK, 2.6),                      # nozzle
-        Piece(cyl(70, -150, 30, (0, -125), r=20), M1_GREY, 4, .2),                    # pale cylinder
-        Piece(union(place(cyl(14, -60, 50, axis=1, r=4), at=(92, -60, 60), rz=-30), place(cyl(14, -60, 50, axis=1, r=4), at=(-92, -60, 60), rz=30)), BLACK, 2.6),  # handles
+        Piece(union(*[ellipsoid((5, 6, 6), (x, y, -350)) for x in (-58, 58) for y in (50, 30)]), lamp((240, 40, 20), .9), 2),
+        Piece(union(*[ellipsoid((5, 6, 6), (x, 10, -350)) for x in (-58, 58)]), lamp((240, 200, 30), .9), 2),
+        Piece(cyl(18, -430, -360, (0, 20), r=4), M1_DARK, 2.6),                          # nozzle
+        Piece(cyl(52, -260, -40, (0, -70), r=16), M1_GREY, 4, .2),                       # pale cylinder
+        Piece(cone((0, -100, -120), (0, -420, -60), 14, 14), BLACK, 2.6),                # hose to the backpack
+        Piece(union(place(cyl(14, -60, 50, axis=1, r=4), at=(92, -60, 60), rz=-30),
+                    place(cyl(14, -60, 50, axis=1, r=4), at=(-92, -60, 60), rz=30)), BLACK, 2.6),  # handles
     ]
     body += moved(grip_hand(elbow=(260, -420, 420), seed=6), at=(92, -60, 60), rx=-10, rz=-30)
     body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-92, -60, 60), rx=-10, rz=30, mirror=True)
     return {"body": body,
-            "pilot": [Piece(ellipsoid((9, 9, 20), (0, -10, -392)), lamp((90, 150, 255), 1), 2)],
-            "flash": flash(330, (0, -10, -400))}
+            "pilot": [Piece(ellipsoid((9, 9, 20), (0, 20, -442)), lamp((90, 150, 255), 1), 2)],
+            "flash": flash(330, (0, 20, -450))}
 
 
 def m1_alien():
-    """The alien gun: a wide, lumpy magenta shell sloping down to the right,
-    which the player's arm reaches into from the left, so only the green
-    sleeve shows; cyan eyes on its back look at the player."""
-    def lumps(p):
-        return (9 * np.sin(p[:, 0] * .045 + p[:, 2] * .021) * np.sin(p[:, 1] * .06 + p[:, 0] * .013)
-                + 5 * np.sin(p[:, 0] * .11 + p[:, 1] * .07 + p[:, 2] * .05))
-    blob = union(ellipsoid((230, 110, 210), (40, 60, -100)), ellipsoid((120, 120, 150), (-100, 100, -40)), k=70)
-    shell = bump(place(blob, rz=-18), lumps)
+    """Marathon 1's alien gun, built from its pickup picture (a side view):
+    a smooth, organic magenta head with a rounded back, a glassy cyan bulb
+    on the back, a small cyan eye near the top, two lobes like ears on top
+    at the front, slit gills on the flank and a row of cyan teeth along the
+    lower front edge. The player's arm reaches into a hollow in the back,
+    so in the hand only the green sleeve shows inside it, beside the bulb.
+    Origin = inside the hollow; -z = front."""
+    def flesh(p):
+        return 4 * np.sin(p[:, 0] * .05 + p[:, 2] * .03) * np.sin(p[:, 1] * .045 + p[:, 2] * .02)
+    head = union(ellipsoid((150, 130, 260), (40, 20, -200)),        # main body
+                 ellipsoid((140, 120, 120), (20, 30, -20)),         # rounded back
+                 ellipsoid((110, 70, 150), (40, -60, -330)),        # jaw
+                 place(ellipsoid((40, 70, 34)), at=(40, 150, -350), rx=25),   # front lobe
+                 place(ellipsoid((36, 60, 30)), at=(40, 135, -260), rx=15),   # rear lobe
+                 k=60)
+    hollow = ellipsoid((80, 85, 170), (-60, -10, 60))
+    shell = bump(cut(head, hollow), flesh)
+    gills = union(*[place(box((6, 30, 3), r=2), at=(-150, 70 - 3 * i, -120 - 22 * i), rz=-15) for i in range(4)])
+    teeth = union(*[place(ellipsoid((14, 22, 12)), at=(40 + 70 * np.sin(t), -125, -330 + 100 * np.cos(t)))
+                    for t in np.linspace(-1.3, 1.3, 9) if np.cos(t) > -0.2])
     body = [
-        Piece(cut(shell, ellipsoid((70, 70, 120), (-230, 60, 20))), M1_SHELL, 6, .2),
-        Piece(union(ellipsoid((40, 18, 20), (10, 110, 100)), ellipsoid((16, 10, 12), (170, -10, 80))),
-              lamp((40, 200, 220), .8), 2.4),
-    ] + moved(grip_hand(elbow=(60, -260, 420), seed=8), at=(-150, 60, -40), mirror=True)
-    return {"body": body, "flash": flash(300, (60, 40, -360))}
+        Piece(cut(shell, gills), M1_SHELL, 6, .2),
+        Piece(both(head, union(hollow, ellipsoid((95, 100, 180), (-60, -10, 60)))), M1_SHELL_DARK, 6, .2),
+        Piece(teeth, lamp((70, 210, 225), .35), 2.4),
+        Piece(place(cone((0, 0, 0), (0, 0, 50), 36, 14), at=(70, 40, 60), rx=-15, ry=25), lamp((60, 200, 220), .5), 2.4),  # bulb
+        Piece(ellipsoid((14, 18, 14), (-120, 95, -300)), lamp((90, 220, 235), .9), 2),      # eye
+        Piece(ellipsoid((14, 18, 14), (190, 95, -300)), lamp((90, 220, 235), .9), 2),
+    ] + moved(grip_hand(elbow=(-300, -200, 560), seed=8), at=(-60, -10, -20), mirror=True)
+    return {"body": body, "flash": flash(300, (40, -20, -480))}
 
 
 MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
