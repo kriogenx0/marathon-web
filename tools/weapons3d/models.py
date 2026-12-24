@@ -502,7 +502,9 @@ def m1_rifle():
 def m1_fusion():
     """Marathon 1's fusion pistol, built from its pickup picture (a side
     view): a dark boxy upper body with a rail, a rounded silver back with
-    three red lights on it (what the player sees), a teal frame below that
+    three small red lights set into it (what the player sees: two
+    shoulders with a dip, tapering to a point over the hand), a long barrel
+    with a groove down the middle (Alex), a teal frame below that
     runs from a front block with a pale panel round to the grip, enclosing
     the fingers, and a small trigger. Held in the left hand like the magnum.
     Origin = grip; -z = muzzle."""
@@ -510,11 +512,18 @@ def m1_fusion():
                   box((32, 22, 130), (0, -150, -150), r=10),                    # bottom bar
                   place(box((32, 85, 36), r=12), at=(0, -70, -10), rx=-8), k=14)  # grip
     body = [
-        Piece(box((40, 40, 215), (0, 40, -155), r=12), DARK, 3, .2),           # upper body
-        Piece(box((12, 8, 170), (0, 86, -170), r=3), BLACK, 2.4),               # rail
-        Piece(box((44, 44, 22), (0, 42, 62), r=20), M1_GREY, 3, .2),                # silver back
-        Piece(box((46, 10, 10), (0, 22, 80), r=4), BLACK, 2.2),                 # band holding the lights
-        Piece(union(*[ellipsoid((7, 7, 5), (x, 22, 90)) for x in (-22, 0, 22)]), lamp((240, 40, 20), 1), 2),
+        # Long rounded barrel with a groove down the middle (Alex), seen from
+        # above in the recoil frame.
+        Piece(cut(union(box((36, 34, 200), (0, 44, -190), r=26), k=4),
+                  box((6, 20, 190), (0, 80, -200), r=3)), M1_STEEL, 3, .2),
+        # The back the player sees: dark steel with two rounded shoulders and a
+        # dip between them where the groove starts, three small red lights set
+        # into it, tapering down to a point above the hand.
+        Piece(union(ellipsoid((26, 30, 28), (-20, 54, 40)), ellipsoid((26, 30, 28), (20, 54, 40)),
+                    cone((0, 34, 40), (0, -8, 30), 30, 12), k=10), M1_STEEL, 2.4, .2),
+        Piece(box((36, 6, 6), (0, 34, 64), r=3), DARK, 2),
+        Piece(union(*[ellipsoid((4.5, 4.5, 3), (x, 34, 71)) for x in (-16, 0, 16)]), lamp((240, 30, 20), 1), 1.6),
+        Piece(ellipsoid((5, 5, 5), (0, -10, 38)), BRIGHT, 1.6, .3),                      # small stud above the hand
         Piece(frame, M1_TEAL, 3.5, .2),
         Piece(box((6, 60, 26), (-35, -60, -300), r=4), lamp((200, 205, 210), .15), 2.4),  # pale panel
         Piece(box((6, 60, 26), (35, -60, -300), r=4), lamp((200, 205, 210), .15), 2.4),
