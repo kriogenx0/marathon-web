@@ -514,8 +514,8 @@ def level(f, low, high):
 
 
 class Material:
-    """ramp: which of the sprite's colour ramps, or one list of colours for each
-    variant. glow shines in the dark; glow and gloss can be functions of the shade.
+    """ramp: which of the sprite's colour ramps, a tuple of ramps that the sprite
+    dithers together, or a list with the colours of each variant. glow shines in the dark; glow and gloss can be functions of the shade.
     relief: how much the surface's details stand out, 0 to 1."""
 
     def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0):
@@ -583,7 +583,8 @@ class Creature:
         value, material, height = bake(mesh, self.size, paint)
         skins = []
         for i in range(self.variants):
-            ramps = [m.ramp[i] if isinstance(m.ramp, list) else self.sprite.ramps(i)[m.ramp] for m in self.materials]
+            own_ramps = self.sprite.ramps(i)
+            ramps = [m.ramp[i] if isinstance(m.ramp, list) else np.mean([own_ramps[r] for r in np.atleast_1d(m.ramp)], axis=0) for m in self.materials]
             skins.append(colour(value, material, ramps))
             skins[-1].save(os.path.join(models, f"{self.name}{i}.jpg"), quality=86)
         # Red: what shines in the dark. Green: gloss. Blue: how high the surface stands.

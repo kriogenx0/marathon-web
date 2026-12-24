@@ -1,21 +1,28 @@
 <Model>
-<Bound_Box size="1022,961.6,655.4" offset="24.3,480.7,290.3"/>
+<Bound_Box size="1173.9,1164.9,932.3" offset="30.1,582.4,257.6"/>
 <Bones>
 <Bone tag="Body" c3="0,0,205"/>
-<Bone tag="ShellL" c3="-190,0,150" parent="Body"/>
-<Bone tag="ShellR" c3="-190,0,150" parent="Body"/>
-<Bone tag="StalkFL" c3="92,-118,92" parent="Body"/>
-<Bone tag="PaddleFL" c3="92,-333,92" parent="StalkFL"/>
-<Bone tag="StalkFR" c3="92,118,92" parent="Body"/>
-<Bone tag="PaddleFR" c3="92,-97,92" parent="StalkFR"/>
-<Bone tag="StalkBL" c3="-92,-118,92" parent="Body"/>
-<Bone tag="PaddleBL" c3="-92,-333,92" parent="StalkBL"/>
-<Bone tag="StalkBR" c3="-92,118,92" parent="Body"/>
-<Bone tag="PaddleBR" c3="-92,-97,92" parent="StalkBR"/>
-<Bone tag="Strand0" c3="0,0,0"/>
-<Bone tag="Strand1" c3="0,0,0"/>
-<Bone tag="Strand2" c3="0,0,0"/>
-<Bone tag="Strand3" c3="0,0,0"/>
+<Bone tag="Flesh" c3="0,0,205" parent="Body"/>
+<Bone tag="Guts" c3="0,0,205" parent="Body"/>
+<Bone tag="LipL" c3="215,0,345" parent="Body"/>
+<Bone tag="TopL" c3="0,0,20" parent="Body"/>
+<Bone tag="LipR" c3="215,0,345" parent="Body"/>
+<Bone tag="TopR" c3="0,0,20" parent="Body"/>
+<Bone tag="StalkFL" c3="124,-124,90" parent="Body"/>
+<Bone tag="PaddleFL" c3="124,-369,90" parent="StalkFL"/>
+<Bone tag="StalkFR" c3="124,124,90" parent="Body"/>
+<Bone tag="PaddleFR" c3="124,-121,90" parent="StalkFR"/>
+<Bone tag="StalkBL" c3="-124,-124,90" parent="Body"/>
+<Bone tag="PaddleBL" c3="-124,-369,90" parent="StalkBL"/>
+<Bone tag="StalkBR" c3="-124,124,90" parent="Body"/>
+<Bone tag="PaddleBR" c3="-124,-121,90" parent="StalkBR"/>
+<Bone tag="HangL" c3="0,0,0"/>
+<Bone tag="HangR" c3="0,0,0"/>
+<Bone tag="CurlL" c3="0,0,0"/>
+<Bone tag="CurlR" c3="0,0,0"/>
+<Bone tag="ArcL" c3="0,0,0"/>
+<Bone tag="ArcR" c3="0,0,0"/>
+<Bone tag="Spray" c3="0,0,0"/>
 <Bone tag="Gore0" c3="0,0,200"/>
 <Bone tag="Gore1" c3="0,0,200"/>
 <Bone tag="Gore2" c3="0,0,200"/>
