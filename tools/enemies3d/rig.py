@@ -160,6 +160,13 @@ class Mesh:
         self.source, tris, self.uv = atlas[0]
         self.uv_tris = tris.astype(int)
 
+    def span(self):
+        """How many units the skin's width covers."""
+        two = lambda v, ix: (v[ix[:, 1]] - v[ix[:, 0]], v[ix[:, 2]] - v[ix[:, 0]])
+        a, b = two(self.v[np.asarray(self.source)], self.uv_tris)
+        c, d = two(np.asarray(self.uv, float), self.uv_tris)
+        return np.sqrt(np.linalg.norm(np.cross(a, b), axis=1).sum() / np.abs(c[:, 0] * d[:, 1] - c[:, 1] * d[:, 0]).sum())
+
     def posed(self, skeleton, world):
         """Vertices and normals in a pose."""
         v, n = np.empty_like(self.v), np.empty_like(self.n)
@@ -251,11 +258,11 @@ def bake(mesh, size, paint):
         s = m == k
         value[s] = paint(p[s].astype(float), n[s].astype(float), int(k), ao[s], edge[s])
     # The same surface without its shading stands for how high its details stand.
-    height = np.zeros(len(p), np.float32)
+    height = np.zeros(len(p), np.float32)  # paint(..., True)
     even = np.ones(len(p), np.float32)
     for k in np.unique(m):
         s = m == k
-        height[s] = paint(p[s].astype(float), n[s].astype(float), int(k), even[s], even[s] * .45)
+        height[s] = paint(p[s].astype(float), n[s].astype(float), int(k), even[s], even[s] * .45, True)
     out = np.zeros((size, size), np.float32)
     out[filled] = np.clip(value, 0, 1)
     high = np.zeros((size, size), np.float32)

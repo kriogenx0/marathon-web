@@ -703,6 +703,7 @@ void parse_mml_opengl_model(const InfoTree& root)
 	root.read_attr("force_sprite_depth", def.ForceSpriteDepth);
 	root.read_attr("lit", def.Lit);
 	root.read_attr("glass", def.Glass);
+	root.read_attr("skin_span", def.SkinSpan);
 	root.read_attr_bounded<int16>("linger_seq", def.LingerSequence, 0, MAXIMUM_SHAPES_PER_COLLECTION - 1);
 	root.read_attr_bounded<int16>("linger", def.LingerTicks, 0, 10 * TICKS_PER_SECOND);
 	if (def.Lit) def.Poses = std::make_shared<ModelPoses>();

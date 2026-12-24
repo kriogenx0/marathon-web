@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="11" type="dim3" file="models/yeti.dim3" file1="models/yeti-poses.dim3"
-           lit="true" scale="1.05" side="0" force_sprite_depth="true">
+           lit="true" scale="1.05" side="0" force_sprite_depth="true" skin_span="2644">
       <seq_map seq="0" model_seq="0"/>  <!-- stationary -->
       <seq_map seq="1" model_seq="1"/>  <!-- running -->
       <seq_map seq="2" model_seq="2"/>  <!-- throwing -->

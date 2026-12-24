@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="9" type="dim3" file="models/fighter.dim3" file1="models/fighter-poses.dim3"
-           lit="true" scale="0.95" side="0" force_sprite_depth="true">
+           lit="true" scale="0.95" side="0" force_sprite_depth="true" skin_span="1901">
       <seq_map seq="0" model_seq="0"/>  <!-- moving -->
       <seq_map seq="1" model_seq="1"/>  <!-- dying (hard) -->
       <seq_map seq="2" model_seq="2"/>  <!-- attacking -->

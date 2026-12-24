@@ -7,7 +7,7 @@ uniform float flare;        // what the player's shots light up, as on walls
 uniform float selfLuminosity;
 uniform float time;
 uniform float effect;       // 0 none, 1 one flat colour, 2 static, 3 invisible
-uniform vec4 tint;          // effect 0: red 0 draws what is solid, 1 the glass, green: how far its sequence has come; 1: colour; 2 and 3: strength
+uniform vec4 tint;          // effect 0: red 0 draws what is solid, 1 the glass, green: how far its sequence has come, blue: how many world units the skin spans; 1: colour; 2 and 3: strength
 uniform vec4 flashAt;       // w: how far the creature's own shot reaches, 0 for none
 uniform vec4 flashColor;
 uniform float fogMode;
@@ -30,26 +30,50 @@ float getFogFactor(float distance) {
 	}
 }
 
+// Soft random values that fill space, 0 to 1.
+float scatter(vec3 p) {
+	p = fract(p * 0.3183099 + 0.1) * 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
 // Tilts the normal by the slope of the surface map's heights, across the screen
 // (Mikkelsen's method, which needs no tangents). HEIGHT is in world units.
 const float HEIGHT = 10.0;
-vec3 rough(vec3 n, vec2 uv) {
+
+// What is too small for the skin's own texels: pores on what is dull, hairline
+// scratches on what is polished. Places are counted in grains of GRAIN world units.
+const float GRAIN = 7.0;
+float speck(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	vec2 o = vec2(0.0, 1.0);
+	return mix(mix(scatter(vec3(i, 1.0)), scatter(vec3(i + o.yx, 1.0)), f.x),
+		mix(scatter(vec3(i + o.xy, 1.0)), scatter(vec3(i + o.yy, 1.0)), f.x), f.y);
+}
+float grained(vec2 p, float polish) {
+	float pores = 0.6 * speck(p) + 0.4 * speck(p * 2.3 + 5.0);
+	float line = abs(speck(vec2(p.x * 0.09 + p.y * 0.05, p.y * 1.1 - p.x * 0.3)) - 0.5);
+	float scratch = (1.0 - smoothstep(0.0, 0.05, line)) * smoothstep(0.45, 0.75, speck(p * 0.13 + 2.0));
+	return mix(pores, 0.55 - 0.5 * scratch, polish);
+}
+
+// grain: x how strong, y how polished, zw where on the skin, in grains
+vec3 rough(vec3 n, vec2 uv, vec4 grain) {
 	vec3 across = dFdx(eyePos), along = dFdy(eyePos);
 	vec2 h;
 	float here = texture2D(texture1, uv).b;
 	h.x = texture2D(texture1, uv + dFdx(uv)).b - here;
 	h.y = texture2D(texture1, uv + dFdy(uv)).b - here;
+	if (grain.x > 0.0) {
+		float g = grained(grain.zw, grain.y);
+		h += 0.11 * grain.x * vec2(grained(grain.zw + dFdx(grain.zw), grain.y) - g, grained(grain.zw + dFdy(grain.zw), grain.y) - g);
+	}
 	vec3 r1 = cross(along, n), r2 = cross(n, across);
 	float area = dot(across, r1);
 	vec3 slope = sign(area) * (h.x * r1 + h.y * r2) * HEIGHT;
 	return normalize(max(abs(area), 0.000001) * n - slope);
 }
 
-// Soft random values that fill space, 0 to 1.
-float scatter(vec3 p) {
-	p = fract(p * 0.3183099 + 0.1) * 17.0;
-	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
 float haze(vec3 p) {
 	vec3 i = floor(p), f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
@@ -72,7 +96,19 @@ void main(void) {
 	vec3 skin = texture2D(texture0, gl_TexCoord[0].xy).rgb;
 	vec3 surface = texture2D(texture1, gl_TexCoord[0].xy).rgb;
 	vec3 v = normalize(-eyePos);
-	vec3 n = rough(normalize(eyeNormal), gl_TexCoord[0].xy);
+	// Too far away to see, or on glass, gas and light: no grain.
+	vec2 at = gl_TexCoord[0].xy * tint.b / GRAIN;
+	vec2 apart = max(abs(dFdx(at)), abs(dFdy(at)));
+	float near = 0.0;
+	if (effect < 0.5 && surface.g < 0.97) near = (1.0 - smoothstep(0.35, 1.1, max(apart.x, apart.y))) * (1.0 - surface.r) * step(1.0, tint.b);
+	float polish = smoothstep(0.25, 0.5, surface.g);
+	vec3 n = rough(normalize(eyeNormal), gl_TexCoord[0].xy, vec4(near, polish, at));
+	if (near > 0.0) {
+		float g = grained(at, polish) - 0.5;
+		float smudge = speck(at * 0.045 + 7.0) - 0.5;
+		skin *= 1.0 + near * (0.34 * g + 0.10 * smudge);
+		surface.g = clamp(surface.g + near * (0.25 * g + 0.22 * smudge), 0.0, 0.92);
+	}
 	vec3 up = normalize(eyeUp);
 
 	// The room's light falls from above and the left; the player's comes from the eye.

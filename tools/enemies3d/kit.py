@@ -538,10 +538,29 @@ class Material:
     relief: how much the surface's details stand out, 0 to 1. GLASS as gloss makes it
     see-through, and with a glow of 1 a soft ball of light or gas; parts of glass come
     last, with scene=False. CLOUD is a ball of smoke or fire that billows and thins
-    out in the course of its sequence."""
+    out in the course of its sequence. grain: how worn, creased and scuffed it is."""
 
-    def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0):
+    def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0, grain=1.0):
+        steady = lambda x: float(np.mean(x(np.array([.3, .6])))) if callable(x) else x
+        self.polish = float(smooth(.25, .5, steady(gloss))) if gloss not in (GLASS, CLOUD) else 0
+        # Glass, gas, light and eyes are clean.
+        self.grain = 0 if gloss in (GLASS, CLOUD) or relief == 0 else grain * max(1 - 1.5 * steady(glow), 0)
         self.ramp, self.surface, self.glow, self.gloss, self.relief = ramp, surface, glow, gloss, relief
+
+
+def worn(p, polish):
+    """What use does to a surface: how deep it is dented, and how stained, both
+    around 0. Dull skin is leathery, with creases and pores; polished armour has
+    scuffs that run along it, and grime in patches."""
+    crease = lambda f, seed: 1 - np.abs(2 * noise(p * f, seed) - 1)
+    leather = -.75 * crease(.034, 21) ** 5 - .5 * crease(.075, 22) ** 5 + .5 * (noise(p * .15, 23) - .5) + .3
+    bent = p + 30 * (np.stack([noise(p * .012, s) for s in (24, 25, 26)], 1) - .5)
+    scuffs = sum(-smooth(.80, .97, 1 - np.abs(2 * noise(bent * A(way) + s, s) - 1)) * smooth(.45, .65, noise(p * .016, s + 3))
+                 for s, way in ((31, (.075, .009, .02)), (32, (.012, .08, .016))))
+    pits = -smooth(.74, .84, noise(p * .085, 36))
+    armour = .8 * scuffs + .5 * pits + .12
+    stain = noise(p * .011, 27) + .6 * noise(p * A((.05, .014, .05)), 28) + .4 * noise(p * .05, 29) - 1
+    return leather * (1 - polish) + armour * polish, stain
 
 
 # ---- making ----
@@ -605,8 +624,13 @@ class Creature:
         write_dim3(os.path.join(models, f"{self.name}.dim3"), os.path.join(models, f"{self.name}-poses.dim3"),
                    mesh, self.rig, [v[1] for v in own.values()] + ([self.linger[1]] if self.linger else []))
 
-        def paint(p, n, material, ao, edge):
-            return self.materials[material].surface(p, n, ao, edge)
+        def paint(p, n, material, ao, edge, height=False):
+            m = self.materials[material]
+            v = m.surface(p, n, ao, edge)
+            dent, stain = worn(p, m.polish)
+            if height:  # relief is for the pattern alone, so undo it here
+                return v + m.grain * (.21 - .13 * m.polish) * dent / max(m.relief, .1)
+            return v * (1 + m.grain * (.30 * dent + .26 * stain))
         value, material, height = bake(mesh, self.size, paint)
         skins = []
         for i in range(self.variants):
@@ -633,7 +657,7 @@ class Creature:
         lines += ["-->", "<marathon>", "  <opengl>",
                   f'    <model coll="{self.collection}" type="dim3" file="models/{self.name}.dim3"'
                   f' file1="models/{self.name}-poses.dim3"',
-                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true"{glass}{linger}>']
+                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{mesh.span():.0f}"{glass}{linger}>']
         for k, (what, poses) in self.sequences.items():
             lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
         if self.flash:
