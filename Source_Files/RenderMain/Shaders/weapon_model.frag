@@ -92,8 +92,8 @@ void main(void) {
 		base *= 0.62 + 0.5 * wear + 0.25 * fine;
 	} else if (kind < 2.5) {
 		float weave = sin(grain.x * 1.1 + grain.y * 0.9) * sin(grain.z * 1.3 - grain.y * 0.7);
-		rough = vec3(noise(grain * 0.10) - 0.5, noise(grain * 0.10 + 17.0) - 0.5, weave * 0.16) * 0.7;
-		base *= 0.70 + 0.45 * wear + 0.10 * weave;
+		rough = vec3(noise(grain * 0.10) - 0.5, noise(grain * 0.10 + 17.0) - 0.5, weave * 0.16) * 0.4;
+		base *= 0.84 + 0.20 * wear + 0.10 * weave;
 		fine = weave;
 	} else if (kind < 3.5) {
 		float rings = noise(grain * vec3(0.10, 0.10, 0.012) + 5.0);

@@ -6,13 +6,13 @@
 -->
 <marathon>
   <opengl>
-    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="29.9" y="251.3" z="0" scale="2.666">
+    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="126" y="316" z="0" scale="2.7">
       <key sequence="1" part="all" frame="0"/>
-      <key sequence="1" part="all" frame="1" x="130" y="130" z="-420" roll="-70" pitch="10"/>
+      <key sequence="1" part="all" frame="1" x="90" y="110" z="-300" roll="-28" pitch="-28"/>
       <key sequence="1" part="all" frame="2"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_magnum.a1w" sequences="5,10" x="-60" y="-60" z="0" pitch="5" roll="-8" scale="1.9">
+    <weapon_model collection="1" file="models/m1_magnum.a1w" sequences="5,10" x="-25" y="59" z="0" pitch="-3" yaw="1.2" scale="1.5">
       <part name="all" pivot_y="-60" pivot_z="60"/>
       <part name="flash" hidden="true"/>
       <key sequence="10" part="flash" frame="0" glow="1"/>
@@ -24,7 +24,7 @@
       <key sequence="10" part="all" frame="4"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_fusion.a1w" sequences="12,16" x="-110" y="120" z="0" pitch="-2" roll="-6" scale="1.8">
+    <weapon_model collection="1" file="models/m1_fusion.a1w" sequences="12,16" x="0" y="174" z="0" pitch="-9" scale="1.86">
       <part name="all" pivot_y="0" pivot_z="60"/>
       <part name="flash" hidden="true"/>
       <key sequence="16" part="flash" frame="0" glow="1"/>
@@ -34,7 +34,7 @@
       <key sequence="16" part="all" frame="3"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11" x="0" y="-224" z="0" pitch="42" scale="2.0">
+    <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11" x="0" y="-334" z="0" pitch="42" scale="2.0">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="11" part="flash" frame="0" glow="1"/>
@@ -58,7 +58,7 @@
       <key sequence="2" part="all" frame="1"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="-20" y="20" z="0" pitch="-14" roll="-6" scale="1.9" yaw="-14">
+    <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="0" y="65" z="0" pitch="-9" scale="1.9">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="13" part="flash" frame="0" glow="0.9"/>
