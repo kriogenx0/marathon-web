@@ -90,45 +90,53 @@ def fingers(chains, k=5.0):
 def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
     """Right hand closed round an upright handle at the origin, seen from
     behind, with human proportions: the back of the hand and the knuckles on
-    the outer (+x) side, four jointed fingers wrapping round the front of the
-    handle with their tips on the far side, the palm and its heel behind the
-    handle, and the thumb along the inner side pointing forward. Units are
-    millimetres-ish: a finger is about 22 thick, the palm about 85 wide."""
+    the outer (+x) side, four separate jointed fingers wrapping round the
+    front of the handle with their tips curled in on the far side, the palm
+    and its heel behind the handle, the web between thumb and forefinger
+    wrapping the back of the grip, and a full two-jointed thumb along the
+    inner side. The hand narrows at the wrist before the cuff. Units are
+    millimetres-ish: a finger is about 20 thick, the palm about 85 wide."""
     r = radius
     ch = []
-    for i, (y, rad, back) in enumerate(((44, 11.5, 0), (20, 12, 2), (-4, 11.5, 5), (-27, 10, 9))):
-        mcp = (r + 16, y, 16 + back)                 # knuckle
-        pip = (r + 8, y - 2, -r - 10 + back * .5)    # first joint, front of the handle
-        dip = (-r + 6, y - 3, -r - 12)               # second joint, across the front
-        tip = (-r - 8, y - 4, -r + 10)               # tip on the far side
+    # index, middle, ring, little: slightly different lengths and thicknesses
+    for i, (y, rad, back, ln) in enumerate(((46, 10.5, 0, 1.0), (22, 11, 2, 1.06),
+                                             (-2, 10.5, 5, 1.0), (-25, 9, 9, .86))):
+        mcp = (r + 16, y, 18 + back)                      # knuckle
+        pip = (r + 9, y - 2, -r * ln - 8 + back * .5)     # first joint, front of the handle
+        dip = (-r * .2, y - 3, -r * ln - 16)              # second joint, across the front
+        tip = (-r - 6, y - 4, -r * .55)                   # tip curled in on the far side
         ch.append(([mcp, pip, dip, tip], rad))
-    digits = fingers(ch, k=3)
-    # Palm: from the knuckles round the back of the handle to the thumb's base,
-    # with the heel of the hand below.
-    palm = union(box((12, 40, 26), (r + 10, 4, 20), r=10),
-                 box((r + 8, 36, 12), (2, 0, r + 10), r=10),
-                 ellipsoid((26, 26, 18), (-r * .4, -30, r + 14)), k=14)
+    digits = fingers(ch, k=1.2)                           # creases between fingers
+    knuckles = union(*[ellipsoid((8, 9.5, 10), (r + 24, y, 18 + back))
+                       for y, back in ((46, 0), (22, 2), (-2, 5), (-25, 9))])
+    # Back of the hand and palm: wide across the knuckles, flat, wrapping the
+    # back of the grip in a curve (the web), with the heel below.
+    palm = union(box((11, 38, 24), (r + 10, 10, 22), r=9),
+                 box((r + 6, 30, 10), (4, 6, r + 10), r=9),
+                 ellipsoid((22, 24, 15), (-r * .3, -26, r + 12)), k=10)
+    web = cone((r + 6, 54, 20), (-r * .2, 52, r + 8), 13, 11)
+    glove = union(digits, palm, web, knuckles, k=4)
+    thumb_parts = None
     if thumb:
-        digits = union(digits, cone((-r * .3, 8, r + 16), (-r - 6, 40, 8), 17, 14),
-                       cone((-r - 6, 40, 8), (-r - 8, 46, -28), 14, 12),
-                       cone((-r - 8, 46, -28), (-r - 6, 46, -52), 12, 10), k=8)
-    wrist = np.array([r * .5, -72, r + 34])
+        base = np.array([-r * .4, 0, r + 16]); j1 = np.array([-r - 6, 36, 14])
+        j2 = np.array([-r - 10, 46, -22]); tp = np.array([-r - 8, 48, -46])
+        thumb_parts = (base, j1, j2, tp)
+        th = union(cone(base, j1, 18, 14), cone(j1, j2, 14, 12), cone(j2, tp, 12, 10),
+                   ellipsoid((9, 6, 6), tuple(tp + (2, 6, -2))), k=5)
+        glove = union(glove, th, k=6)
+    # Narrow wrist, then the cuff.
+    wrist = np.array([r * .45, -78, r + 30])
     w2 = wrist + (np.array(elbow) - wrist) * .16
-    glove = union(digits, palm, cone((r * .5, -30, r + 18), wrist, 34, 30), cone(wrist, w2, 30, 34), k=12)
-    # As in the original sprites: plain red-brown gloves, no straps or pads,
-    # and the suit's green sleeve flaring over the wrist.
+    glove = union(glove, cone((r * .45, -26, r + 18), wrist, 30, 23), cone(wrist, w2, 23, 26), k=10)
     s0 = wrist + (np.array(elbow) - wrist) * .06
-    knuckles = union(*[ellipsoid((8, 10, 10), (r + 24, y, 16 + back)) for y, back in ((44, 0), (20, 2), (-4, 5), (-27, 9))])
-    pieces = [Piece(union(glove, knuckles, k=5), GLOVE, 2.6, .2),
+    pieces = [Piece(glove, GLOVE, 2.2, .2),
               Piece(forearm(s0, elbow, 46, 62, seed), SLEEVE, 4.5, .3)]
     if thumb:
-        # The originals' gloves are green on the outside of the thumb, down the
-        # side of the hand to the cuff.
-        outside = union(cone((-r * .3, 8, r + 18), (-r - 8, 40, 8), 19, 16),
-                        cone((-r - 8, 40, 8), (-r - 10, 46, -28), 16, 14),
-                        cone((-r - 10, 46, -28), (-r - 8, 46, -52), 14, 12),
-                        cone((-r * .3, -10, r + 20), wrist, 30, 32), k=8)
-        pieces.append(Piece(both(outside, box((40, 120, 140), (-r - 22, 0, 10))), SLEEVE, 2.4, .2))
+        # The originals' gloves are green on the outside of the thumb only.
+        base, j1, j2, tp = thumb_parts
+        outside = union(cone(base, j1, 19.5, 15.5), cone(j1, j2, 15.5, 13.5),
+                        cone(j2, tp, 13.5, 11.5), k=5)
+        pieces.append(Piece(both(outside, box((28, 120, 140), (-r - 14, 20, 0))), SLEEVE, 2.0, .2))
     return pieces
 
 
@@ -419,7 +427,7 @@ def m1_fist():
 def m1_magnum():
     """Marathon 1's magnum, built from its pickup picture (a side view): a long
     near-black slide, a bright fluted revolver cylinder bulging out on the right, level
-    with the hammer (Alex), a long scope along most of the top (Alex; seen from above in the
+    with the hammer, right above the trigger guard (Alex), a long scope along most of the top (Alex; seen from above in the
     recoil and reload frames) whose rear lens is the
     bright circle seen in the hand, the hammer just behind the slide below the
     scope, a narrow barrel reaching past the scope, a rounded brown foregrip
@@ -434,10 +442,10 @@ def m1_magnum():
         Piece(cyl(10, 30, 37, (0, 240), r=3), BRIGHT, 2),                             # scope's rear lens
         Piece(torus(15, 4, (0, 240, 33)), BLACK, 2),
         Piece(place(box((5, 13, 7), r=2), at=(0, 196, 40), rx=25), M1_GREY, 2),       # hammer
-        Piece(box((38, 42, 105), (0, 140, -235), r=30), M1_MAROON, 3),                # brown foregrip, wider than the barrel (Alex)
+        Piece(box((38, 42, 155), (0, 140, -285), r=30), M1_MAROON, 3),                # brown foregrip from the guard almost to the muzzle, wider than the barrel (Alex)
         Piece(cut(cyl(20, -490, -460, (0, 182), r=5), cyl(9, -500, -440, (0, 182), r=1)), DARK, 2.4),  # muzzle on the narrow barrel
-        Piece(cut(cyl(34, -90, 15, (14, 168), r=8),
-                  union(*[cyl(7, -100, 25, (14 + 34 * np.cos(q), 168 + 34 * np.sin(q)), r=2)
+        Piece(cut(cyl(34, -140, -40, (14, 168), r=8),
+                  union(*[cyl(7, -150, -30, (14 + 34 * np.cos(q), 168 + 34 * np.sin(q)), r=2)
                           for q in np.linspace(0, 2 * np.pi, 6, endpoint=False)])), BRIGHT, 2.2, .3),  # revolver cylinder (Alex)
         Piece(torus(36, 7, (0, 100, -90), axis=0), M1_GREY, 2.4),                     # trigger guard
         Piece(union(cone((0, 128, -96), (0, 100, -100), 6, 5), cone((0, 100, -100), (0, 82, -86), 5, 4)), BRIGHT, 1.8),  # trigger
