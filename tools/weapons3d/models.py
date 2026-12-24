@@ -411,18 +411,19 @@ def casing(length, radius):
 # Marathon 1. Each is shaped after that game's own sprite (collection 1 of
 # its Shapes), seen from the same angle; the hands are the same outfit.
 def m1_fist():
-    """Marathon 1's fist: the same glove, but its knuckleduster is a flat
-    steel frame with round studs, and a thin wire runs from the frame's side
-    back along the hand to the wrist band, as Marathon 1's picture shows."""
-    m = fist()
-    body = m["body"]
-    body[1] = Piece(union(box((86, 10, 12), (0, 30, -84), r=5),
-                          cone((-80, 28, -80), (-92, 0, -30), 8, 8), cone((80, 28, -84), (92, 0, -36), 8, 8), k=6), BRIGHT, 2.4)
-    body[2] = Piece(union(*[ellipsoid((13, 11, 12), (x, 40, -92 - d)) for x, d in ((-60, -8), (-21, 2), (19, 4), (57, -2))]),
-                    BRIGHT, 2.2, .3)
-    wire = union(cone((-92, 0, -30), (-96, 6, 40), 3.5, 3.5), cone((-96, 6, 40), (-70, -6, 140), 3.5, 3.5), k=4)
+    """Marathon 1's fist (Alex's notes on its pictures): the LEFT hand,
+    seen from the palm side with the thumb across the top, its fingers
+    closed round a short steel rod. The rod's rounded ends stick out above
+    and below the fist (the round knob shows in the punch frames), and a
+    thin wire runs from the lower end back along the arm.
+    Origin = the rod's middle; +y = up along the rod."""
+    rod = union(cyl(14, -88, 96, (0, 0), r=5, axis=1),
+                ellipsoid((20, 20, 20), (0, 98, 0)), ellipsoid((20, 20, 20), (0, -90, 0)), k=8)
+    body = [Piece(rod, M1_STEEL, 2.2, .3)]
+    wire = union(cone((0, -104, 6), (40, -170, 90), 3.5, 3.5), cone((40, -170, 90), (110, -250, 230), 3.5, 3.5), k=4)
     body.append(Piece(wire, DARK, 1.6))
-    return m
+    body += grip_hand(elbow=(215, -330, 300), radius=14, seed=8)
+    return {"body": moved(body, mirror=True)}
 
 
 def m1_magnum():
