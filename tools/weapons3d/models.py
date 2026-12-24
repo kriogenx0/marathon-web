@@ -36,7 +36,8 @@ GLASS = M((30, 34, 38), metal=.4, gloss=1.0, kind=M.PLAIN)
 SCOPE_RING = M((74, 20, 18), metal=.3, gloss=.45, kind=M.PLAIN)   # red eyepiece ring of the original magnum
 GLOVE = M((58, 31, 28), gloss=.26, kind=M.LEATHER)   # the originals' red-brown gloves
 GLOVE_PAD = M((58, 30, 26), gloss=.3, kind=M.LEATHER)
-SLEEVE = M((36, 62, 37), gloss=.3, kind=M.CLOTH)    # the originals' green suit sleeve
+SLEEVE = M((36, 62, 37), gloss=.3, kind=M.CLOTH)    # the green parts of the suit
+SUIT = M((60, 36, 30), gloss=.28, kind=M.CLOTH)     # Alex: the player's suit is brown, with green parts
 SHELL = M((132, 14, 78), metal=.25, gloss=.6, kind=M.LEATHER)      # alien weapon
 # Marathon 1's own guns (web/plugins-marathon/3D Weapons).
 M1_GREY = M((150, 153, 160), metal=.65, gloss=.6, kind=M.METAL)
@@ -97,6 +98,22 @@ def fingers(chains, k=5.0):
     return union(*per, k=k)
 
 
+def suit_arm(a, b, ra, rb, seed=0.0, outer=(1, 0, 0)):
+    """The player's forearm: a brown suit sleeve (Alex) with a green panel
+    down its outer side, as the original in-hand pictures show."""
+    arm = forearm(a, b, ra, rb, seed)
+    a_, b_ = np.array(a, np.float32), np.array(b, np.float32)
+    d = (b_ - a_) / np.linalg.norm(b_ - a_)
+    o = np.array(outer, np.float32)
+    o = o - d * (o @ d)
+    o /= np.linalg.norm(o)
+    rad = (ra + rb) / 2
+
+    def panel(p):
+        return np.maximum(arm(p) - 1.6, -.1 * rad - (p - a_) @ o)
+    return [Piece(arm, SUIT, 4.5, .3), Piece(panel, SLEEVE, 3, .3)]
+
+
 def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
     """Right hand closed round an upright handle at the origin, seen from
     behind, with human proportions: the back of the hand and the knuckles on
@@ -140,7 +157,11 @@ def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
     glove = union(glove, cone((r * .45, -26, r + 18), wrist, 30, 23), cone(wrist, w2, 23, 26), k=10)
     s0 = wrist + (np.array(elbow) - wrist) * .06
     pieces = [Piece(glove, GLOVE, 2.2, .2),
-              Piece(forearm(s0, elbow, 46, 62, seed), SLEEVE, 4.5, .3)]
+              ] + suit_arm(s0, elbow, 46, 62, seed)
+    # Alex: the back of the hand is green, like the outside of the thumb;
+    # palm and fingers stay brown. A thin green layer over the back.
+    back = union(box((11, 38, 24), (r + 10, 10, 22), r=9), knuckles, k=4)
+    pieces.append(Piece(both(lambda p: back(p) - 1.6, box((14, 46, 44), (r + 26, 8, 14), r=0)), SLEEVE, 2.0, .2))
     if thumb:
         # The originals' gloves are green on the outside of the thumb only.
         base, j1, j2, tp = thumb_parts
@@ -680,7 +701,8 @@ def m1_flamethrower():
         Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-74, 10, -30), rz=18), BLACK, 2.6),  # left handle, fingers against the housing
         # the back of the right glove fills the space below the dial, going into the sleeve
         Piece(right_hand, GLOVE, 2, .3),
-        Piece(forearm((44, -44, 96), (330, -330, 380), 40, 58, 6), SLEEVE, 4.5, .3),   # green cuff out to the lower right
+        Piece(both(lambda p: back_r(p) - 1.6, box((60, 30, 30), (8, 38, 50), r=0)), SLEEVE, 1.8),  # green back of the hand (Alex)
+    ] + suit_arm((44, -44, 96), (330, -330, 380), 40, 58, 6) + [                     # sleeve out to the lower right, green outside
     ]
     # left arm comes in at a slant from the lower left, its fingers against the housing
     body += moved(grip_hand(elbow=(430, -330, 300), seed=7), at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
