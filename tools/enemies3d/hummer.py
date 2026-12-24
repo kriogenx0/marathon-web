@@ -5,19 +5,19 @@ from scipy.spatial.transform import Rotation
 
 import kit
 from kit import A, Creature, Glow, Material, chain, loft_y, rest, sides, smooth, tube
-from rig import Part, Skeleton, aim, noise, turn, unit
+from rig import Part, Skeleton, noise, turn, unit
 from sdf import both, box, cone, cut, cyl, ellipsoid, place, union
 
-BONE, BLUE, EYE, JET, DARK, BOLT, GUTS, CHIN, PLASMA = range(9)
+BONE, BLUE, EYE, JET, DARK, BOLT, GUTS, CHIN, PLASMA, TIP = range(10)
 
 # ---- bones ----
 
 GUN_AT = A([0, 6, 122.0])
 SHOT = Glow("Shot", GUN_AT + [0, -2, 32])
-PUFFS, PUFF_AT = 9, (0, 200, 0)  # each has two bones, see swell()
+PUFFS, PUFF_AT = 9, (0, 200, 0)  # each has two bones, see kit.swell()
 RIG = Skeleton({"Body": (None, (0, 200, -60)), "Head": ("Body", (0, 300, -20)), "Eyes": ("Head", (0, 268, 190)), "Wing": ("Body", (0, 330, -120)),
                 "Jet": ("Body", (0, 118, -90)), "Fire": ("Jet", (0, 122, -200)), "Jaw": ("Body", (0, -58, -40)), "Aerial": ("Wing", (0, 425, -50)),
-                "Guts": (None, (0, 0, 0))} | SHOT.bones()
+                "Guts": (None, (0, 0, 0))} | SHOT.bones() | {"ShotTurn": (None, SHOT.at)}
                | {f"{half}{i}": (None, PUFF_AT) for i in range(PUFFS) for half in ("Puff", "Turn")})
 
 # ---- shapes ----
@@ -123,8 +123,7 @@ def mount():
 
 
 def aerial():
-    beads = [ellipsoid((5, 5, 5), A([0, 412, -40]) + A([0, 79, -205]) * t) for t in np.linspace(.1, 1, 12)]
-    return union(cone((0, 412, -40), (0, 491, -245), 3, 2.4), *beads)
+    return cone((0, 412, -40), (0, 491, -245), 4, 3)
 
 
 def guts():
@@ -173,21 +172,24 @@ def parts():
         Part(cold_jet(), DARK, "Jet", voxel=5, keep=.1),
         Part(jaw(), BONE, "Jaw", voxel=4.2, keep=.26),
         Part(mount(), BONE, "Body", voxel=4, keep=.24),
-        Part(gun(), JET, "Body", voxel=3, keep=.3),
+        Part(gun(), TIP, "Body", voxel=3, keep=.3),
         Part(spot(), EYE, "Body", voxel=3, keep=.3),
         Part(aerial(), DARK, "Aerial", voxel=2.4, keep=.2),
         Part(guts(), GUTS, "Guts", voxel=5, keep=.2, scene=False),
         Part(shards(), BONE, "Guts", voxel=5, keep=.2, scene=False),
-        Part(ellipsoid((44, 44, 44), SHOT.at), BOLT, "Shot", voxel=4, keep=.3, scene=False),
+        Part(ellipsoid((44, 44, 44), SHOT.at), BOLT, lambda p: (["Shot"] * len(p), ["ShotTurn"] * len(p), np.full(len(p), .5)), voxel=4, keep=.3, scene=False),
         *[Part(puff(i), PLASMA, lambda p, i=i: ([f"Puff{i}"] * len(p), [f"Turn{i}"] * len(p), np.full(len(p), .5)), voxel=8, keep=.2, scene=False) for i in range(PUFFS)],
     ]
 
 
 # ---- poses ----
 
-def pose(gape=0.0, flash=False, guts=False, broken=False, **moves):
+def pose(gape=0.0, flash=0.0, guts=False, broken=False, **moves):
     w = rest(RIG, Jaw=turn(gape), **moves)
-    SHOT.place(RIG, w, flash)
+    if flash > 0:
+        kit.swell(w, "Shot", "ShotTurn", SHOT.at, (0, 1, 0), flash)
+    else:
+        kit.put_away(RIG, w, "Shot", "ShotTurn")
     for i in range(PUFFS):
         kit.put_away(RIG, w, f"Puff{i}", f"Turn{i}")
     if broken:
@@ -197,13 +199,15 @@ def pose(gape=0.0, flash=False, guts=False, broken=False, **moves):
     return w
 
 
-def swell(w, i, at, way, width):
-    """Bones can't scale. A puff's corners lie halfway between two bones instead:
-    turned apart around its length they draw it in, down to a line at a half turn."""
-    along = aim([0, 1, 0], [0, 0, 1], way, [.3, .2, 1])
-    half = np.degrees(np.arccos(np.clip(width, 0, 1)))
-    w[f"Puff{i}"] = (along @ turn(yaw=-half), A(at, float))
-    w[f"Turn{i}"] = (along @ turn(yaw=half), A(at, float))
+def firing():
+    """The keel folds down, the gun flares as its bolt leaves, and the keel shuts.
+    One pose for each of the 16 ticks; the engine lets the bolt go at the 12th."""
+    out = []
+    for t in range(17):
+        gape = 40 * smooth(0, 7, t) * smooth(16, 13, t) + 5 * smooth(11, 12, t) * smooth(14, 12, t)
+        flare = {11: .45, 12: 1.0, 13: .8}.get(t, 0)
+        out.append(pose(gape, flare, Body=turn(-4 * smooth(11, 12, t) * smooth(16, 13, t))))
+    return out
 
 
 def between(a, b, t):
@@ -263,13 +267,13 @@ def bursting(count=10):
             late = .03 * (i % 3)
             grown = smooth(-.12 + late, .38 + late, t) * smooth(1.0, .55 + late, t)
             if grown > .2:
-                swell(w, i, A([0, 190, 0]) + way * (50 + 230 * t ** .7), way, grown)
+                kit.swell(w, f"Puff{i}", f"Turn{i}", A([0, 190, 0]) + way * (50 + 230 * t ** .7), way, grown)
         out.append(w)
     return out
 
 
 def sequences():
-    return {0: ("moving", [pose()]), 1: ("firing", [pose(36), pose(36), pose(36), pose(42, True, Body=turn(-3))]),
+    return {0: ("moving", [pose()]), 1: ("firing", firing()),
             2: ("dying", falling()), 3: ("exploding", bursting()),
             4: ("dead", [wreck()] * 4)}
 
@@ -311,6 +315,7 @@ MATERIALS = [
     Material(5, kit.level(kit.wet, 0, .8), gloss=.6),
     Material(1, chin, gloss=.55, relief=.2),
     Material(4, fumes, glow=1, gloss=kit.GLASS, relief=0),
+    Material(4, kit.level(kit.eye, .1, .7), gloss=.8, relief=0),
 ]
 
 if __name__ == "__main__":

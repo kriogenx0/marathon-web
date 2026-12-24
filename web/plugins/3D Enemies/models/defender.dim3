@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="897.9,906.5,925.2" offset="6,440.9,461.1"/>
+<Bound_Box size="888.6,899.1,920.8" offset="7.9,433.6,457.8"/>
 <Bones>
 <Bone tag="Body" c3="-100,-60,520"/>
 <Bone tag="Head" c3="48,82,628" parent="Body"/>
@@ -11,22 +11,6 @@
 <Bone tag="Fire" c3="0,0,469"/>
 <Bone tag="Embers" c3="0,0,455"/>
 <Bone tag="Last" c3="0,0,525"/>
-<Bone tag="Spark0" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark1" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark2" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark3" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark4" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark5" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark6" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark7" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark8" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark9" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark10" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark11" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark12" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark13" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark14" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark15" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark16" c3="302,-352,425" parent="Arm"/>
-<Bone tag="Spark17" c3="302,-352,425" parent="Arm"/>
+<Bone tag="Shot" c3="307,-352,425"/>
+<Bone tag="ShotTurn" c3="307,-352,425"/>
 </Bones><Packed file="defender.a1m"/></Model>

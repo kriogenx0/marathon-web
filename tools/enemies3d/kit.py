@@ -186,6 +186,16 @@ def drop(rig, world, name, r, at):
         world[n] = (extra @ a, A(at, float) + extra @ (p - p0))
 
 
+def swell(world, name, twin, at, way, width):
+    """Bones can't scale. The corners of a ball of fire lie halfway between two bones
+    instead (share .5): turned apart around its length, the way it points, they
+    draw it in, down to a line at a half turn. width: 0 to 1."""
+    along = aim([0, 1, 0], [0, 0, 1], way, [.3, .2, 1])
+    half = np.degrees(np.arccos(np.clip(width, 0, 1)))
+    world[name] = (along @ turn(yaw=-half), A(at, float))
+    world[twin] = (along @ turn(yaw=half), A(at, float))
+
+
 def gore(at, size, material, spread=1.0):
     """What a body spills: lumps, a splash and a puddle, for the bones of gore_bones()."""
     return lumps(at, size, material, spread=spread) + [

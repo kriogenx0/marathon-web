@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="603.4,486.4,691" offset="7.5,251.7,158.7"/>
+<Bound_Box size="587.9,464.8,660.5" offset="6.4,243.7,166.2"/>
 <Bones>
 <Bone tag="Body" c3="-60,0,200"/>
 <Bone tag="Head" c3="-20,0,300" parent="Body"/>
@@ -11,6 +11,7 @@
 <Bone tag="Aerial" c3="-50,0,425" parent="Wing"/>
 <Bone tag="Guts" c3="0,0,0"/>
 <Bone tag="Shot" c3="154,0,4"/>
+<Bone tag="ShotTurn" c3="154,0,4"/>
 <Bone tag="Puff0" c3="0,0,200"/>
 <Bone tag="Turn0" c3="0,0,200"/>
 <Bone tag="Puff1" c3="0,0,200"/>

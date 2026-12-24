@@ -3,22 +3,22 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 import kit
-from kit import A, Burst, Creature, Material, rest, smooth, tube
+from kit import A, Creature, Glow, Material, rest, smooth, tube
 from rig import Part, Skeleton, noise, turn, unit
 from sdf import both, bump, cut, ellipsoid, union
 
-HIDE, GLASS, EYE, SPARK, STORM, FIRE, FACE, NOSE, SPECK = range(9)
+HIDE, GLASS, EYE, SPARK, STORM, FIRE, FACE, NOSE, SPECK, SPRAY, HAZE = range(11)
 
 # ---- bones ----
 
 HEAD_AT, EYE_AT = A([-82, 628, 48.0]), A([352, 425, 262.0])
-MUZZLE = Burst("Spark", 18, EYE_AT + [0, 0, 40], fold=(0, 0, 1), forward=-.7)
+SHOT = Glow("Shot", EYE_AT + [0, 0, 45])
 # Films of light that close around the defender when it is hit or dies: radius,
 # height of their middle.
 FILMS = {"Storm": (468, 469), "Fire": (458, 469), "Embers": (420, 455), "Last": (315, 525)}
 RIG = Skeleton({"Body": (None, (60, 520, -100)), "Head": ("Body", tuple(HEAD_AT)), "Tail": ("Body", (92, 400, -125)), "Tip": ("Tail", (92, 90, -20)),
                 "Arm": ("Body", (215, 560, -60)), "Claw": ("Body", (-160, 430, -90))}
-               | {name: (None, (0, y, 0)) for name, (r, y) in FILMS.items()} | MUZZLE.bones("Arm"))
+               | {name: (None, (0, y, 0)) for name, (r, y) in FILMS.items()} | SHOT.bones() | {"ShotTurn": (None, SHOT.at)})
 
 # ---- shapes ----
 
@@ -167,12 +167,13 @@ def parts():
         Part(arm(), HIDE, "Arm", voxel=6, keep=.24),
         Part(claw(), HIDE, "Claw", voxel=6, keep=.24),
         Part(ellipsoid((82, 47, 62), EYE_AT), EYE, "Arm", voxel=4.5, keep=.4),
-        *MUZZLE.parts(SPARK, 62, 7, voxel=4, keep=.12),
         Part(film("Storm", 9, .565, 1.7), STORM, "Storm", voxel=11, keep=.12, scene=False),
         Part(film("Fire", 21, .56, 1.6), FIRE, "Fire", voxel=11, keep=.10, scene=False),
         Part(film("Embers", 33, .50, 2.0), FIRE, "Embers", voxel=11, keep=.10, scene=False),
         Part(film("Last", 45, .44, 2.2), FIRE, "Last", voxel=9, keep=.10, scene=False),
         Part(ellipsoid((191, 191, 191), HEAD_AT), GLASS, "Head", voxel=12, keep=.4, scene=False),
+        *[Part(ellipsoid((size, size, size), SHOT.at), m, lambda p: (["Shot"] * len(p), ["ShotTurn"] * len(p), np.full(len(p), .5)), voxel=size / 11, keep=.3, scene=False)
+          for size, m in ((62, SPARK), (118, HAZE), (105, SPRAY), (150, SPRAY))],
     ]
 
 
@@ -181,7 +182,11 @@ def parts():
 def pose(flash=0.0, gone=False, films=None, **moves):
     """films: how each film that shows is turned."""
     w = rest(RIG, **moves)
-    MUZZLE.place(RIG, w, flash, 0)
+    if flash > 0:
+        at, to = w["Arm"]
+        kit.swell(w, "Shot", "ShotTurn", to + at @ (A(SHOT.at) - RIG.joint["Arm"]), (0, 0, 1), flash)
+    else:
+        kit.put_away(RIG, w, "Shot", "ShotTurn")
     for name in FILMS:
         if name in (films or {}):
             w[name] = (turn(*films[name]), RIG.joint[name])
@@ -202,7 +207,7 @@ def sequences():
              pose(films={"Storm": SPINS[1], "Embers": SPINS[0]}, Tail=turn(-12), Tip=turn(-14), Arm=turn(16)),
              pose(films={"Storm": SPINS[2], "Fire": SPINS[0]}, Tail=turn(-20), Tip=turn(-20), Arm=turn(24), Claw=turn(20)),
              pose(films={"Fire": SPINS[1], "Embers": SPINS[3]}, gone=True), pose(films={"Embers": SPINS[4]}, gone=True), pose(films={"Last": SPINS[5]}, gone=True)]
-    return {0: ("moving", [whole]), 2: ("firing", [whole, pose(1, Arm=turn(-3))]),
+    return {0: ("moving", [whole]), 2: ("firing", [pose(shine, Arm=turn(-4 * shine)) for shine in (0, .3, .6, 1, .9, .6, 0)]),
             3: ("being hit", [pose(films={"Storm": SPINS[i]}, **writhe[i]) for i in range(3)]), 6: ("dying", dying), 8: ("teleporting", [whole, whole])}
 
 
@@ -263,18 +268,27 @@ def blaze(p, n, ao, edge):
 
 LIGHTNING = [(0, 0, 0), (4, 0, 70), (8, 0, 170), (10, 0, 245), (90, 95, 240), (163, 172, 238), (235, 236, 242), (255, 255, 255)]
 
+def spray(p, n, ao, edge):
+    """Sparks, and nothing between them."""
+    q = p - A(SHOT.at)
+    size = np.linalg.norm(q, axis=1, keepdims=True)
+    return .95 * smooth(.63, .70, noise(q / size * 17 + size * .1, 5))
+
+
 MATERIALS = [
     Material(2, hide, gloss=.45, relief=.6),
     Material(1, glass, gloss=kit.GLASS, relief=0),
     Material(3, pupil, glow=.12, gloss=.9),
-    Material(3, kit.level(kit.bright, 0, .95), glow=1.0, gloss=.1),
+    Material(3, kit.level(kit.bright, 0, .95), glow=1, gloss=kit.GLASS, relief=0),
     Material([LIGHTNING] * 8, lightning, glow=.75, gloss=.1, relief=0),
     Material(0, blaze, glow=.7, gloss=.1, relief=0),
     Material((1, 4), flesh, glow=.1, gloss=.3),
     Material(5, nose, glow=.1, gloss=.3),
     Material(6, glass, glow=.8, gloss=.3),
+    Material(3, spray, glow=1, gloss=kit.GLASS, relief=0),
+    Material(3, kit.level(kit.bright, 0, .27), glow=1, gloss=kit.GLASS, relief=0),
 ]
 
 if __name__ == "__main__":
     Creature("defender", "The S'pht'Kr defender", 10, RIG, parts, sequences(), MATERIALS, stays="Its shot (4), its burst (5) and the sparks (7) stay sprites.", detail=1.0,
-             flash=(MUZZLE, (.12, 1.8, .22), 520)).main()
+             flash=(SHOT, (.12, 1.8, .22), 520)).main()

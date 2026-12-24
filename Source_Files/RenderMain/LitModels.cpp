@@ -271,9 +271,20 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 	s->setFloat(Shader::U_Flare, flare);
 	s->setFloat(Shader::U_SelfLuminosity, self_luminosity);
 	s->setFloat(Shader::U_Effect, effect);
+	const bool glass = model.Glass && effect == 0;
+	if (effect == 0) tint[0] = 0; // what is solid
 	s->setVector4(Shader::U_Tint, tint);
 	s->setFloat(Shader::U_Time, float(machine_tick_count() % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
 	model.Poses->draw(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
+	if (glass)
+	{
+		// Then what is see-through, which must not hide what is drawn behind it later.
+		tint[0] = 1;
+		s->setVector4(Shader::U_Tint, tint);
+		glDepthMask(GL_FALSE);
+		model.Poses->draw(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
+		glDepthMask(GL_TRUE);
+	}
 
 	glEnable(GL_ALPHA_TEST);
 	glEnable(GL_CULL_FACE);

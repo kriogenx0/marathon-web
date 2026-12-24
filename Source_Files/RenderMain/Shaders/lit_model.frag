@@ -7,7 +7,7 @@ uniform float flare;        // what the player's shots light up, as on walls
 uniform float selfLuminosity;
 uniform float time;
 uniform float effect;       // 0 none, 1 one flat colour, 2 static, 3 invisible
-uniform vec4 tint;          // effect 1: colour; 2 and 3: strength
+uniform vec4 tint;          // effect 0: red 0 draws what is solid, 1 the glass; 1: colour; 2 and 3: strength
 uniform vec4 flashAt;       // w: how far the creature's own shot reaches, 0 for none
 uniform vec4 flashColor;
 uniform float fogMode;
@@ -73,6 +73,7 @@ void main(void) {
 
 	vec3 halfway = normalize(mix(key, v, ml / max(light + ml, 0.001)) + v);
 	float gloss = surface.g;
+	if (effect < 0.5 && (gloss > 0.97) != (tint.r > 0.5)) discard;
 	float shine = mirrored(max(dot(n, halfway), 0.0), 0.85 - 0.6 * gloss) * (0.05 + 0.25 * gloss);
 	float rim = pow(1.0 - facing, 3.0) * above * (0.12 + 0.5 * gloss);
 	vec3 color = skin * amount * shape + (skin * 0.7 + 0.3) * amount * (shine + rim);
@@ -89,11 +90,13 @@ void main(void) {
 	}
 	float alpha = 1.0;
 	if (gloss > 0.97 && surface.r > 0.9 && effect < 0.5) {
-		// A soft ball of light or gas: bright inside, fading to nothing at its edge.
+		// A soft ball of light or gas: bright inside, fading to nothing at its edge
+		// and where its skin is black.
 		if (dot(eyeNormal, eyePos) > 0.0) discard;
-		alpha = smoothstep(0.08, 0.75, facing);
+		float thick = min(max(skin.r, max(skin.g, skin.b)) * 2.0, 1.0);
+		alpha = smoothstep(0.08, 0.75, facing) * thick;
 		if (alpha < 0.04) discard;
-		color = skin * (0.35 + 0.85 * facing) + vec3(0.35) * pow(facing, 6.0) * skin.g;
+		color = skin / thick * (0.35 + 0.85 * facing) + vec3(0.35) * pow(facing, 6.0) * skin.g;
 	} else if (gloss > 0.97 && effect < 0.5) {
 		// Smoky glass: darker towards its edge, with a broad glare on top and a
 		// small glint beside it wherever you stand. Only models that say they have

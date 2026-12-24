@@ -10,24 +10,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="1.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -40,54 +24,92 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="1.1"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Tip" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Arm" xrot="-0.00" yrot="3.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Arm" xrot="-0.00" yrot="1.20" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Claw" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Storm" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="56.30" yrot="-0.02" zrot="-134.45" move="-0,0,0"/>
-<Bone tag="Spark1" xrot="13.36" yrot="-145.54" zrot="52.77" move="-0,0,0"/>
-<Bone tag="Spark2" xrot="-39.34" yrot="-32.39" zrot="-101.86" move="-0,0,0"/>
-<Bone tag="Spark3" xrot="71.60" yrot="-132.69" zrot="110.96" move="-0,0,0"/>
-<Bone tag="Spark4" xrot="-28.92" yrot="-122.87" zrot="25.81" move="-0,0,0"/>
-<Bone tag="Spark5" xrot="21.16" yrot="-11.21" zrot="-106.70" move="-0,0,0"/>
-<Bone tag="Spark6" xrot="19.24" yrot="-145.67" zrot="94.69" move="-0,0,0"/>
-<Bone tag="Spark7" xrot="-42.38" yrot="-61.14" zrot="-40.82" move="-0,0,0"/>
-<Bone tag="Spark8" xrot="74.61" yrot="-33.24" zrot="-117.86" move="-0,0,0"/>
-<Bone tag="Spark9" xrot="-28.62" yrot="-123.22" zrot="68.63" move="-0,0,0"/>
-<Bone tag="Spark10" xrot="-2.29" yrot="-20.86" zrot="-72.30" move="-0,0,0"/>
-<Bone tag="Spark11" xrot="41.64" yrot="-156.73" zrot="128.58" move="-0,0,0"/>
-<Bone tag="Spark12" xrot="-43.13" yrot="-65.23" zrot="4.33" move="-0,0,0"/>
-<Bone tag="Spark13" xrot="47.36" yrot="-8.04" zrot="-61.58" move="-0,0,0"/>
-<Bone tag="Spark14" xrot="-30.60" yrot="-139.20" zrot="119.10" move="-0,0,0"/>
-<Bone tag="Spark15" xrot="-13.30" yrot="-21.91" zrot="-30.49" move="-0,0,0"/>
-<Bone tag="Spark16" xrot="80.80" yrot="52.62" zrot="21.57" move="-0,0,0"/>
-<Bone tag="Spark17" xrot="-40.30" yrot="-24.00" zrot="13.93" move="-0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-90.00" zrot="51.15" move="2.7,0,7.7"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-90.00" zrot="-163.77" move="2.7,0,7.7"/>
+</Bones></Pose>
+<Pose name="1.2"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tip" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Arm" xrot="-0.00" yrot="2.40" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Claw" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Storm" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
+<Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-90.00" zrot="70.56" move="5.3,0,15.5"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-90.00" zrot="176.82" move="5.3,0,15.5"/>
+</Bones></Pose>
+<Pose name="1.3"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tip" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Arm" xrot="-0.00" yrot="4.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Claw" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Storm" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
+<Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-90.00" zrot="123.69" move="8.5,0,25.9"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-90.00" zrot="123.69" move="8.5,0,25.9"/>
+</Bones></Pose>
+<Pose name="1.4"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tip" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Arm" xrot="-0.00" yrot="3.60" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Claw" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Storm" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
+<Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-90.00" zrot="97.85" move="7.8,0,23.3"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-90.00" zrot="149.53" move="7.8,0,23.3"/>
+</Bones></Pose>
+<Pose name="1.5"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tip" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Arm" xrot="-0.00" yrot="2.40" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Claw" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Storm" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
+<Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-90.00" zrot="70.56" move="5.3,0,15.5"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-90.00" zrot="176.82" move="5.3,0,15.5"/>
+</Bones></Pose>
+<Pose name="1.6"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tip" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Arm" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Claw" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Storm" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
+<Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
+<Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="2.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -100,24 +122,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="2.1"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -130,24 +136,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-8.00" zrot="-8.00" move="1257211.9,-850736.7,832656.6"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="2.2"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -160,24 +150,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="10.00" zrot="-0.00" move="810953.9,-999648,1158049.8"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="3.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -190,24 +164,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="3.1"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -220,24 +178,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="16.00" zrot="-0.00" move="685474.4,-999648,1236512.3"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="3.2"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -250,24 +192,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="24.00" zrot="-0.00" move="506729.4,-999648,1319929.9"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="3.3"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000100,-999940,999480"/>
@@ -280,24 +206,8 @@
 <Bone tag="Fire" xrot="24.59" yrot="-4.63" zrot="78.99" move="0,0,0"/>
 <Bone tag="Embers" xrot="-46.04" yrot="-22.18" zrot="-60.48" move="0,0,0"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="3.4"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000100,-999940,999480"/>
@@ -310,24 +220,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="9.58" yrot="11.60" zrot="140.97" move="0,0,0"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="3.5"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000100,-999940,999480"/>
@@ -340,24 +234,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="12.70" yrot="-38.26" zrot="15.58" move="0,0,0"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="-362,137,135"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="4.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -370,24 +248,8 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 <Pose name="4.1"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -400,28 +262,12 @@
 <Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999531"/>
 <Bone tag="Embers" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999545"/>
 <Bone tag="Last" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999475"/>
-<Bone tag="Spark0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
-<Bone tag="Spark17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999698,-999648,999575"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
+<Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999693,-999648,999575"/>
 </Bones></Pose>
 </Poses><Animations>
 <Animation name="0"><Poses><Pose name="0.0"/></Poses></Animation>
-<Animation name="1"><Poses><Pose name="1.0"/><Pose name="1.1"/></Poses></Animation>
+<Animation name="1"><Poses><Pose name="1.0"/><Pose name="1.1"/><Pose name="1.2"/><Pose name="1.3"/><Pose name="1.4"/><Pose name="1.5"/><Pose name="1.6"/></Poses></Animation>
 <Animation name="2"><Poses><Pose name="2.0"/><Pose name="2.1"/><Pose name="2.2"/></Poses></Animation>
 <Animation name="3"><Poses><Pose name="3.0"/><Pose name="3.1"/><Pose name="3.2"/><Pose name="3.3"/><Pose name="3.4"/><Pose name="3.5"/></Poses></Animation>
 <Animation name="4"><Poses><Pose name="4.0"/><Pose name="4.1"/></Poses></Animation>
