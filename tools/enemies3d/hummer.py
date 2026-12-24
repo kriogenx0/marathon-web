@@ -79,11 +79,11 @@ def crossbar():
     a round boss above that a nozzle sticks out of."""
     wedge = lambda p: (226 + .55 * np.abs(p[:, 0]) + .35 * np.maximum(p[:, 2] + 150, 0) - p[:, 1]) * .8
     bar = cut(place(box((112, 84, 80), r=16), at=(0, 322, -122)), lambda p: -wedge(p), k=12)
-    # The boss is set in a groove; the latch on top of it hooks over a hole.
-    boss = lambda grown: ellipsoid((40 + grown, 50 + grown, 34 + grown), (0, 348, -192))
-    seat = union(cut(bar, boss(6), k=3), boss(0), k=2)
-    latch = chain([(0, 402, -178), (0, 408, -206), (0, 398, -222)], [15, 14, 9], 6)
-    return union(cut(seat, ellipsoid((20, 17, 34), (0, 382, -222)), k=4), latch, k=4)
+    # A latch on top of the boss hooks over a hole.
+    boss = ellipsoid((42, 50, 26), (0, 350, -188))
+    seat = union(bar, boss, k=9)
+    latch = chain([(0, 398, -176), (0, 401, -198), (0, 393, -209)], [13, 12, 7], 6)
+    return union(cut(seat, ellipsoid((19, 13, 30), (0, 379, -212)), k=3), latch, k=4)
 
 
 def nozzle():
