@@ -418,21 +418,23 @@ def m1_fist():
 
 def m1_magnum():
     """Marathon 1's magnum, built from its pickup picture (a side view): a long
-    near-black slide, a scope along the top at the back whose rear lens is the
+    near-black slide, a long scope along most of the top (Alex; seen from above in the
+    recoil and reload frames) whose rear lens is the
     bright circle seen in the hand, the hammer just behind the slide below the
-    scope, a maroon panel under the front of the barrel, a grey trigger guard
+    scope, a narrow barrel reaching past the scope, a rounded brown foregrip
+    around the lower barrel, wider than it, a grey trigger guard
     and a maroon grip sloping back. Held in the LEFT hand, as the original
     shows (thumb on the right of the grip). Origin = grip; -z = muzzle."""
     slide = union(box((24, 40, 205), (0, 172, -170), r=14),
-                  cyl(28, -360, 30, (0, 182), r=12), k=16)
+                  cyl(28, -330, 30, (0, 182), r=12), cyl(17, -470, -300, (0, 182), r=6), k=16)
     body = [
         Piece(slide, DARK, 3, .2),
-        Piece(union(cyl(24, -190, 30, (0, 240), r=8), box((10, 12, 30), (0, 218, -80), r=4)), DARK, 2.6),  # scope
+        Piece(union(cyl(26, -330, 30, (0, 240), r=10), union(box((10, 12, 30), (0, 216, -60), r=4), box((10, 12, 30), (0, 216, -260), r=4))), DARK, 2.6),  # scope
         Piece(cyl(10, 30, 37, (0, 240), r=3), BRIGHT, 2),                             # scope's rear lens
         Piece(torus(15, 4, (0, 240, 33)), BLACK, 2),
         Piece(place(box((5, 13, 7), r=2), at=(0, 196, 40), rx=25), M1_GREY, 2),       # hammer
-        Piece(box((18, 38, 100), (0, 96, -255), r=10), M1_MAROON, 3),                 # barrel panel
-        Piece(cut(cyl(28, -390, -350, (0, 182), r=6), cyl(11, -400, -330, (0, 182), r=1)), DARK, 2.4),
+        Piece(box((38, 42, 105), (0, 140, -235), r=30), M1_MAROON, 3),                # brown foregrip, wider than the barrel (Alex)
+        Piece(cut(cyl(20, -490, -460, (0, 182), r=5), cyl(9, -500, -440, (0, 182), r=1)), DARK, 2.4),  # muzzle on the narrow barrel
         Piece(torus(36, 7, (0, 100, -90), axis=0), M1_GREY, 2.4),                     # trigger guard
         Piece(union(cone((0, 128, -96), (0, 100, -100), 6, 5), cone((0, 100, -100), (0, 82, -86), 5, 4)), BRIGHT, 1.8),  # trigger
         # Ergonomic grip as in the pickup: finger grooves on the front, a flared
@@ -443,7 +445,7 @@ def m1_magnum():
         Piece(place(cyl(6, 22, 26, (-50, 6), r=1, axis=0), at=(0, 60, 18), rx=-18), BRIGHT, 2),  # screw
     ]
     body += moved(grip_hand(elbow=(-420, -420, 520), seed=3), at=(0, 98, 14), rx=-18, mirror=True)
-    return {"body": body, "flash": flash(260, (0, 182, -420))}
+    return {"body": body, "flash": flash(260, (0, 182, -520))}
 
 
 def m1_rifle():
