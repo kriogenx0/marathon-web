@@ -14,6 +14,7 @@
       <seq_map seq="4" model_seq="4"/>  <!-- dead (soft) -->
       <seq_map seq="6" model_seq="5"/>  <!-- dying (hard) -->
       <seq_map seq="7" model_seq="6"/>  <!-- dead (hard) -->
+      <flash model_seq="2" frame="2" x="438" y="19" z="700" reach="340" red="1.5" green="1" blue="0.2"/>
       <skin clut="0" normal_image="models/enforcer0.jpg" glow_image="models/enforcer-surface.jpg"/>
       <skin clut="1" normal_image="models/enforcer1.jpg" glow_image="models/enforcer-surface.jpg"/>
       <skin clut="2" normal_image="models/enforcer2.jpg" glow_image="models/enforcer-surface.jpg"/>

@@ -6,7 +6,7 @@ from kit import A, Biped, Burst, Creature, Material, carry, chain, loft_y, scatt
 from rig import Part, Skeleton, noise, turn, unit
 from sdf import both, box, bump, cone, cut, ellipsoid, place, torus, union
 
-SKIN, CLOAK, GOWN, EYE, GUN, TRIM, MARK, GORE, FLASH = range(9)
+SKIN, CLOAK, GOWN, EYE, GUN, TRIM, MARK, GORE, FLASH, PATCH = range(10)
 
 # ---- bones ----
 
@@ -26,55 +26,81 @@ S, E, W = J["UArmL"], J["LArmL"], J["HandL"]
 
 # ---- shapes, for the creature's left; the right is mirrored ----
 
-HULL = loft_y([(8, 180, 106, -8), (60, 184, 108, -8), (150, 170, 100, -8), (320, 160, 95, -8), (560, 156, 92, -8), (690, 152, 88, -10), (770, 120, 76, -10)], power=2.3)
+HULL = loft_y([(8, 164, 108, -10), (60, 170, 112, -10), (210, 164, 102, -10), (270, 148, 88, -10), (560, 143, 84, -10), (690, 143, 82, -10), (770, 110, 70, -12)], power=2.3)
 
 
 def folds(p):
-    """The cloth hangs in soft pleats, deeper towards the hem."""
-    turnaround = np.arctan2(p[:, 0], -p[:, 2] - 8)
-    deep = 1.5 + 5.5 * np.clip((640 - p[:, 1]) / 600, 0, 1)
-    return deep * np.sin(turnaround * 9 + 1.6 * np.sin(p[:, 1] * .012)) + 2.5 * np.sin(p[:, 1] * .035 + np.abs(p[:, 0]) * .05)
+    """The cloth hangs in soft folds: chevrons that sag down the back, and lines
+    that sweep from the shoulders to the front, straighter towards the hem."""
+    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+    back = kit.smooth(-20, -80, z)
+    drift = 5 * (noise(p * [.007, .005, 0], 4) - .5)
+    sag = np.sin(.040 * (y - .85 * np.hypot(x, 30)) + drift) * np.clip(1.9 * noise(p * [.012, .009, 0], 7) - .25, 0, 1)
+    sweep = np.sin(z * .10 + .034 * (1 - .75 * kit.smooth(560, 300, y)) * y)
+    return (4.5 * back * sag + 4 * (1 - back) * sweep) * (.8 + .5 * kit.smooth(400, 100, y))
 
 
 def cloak():
-    """One half: hollow, open in front and below."""
+    """One half: hollow, open in front and below. Above, the front edges meet
+    under the collar like a drawn curtain."""
     outer = bump(HULL, folds)
-    inner = lambda p: outer(p) + 13
-    front = lambda p: np.maximum(np.abs(p[:, 0]) - 104 - .05 * (700 - p[:, 1]), -(p[:, 2] - 4))
+    inner = lambda p: outer(p) + 17
+    front = lambda p: np.maximum(np.abs(p[:, 0]) - 118 * np.clip((712 - p[:, 1]) / 190, 0, 1) ** .6, -(p[:, 2] - 2)) * .7
     half = lambda p: -p[:, 0] - 4
     below = lambda p: p[:, 1] - 18 - 7 * np.sin(p[:, 0] * .06)
-    return cut(both(outer, half), inner, front, below, k=3)
+    return cut(both(outer, half), inner, front, below, lambda p: 716 - p[:, 1], k=3)
 
 
 def cloak_bones(p):
     return ["Chest"] * len(p), ["CloakL"] * len(p), kit.smooth(-690, -420, -p[:, 1])
 
 
+def mark_bones(p):
+    return ["Chest"] * len(p), np.where(p[:, 0] > 0, "CloakL", "CloakR").tolist(), kit.smooth(-690, -420, -p[:, 1])
+
+
+BACK = lambda p: p[:, 2] + 40
+
+
+def onto(high):
+    """A thin layer that lies on the cloak."""
+    return lambda p: np.maximum(bump(HULL, lambda q: folds(q) + high)(p), -9 - bump(HULL, folds)(p))
+
+
+def patch():
+    """The grey blot under the sign, with a drop beside it."""
+    ragged = lambda p: (np.hypot(p[:, 0], (p[:, 1] - 538) * .95) - 74 - 7 * np.sin(np.arctan2(p[:, 1] - 538, p[:, 0]) * 7) - 4 * np.sin(p[:, 0] * .13)) * .7
+    drop = lambda p: np.hypot(p[:, 0] + 72, p[:, 1] - 470) - 13
+    return both(onto(2), lambda p: np.minimum(ragged(p), drop(p)), BACK)
+
+
 def mark():
-    """The red sign on the cloak's back."""
-    skin = bump(HULL, lambda p: folds(p) + 3)
-    legs = [place(box((9, 34, 90), r=3), at=(x, 604, -100), rz=z) for x, z in ((-56, 28), (-34, -24), (-12, 20), (12, -20), (34, 24), (56, -28))]
-    return both(skin, union(*legs, place(box((78, 8, 90), r=3), at=(0, 624, -100))), lambda p: p[:, 2] + 40)
+    """The red sign on the cloak's back, in jagged strokes."""
+    # x (as seen from behind), y, half its width, half its height, tilt
+    strokes = [(-74, 546, 9, 40, 34), (-74, 546, 9, 40, -34), (-88, 546, 6, 28, 0), (-40, 556, 9, 34, 22), (-14, 570, 30, 9, 4),
+               (10, 552, 8, 36, -6), (30, 548, 9, 38, 10), (52, 552, 8, 34, -24), (78, 574, 20, 7, 6), (76, 546, 7, 38, -34), (84, 520, 22, 7, -8)]
+    boxes = [place(box((w, h, 90), r=2), at=(-x, y, -100), rz=t) for x, y, w, h, t in strokes]
+    return both(onto(4.5), union(*boxes), BACK)
 
 
 def gown():
-    hull = loft_y([(6, 122, 78, 0), (60, 118, 74, 0), (240, 100, 64, 0), (480, 86, 58, 0), (600, 88, 60, 0), (700, 84, 58, 0)])
-    pleats = lambda p: 5 * np.clip((560 - p[:, 1]) / 500, 0, 1) * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 13)
+    hull = loft_y([(4, 90, 82, 18), (60, 88, 80, 15), (240, 78, 72, 8), (420, 73, 69, 3), (560, 74, 64, 0), (700, 76, 58, 0)])
+    pleats = lambda p: 5 * np.clip((560 - p[:, 1]) / 500, 0, 1) * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 11)
     return bump(hull, pleats)
 
 
 def collar():
-    """The cowl: a dome behind the neck and a wavy brim over the shoulders."""
-    def brim(p):
-        around = np.arctan2(p[:, 0], p[:, 2])
-        r = np.hypot(p[:, 0] / 1.32, p[:, 2] + 8)
-        y = p[:, 1] - 722 - 5 * np.cos(around * 5) + np.clip(r - 92, 0, 60) * .35
-        return np.maximum(np.abs(y) - 11, r - 136) * .7
-    dome = ellipsoid((118, 92, 88), (0, 742, -14))
-    open_ = union(ellipsoid((60, 90, 70), (0, 806, 40)), cone((0, 800, 20), (0, 700, 130), 46, 30), k=20)
-    rim = place(torus(56, 9, axis=1), at=(0, 794, 8), rx=24)
-    body = cut(both(dome, lambda p: 704 - p[:, 1]), open_, k=6)
-    return union(body, both(brim, lambda p: 690 - p[:, 1]), cut(rim, box((44, 60, 60), (0, 794, 80)), k=4), k=12)
+    """The cowl: a dome behind the neck, open in front, over two round shoulder
+    pads that sag towards each other, each with a smaller one below."""
+    dome = ellipsoid((92, 94, 66), (0, 742, -26))
+    pads = [ellipsoid((60, 33, 82), (k * 112, 728, -12)) for k in (1, -1)]
+    yoke = [chain([(-116, 734, z * .55), (-56, 722, z), (0, 712, z * 1.05), (56, 722, z), (116, 734, z * .55)], [24, 21, 19, 21, 24], 20) for z in (66, -86)]
+    low = [ellipsoid((44, 19, 72), (k * 112, 688, -12)) for k in (1, -1)]
+    hollow = union(ellipsoid((66, 78, 66), (0, 806, 30)), ellipsoid((44, 40, 40), (0, 748, 52)), k=14)
+    rim = place(torus(64, 8, axis=1), at=(0, 786, 0), rx=42)
+    body = cut(union(dome, *pads, *yoke, k=20), hollow, k=6)
+    under = lambda p: 676 - p[:, 1]
+    return both(union(body, both(rim, lambda p: p[:, 2] - 40), *low, k=6), under)
 
 
 def chest():
@@ -83,21 +109,29 @@ def chest():
     return union(cut(ribs, *bands, k=3), cone((0, 730, 0), (0, 830, 20), 30, 26), k=10)
 
 
+def plate():
+    """The pointed plate on the belly, split down the middle."""
+    wings = [chain([(k * 50, 524, 44), (k * 31, 496, 58), (k * 8, 456, 70)], [15, 20, 9], 10) for k in (1, -1)]
+    return cut(union(*wings, k=6), box((2.5, 60, 30), (0, 500, 84)), k=3)
+
+
 def head():
-    skull = union(ellipsoid((31, 58, 36), (0, 888, 24)), ellipsoid((25, 34, 30), (0, 846, 40)), ellipsoid((21, 40, 26), (0, 932, 4)), k=14)
-    jaws = [chain([(x, 836, 54), (x * 1.1, 812, 72), (x * .3, 798, 74)], [9, 7, 3], 5) for x in (-17, 17)]
-    sockets = [ellipsoid((14, 17, 10), (0, 912, 56)), *[ellipsoid((9, 9, 8), at) for at in SMALL_EYES]]
-    plume = chain([(0, 950, -2), (0, 984, -16), (0, 1012, -44), (0, 1026, -74)], [13, 8, 6, 9], 7)
-    horns = [chain([(x, 930, -8), (x * 1.5, 948, -30)], [8, 2], 4) for x in (-18, 18)]
+    skull = union(ellipsoid((30, 50, 35), (0, 878, 24)), ellipsoid((25, 34, 30), (0, 842, 40)), k=14)
+    # Rings around the snout.
+    snout = bump(cone((0, 846, 46), (0, 792, 44), 23, 15), lambda p: 2.6 * np.sin(p[:, 1] * 2 * np.pi / 14))
+    jaws = [chain([(x, 836, 58), (x * 1.1, 812, 74), (x * .3, 794, 72)], [9, 7, 3], 5) for x in (-17, 17)]
+    sockets = [ellipsoid((17, 21, 10), (0, 897, 58)), *[ellipsoid((9, 9, 8), at) for at in SMALL_EYES]]
+    feeler = chain([(0, 912, 10), (0, 944, -4), (0, 972, -28), (0, 1000, -62), (0, 1016, -92), (0, 1018, -112)], [11, 6.5, 5, 4.5, 4, 4], 6)
+    horns = [chain([(x, 902, z), (x * 1.3, 920, z - 6), (x * 1.4, 933, z - 8)], [8, 5, 2], 4) for x in (-19, 19) for z in (20, -8)]
     neck = cone((0, 760, -4), (0, 850, 22), 27, 20)
-    return union(cut(union(skull, *jaws, neck, k=8), *sockets, k=4), plume, *horns, k=7)
+    return union(cut(union(skull, snout, *jaws, neck, k=8), *sockets, k=4), feeler, *horns, k=6)
 
 
-SMALL_EYES = [(-24, 878, 46), (24, 878, 46), (-20, 850, 58), (20, 850, 58)]
+SMALL_EYES = [(-29, 862, 42), (29, 862, 42), (-23, 832, 58), (23, 832, 58)]
 
 
 def eyes():
-    return union(ellipsoid((13, 17, 12), (0, 912, 54)), *[ellipsoid((8.5, 8.5, 8), at) for at in SMALL_EYES])
+    return union(ellipsoid((15, 19, 13), (0, 897, 55)), *[ellipsoid((8.5, 8.5, 8), at) for at in SMALL_EYES])
 
 
 def arm():
@@ -111,10 +145,11 @@ def hand():
     across = unit(np.cross(ARM, [0, 0, 1]))
     grip = W + ARM * BODY.fist
     fingers = []
-    for z in (-19, 0, 19):
-        ring = [grip + ARM * (20 * np.cos(t)) + across * (20 * np.sin(t)) + [0, 0, z] for t in (2.2, 1.1, 0, -1.2, -2.2)]
-        fingers.append(chain(ring, [9, 9, 8, 7, 4], 3))
-    return union(ellipsoid((16, 16, 25), W + ARM * 14 + across * 10), cone(W - ARM * 8, W + ARM * 10, 13, 14), *fingers, k=4)
+    for z in (-21, 0, 21):
+        ring = [grip + ARM * (34 * np.cos(t)) + across * (34 * np.sin(t)) + [0, 0, z] for t in (2.6, 2.0, 1.4, .8, .3)]
+        fingers.append(chain(ring, [10, 10, 9, 8, 5], 4))
+    thumb = chain([grip + ARM * (34 * np.cos(t)) + across * (34 * np.sin(t)) + [0, 0, 6] for t in (-2.7, -2.1, -1.5)], [10, 9, 6], 4)
+    return union(ellipsoid((18, 15, 29), W + ARM * 4), cone(W - ARM * 10, W + ARM * 4, 13, 15), *fingers, thumb, k=5)
 
 
 def leg():
@@ -130,28 +165,36 @@ def leg_bones(p):
 
 
 def gun_body():
+    """A fluted club, thicker towards the mouth, with a round drum below."""
     g = GUN_AT
-    tube = place(box((24, 236, 30), r=13), at=g + [0, 112, 0])
-    flutes = [cone(g + [x, 40, z], g + [x, 350, z], 9, 9) for x, z in ((-22, 14), (22, 14), (-22, -14), (22, -14))]
-    grip = union(ellipsoid((20, 40, 34), g + [0, 6, -36]), ellipsoid((18, 34, 28), g + [0, 96, -34]), k=14)
-    rings = [torus(29, 6, g + [0, y, 0], axis=1) for y in (180, 236, 292)]
-    return cut(union(tube, *flutes, grip, *rings, k=7), cone(g + [0, 310, 0], g + [0, 380, 0], 15, 16), k=2)
+    flutes = lambda p: 1.7 * np.sin(np.arctan2(p[:, 0] - g[0], p[:, 2] - g[2]) * 6) + 1.6 * np.sin(p[:, 1] * .09 + p[:, 0] * .05)
+    club = bump(loft_y([(-122, 21, 23), (-60, 24, 26), (100, 25, 28), (230, 30, 33), (320, 35, 36), (346, 33, 34)], power=2.6), flutes_at(flutes, g))
+    club = place(club, at=g)
+    drum = union(ellipsoid((23, 37, 38), g + [0, 60, -48]), cone(g + [0, 22, -20], g + [0, 6, -64], 17, 15), k=12)
+    return cut(union(club, drum, k=8), cone(g + [0, 300, 0], g + [0, 390, 0], 13, 16), k=3)
+
+
+def flutes_at(f, g):
+    return lambda p: f(p + A(g, np.float32))
 
 
 def gun_trim():
+    """A yellow rail on top of the rear half and one below the front half."""
     g = GUN_AT
-    rail = place(box((10, 232, 9), r=4), at=g + [0, 110, 33])
-    studs = [ellipsoid((13, 9, 9), g + [0, y, 40]) for y in range(-90, 330, 52)]
-    return union(rail, *studs, k=3)
+    rail = place(box((9, 134, 8), r=3), at=g + [0, 20, 33])
+    beads = [ellipsoid((8, 10, 8), g + [0, y, 40]) for y in range(170, 300, 40)]
+    low = place(box((9, 92, 8), r=3), at=g + [0, 226, -38])
+    return union(rail, *beads, low, k=2)
 
 
 def parts():
     two = lambda f, m, b, **kw: sides(RIG, f, m, b, **kw)
     return [
-        *two(cloak(), CLOAK, cloak_bones, voxel=5.4, keep=.2),
-        Part(mark(), MARK, lambda p: (["Chest"] * len(p), np.where(p[:, 0] > 0, "CloakL", "CloakR").tolist(), kit.smooth(-690, -420, -p[:, 1])),
-             voxel=3.4, keep=.2),
-        Part(gown(), GOWN, "Gown", voxel=5.4, keep=.26),
+        *two(cloak(), CLOAK, cloak_bones, voxel=5.4, keep=.2, scene=False),
+        Part(patch(), PATCH, mark_bones, voxel=3.6, keep=.16),
+        Part(mark(), MARK, mark_bones, voxel=3, keep=.2),
+        Part(plate(), SKIN, "Chest", voxel=3.6, keep=.25),
+        Part(gown(), GOWN, "Gown", voxel=5.4, keep=.26, scene=False),
         Part(collar(), SKIN, "Chest", voxel=4.4, keep=.24),
         Part(chest(), SKIN, "Chest", voxel=5, keep=.26),
         Part(head(), SKIN, "Head", voxel=3.4, keep=.2),
@@ -161,7 +204,7 @@ def parts():
         *two(leg(), SKIN, leg_bones, voxel=5, keep=.24),
         Part(gun_body(), GUN, "Gun", voxel=4, keep=.4),
         Part(gun_trim(), TRIM, "Gun", voxel=3.4, keep=.2),
-        *MUZZLE.parts(FLASH, 130, 17, voxel=3, keep=.25),
+        *MUZZLE.parts(FLASH, 30, 18, voxel=3.4, keep=.3),
         *kit.gore((0, 640, -10), 1.4, GORE, spread=1.1),
     ]
 
@@ -169,19 +212,19 @@ def parts():
 # ---- poses ----
 
 def pose(flash=0.0, gores=None, apart=(), gown=(turn(), (0, 0, 0)), cloak_l=(turn(), (0, 0, 0)), cloak_r=(turn(), (0, 0, 0)), **body):
-    w = BODY.pose(RIG, **{"pelvis": (0, 470, 0), "foot_l": (44, 0, 0), "foot_r": (-44, 0, 0), **body})
+    w = BODY.pose(RIG, **{"pelvis": (0, 470, 0), "foot_l": (40, 0, -34), "foot_r": (-40, 0, -34), **body})
     for name, (r, move) in (("Gown", gown), ("CloakL", cloak_l), ("CloakR", cloak_r)):
         carry(RIG, w, name, turned=r, move=move)
-    MUZZLE.place(RIG, w, flash, 12)
+    MUZZLE.place(RIG, w, flash, 8)
     scatter(RIG, w, gores)
     tear(RIG, w, apart)
     return w
 
 
 HOLD = dict(prop=(20, 590, 128), prop_way=(.96, -.21, .16), prop_side=(0, 1, .15), grip_l=112, grip_r=-72,
-            elbow_l=(.6, -1, -.2), elbow_r=(-.5, -1, -.4))
+            elbow_l=(.05, -1, .2), elbow_r=(-.05, -1, .1))
 AIM = dict(prop=(-26, 692, 112), prop_way=(.02, 0, 1), prop_side=(0, 1, 0), grip_l=84, grip_r=-10,
-           elbow_l=(.9, -.8, 0), elbow_r=(-1, -.7, -.1))
+           elbow_l=(.3, -1, .2), elbow_r=(-.45, -1, .2))
 
 
 def glide():
@@ -194,16 +237,19 @@ def glide():
     return frames
 
 
+STILL = (turn(4), (0, 0, 0))  # the cloak hangs straight while the chest leans back
+
+
 def fire():
     raised = {**HOLD, "prop": (-10, 676, 122), "prop_way": (.97, .02, .2)}
-    kick = {**AIM, "prop": (-26, 700, 98), "chest": turn(-4), "flash": 1.0}
+    kick = {**AIM, "prop": (-26, 700, 98), "chest": turn(-4), "cloak_l": STILL, "cloak_r": STILL, "flash": 1.0}
     return [pose(**raised), pose(**AIM), pose(**kick)]
 
 
 REEL = dict(gores="bleed", hips=turn(-8, 0, 4), chest=turn(-22, -14), head=turn(-34, -10), pelvis=(0, 460, -30), foot_l=(60, 40, 60), foot_r=(-50, 0, -20),
             prop=(110, 560, 110), prop_way=(.7, -.6, .3), prop_side=(0, .7, .6), grip_l=60, hand_r=(-210, 640, 90),
             elbow_l=(.7, -1, -.2), elbow_r=(-.6, -1, -.3),
-            cloak_l=(turn(16, 0, 14), (0, 0, 0)), cloak_r=(turn(16, 0, -14), (0, 0, 0)), gown=(turn(-6), (0, 0, 0)))
+            cloak_l=(turn(20, 0, 5), (0, 0, 0)), cloak_r=(turn(20, 0, -5), (0, 0, 0)), gown=(turn(-6), (0, 0, 0)))
 
 
 def lying(yaw=0.0, spread=1.0):
@@ -222,9 +268,9 @@ def dying_soft():
     return [
         pose(**REEL),
         pose(**{**REEL, "pelvis": (0, 390, -60), "hips": turn(-16, 0, 6), "chest": turn(-30, -20), "foot_r": (-70, 0, 40),
-                "cloak_l": (turn(34, 0, 38), (0, 0, 0)), "cloak_r": (turn(24, 0, -34), (0, 0, 0)), "prop": (150, 520, 90), "prop_way": (.4, .8, .3)}),
+                "cloak_l": (turn(34, 0, 9), (0, 0, 0)), "cloak_r": (turn(30, 0, -9), (0, 0, 0)), "prop": (150, 520, 90), "prop_way": (.4, .8, .3)}),
         pose(**{**REEL, "pelvis": (0, 270, -90), "hips": turn(-40, 0, 6), "chest": turn(-52, -16), "foot_l": (90, 0, 150), "foot_r": (-70, 0, 110),
-                "cloak_l": (turn(40, 0, 48), (0, 0, 0)), "cloak_r": (turn(36, 0, -44), (0, 0, 0)), "prop": (210, 420, 40), "prop_way": (.2, .9, -.3),
+                "cloak_l": (turn(52, 0, 12), (0, 0, 0)), "cloak_r": (turn(48, 0, -12), (0, 0, 0)), "prop": (210, 420, 40), "prop_way": (.2, .9, -.3),
                 "hand_r": (-240, 330, 60)}),
         lying(0, 1.2),
     ]
@@ -232,24 +278,25 @@ def dying_soft():
 
 def dying_hard():
     out = [pose(**REEL)]
-    for t, y, lean in ((.2, 455, -14), (.4, 440, -16), (.65, 330, -34), (.85, 150, -60)):
+    for t, y, lean in ((.2, 455, -14), (.4, 440, -16), (.65, 330, -34), (.85, 215, -60)):
         gores, apart = kit.burst(t)
-        # The gown and the cloak are blown off backwards.
-        u = min(1, 1.5 * t)
-        rags = {"gown": (turn(86 * u), (0, 560 * np.cos(np.radians(86 * u)) + 60 * u - y - 90, -60 * u)),
-                "cloak_l": (turn(70 * u, 0, 30 * u), (60 * u, 690 * np.cos(np.radians(70 * u)) + 40 * u - y - 220, -60 * u)),
-                "cloak_r": (turn(70 * u, 0, -30 * u), (-60 * u, 690 * np.cos(np.radians(70 * u)) + 40 * u - y - 220, -60 * u))}
-        out.append(pose(**{**REEL, "pelvis": (0, y, -40), "hips": turn(lean), "chest": turn(lean - 8), "foot_l": (70, 0, 60), "foot_r": (-70, 0, 20),
-                           "prop": (230 + 60 * t, 620 - 600 * t * t, 60), "prop_way": (.8, .4 - .5 * t, .3), "grip_l": None, "hand_l": (230, 560 - 420 * t, 50),
-                           "hand_r": (-240, 600 - 460 * t, 40), "gores": gores, "apart": apart, **rags}))
+        w = pose(**{**REEL, "pelvis": (0, y, -40), "hips": turn(lean), "chest": turn(lean - 8), "foot_l": (70, 0, 60), "foot_r": (-70, 0, 20),
+                    "prop": (230 + 60 * t, 620 - 600 * t * t, 60), "prop_way": (.8, .4 - .5 * t, .3), "grip_l": None, "hand_l": (230, 560 - 420 * t, 50),
+                    "hand_r": (-240, 600 - 460 * t, 40), "gores": gores, "apart": apart})
+        out.append(blown(w) if t > .3 else w)
     out.append(remains())
     return out
+
+
+def blown(w):
+    """Nothing is left of the clothes and the trunk; the limbs stay."""
+    return w | {name: kit.AWAY for name in ("Chest", "CloakL", "CloakR", "Gown", "Gun")}
 
 
 def remains(yaw=0.0):
     w = lying(yaw, 1.6)
     kit.strew(RIG, w, yaw)
-    return w
+    return blown(w)
 
 
 def sequences():
@@ -258,23 +305,39 @@ def sequences():
 
 
 def glitter(p, n, ao, edge):
-    """The gown shimmers in flecks, lighter towards the hem."""
-    flecks = noise(p * [.10, .035, .10], 11)
-    low = np.clip((520 - p[:, 1]) / 520, 0, 1)
-    return (.20 + .22 * low + 1.5 * np.clip(flecks - .50, 0, 1) * (.5 + .8 * low)) * (.25 + .75 * ao)
+    """The gown shimmers in upright flecks, bright in the middle of the hem and
+    lost in the shadow of the cloak above."""
+    flecks = noise(p * [.12, .050, .12], 11) + .45 * (noise(p * [.22, .10, .22], 5) - .5)
+    low = kit.smooth(520, 180, p[:, 1])
+    middle = 1 - .5 * kit.smooth(25, 85, np.abs(p[:, 0]))
+    return (.05 + .30 * low + 2.9 * np.clip(flecks - .47, 0, 1) * low) * middle * (.35 + .65 * ao)
+
+
+def drape(p, n, ao, edge):
+    """Heavy cloth: light on its folds, black inside."""
+    out = n[:, 0] * p[:, 0] / 150 ** 2 + n[:, 2] * (p[:, 2] + 10) / 90 ** 2
+    inside = kit.smooth(0, -.002, out)
+    weave = .07 * (noise(p * [.25, .08, .25], 3) - .5) + .16 * (noise(p * .012, 1) - .5)
+    return (.36 + .034 * folds(p) + weave) * (.25 + .75 * ao) * (1 - .97 * inside)
+
+
+def blot(p, n, ao, edge):
+    return .20 + .12 * kit.smooth(60, 10, np.hypot(p[:, 0], p[:, 1] - 520)) + .06 * (noise(p * .08, 2) - .5)
 
 
 MATERIALS = [
     Material(0, kit.lacquer, gloss=lambda v: .3 + .4 * v),
-    Material(1, kit.level(kit.cloth, 0, .58), gloss=.08),
+    Material(1, drape, gloss=.08, relief=.5),
     Material(1, glitter, glow=lambda v: .12 * v, gloss=.35),
     Material(4, kit.eye, glow=.8, gloss=.9),
     Material(3, kit.level(kit.metal, .05, .95), gloss=.5),
     Material(2, kit.level(kit.metal, .3, 1), gloss=.5),
     Material(4, kit.level(kit.cloth, .2, 1), glow=.2, gloss=.1),
     Material(2, kit.wet, gloss=.6),
-    Material(6, kit.level(kit.bright, 0, .85), glow=1.0, gloss=.1),
+    Material(6, kit.level(kit.bright, 0, .62), glow=.6, gloss=.1),
+    Material(5, blot, gloss=.05, relief=.3),
 ]
 
 if __name__ == "__main__":
-    Creature("enforcer", "The Pfhor enforcer", 14, RIG, parts, sequences(), MATERIALS, stays="The blood splash (5) stays a sprite.", detail=1.15).main()
+    Creature("enforcer", "The Pfhor enforcer", 14, RIG, parts, sequences(), MATERIALS, stays="The blood splash (5) stays a sprite.", detail=1.15,
+             flash=(MUZZLE, (1.5, 1.0, .2), 340)).main()

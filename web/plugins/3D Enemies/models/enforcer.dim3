@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="1051.2,1042.8,1496.4" offset="2.1,476.2,224.9"/>
+<Bound_Box size="1047.6,973.8,1211.5" offset="2.2,458.4,347.4"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,470"/>
 <Bone tag="Chest" c3="0,0,560" parent="Pelvis"/>

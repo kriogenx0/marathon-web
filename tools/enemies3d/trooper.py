@@ -107,7 +107,9 @@ def shell():
 
 # The head is a polished black bubble. All that shows through it are three dim
 # red lights; the white on the sprite is light mirrored in its crown.
-DOME = union(place(ellipsoid((82, 104, 70)), at=(0, 768, 20), rx=-14), ellipsoid((90, 56, 70), (0, 714, 34)), k=40)
+# It comes to a blunt point, a little towards the back.
+DOME = union(loft_y([(690, 92, 74, 30), (720, 92, 76, 30), (752, 85, 72, 26), (786, 74, 64, 19), (818, 59, 53, 11), (846, 41, 38, 3), (864, 25, 24, -2), (874, 9, 9, -5)]),
+             ellipsoid((90, 50, 70), (0, 708, 34)), k=24)
 
 
 def eyes():
