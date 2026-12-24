@@ -42,7 +42,8 @@ HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
 M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion pistol's frame
 M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
 M1_OLIVE = M((86, 92, 52), metal=.3, gloss=.45, kind=M.METAL)
-M1_SHELL = M((140, 14, 96), metal=.15, gloss=.62, kind=M.LEATHER)
+M1_STEEL = M((92, 94, 98), metal=.85, gloss=.6, kind=M.METAL)
+M1_SHELL = M((118, 10, 82), metal=.15, gloss=.62, kind=M.LEATHER)
 M1_SHELL_DARK = M((96, 8, 66), metal=.15, gloss=.5, kind=M.LEATHER)
 SHELL_DARK = M((78, 6, 50), metal=.25, gloss=.5, kind=M.LEATHER)
 HIDE = M((206, 188, 22), metal=.1, gloss=.55, kind=M.LEATHER)
@@ -400,6 +401,21 @@ def casing(length, radius):
 
 # Marathon 1. Each is shaped after that game's own sprite (collection 1 of
 # its Shapes), seen from the same angle; the hands are the same outfit.
+def m1_fist():
+    """Marathon 1's fist: the same glove, but its knuckleduster is a flat
+    steel frame with round studs, and a thin wire runs from the frame's side
+    back along the hand to the wrist band, as Marathon 1's picture shows."""
+    m = fist()
+    body = m["body"]
+    body[1] = Piece(union(box((86, 10, 12), (0, 30, -84), r=5),
+                          cone((-80, 28, -80), (-92, 0, -30), 8, 8), cone((80, 28, -84), (92, 0, -36), 8, 8), k=6), BRIGHT, 2.4)
+    body[2] = Piece(union(*[ellipsoid((13, 11, 12), (x, 40, -92 - d)) for x, d in ((-60, -8), (-21, 2), (19, 4), (57, -2))]),
+                    BRIGHT, 2.2, .3)
+    wire = union(cone((-92, 0, -30), (-96, 6, 40), 3.5, 3.5), cone((-96, 6, 40), (-70, -6, 140), 3.5, 3.5), k=4)
+    body.append(Piece(wire, DARK, 1.6))
+    return m
+
+
 def m1_magnum():
     """Marathon 1's magnum, built from its pickup picture (a side view): a long
     near-black slide, a scope along the top at the back whose rear lens is the
@@ -434,7 +450,7 @@ def m1_rifle():
     """Marathon 1's assault rifle. The player pictures and the reload frame
     show a chunky bundle held at the hip: a thick barrel housing with a
     slatted cage round its middle, stepped rings at the muzzle, a red light
-    on its side, and two big ribbed tubes alongside it at the lower left, which hold the
+    on its side, and four big ribbed tubes under it, most to the lower left, which hold the
     grenades (Alex), their rounded noses showing at the back ends.
     In first person you look along it from behind, so the rounded back is
     the bell shape, the muzzle rings the peak, the cage the white slats.
@@ -444,18 +460,18 @@ def m1_rifle():
     slats = union(*[place(box((9, 6, 115), r=3), at=(96 * np.cos(t), 96 * np.sin(t), -300))
                     for t in np.linspace(0, 2 * np.pi, 20, endpoint=False)])
     rings = union(cyl(86, -600, -520, r=10), cyl(70, -660, -600, r=8), cyl(54, -700, -660, r=6))
-    tubes = union(*[cut(cyl(64, -420, 30, (x, y), r=26), cyl(46, 10, 60, (x, y))) for x, y in ((-120, -120), (-90, -220))])
-    ribs = union(*[cyl(68, z - 8, z + 8, (x, y), r=4) for x, y in ((-120, -120), (-90, -220)) for z in range(-380, 0, 70)])
+    tubes = union(*[cut(cyl(64, -420, 30, (x, y), r=26), cyl(46, 10, 60, (x, y))) for x, y in ((-120, -120), (-90, -220), (-10, -200), (60, -150))])
+    ribs = union(*[cyl(68, z - 8, z + 8, (x, y), r=4) for x, y in ((-120, -120), (-90, -220), (-10, -200), (60, -150)) for z in range(-380, 0, 70)])
     body = [
-        Piece(cut(housing, cyl(104, -430, -170)), M1_GREY, 5, .2),
+        Piece(cut(housing, cyl(104, -430, -170)), M1_STEEL, 5, .2),
         Piece(cage_core, BLACK, 4),
         Piece(slats, M1_GREY, 2.6),
-        Piece(rings, M1_GREY, 4, .2),
+        Piece(rings, M1_STEEL, 4, .2),
         Piece(cyl(28, -720, -690, r=3), BLACK, 2.6),
         Piece(union(tubes, ribs, k=4), DARK, 5, .2),
         Piece(union(*[ellipsoid((9, 9, 9), (100 * np.cos(t), 100 * np.sin(t), -120)) for t in (2.2, 2.55)]), lamp((240, 30, 20), .9), 2),
         Piece(box((8, 12, 210), (0, 104, -230), r=4), M1_GREY, 2.6),                 # top rib
-        Piece(union(*[ellipsoid((40, 40, 26), (x, y, 34)) for x, y in ((-120, -120), (-90, -220))]), M1_OLIVE, 3, .2),  # grenade noses in the tube ends
+        Piece(union(*[ellipsoid((40, 40, 26), (x, y, 34)) for x, y in ((-120, -120), (-90, -220), (-10, -200), (60, -150))]), M1_OLIVE, 3, .2),  # grenade noses in the tube ends
         Piece(place(box((22, 70, 30), r=10), at=(0, -150, -160), rx=-12), BLACK, 3),     # grip
     ] + moved(grip_hand(elbow=(260, -420, 420), seed=4), at=(0, -150, -160), rx=-12)
     return {"body": body, "flash": flash(380, (0, 0, -740))}
@@ -565,7 +581,8 @@ def m1_alien():
     so in the hand only the green sleeve shows inside it, beside the bulb.
     Origin = inside the hollow; -z = front."""
     def flesh(p):
-        return 4 * np.sin(p[:, 0] * .05 + p[:, 2] * .03) * np.sin(p[:, 1] * .045 + p[:, 2] * .02)
+        return (9 * np.sin(p[:, 0] * .05 + p[:, 2] * .03) * np.sin(p[:, 1] * .045 + p[:, 2] * .02)
+                + 3 * np.sin(p[:, 0] * .08 + p[:, 1] * .06) * np.sin(p[:, 2] * .07 + p[:, 1] * .04))
     head = union(ellipsoid((150, 130, 260), (40, 20, -200)),        # main body
                  ellipsoid((140, 120, 120), (20, 30, -20)),         # rounded back
                  ellipsoid((110, 70, 150), (40, -60, -330)),        # jaw
@@ -593,7 +610,7 @@ MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "lau
           "flamethrower": flamethrower, "alien": alien, "shotgun": shotgun, "smg": smg,
           "magnum_casing": casing(62, 17), "rifle_casing": casing(108, 20), "smg_casing": casing(56, 18),
           "m1_magnum": m1_magnum, "m1_rifle": m1_rifle, "m1_fusion": m1_fusion, "m1_launcher": m1_launcher,
-          "m1_flamethrower": m1_flamethrower, "m1_alien": m1_alien}
+          "m1_flamethrower": m1_flamethrower, "m1_alien": m1_alien, "m1_fist": m1_fist}
 
 
 def build(name, out):
