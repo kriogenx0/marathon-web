@@ -460,7 +460,7 @@ def m1_fist():
     pictures. A studded steel bar over the knuckles is joined to the rod; from
     the rod's ball a dark metal strip runs down the inside of the wrist, held
     by a brown strap, and a pale band goes round the forearm."""
-    pieces, hand = suit_hand((78, 98, 62), ((-60, 20, -64), (-66, -4, -70)), seed=2, share=.7)
+    pieces, hand = suit_hand((78, 98, 62), ((-60, 20, -64), (-66, -4, -70)), seed=2, share=.7, length=460)
     rod = np.array([-(PALM + 14), 0, -78.0])
     # The bar lies across the front of the closed fist, just past the knuckles.
     knuckles = [.72 * hand.joints[f + "-phalanx-proximal"] + .28 * hand.joints[f + "-phalanx-intermediate"] for f in FINGERS]
