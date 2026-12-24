@@ -33,6 +33,9 @@ enum {
 void allocate_ephemera_storage(int max_ephemera);
 void init_ephemera(int16_t polygon_count);
 int16_t new_ephemera(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing);
+// Whether the shape's 3D model has something to leave behind, such as smoke.
+bool shape_lingers(shape_descriptor shape);
+int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape);
 void remove_ephemera(int16_t ephemera_index);
 
 object_data* get_ephemera_data(int16_t ephemera_index);

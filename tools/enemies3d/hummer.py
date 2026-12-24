@@ -30,16 +30,32 @@ EYES = [(0, 302, 190), (-29, 251, 190), (29, 251, 190)]
 EGG = A([(138, 6, 8, 120), (150, 32, 38, 117), (172, 54, 62, 110), (205, 69, 88, 101), (260, 76, 112, 91), (320, 65, 114, 78), (372, 48, 92, 58), (404, 31, 64, 40), (424, 15, 32, 25), (430, 4, 9, 18)], float)
 
 
-def egg(grown=0.0):
+def egg():
     """The head: pointed on top, widest at the eyes, round below."""
     y = np.linspace(EGG[0, 0], EGG[-1, 0], 26)
-    rows = [(at, x + grown, z + grown, mid) for at, (x, z, mid) in zip(y, PchipInterpolator(EGG[:, 0], EGG[:, 1:])(y))]
-    return loft_y([(at + np.sign(i - 12) * (grown if i in (0, 25) else 0), *row) for i, (at, *row) in enumerate(rows)])
+    rows = [(at, x, z, mid) for at, (x, z, mid) in zip(y, PchipInterpolator(EGG[:, 0], EGG[:, 1:])(y))]
+    return loft_y(rows)
 
 
 def head():
-    """A chin with a hollow under the eyes, and three sockets."""
-    return cut(egg(), ellipsoid((70, 50, 40), (0, 178, 222)), *[ellipsoid((19, 19, 18), at) for at in EYES], k=7)
+    """A chin with a hollow under the eyes."""
+    return cut(egg(), ellipsoid((70, 50, 40), (0, 178, 222)), k=7)
+
+
+def shell():
+    """Head, trunk and crossbar are one shell with soft seams."""
+    sockets = [ellipsoid((19, 19, 18), at) for at in EYES]
+    whole = cut(union(*pieces(), k=20), *hollows(), k=5)
+    return cut(whole, *sockets, k=7)
+
+
+def pieces():
+    return head(), body(), crossbar()
+
+
+def torn(p):
+    """Death tears the shell where these meet."""
+    return np.argmin([f(p) for f in pieces()], axis=0)
 
 
 def eyes(size=18):
@@ -56,12 +72,16 @@ def body():
     arms = [tube([(x * .74, 196, 74), (x * .92, 160, 40), (x * 1.05, 134, 0), (x * 1.09, 124, -44), (x * 1.1, 122, -100)], [32, 36, 34, 30, 28]) for x in (-106, 106)]
     shell = union(trunk, *straps, k=34)
     shell = union(shell, *arms, k=46)
-    shell = union(shell, tail, k=20)
+    return union(shell, tail, k=20)
+
+
+def hollows():
+    """What is cut from the shell: the sides, the vents and the mouth of the keel."""
     vents = [box((58, 48, 58), (x, 45, -14), r=20) for x in (-98, 98)]
     vents += [ellipsoid((40, 25, 27), (x, 27, -150)) for x in (-98, 98)]
     mouth = tube([(0, 78, 170), (0, 30, 140), (0, -24, 104), (0, -60, 40)], [18, 30, 32, 28])
     closed = keel()
-    return cut(cut(shell, egg(5), k=4), *vents, mouth, lambda p: closed(p) - 3, k=5)
+    return [*vents, mouth, lambda p: closed(p) - 3]
 
 
 def grille():
@@ -167,14 +187,12 @@ def puff(i):
 def parts():
     two = lambda f, m, b, **kw: sides(RIG, f, m, b, **kw)
     return [
-        Part(head(), CHIN, "Head", voxel=4.4, keep=.24),
+        Part(shell(), [CHIN, BONE, BONE], ["Head", "Body", "Wing"], voxel=4.6, keep=.25, split=torn),
         Part(eyes(), EYE, "Eyes", voxel=3.4, keep=.26),
         Part(eyes(12), DARK, "Head", voxel=4, keep=.3, scene=False),
-        Part(body(), BONE, "Body", voxel=5, keep=.26),
         Part(grille(), DARK, "Body", voxel=5, keep=.15),
         Part(rings(), RING, "Body", voxel=3, keep=.16),
         Part(union(*[ellipsoid((14, 22, 24), (x, 27, -150)) for x in (-62, 62)]), DARK, "Body", voxel=4, keep=.2),
-        Part(crossbar(), BONE, "Wing", voxel=5, keep=.26),
         Part(nozzle(), DARK, "Wing", voxel=4, keep=.2),
         *two(orb(), BLUE, "Wing", voxel=5, keep=.3),
         Part(casing(), BLUE, "Jet", voxel=5, keep=.26),
@@ -296,7 +314,7 @@ def sequences():
 
 # ---- skin ----
 
-def shell(p, n, ao, edge):
+def lacquer(p, n, ao, edge):
     """Cream lacquer, bright on top and dark towards the belly."""
     v = .43 + .34 * n[:, 1] + .13 * smooth(-60, 400, p[:, 1]) + .07 * (noise(p * .02, 1) - .5) + .05 * (noise(p * .3, 2) - .5)
     return np.clip(v + .12 * np.clip(edge - .45, 0, 1), .04, 1) * (.12 + .88 * ao ** 1.4)
@@ -304,7 +322,7 @@ def shell(p, n, ao, edge):
 
 def chin(p, n, ao, edge):
     """The head, nearly black in the hollow under the eyes."""
-    return shell(p, n, ao, edge) * (1 - .75 * smooth(226, 200, p[:, 1]) * smooth(110, 140, p[:, 2]))
+    return lacquer(p, n, ao, edge) * (1 - .75 * smooth(226, 200, p[:, 1]) * smooth(110, 140, p[:, 2]) * smooth(4, 26, body()(p)))
 
 
 def ball(p, n, ao, edge):
@@ -316,7 +334,7 @@ def plasma(p, n, ao, edge):
 
 
 MATERIALS = [
-    Material(1, shell, gloss=.5, relief=.2),
+    Material(1, lacquer, gloss=.5, relief=.2),
     Material(2, ball, gloss=.88, relief=0),
     Material(3, lambda p, n, ao, edge: .62 + .3 * n[:, 1], glow=.3, gloss=.8, relief=0),
     Material(4, lambda p, n, ao, edge: .6 + .5 * (noise(p * .12, 2) - .5), glow=.9, gloss=.2, relief=0),

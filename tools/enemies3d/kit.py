@@ -550,13 +550,16 @@ MOST = 65535 // 3  # the engine numbers the triangles' corners in 16 bits
 
 
 class Creature:
-    """sequences: the sprite's sequence -> (what it is, poses for its frames, or
+    """linger: (ticks, poses) of what stays behind in the air when a dying monster
+    trails this effect.
+    sequences: the sprite's sequence -> (what it is, poses for its frames, or
     the number of the sequence that has them). With more poses than the sprite has
     frames, the engine spreads them over the same time: the first is the start, the
     last the end."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
-                 stays="", variants=None, detail=1.0, flash=None):
+                 stays="", variants=None, detail=1.0, flash=None, linger=None):
+        self.linger = linger
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
         self.parts, self.sequences, self.materials = parts, sequences, materials
         self.scale, self.size, self.stays = scale, size, stays
@@ -600,7 +603,7 @@ class Creature:
         own = {k: v for k, v in self.sequences.items() if not isinstance(v[1], int)}
         order = {k: i for i, k in enumerate(own)}
         write_dim3(os.path.join(models, f"{self.name}.dim3"), os.path.join(models, f"{self.name}-poses.dim3"),
-                   mesh, self.rig, [v[1] for v in own.values()])
+                   mesh, self.rig, [v[1] for v in own.values()] + ([self.linger[1]] if self.linger else []))
 
         def paint(p, n, material, ao, edge):
             return self.materials[material].surface(p, n, ao, edge)
@@ -626,10 +629,11 @@ class Creature:
                  f"  Written by tools/enemies3d/{self.name}.py; see the README there for how it works."]
         lines += [f"  {self.stays}"] if self.stays else []
         glass = ' glass="true"' if any(m.gloss in (GLASS, CLOUD) for m in self.materials) else ""
+        linger = f' linger_seq="{len(own)}" linger="{self.linger[0]}"' if self.linger else ""
         lines += ["-->", "<marathon>", "  <opengl>",
                   f'    <model coll="{self.collection}" type="dim3" file="models/{self.name}.dim3"'
                   f' file1="models/{self.name}-poses.dim3"',
-                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true"{glass}>']
+                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true"{glass}{linger}>']
         for k, (what, poses) in self.sequences.items():
             lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
         if self.flash:

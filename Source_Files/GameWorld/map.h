@@ -455,6 +455,9 @@ struct object_data /* 32 bytes */
 
 	/* used when playing sounds */
 	_fixed sound_pitch;
+
+	/* ephemera only: how many ticks a lingering model has been there, or 0 (never saved) */
+	int16 lingering;
 };
 const int SIZEOF_object_data = 32;
 

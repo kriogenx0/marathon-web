@@ -17,6 +17,9 @@
 */
 
 #include "ephemera.h"
+#ifdef HAVE_OPENGL
+#include "OGL_Setup.h"
+#endif
 
 #include "dynamic_limits.h"
 #include "interface.h"
@@ -124,6 +127,7 @@ int16_t new_ephemera(const world_point3d& location, int16_t polygon_index, shape
 			// ephemera
 			object.parasitic_object = NONE; 
 			object.sound_pitch = FIXED_ONE;
+			object.lingering = 0;
 
 			set_ephemera_shape(ephemera_index, shape);
 
@@ -132,6 +136,33 @@ int16_t new_ephemera(const world_point3d& location, int16_t polygon_index, shape
 	}
 
 	return ephemera_index;
+}
+
+// How many ticks the shape's model lingers, or 0.
+static int lingers_for(shape_descriptor shape)
+{
+#ifdef HAVE_OPENGL
+	short model_sequence;
+	const auto model = OGL_GetModelData(GET_COLLECTION(GET_DESCRIPTOR_COLLECTION(shape)), GET_DESCRIPTOR_SHAPE(shape), model_sequence);
+	return model ? model->LingerTicks : 0;
+#else
+	return 0;
+#endif
+}
+
+bool shape_lingers(shape_descriptor shape)
+{
+	return lingers_for(shape) > 0;
+}
+
+int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape)
+{
+	const auto index = new_ephemera(origin, polygon_index, shape, local_random() % NUMBER_OF_ANGLES);
+	if (index != NONE)
+	{
+		get_ephemera_data(index)->lingering = 1;
+	}
+	return index;
 }
 
 void remove_ephemera(int16_t ephemera_index)
@@ -205,6 +236,16 @@ void update_ephemera()
 		while (index != NONE)
 		{
 			auto object = get_ephemera_data(index);
+			if (object->lingering)
+			{
+				const int16_t next_index = object->next_object;
+				if (++object->lingering > lingers_for(object->shape))
+				{
+					remove_ephemera(index);
+				}
+				index = next_index;
+				continue;
+			}
 			animate_object(object, NONE);
 
 			const uint16 flags = _obj_last_frame_animated | _ephemera_end_when_animation_loops;

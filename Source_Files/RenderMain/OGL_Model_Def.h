@@ -118,6 +118,8 @@ public:
 	bool  Lit;						// Shaded by its shape and drawn from vertex buffers? (shader only, see LitModels.h)
 	bool  Glass;					// Does a lit model have see-through parts? Its triangles must come last.
 	std::shared_ptr<ModelPoses> Poses;	// Of a lit model
+	short LingerSequence;			// What stays behind in the air of a dying monster's trail,
+	short LingerTicks;				// and for how long; 0 for nothing
 	
 	// Should a rotation rate be included, in order to get that Quake look?
 	
@@ -131,7 +133,7 @@ public:
 	
 	OGL_ModelData():
 		Scale(1), XRot(0), YRot(0), ZRot(0), XShift(0), YShift(0), ZShift(0), Sidedness(1),
-			NormalType(1), NormalSplit(0.5), LightType(0), DepthType(0), ForceSpriteDepth(false), Lit(false), Glass(false) {}
+			NormalType(1), NormalSplit(0.5), LightType(0), DepthType(0), ForceSpriteDepth(false), Lit(false), Glass(false), LingerSequence(0), LingerTicks(0) {}
 };
 
 

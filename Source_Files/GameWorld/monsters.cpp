@@ -613,7 +613,7 @@ void move_monsters(
 									}
 									else
 									{
-										if (definition->contrail_effect!=NONE) new_effect(&object->location, object->polygon, definition->contrail_effect, object->facing);
+										if (definition->contrail_effect!=NONE) new_trail_effect(&object->location, object->polygon, definition->contrail_effect, object->facing);
 									}
 								}
 								else

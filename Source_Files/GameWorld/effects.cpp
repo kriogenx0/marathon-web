@@ -39,6 +39,7 @@ Aug 30, 2000 (Loren Petrich):
 #include "map.h"
 #include "interface.h"
 #include "effects.h"
+#include "ephemera.h"
 #include "SoundManager.h"
 #include "lua_script.h"
 
@@ -150,6 +151,30 @@ short new_effect(
 }
 
 /* assumes ∂t==1 tick */
+void new_trail_effect(
+	world_point3d *origin,
+	short polygon_index,
+	short type,
+	angle facing)
+{
+	/* the effect itself always exists, so that the game plays the same with and without models */
+	const short effect_index= new_effect(origin, polygon_index, type, facing);
+	const struct effect_definition *definition= get_effect_definition(type);
+
+	if (effect_index!=NONE && definition && !(definition->flags&_sound_only))
+	{
+		static int count= 0;
+		const short object_index= get_effect_data(effect_index)->object_index;
+		const shape_descriptor shape= BUILD_DESCRIPTOR(definition->collection, definition->shape);
+
+		if (shape_lingers(shape))
+		{
+			if (!(count++%3)) new_lingering_ephemera(*origin, polygon_index, shape);
+			SET_OBJECT_INVISIBILITY(get_object_data(object_index), true);
+		}
+	}
+}
+
 void update_effects(
 	void)
 {

@@ -159,6 +159,8 @@ extern std::vector<effect_data> EffectList;
 /* ---------- prototypes/EFFECTS.C */
 
 short new_effect(world_point3d *origin, short polygon_index, short type, angle facing);
+/* the trail of a dying monster; its 3D model, if it has one that lingers, replaces the effect's */
+void new_trail_effect(world_point3d *origin, short polygon_index, short type, angle facing);
 void update_effects(void); /* assumes ∂t==1 tick */
 
 void remove_all_nonpersistent_effects(void);

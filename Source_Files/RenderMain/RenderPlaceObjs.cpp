@@ -58,6 +58,11 @@ May 3, 2003 (Br'fin (Jeremy Parsons))
 #include "ChaseCam.h"
 #include "player.h"
 #include "ephemera.h"
+#include "monsters.h"
+#include "projectiles.h"
+#ifdef HAVE_OPENGL
+#include "LitModels.h"
+#endif
 #include "preferences.h"
 
 #include <string.h>
@@ -161,6 +166,53 @@ void RenderPlaceObjsClass::build_render_object_list()
 
 // Return a linked list of new render objects (or null) for an object and any parasites, in draw order (back-to-front),
 // without clipping windows, and unattached to any sorted node
+#ifdef HAVE_OPENGL
+// A 3D creature's gun may be elsewhere than where the game lets its shots start.
+// They are drawn from the gun on, and join their true path within a few steps.
+static world_point3d drawn_location(const object_data* object)
+{
+	world_point3d at = object->location;
+	if (GET_OBJECT_OWNER(object) != _object_is_projectile || object->lingering) return at;
+
+	const auto projectile = get_projectile_data(object->permutation);
+	const int joined = 3 * WORLD_ONE / 2;
+	if (projectile->owner_index == NONE || projectile->distance_travelled >= joined) return at;
+
+	const auto monster = get_monster_data(projectile->owner_index);
+	if (MONSTER_IS_PLAYER(monster)) return at;
+	const auto shooter = get_object_data(monster->object_index);
+	short sequence;
+	const auto model = OGL_GetModelData(GET_COLLECTION(GET_DESCRIPTOR_COLLECTION(shooter->shape)), GET_DESCRIPTOR_SHAPE(shooter->shape), sequence);
+	if (!model || !model->Poses || model->Poses->flashes.empty()) return at;
+
+	// Which of its guns: the nearest to where this shot started.
+	const float c = float(cosine_table[object->facing]) / TRIG_MAGNITUDE, s = float(sine_table[object->facing]) / TRIG_MAGNITUDE;
+	const float gone = projectile->distance_travelled;
+	const float x = at.x - shooter->location.x, y = at.y - shooter->location.y;
+	const float start[3] = {x * c + y * s - gone, y * c - x * s, float(at.z - shooter->location.z)};
+	float nearest = float(WORLD_ONE) * WORLD_ONE, off[3] = {0, 0, 0};
+	for (const auto& [frame, flash] : model->Poses->flashes)
+	{
+		float d[3], far = 0;
+		for (int i = 0; i < 3; ++i)
+		{
+			d[i] = flash.at[i] * model->Scale - start[i];
+			far += d[i] * d[i];
+		}
+		if (far < nearest)
+		{
+			nearest = far;
+			std::copy(d, d + 3, off);
+		}
+	}
+	const float left = 1 - gone / joined, share = left * left * (3 - 2 * left);
+	at.x += world_distance(share * (off[0] * c - off[1] * s));
+	at.y += world_distance(share * (off[0] * s + off[1] * c));
+	at.z += world_distance(share * off[2]);
+	return at;
+}
+#endif
+
 render_object_data *RenderPlaceObjsClass::build_render_object(
 	object_data* object,
 	_fixed floor_intensity,
@@ -188,9 +240,14 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 		else
 		{
 			world_point2d temp_tfm_origin;
-			temp_tfm_origin.x = object->location.x;
-			temp_tfm_origin.y = object->location.y;
-			transformed_origin.z = object->location.z - view->origin.z;
+#ifdef HAVE_OPENGL
+			const world_point3d location = drawn_location(object);
+#else
+			const world_point3d& location = object->location;
+#endif
+			temp_tfm_origin.x = location.x;
+			temp_tfm_origin.y = location.y;
+			transformed_origin.z = location.z - view->origin.z;
 			uint16 tfm_origin_flags;
 			transform_overflow_point2d(&temp_tfm_origin, &view->origin, view->yaw, &tfm_origin_flags);
 #ifdef old
@@ -258,6 +315,12 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 				// Set up scaling and return pointer
 				if (TEST_FLAG(object->flags,_object_is_enlarged)) Scale = 1.25;
 				else if (TEST_FLAG(object->flags,_object_is_tiny)) Scale = 0.5;
+				if (object->lingering && ModelPtr->LingerTicks > 0)
+				{
+					// Smoke spreads fast at first, then ever slower.
+					const float left = 1 - std::min(float(object->lingering) / ModelPtr->LingerTicks, 1.f);
+					Scale = 1 - 0.7f * left * left;
+				}
 				
 				FindProjectedBoundingBox(ModelPtr->Model.BoundingBox,
 					transformed_origin, Scale, object->facing - view->yaw,
@@ -368,6 +431,15 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 						render_object->rectangle.NextModelFrame = pose + 1;
 						render_object->rectangle.MixFrac = at - pose;
 					}
+					if (object->lingering && ModelPtr->LingerTicks > 0)
+					{
+						const short last = ModelPtr->Model.NumSeqFrames(ModelPtr->LingerSequence) - 1;
+						const float at = float(object->lingering - 1) * last / ModelPtr->LingerTicks;
+						render_object->rectangle.ModelSequence = ModelPtr->LingerSequence;
+						render_object->rectangle.ModelFrame = std::min<short>(short(at), std::max(last - 1, 0));
+						render_object->rectangle.NextModelFrame = std::min<short>(render_object->rectangle.ModelFrame + 1, last);
+						render_object->rectangle.MixFrac = at - render_object->rectangle.ModelFrame;
+					}
 					render_object->rectangle.Azimuth = object->facing;
 					render_object->rectangle.LightDepth = LightDepth;
 					objlist_copy(render_object->rectangle.LightDirection,LightDirection,3);
@@ -378,7 +450,11 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 				render_object->rectangle.WorldBottom = shape_information->world_bottom;
 				render_object->rectangle.WorldRight = shape_information->world_right;
 				render_object->rectangle.WorldTop = shape_information->world_top;
+#ifdef HAVE_OPENGL
+				render_object->rectangle.Position = drawn_location(object);
+#else
 				render_object->rectangle.Position = object->location;
+#endif
 				if(rel_origin) {
 					render_object->rectangle.WorldLeft += rel_origin->x;
 					render_object->rectangle.WorldRight += rel_origin->x;

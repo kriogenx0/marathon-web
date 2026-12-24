@@ -95,9 +95,13 @@ def dim3_angles(r):
 
 class Part:
     """A shape with a material (its index) and how it hangs on the bones: a bone's
-    name, or a function from points to (first bone, second bone, share of the second)."""
+    name, or a function from points to (first bone, second bone, share of the second).
+    split: a function from points to 0, 1, 2... for a shape that comes apart there. The
+    pieces share one surface, so nothing shows while they are together; material and
+    bones are then lists, one for each piece."""
 
-    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True):
+    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True, split=None):
+        self.split = split
         self.shape, self.material, self.bones = shape, material, bones
         self.voxel, self.keep, self.scene = voxel, keep, scene
 
@@ -126,8 +130,18 @@ class Mesh:
             meshed = list(pool.map(_mesh, range(len(parts))))
         base, vs, ns, ts, ms, bs = 0, [], [], [], [], []
         for p, (v, n, t) in zip(parts, meshed):
-            vs.append(v); ns.append(n); ts.append(t + base); ms.append(np.full(len(v), p.material))
-            if callable(p.bones):
+            if p.split:
+                pieces = p.split(v[t].mean(axis=1))
+                corners, t = np.unique(np.stack([t.ravel(), np.repeat(pieces, 3)]), axis=1, return_inverse=True)
+                v, n, t = v[corners[0]], n[corners[0]], t.reshape(-1, 3)
+                ms.append(np.array(p.material)[corners[1]])
+                bs += [(p.bones[k], None, 0.0) for k in corners[1]]
+            else:
+                ms.append(np.full(len(v), p.material))
+            vs.append(v); ns.append(n); ts.append(t + base)
+            if p.split:
+                pass
+            elif callable(p.bones):
                 a, b, share = p.bones(v)
                 bs += list(zip(a, b, np.clip(share, 0, 1)))
             else:
