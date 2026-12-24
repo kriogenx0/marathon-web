@@ -1,26 +1,26 @@
 <Model>
-<Bound_Box size="918.6,677.1,993.5" offset="-3.5,341.2,450.7"/>
+<Bound_Box size="983.9,713.2,1036.4" offset="-28.5,360.3,485.8"/>
 <Bones>
-<Bone tag="Pelvis" c3="-40,0,450"/>
-<Bone tag="Chest" c3="-40,0,540" parent="Pelvis"/>
-<Bone tag="Head" c3="20,0,800" parent="Chest"/>
-<Bone tag="ThighL" c3="-40,-84,440" parent="Pelvis"/>
-<Bone tag="ShinL" c3="-40,-84,205" parent="ThighL"/>
-<Bone tag="FootL" c3="-40,-84,0" parent="ShinL"/>
-<Bone tag="UArmL" c3="-20,-146,742" parent="Chest"/>
-<Bone tag="LArmL" c3="-9.7,-204.4,580.5" parent="UArmL"/>
-<Bone tag="HandL" c3="-0.7,-255.3,439.7" parent="LArmL"/>
-<Bone tag="ThighR" c3="-40,84,440" parent="Pelvis"/>
-<Bone tag="ShinR" c3="-40,84,205" parent="ThighR"/>
-<Bone tag="FootR" c3="-40,84,0" parent="ShinR"/>
-<Bone tag="UArmR" c3="-20,146,742" parent="Chest"/>
-<Bone tag="LArmR" c3="-9.7,204.4,580.5" parent="UArmR"/>
-<Bone tag="HandR" c3="-0.7,255.3,439.7" parent="LArmR"/>
-<Bone tag="Gore0" c3="-20,0,640"/>
-<Bone tag="Gore1" c3="-20,0,640"/>
-<Bone tag="Gore2" c3="-20,0,640"/>
-<Bone tag="Gore3" c3="-20,0,640"/>
-<Bone tag="Gore4" c3="-20,0,640"/>
+<Bone tag="Pelvis" c3="-10,0,685"/>
+<Bone tag="Chest" c3="-10,0,805" parent="Pelvis"/>
+<Bone tag="Head" c3="0,0,1140" parent="Chest"/>
+<Bone tag="ThighL" c3="0,-70,685" parent="Pelvis"/>
+<Bone tag="ShinL" c3="0,-70,395" parent="ThighL"/>
+<Bone tag="FootL" c3="0,-70,140" parent="ShinL"/>
+<Bone tag="UArmL" c3="-14,-134,1057" parent="Chest"/>
+<Bone tag="LArmL" c3="4.9,-171.8,873.8" parent="UArmL"/>
+<Bone tag="HandL" c3="22.2,-206.3,706.2" parent="LArmL"/>
+<Bone tag="ThighR" c3="0,70,685" parent="Pelvis"/>
+<Bone tag="ShinR" c3="0,70,395" parent="ThighR"/>
+<Bone tag="FootR" c3="0,70,140" parent="ShinR"/>
+<Bone tag="UArmR" c3="-14,134,1057" parent="Chest"/>
+<Bone tag="LArmR" c3="4.9,171.8,873.8" parent="UArmR"/>
+<Bone tag="HandR" c3="22.2,206.3,706.2" parent="LArmR"/>
+<Bone tag="Gore0" c3="0,0,955"/>
+<Bone tag="Gore1" c3="0,0,955"/>
+<Bone tag="Gore2" c3="0,0,955"/>
+<Bone tag="Gore3" c3="0,0,955"/>
+<Bone tag="Gore4" c3="0,0,955"/>
 <Bone tag="Splash" c3="0,0,0"/>
 <Bone tag="Puddle" c3="0,0,0"/>
 </Bones><Packed file="yeti.a1m"/></Model>
