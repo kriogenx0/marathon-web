@@ -465,8 +465,8 @@ def m1_rifle():
     about 10 mm a pixel) with Alex's notes on it: the stepped bullet barrel at
     the front, a dark upper receiver with a block of three red lights on top
     and heat sink plates along its sides by the barrel, below it a cluster of
-    four smooth grenade cylinders lying along the gun with rounded ends and a
-    band round the middle, curving round under the receiver, a small grenade
+    smooth grenade cylinders with rounded ends and a band round the middle,
+    ringed round under and beside the receiver, a small grenade
     barrel in front of them, the trigger just in front of the pistol grip
     inside a pale guard that sweeps down from behind the cylinders, and an
     open stock frame behind with a thin pale strip curving down beneath it.
@@ -477,8 +477,16 @@ def m1_rifle():
     barrel = union(cyl(50, -470, -420, (0, 50), r=8), cyl(40, -540, -470, (0, 50), r=7),
                    cyl(30, -610, -540, (0, 50), r=6), k=4)
     fins = union(*[box((48, 3, 70), (0, y, -390), r=1.2) for y in range(20, 84, 9)])
-    tube_at = [(0, 0), (-16, -55), (-24, -110), (-14, -165)]
-    tubes = union(*[cyl(27, -420, -80, (x, y), r=18) for x, y in tube_at])
+    # The grenade cylinders ring the barrel below and at the sides, so the
+    # gun is wide seen from behind, as in the in-hand picture, and shows four
+    # rows from the side, as in the pickup.
+    tube_at = [(110 * np.cos(np.radians(q)), -40 + 110 * np.sin(np.radians(q)))
+               for q in (-20, -55, -90, -125, -160, 160, 20)]
+    tubes = union(*[cyl(27, -420, -30, (x, y), r=18) for x, y in tube_at])
+    # A smooth dark shroud round the cylinders, tapering to the front like a
+    # bell; the cylinders' rounded back ends stick out of it as the arc of
+    # bright blocks in the in-hand picture.
+    shroud = cut(cone((0, -40, -70), (0, 0, -440), 150, 72), cyl(124, -60, 40, (0, -40)))
     bands = union(*[cyl(29, -260, -225, (x, y), r=3) for x, y in tube_at])
     body = [
         Piece(receiver, DARK, 4, .2),
@@ -488,6 +496,7 @@ def m1_rifle():
         Piece(box((30, 14, 95), (0, 92, -255), r=6), DARK, 2.6),                     # light block on top
         Piece(union(*[ellipsoid((8, 7, 8), (0, 106, z)) for z in (-320, -255, -190)]), lamp((240, 30, 20), .9), 2),
         Piece(tubes, M1_GREY, 3, .3),                                                # grenade cylinders (Alex)
+        Piece(shroud, M1_DARK, 5, .2),
         Piece(bands, BLACK, 2.4),
         Piece(cyl(16, -470, -420, (-10, -100), r=4), BLACK, 2),                      # grenade barrel
         Piece(place(box((22, 100, 32), r=10), at=(0, -120, 30), rx=-22), BLACK, 3),  # pistol grip
