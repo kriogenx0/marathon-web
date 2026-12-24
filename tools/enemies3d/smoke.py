@@ -1,4 +1,4 @@
-"""The smoke that rockets trail and that a dying hummer falls in (Shapes collection 4)."""
+"""The smoke that rockets and grenades trail and that a dying hummer falls in (Shapes collection 4)."""
 import numpy as np
 
 import kit
@@ -63,14 +63,14 @@ def left_behind():
     return out
 
 
-def trail():
-    """A lick of fire that turns to smoke at once. One pose for each of the 8 ticks."""
+def trail(ticks=8, size=1.0):
+    """A lick of fire that turns to smoke at once. One pose for each tick."""
     out = []
-    for t in range(9):
+    for t in range(ticks + 1):
         w = nothing()
-        kit.swell(w, "Puff", "Puff2", A([0, 6 * t, 0], float), (0, 1, 0), .5 + .5 * smooth(0, 3, t))
+        kit.swell(w, "Puff", "Puff2", A([0, 6 * t, 0], float), (0, 1, 0), size * (.5 + .5 * smooth(0, 3, t)))
         if t < 3:
-            kit.swell(w, "Fire", "Fire2", A([0, 0, 0], float), (0, 1, 0), 1 - .3 * t)
+            kit.swell(w, "Fire", "Fire2", A([0, 0, 0], float), (0, 1, 0), size * (1 - .3 * t))
         out.append(w)
     return out
 
@@ -87,5 +87,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("smoke", "Smoke", 4, RIG, parts, {2: ("trail of a rocket", trail())}, MATERIALS, size=512, linger=(LINGER, left_behind()),
-             stays="The rockets (0, 3), their explosion (1) and the grenade's trail (4) stay sprites.").main()
+    Creature("smoke", "Smoke", 4, RIG, parts, {2: ("trail of a rocket", trail()), 4: ("trail of a grenade", trail(6, .45))}, MATERIALS, size=512, linger=(LINGER, left_behind()),
+             stays="The rockets (0, 3) and their explosion (1) stay sprites.").main()

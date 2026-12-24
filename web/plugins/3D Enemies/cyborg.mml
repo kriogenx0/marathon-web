@@ -6,13 +6,16 @@
 <marathon>
   <opengl>
     <model coll="31" type="dim3" file="models/cyborg.dim3" file1="models/cyborg-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="3016">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="4191" glass="true">
       <seq_map seq="0" model_seq="0"/>  <!-- idle -->
       <seq_map seq="1" model_seq="1"/>  <!-- moving -->
       <seq_map seq="2" model_seq="2"/>  <!-- firing -->
       <seq_map seq="3" model_seq="3"/>  <!-- dying -->
       <seq_map seq="4" model_seq="4"/>  <!-- breathing fire -->
       <seq_map seq="5" model_seq="5"/>  <!-- dead -->
+      <flash model_seq="2" frame="1" x="430" y="20" z="702" reach="480" red="2.8" green="1.15" blue="0.16"/>
+      <flash model_seq="4" frame="2" x="430" y="20" z="702" reach="480" red="2.8" green="1.15" blue="0.16"/>
+      <flash model_seq="4" frame="3" x="430" y="20" z="702" reach="480" red="2.8" green="1.15" blue="0.16"/>
       <skin clut="0" normal_image="models/cyborg0.jpg" glow_image="models/cyborg-surface.jpg"/>
       <skin clut="1" normal_image="models/cyborg1.jpg" glow_image="models/cyborg-surface.jpg"/>
       <skin clut="2" normal_image="models/cyborg2.jpg" glow_image="models/cyborg-surface.jpg"/>

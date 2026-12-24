@@ -1,37 +1,46 @@
 <Model>
-<Bound_Box size="731.1,700.3,945.3" offset="46.5,356.9,468.6"/>
+<Bound_Box size="698.8,752.4,1020.3" offset="60.3,396.4,506.1"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,430"/>
-<Bone tag="Chest" c3="0,0,500" parent="Pelvis"/>
-<Bone tag="Head" c3="0,0,750" parent="Chest"/>
+<Bone tag="Chest" c3="0,0,480" parent="Pelvis"/>
+<Bone tag="Head" c3="-6,0,775" parent="Chest"/>
 <Bone tag="ThighL" c3="0,-40,420" parent="Pelvis"/>
 <Bone tag="ShinL" c3="0,-40,320" parent="ThighL"/>
 <Bone tag="FootL" c3="0,-40,220" parent="ShinL"/>
-<Bone tag="UArmL" c3="-20,-172,700" parent="Chest"/>
-<Bone tag="LArmL" c3="-12.8,-208,523.8" parent="UArmL"/>
-<Bone tag="HandL" c3="-6.8,-237.9,376.9" parent="LArmL"/>
+<Bone tag="UArmL" c3="-46,-152,716" parent="Chest"/>
+<Bone tag="LArmL" c3="-52.5,-178.9,502.8" parent="UArmL"/>
+<Bone tag="HandL" c3="-55.8,-192.9,391.7" parent="LArmL"/>
 <Bone tag="ThighR" c3="0,40,420" parent="Pelvis"/>
 <Bone tag="ShinR" c3="0,40,320" parent="ThighR"/>
 <Bone tag="FootR" c3="0,40,220" parent="ShinR"/>
-<Bone tag="UArmR" c3="-20,172,700" parent="Chest"/>
-<Bone tag="LArmR" c3="-12.8,208,523.8" parent="UArmR"/>
-<Bone tag="HandR" c3="-6.8,237.9,376.9" parent="LArmR"/>
-<Bone tag="Flash0" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash1" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash2" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash3" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash4" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash5" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash6" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash7" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash8" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash9" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash10" c3="-2.1,261.5,261.4" parent="HandR"/>
-<Bone tag="Flash11" c3="-2.1,261.5,261.4" parent="HandR"/>
+<Bone tag="UArmR" c3="-46,152,716" parent="Chest"/>
+<Bone tag="LArmR" c3="-52.5,178.9,502.8" parent="UArmR"/>
+<Bone tag="HandR" c3="-55.8,192.9,391.7" parent="LArmR"/>
 <Bone tag="Base" c3="0,0,0"/>
 <Bone tag="Crust" c3="0,0,0" parent="Base"/>
 <Bone tag="Hoses" c3="0,0,0" parent="Base"/>
-<Bone tag="Blaze" c3="0,0,0"/>
+<Bone tag="Shot" c3="400,0,690"/>
+<Bone tag="Shot2" c3="400,0,690"/>
+<Bone tag="Puff0" c3="0,0,0"/>
+<Bone tag="Turn0" c3="0,0,0"/>
+<Bone tag="Puff1" c3="0,0,0"/>
+<Bone tag="Turn1" c3="0,0,0"/>
+<Bone tag="Puff2" c3="0,0,0"/>
+<Bone tag="Turn2" c3="0,0,0"/>
+<Bone tag="Puff3" c3="0,0,0"/>
+<Bone tag="Turn3" c3="0,0,0"/>
+<Bone tag="Puff4" c3="0,0,0"/>
+<Bone tag="Turn4" c3="0,0,0"/>
+<Bone tag="Puff5" c3="0,0,0"/>
+<Bone tag="Turn5" c3="0,0,0"/>
+<Bone tag="Puff6" c3="0,0,0"/>
+<Bone tag="Turn6" c3="0,0,0"/>
+<Bone tag="Puff7" c3="0,0,0"/>
+<Bone tag="Turn7" c3="0,0,0"/>
+<Bone tag="Puff8" c3="0,0,0"/>
+<Bone tag="Turn8" c3="0,0,0"/>
+<Bone tag="Puff9" c3="0,0,0"/>
+<Bone tag="Turn9" c3="0,0,0"/>
 <Bone tag="Gore0" c3="0,0,620"/>
 <Bone tag="Gore1" c3="0,0,620"/>
 <Bone tag="Gore2" c3="0,0,620"/>
