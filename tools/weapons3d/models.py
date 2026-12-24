@@ -563,7 +563,7 @@ def m1_launcher():
     tape_band = both(lambda p: head(p) - 1.6, box((50, 10, 34), (-60, -14, 180), r=.5))
     eye = dict(at=(-78, 30, -110), ry=90)
     body = [
-        Piece(head, M1_GREY, 6, .2),
+        Piece(head, M1_HULL, 6, .2),
         Piece(cut(tubes, bores), M1_GREY, 4, .2),
         Piece(ribs, M1_DARK, 3),
         Piece(place(torus(34, 10), **eye), BLACK, 3),                                  # eye ring
