@@ -22,11 +22,28 @@ PX = 1024 / 480
 class Picture:
     """An RGBA picture of a weapon, centred on its middle."""
 
-    def __init__(self, path):
+    def __init__(self, path, cropped=(), extend=80):
+        """cropped: the sides ("top", "bottom", "left", "right") where the
+        game's screen edge cuts the original picture off; the shape is carried
+        on past them by extend pixels, so no cut edge comes into view when the
+        gun bobs or the screen is wider than the original's."""
         im = np.asarray(Image.open(path).convert("RGBA"))
+        h, w = im.shape[:2]
+        a = im[..., 3] > 0
+        e = lambda side: extend if side in cropped else 0
+        pad = [(e("top"), e("bottom")), (e("left"), e("right"))]
+        im = np.pad(im, pad + [(0, 0)], mode="edge")
         self.rgb = im[..., :3].astype(F)
         self.alpha = im[..., 3] > 0
         self.h, self.w = self.alpha.shape
+        # the original picture's centre, in padded pixels: placements stay as fitted
+        self.cy, self.cx = pad[0][0] + h / 2, pad[1][0] + w / 2
+        self.top, self.left, self.h0, self.w0 = pad[0][0], pad[1][0], h, w
+
+    def grid(self):
+        """Row and column of every padded pixel, counted in the original picture."""
+        r, c = np.mgrid[:self.h, :self.w]
+        return r - self.top, c - self.left
 
     def mask(self, test):
         """Pixels inside the picture for which test(r, g, b) is true."""
@@ -35,20 +52,22 @@ class Picture:
 
     def _lookup(self, grid, p, fill):
         # picture rows run down, so y up is negative row
-        col = p[:, 0] / PX + self.w / 2 - .5
-        row = -p[:, 1] / PX + self.h / 2 - .5
+        col = p[:, 0] / PX + self.cx - .5
+        row = -p[:, 1] / PX + self.cy - .5
         return ndimage.map_coordinates(grid, [row, col], order=1, mode="constant", cval=fill).astype(F)
 
     def at(self, row, col):
-        """The point on the front of the last relief made, at a picture pixel."""
-        x, y = (col + .5 - self.w / 2) * PX, (self.h / 2 - row - .5) * PX
-        z = float(ndimage.map_coordinates(self.front, [[row], [col]], order=1)[0])
+        """The point on the whole picture's front, at a pixel of the original picture."""
+        row, col = row + self.top, col + self.left
+        x, y = (col + .5 - self.cx) * PX, (self.cy - row - .5) * PX
+        z = float(ndimage.map_coordinates(self.base, [[row], [col]], order=1)[0])
         return x, y, z
 
-    def relief(self, mask, depth, lift=0.0, round_px=None, detail=0.0, smooth=1.0):
+    def relief(self, mask, depth, lift=0.0, round_px=None, detail=0.0, smooth=1.0, bulge=0.0):
         """A shape whose outline, seen from the front, is mask; depth is its
         thickness behind the front at its thickest; lift raises its front
-        above the picture's whole relief (for a part laid on top)."""
+        above the picture's whole relief (for a part laid on top); bulge
+        rounds a part on its own, so fingers or ribs stand out one by one."""
         m = ndimage.binary_closing(mask, iterations=1) if smooth else mask
         inside = ndimage.distance_transform_edt(m)
         outside = ndimage.distance_transform_edt(~m)
@@ -59,10 +78,16 @@ class Picture:
         swell = np.sqrt(1 - (1 - t) ** 2).astype(F)                          # a rounded dome across the whole outline
         lum = self.rgb.mean(-1)
         fine = ndimage.gaussian_filter(lum, 1.2) - ndimage.gaussian_filter(lum, 5)  # local light and dark, without pixel noise
-        front = ndimage.gaussian_filter(depth * .35 * swell + detail * np.clip(fine / 40, -1, 1) * swell, 1) + lift
-        front = front.astype(F)
-        back = (-depth * .65 * swell).astype(F) if not lift else (front - lift - 6).astype(F)  # a part is a thin layer on the front
-        self.front = front
+        front = ndimage.gaussian_filter(depth * .35 * swell + detail * np.clip(fine / 40, -1, 1) * swell, 1)
+        base = front.astype(F)
+        if bulge:
+            own = ndimage.distance_transform_edt(m)
+            own = np.sqrt(1 - (1 - np.clip(own / max(own.max(), 1), 0, 1)) ** 2)
+            front = front + bulge * ndimage.gaussian_filter(own.astype(F), .7)
+        front = (front + lift).astype(F)
+        back = (-depth * .65 * swell).astype(F) if not (lift or bulge) else (base - 6).astype(F)  # a part is a layer on the front
+        if not (lift or bulge):
+            self.base = base
         D2 = lambda p: self._lookup(d2, p, 1e3)
         FR = lambda p: self._lookup(front, p, 0)
         BK = lambda p: self._lookup(back, p, 0)
