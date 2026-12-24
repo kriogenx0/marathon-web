@@ -161,11 +161,18 @@ def place(f, at=(0, 0, 0), rx=0, ry=0, rz=0, scale=1.0, mirror=False):
 # ---- meshing ----
 
 class Material:
-    """kind selects the surface grain in the shader (see weapon3d.frag)."""
+    """kind selects the surface grain in the shader (see weapon3d.frag).
+    paint, if given, maps (N, 3) vertex positions to (N, 3) colours, for
+    colour that fades across a surface instead of one flat rgb."""
     METAL, LEATHER, CLOTH, WOOD, PLAIN, FLASH = range(6)
 
-    def __init__(self, rgb, metal=0.0, gloss=0.3, glow=0.0, kind=PLAIN):
+    def __init__(self, rgb, metal=0.0, gloss=0.3, glow=0.0, kind=PLAIN, paint=None):
         self.rgb, self.metal, self.gloss, self.glow, self.kind = rgb, metal, gloss, glow, kind
+        self.paint = paint
+
+    def painted(self, paint):
+        """The same material, its colour given by paint."""
+        return Material(self.rgb, self.metal, self.gloss, self.glow, self.kind, paint)
 
 
 class Piece:
@@ -265,7 +272,7 @@ def write_model(path, parts):
                 r = rec[o:o + len(v)]
                 r["p"] = np.round(np.clip(v * 16, -32767, 32767))
                 r["n"] = np.round(n * 127)
-                r["c"][:, :3] = m.rgb
+                r["c"][:, :3] = m.paint(v) if m.paint else m.rgb
                 r["c"][:, 3] = np.round(ao * 255)
                 r["m"] = [round(m.metal * 255), round(m.gloss * 255), round(m.glow * 255), m.kind]
                 o += len(v)

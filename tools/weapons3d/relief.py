@@ -63,6 +63,20 @@ class Picture:
         z = float(ndimage.map_coordinates(self.base, [[row], [col]], order=1)[0])
         return x, y, z
 
+    def paint(self, dark, light, blur=2.0, gamma=1.0, low=5, high=95):
+        """Colour that fades between dark and light as the original picture
+        does (its brightness, blurred by blur pixels so only broad shading
+        and soft stains remain), for a Material's paint."""
+        lum = ndimage.gaussian_filter(self.rgb.mean(-1), blur)
+        lo, hi = np.percentile(lum[self.alpha], [low, high])
+        t = (np.clip((lum - lo) / max(hi - lo, 1), 0, 1) ** gamma).astype(F)
+        dark, light = np.array(dark, F), np.array(light, F)
+
+        def f(v):
+            tt = self._lookup(t, v.astype(F), .5)[:, None]
+            return np.clip(dark + (light - dark) * tt, 0, 255).astype(np.uint8)
+        return f
+
     def relief(self, mask, depth, lift=0.0, round_px=None, detail=0.0, smooth=1.0, bulge=0.0):
         """A shape whose outline, seen from the front, is mask; depth is its
         thickness behind the front at its thickest; lift raises its front
