@@ -6,7 +6,7 @@ from kit import A, Biped, Burst, Creature, Material, chain, fold, loft_y, noise,
 from rig import Part, Skeleton, turn, unit
 from sdf import both, box, bump, cone, cut, ellipsoid, place, union
 
-SKIN, ARMOUR, EYE, GUN, ARCH, GEM, GORE, FLASH, DARK, CLAW = range(10)
+SKIN, ARMOUR, EYE, GUN, ARCH, GEM, GORE, FLASH, DARK, VENTS = range(10)
 
 # ---- bones ----
 
@@ -99,8 +99,9 @@ def shell():
                  lambda p: np.where(np.abs(p[:, 0]) > 70, -(HULL(p) + 9), 9.0)) for y in (504, 534, 564, 594)]
     waist = both(lambda p: np.abs(p[:, 1] - 492) - 3, lambda p: -(HULL(p) + 5))
     slit = place(ellipsoid((27, 60, 40)), at=(0, 676, -152), rx=-14)
-    holes = [ellipsoid((25, 20, 30), (x, 572, -152)) for x in (-50, 50)]
-    furrow = ellipsoid((13, 52, 20), (0, 540, -160))
+    # Below each nozzle the armour is hollowed out.
+    holes = [union(ellipsoid((27, 56, 34), (k * 52, 528, -158)), bore(k)) for k in (1, -1)]
+    furrow = ellipsoid((9, 50, 14), (0, 540, -162))
     return cut(union(cut(union(HULL, belly, k=16), opening, k=8), lips(1), lips(-1), k=9), *ribs, waist, slit, *holes, furrow, k=5)
 
 
@@ -133,10 +134,23 @@ def jewels():
     return union(drop, place(ellipsoid((17, 42, 20)), at=(0, 676, -134), rx=-14))
 
 
-def claws():
-    """Teeth along the upper edge of the holes in the back."""
-    return union(*[chain([(x + 22 * np.cos(a), 572 + 18 * np.sin(a), -150 + 6 * abs(np.cos(a))), (x + 21 * np.cos(a), 572 + 16 * np.sin(a) - 4, -162),
-                          (x + 14 * np.cos(a), 572 + 8 * np.sin(a) - 6, -164)], [5.5, 4.5, 1.5], 3) for x in (-50, 50) for a in (.2, .85, 1.5, 2.2, 2.9)])
+VENT, BLOW = A([52, 584, -136]), unit([0, -.72, -1])  # the left one, and which way it blows
+
+
+def bore(k):
+    at = VENT * [k, 1, 1]
+    return cone(at - BLOW * 14, at + BLOW * 60, 22, 31)
+
+
+def vents():
+    """Two nozzles in the back, like boosters."""
+    out = []
+    for k in (1, -1):
+        at = VENT * [k, 1, 1]
+        tube = cone(at - BLOW * 26, at + BLOW * 32, 26, 31)
+        lip = cone(at + BLOW * 27, at + BLOW * 34, 32, 32)
+        out.append(cut(union(tube, lip, k=5), bore(k), k=2))
+    return union(*out)
 
 
 def loincloth():
@@ -175,12 +189,12 @@ def parts():
         *two(orb(), ARCH, "Chest", voxel=3.4, keep=.3),
         Part(shell(), ARMOUR, TRUNK, voxel=5, keep=.24),
         Part(DOME, DARK, "Head", voxel=3.6, keep=.3),
-        Part(claws(), CLAW, "Chest", voxel=2.8, keep=.24),
+        Part(vents(), VENTS, "Chest", voxel=3, keep=.24),
         Part(eyes(), EYE, "Head", voxel=1.5, keep=.6),
         Part(jewels(), GEM, "Chest", voxel=3.6, keep=.3),
         Part(loincloth(), ARMOUR, "Pelvis", voxel=4.6, keep=.24),
         Part(gun_metal(), GUN, "Gun", voxel=4, keep=.24),
-        *MUZZLE.parts(FLASH, 130, 60, voxel=5, keep=.4),
+        *MUZZLE.parts(FLASH, 32, 17, voxel=2.6, keep=.5),
         *kit.gore((0, 640, -40), 1, GORE),
     ]
 
@@ -259,7 +273,10 @@ def carapace(p, n, ao, edge):
     """Polished, dark in the hollows, stippled like the back of a beetle."""
     dots = smooth(.60, .85, noise(p * .30, 6))
     v = .56 + .24 * (noise(p * .016, 1) - .5) + .12 * (noise(p * .06, 2) - .5) - .12 * dots + .26 * np.clip(n[:, 1], -.6, 1)
-    return (v + .62 * np.clip(edge - .45, 0, 1)) * (.03 + .97 * ao ** 2.0)
+    # Scorched below the nozzles in the back.
+    soot = smooth(1, .35, np.hypot((np.abs(p[:, 0]) - 52) / 34, (p[:, 1] - 534) / 62)) * (p[:, 2] < -110)
+    soot = np.maximum(soot, smooth(4, 1, np.minimum(bore(1)(p), bore(-1)(p))))
+    return (v + .62 * np.clip(edge - .45, 0, 1)) * (.03 + .97 * ao ** 2.0) * (1 - .92 * soot)
 
 
 def pitted(p, n, ao, edge):
@@ -272,6 +289,13 @@ def pitted(p, n, ao, edge):
 
 def pearl(p, n, ao, edge):
     return (.66 + .10 * n[:, 1] + .08 * (noise(p * .04, 2) - .5)) * (.25 + .75 * ao)
+
+
+def nozzle(p, n, ao, edge):
+    """Bare metal, black inside, bright along the upper edge."""
+    along = (p - VENT * [1, 1, 1])[:, 1:] @ BLOW[1:]
+    inside = smooth(-.1, .5, -np.sum((p - VENT * np.stack([np.sign(p[:, 0]), *np.ones((2, len(p)))], 1) - along[:, None] * BLOW) * n, 1) / 30)
+    return (.05 + .42 * smooth(.2, 1, n[:, 1]) + .1 * (noise(p * .2, 3) - .5)) * (1 - inside * smooth(34, 28, along))
 
 
 def glass(p, n, ao, edge):
@@ -293,9 +317,10 @@ MATERIALS = [
     Material(6, kit.wet, gloss=.6),
     Material([[(255, 170, 0), (255, 225, 20), (255, 250, 130)]] * 3, fire_skin, glow=1.0, gloss=.1),
     Material(0, glass, gloss=.68, relief=0),
-    Material(0, pearl, gloss=.5, relief=.3),
+    Material(0, nozzle, gloss=.45, relief=.2),
 ]
 
 if __name__ == "__main__":
     Creature("trooper", "The Pfhor trooper", 8, RIG, parts, sequences(), MATERIALS, scale=1.02,
-             stays="The grenade (5) and the blood splash (8) stay sprites.", detail=1.25).main()
+             stays="The grenade (5) and the blood splash (8) stay sprites.", detail=1.25,
+             flash=(MUZZLE, (2.5, 1.7, .12), 360)).main()

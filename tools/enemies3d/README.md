@@ -31,4 +31,7 @@ To add one: list its sequences and frames from the Shapes file, write a file lik
 `trooper.py`, and add its MML file to `Plugin.xml`. Compare its width with the
 sprite's; solids look wider than drawings. The engine counts corners in 16 bits, so
 a model can have at most 21,845 triangles (`kit.py` checks; lower `detail`).
+A shot lights the creature that fires it: `Creature(flash=(burst, colour, reach))`
+writes a `<flash>` element for each frame in which the burst shows, and the shader
+lights the body from there. Keep the burst itself small.
 Drawing is in `Source_Files/RenderMain/LitModels.cpp`.

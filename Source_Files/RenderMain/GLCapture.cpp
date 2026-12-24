@@ -47,7 +47,7 @@ namespace {
 
 enum { kCmdDraw = 1, kCmdClear = 2 };
 enum { kKindTriangles = 0, kKindBuffers = 1 };
-enum { kHeaderWords = 168, kVertexFloats = 22 };
+enum { kHeaderWords = 170, kVertexFloats = 22 };
 enum { kArrayVertex, kArrayNormal, kArrayColor, kArrayTex0, kArrayTex1, kArrayTex2, kArrayCount };
 
 struct ArrayState {
@@ -201,7 +201,8 @@ void put_header(int kind, GLenum mode, int count) {
 	putfs(s ? s->cachedFloats() : zeros, Shader::NUMBER_OF_UNIFORM_LOCATIONS);
 	putfs(s ? s->cachedMat4() : zeros, 16);
 	putfs(s ? s->cachedVec4(Shader::U_Tint) : zeros, 4);
-	putfs(zeros, 8); // room for more vector uniforms
+	putfs(s ? s->cachedVec4(Shader::U_FlashAt) : zeros, 4);
+	putfs(s ? s->cachedVec4(Shader::U_FlashColor) : zeros, 4);
 
 	put(mode);
 	put(count);

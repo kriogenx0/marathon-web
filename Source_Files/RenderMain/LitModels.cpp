@@ -115,6 +115,28 @@ GLuint ModelPoses::pose(Model3D& model, Moment moment)
 	return _poses[moment] = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
 }
 
+// Tells the shader where the shot flashes. Its strength fades between frames.
+void ModelPoses::light_flash(const Model3D& model, short sequence, short frame, short next_frame, float mix) const
+{
+	const auto here = flashes.find({sequence, frame}), next = flashes.find({sequence, next_frame});
+	const float strength = (here != flashes.end() ? 1 - mix : 0) + (next != flashes.end() ? mix : 0);
+	GLfloat at[4] = {0, 0, 0, 0}, color[4] = {0, 0, 0, 1};
+	if (strength > 0)
+	{
+		const ModelFlash& flash = (here != flashes.end() ? here : next)->second;
+		for (int r = 0; r < 3; ++r)
+		{
+			const GLfloat* row = model.TransformPos.M[r];
+			at[r] = (row[0] * flash.at[0] + row[1] * flash.at[1] + row[2] * flash.at[2] + row[3]) / _scale;
+			color[r] = flash.color[r] * strength;
+		}
+		at[3] = flash.reach;
+	}
+	Shader* s = Shader::get(Shader::S_LitModel);
+	s->setVector4(Shader::U_FlashAt, at);
+	s->setVector4(Shader::U_FlashColor, color);
+}
+
 void ModelPoses::draw(Model3D& model, short sequence, short frame, short next_frame, float mix)
 {
 	if (_corners.empty()) weld(model);
@@ -123,6 +145,7 @@ void ModelPoses::draw(Model3D& model, short sequence, short frame, short next_fr
 	frame = PIN(frame, 0, frames - 1);
 	next_frame = PIN(next_frame, 0, frames - 1);
 	if (frame == next_frame) mix = 0;
+	light_flash(model, sequence, frame, next_frame, std::clamp(mix, 0.f, 1.f));
 
 	mix = std::clamp(mix, 0.f, 1.f) * STEPS;
 	const short step = std::min<short>(short(mix), STEPS - 1);

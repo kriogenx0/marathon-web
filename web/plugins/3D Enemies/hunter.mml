@@ -15,6 +15,7 @@
       <seq_map seq="7" model_seq="5"/>  <!-- being hit -->
       <seq_map seq="9" model_seq="6"/>  <!-- dying (soft) -->
       <seq_map seq="10" model_seq="7"/>  <!-- dead (soft) -->
+      <flash model_seq="2" frame="2" x="19" y="102" z="862" reach="330" red="1" green="2.6" blue="0.1"/>
       <skin clut="0" normal_image="models/hunter0.jpg" glow_image="models/hunter-surface.jpg"/>
       <skin clut="1" normal_image="models/hunter1.jpg" glow_image="models/hunter-surface.jpg"/>
       <skin clut="2" normal_image="models/hunter2.jpg" glow_image="models/hunter-surface.jpg"/>

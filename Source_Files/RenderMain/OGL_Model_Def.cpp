@@ -724,6 +724,22 @@ void parse_mml_opengl_model(const InfoTree& root)
 		entry.SequenceMap.push_back(e);
 	}
 	
+	for (const InfoTree &flash : root.children_named("flash"))
+	{
+		int16 sequence, frame;
+		if (!def.Lit || !flash.read_attr("model_seq", sequence) || !flash.read_attr("frame", frame))
+			continue;
+		ModelFlash f;
+		flash.read_attr("x", f.at[0]);
+		flash.read_attr("y", f.at[1]);
+		flash.read_attr("z", f.at[2]);
+		flash.read_attr("reach", f.reach);
+		flash.read_attr("red", f.color[0]);
+		flash.read_attr("green", f.color[1]);
+		flash.read_attr("blue", f.color[2]);
+		def.Poses->flashes[{sequence, frame}] = f;
+	}
+	
 	for (const InfoTree &skin : root.children_named("skin"))
 	{
 		int16 clut = ALL_CLUTS;

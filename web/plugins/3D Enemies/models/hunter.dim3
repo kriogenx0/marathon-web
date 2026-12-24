@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="892.2,1081.5,1047.5" offset="-53.3,534.9,435.7"/>
+<Bound_Box size="891.8,1077.1,1046" offset="-53.4,532.7,435.2"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,560"/>
 <Bone tag="Chest" c3="-6,0,650" parent="Pelvis"/>
@@ -27,6 +27,19 @@
 <Bone tag="Flash8" c3="34,104,880" parent="Chest"/>
 <Bone tag="Flash9" c3="34,104,880" parent="Chest"/>
 <Bone tag="Flash10" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash11" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash12" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash13" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash14" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash15" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash16" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash17" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash18" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash19" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash20" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash21" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash22" c3="34,104,880" parent="Chest"/>
+<Bone tag="Flash23" c3="34,104,880" parent="Chest"/>
 <Bone tag="Gore0" c3="-20,0,730"/>
 <Bone tag="Gore1" c3="-20,0,730"/>
 <Bone tag="Gore2" c3="-20,0,730"/>

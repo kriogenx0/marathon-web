@@ -12,7 +12,7 @@ ARMOUR, JOINT, SHIELD, SPOT, LENS, GLOVE, GORE, FLASH = range(8)
 
 ARM = unit([.25, -.96, .08])
 GUN_AT = A([-104, 880, 34.0])
-MUZZLE = Burst("Flash", 11, GUN_AT, fold=(0, 0, 1), forward=-.1)
+MUZZLE = Burst("Flash", 24, GUN_AT, fold=(0, 0, 1), forward=-.8)
 BODY = Biped(pelvis=(0, 560, 0), chest=(0, 650, -6), head=(0, 850, 14), hip=(62, 530, 0), thigh=235, shin=235,
              shoulder=(146, 796, -20), upper=150, fore=140, fist=36, arm=ARM,
              more=MUZZLE.bones("Chest") | kit.gore_bones((0, 730, -20)))
@@ -115,7 +115,7 @@ def shield():
 
 def spots():
     face = lambda p: -((p - A(MIDDLE, np.float32)) @ A(OUT, np.float32) + 34)
-    return union(*[both(lambda p: BLADE(p) - 3.5, ellipsoid((60, r, r), MIDDLE + ARM * u), face) for u, r in SPOTS])
+    return union(*[both(lambda p: BLADE(p) - 1.5, ellipsoid((60, r, r), MIDDLE + ARM * u), face) for u, r in SPOTS])
 
 
 def ribcage():
@@ -173,11 +173,14 @@ def cannon():
     return union(cut(tube, cyl(33, 16, 80, GUN_AT[:2], r=2), k=2), torus(38, 8, GUN_AT + [0, 0, 2]), k=6)
 
 
-def hose():
-    """Feeds the gun from the back: a fat, ribbed trunk across the shoulder blades."""
-    way = [GUN_AT + [0, 0, -78], GUN_AT + [6, -10, -100], (-62, 838, -112), (-6, 778, -112), (42, 712, -92), (56, 672, -72)]
-    trunk = chain(way, [40, 48, 50, 46, 38, 24], 34)
-    return bump(trunk, lambda p: 1.8 * np.sin((p[:, 0] - p[:, 1] - .8 * p[:, 2]) * 2 * np.pi / 48))
+def mantle():
+    """The gun's housing: a smooth hump over the shoulder blades that comes down
+    from both shoulders and narrows towards the left of the waist."""
+    feed = chain([GUN_AT + [0, 0, -72], GUN_AT + [8, -14, -92], (-52, 822, -96), (0, 762, -88), (44, 704, -76), (60, 668, -58)], [40, 46, 44, 38, 30, 18], 30)
+    yoke = chain([(-96, 842, -62), (-30, 852, -76), (44, 838, -70), (98, 806, -56)], [40, 40, 34, 20], 26)
+    middle = ellipsoid((74, 66, 34), (2, 794, -84))
+    folds = lambda p: 2.4 * np.sin((p[:, 0] - p[:, 1]) * 2 * np.pi / 110)
+    return bump(union(feed, yoke, middle, k=34), folds)
 
 
 def lens():
@@ -197,7 +200,7 @@ def parts():
         *two(knee(), JOINT, "Shin", voxel=5, keep=.4),
         *two(shin(), ARMOUR, "Shin", voxel=4.6, keep=.22),
         *two(boot(), ARMOUR, "Foot", voxel=4.6, keep=.24),
-        *two(shoulder_plates(), ARMOUR, "UArm", voxel=3.8, keep=.24),
+        *two(shoulder_plates(), ARMOUR, "UArm", voxel=3.4, keep=.2),
         *two(upper_arm(), ARMOUR, "UArm", voxel=5, keep=.26),
         *two(elbow(), JOINT, "LArm", voxel=5, keep=.4),
         *two(forearm(), ARMOUR, "LArm", voxel=5, keep=.24),
@@ -212,10 +215,10 @@ def parts():
         Part(helm(), ARMOUR, "Head", voxel=3.4, keep=.2),
         Part(visor(), GLOVE, "Head", voxel=4, keep=.2),
         Part(cannon(), ARMOUR, "Chest", voxel=3.4, keep=.35),
-        Part(hose(), ARMOUR, "Chest", voxel=5, keep=.24),
+        Part(mantle(), ARMOUR, "Chest", voxel=5, keep=.24),
         Part(socket(), GLOVE, "Chest", voxel=4, keep=.1),
         Part(lens(), LENS, "Chest", voxel=2, keep=.3),
-        *MUZZLE.parts(FLASH, 125, 22, voxel=3, keep=.25),
+        *MUZZLE.parts(FLASH, 40, 8, voxel=3, keep=.3),
         *kit.gore((0, 730, -20), 1.25, GORE, spread=1.2),
     ]
 
@@ -224,14 +227,14 @@ def parts():
 
 def pose(flash=0.0, gores=None, apart=(), **body):
     w = BODY.pose(RIG, **{"pelvis": (0, 540, 0), **body})
-    MUZZLE.place(RIG, w, flash, 20)
+    MUZZLE.place(RIG, w, flash, 8)
     scatter(RIG, w, gores)
     tear(RIG, w, apart)
     return w
 
 
 STAND = dict(pelvis=(0, 540, -6), chest=turn(7), head=turn(6), foot_l=(182, 0, 4), foot_r=(-182, 0, -20), toes_l=turn(0, 34), toes_r=turn(0, -34),
-             knee_l=(.45, 0, 1), knee_r=(-.45, 0, 1), hand_l=(214, 496, 78), hand_r=(-214, 496, 78),
+             knee_l=(.45, 0, 1), knee_r=(-.45, 0, 1), hand_l=(212, 488, 50), hand_r=(-212, 488, 50),
              elbow_l=(1, 0, -.6), elbow_r=(-1, 0, -.6))
 
 
@@ -313,14 +316,18 @@ def leafy(p, n, ao, edge):
     """Rough and veined; the flap behind has dark chevrons."""
     flap = (np.abs(p[:, 0]) < 80) * (p[:, 2] < -40) * (p[:, 1] < 600)
     folds = smooth(.45, .95, np.sin((p[:, 1] + .8 * np.abs(p[:, 0])) * 2 * np.pi / 66))
-    return kit.plate(p, n, ao, edge) * (1 - .75 * flap * folds)
+    # The shields: black inside, darker towards the hand.
+    blade = np.abs(p[:, 0]) > 150
+    inside = smooth(.0, .5, -(n[:, 0] * np.sign(p[:, 0])))
+    low = smooth(E[1] - 10, E[1] - 150, p[:, 1])
+    return kit.plate(p, n, ao, edge) * (1 - .75 * flap * folds) * (1 - blade * np.maximum(.8 * inside, .5 * low))
 
 
 MATERIALS = [
     Material(2, polished, gloss=lambda v: .45 + .40 * v, relief=.2),
-    Material(1, kit.level(kit.flesh, .1, .7), gloss=.3),
+    Material(1, kit.level(kit.flesh, 0, .52), gloss=.3),
     Material(3, kit.level(leafy, 0, .72), gloss=.45, relief=.5),
-    Material(1, kit.level(kit.eye, .05, .42), gloss=.7, relief=0),
+    Material(1, kit.level(kit.eye, .05, .34), gloss=.5, relief=0),
     Material(4, kit.level(kit.crystal, .2, 1), glow=.6, gloss=.9),
     Material(2, kit.level(kit.plate, 0, .12), gloss=.3),
     Material(3, kit.level(kit.wet, .2, 1), gloss=.6),
@@ -329,4 +336,5 @@ MATERIALS = [
 
 if __name__ == "__main__":
     Creature("hunter", "The Pfhor hunter", 5, RIG, parts, sequences(), MATERIALS,
-             stays="The bolt (5), its explosion (4) and the sparks (8) stay sprites.", detail=1.25).main()
+             stays="The bolt (5), its explosion (4) and the sparks (8) stay sprites.", detail=1.25,
+             flash=(MUZZLE, (1.0, 2.6, .1), 330)).main()

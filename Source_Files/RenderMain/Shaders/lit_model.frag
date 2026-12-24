@@ -8,8 +8,11 @@ uniform float selfLuminosity;
 uniform float time;
 uniform float effect;       // 0 none, 1 one flat colour, 2 static, 3 invisible
 uniform vec4 tint;          // effect 1: colour; 2 and 3: strength
+uniform vec4 flashAt;       // w: how far the creature's own shot reaches, 0 for none
+uniform vec4 flashColor;
 uniform float fogMode;
 varying vec3 eyePos;
+varying vec3 eyeFlash;
 varying vec3 eyeNormal;
 varying vec3 eyeUp;
 varying float classicDepth;
@@ -74,6 +77,16 @@ void main(void) {
 	float rim = pow(1.0 - facing, 3.0) * above * (0.12 + 0.5 * gloss);
 	vec3 color = skin * amount * shape + (skin * 0.7 + 0.3) * amount * (shine + rim);
 	color += skin * surface.r * 1.3;
+	if (flashAt.w > 0.0 && effect < 0.5) {
+		// The creature's own shot lights the side of it that faces the barrel.
+		vec3 way = eyeFlash - eyePos;
+		float far = length(way) / flashAt.w;
+		way = normalize(way);
+		float strength = max(dot(n, way) * 0.8 + 0.2, 0.0) / (1.0 + far * far);
+		float glint = mirrored(max(dot(n, normalize(way + v)), 0.0), 0.85 - 0.6 * gloss) * (0.05 + 0.25 * gloss);
+		vec3 bright = mix(skin, vec3(dot(skin, vec3(0.3, 0.6, 0.1))), 0.8);
+		color += flashColor.rgb * (bright * 2.4 + 0.3 * glint) * strength;
+	}
 	color = clamp(color, 0.0, 1.0);
 
 	float alpha = 1.0;

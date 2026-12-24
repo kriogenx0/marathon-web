@@ -72,6 +72,8 @@ public:
 		U_Effect,
 		U_Tint,
 		U_PoseMix,
+		U_FlashAt,
+		U_FlashColor,
 		NUMBER_OF_UNIFORM_LOCATIONS
 	};
 

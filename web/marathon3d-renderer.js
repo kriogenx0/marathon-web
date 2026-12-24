@@ -10,7 +10,7 @@
 // The frame layout below must match GLCapture.cpp.
 import * as THREE from './vendor/three.module.min.js';
 
-const HEADER = 168;
+const HEADER = 170;
 const VERTEX_FLOATS = 22;
 const CMD_DRAW = 1, CMD_CLEAR = 2;
 const KIND_TRIANGLES = 0;
@@ -22,15 +22,16 @@ const H = {
   tex0: 26, tex2D: 27, tex1: 28, xor: 29,
   mv: 30, p: 46, texMat: 62, color: 78, normal: 82, tex1Const: 85,
   fogColor: 89, fogStart: 93, fogEnd: 94, fogDensity: 95,
-  uniforms: 96, mat4: 133, tint: 149,
-  mode: 161, count: 162, colorArray: 163, viewport: 164,
+  uniforms: 96, mat4: 135, tint: 151, flashAt: 155, flashColor: 159,
+  mode: 163, count: 164, colorArray: 165, viewport: 166,
 };
 // Shader::UniformName order in OGL_Shader.h.
 const UNIFORMS = ['texture0', 'texture1', 'texture2', 'texture3', 'time', 'pulsate', 'wobble', 'flare',
   'bloomScale', 'bloomShift', 'repeat', 'offsetx', 'offsety', 'pass', 'fogMix', 'visibility',
   'transferFadeOut', 'depth', 'strictDepthMode', 'glow', 'landscapeInverseMatrix', 'scalex', 'scaley',
   'yaw', 'pitch', 'selfLuminosity', 'gammaAdjust', 'logicalWidth', 'logicalHeight', 'pixelWidth',
-  'pixelHeight', 'fogMode', 'light', 'fire', 'effect', 'tint', 'poseMix'];
+  'pixelHeight', 'fogMode', 'light', 'fire', 'effect', 'tint', 'poseMix', 'flashAt', 'flashColor'];
+const VECTORS = ['tint', 'flashAt', 'flashColor'];
 const UNIFORM_INDEX = Object.fromEntries(UNIFORMS.map((n, i) => [n, i]));
 const FIXED_FUNCTION = -1;
 
@@ -264,7 +265,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     for (const name of src.uniforms) {
       if (name === 'texture0' || name === 'texture1') uniforms[name] = { value: black };
       else if (name === 'landscapeInverseMatrix') uniforms[name] = { value: new THREE.Matrix4() };
-      else if (name === 'tint') uniforms[name] = { value: new THREE.Vector4() };
+      else if (VECTORS.includes(name)) uniforms[name] = { value: new THREE.Vector4() };
       else if (name in UNIFORM_INDEX) uniforms[name] = { value: 0 };
     }
     m = new THREE.RawShaderMaterial({
@@ -417,7 +418,7 @@ export function createRenderer(engineCanvas, textureMirror) {
       if (name === 'texture0') u.texture0.value = threeTexture(GL, f.u32[i + H.tex0]);
       else if (name === 'texture1') u.texture1.value = threeTexture(GL, f.u32[i + H.tex1]);
       else if (name === 'landscapeInverseMatrix') u[name].value.fromArray(f.f32, i + H.mat4);
-      else if (name === 'tint') u[name].value.fromArray(f.f32, i + H.tint);
+      else if (VECTORS.includes(name)) u[name].value.fromArray(f.f32, i + H[name]);
       else u[name].value = f.f32[i + H.uniforms + UNIFORM_INDEX[name]];
     }
     if (u.texture0 && !m.userData.uniformNames.includes('texture0')) u.texture0.value = threeTexture(GL, f.u32[i + H.tex0]);

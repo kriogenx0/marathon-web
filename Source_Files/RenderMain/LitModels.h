@@ -23,7 +23,8 @@
 	graphics card, for each creature in each frame, and lights it evenly like a
 	sprite. A model marked lit="true" in MML is posed once for each moment of its
 	animation instead; the card keeps those and blends from one to the next.
-	Their skin's glow_image holds the glow in red and the gloss in green.
+	Their skin's glow_image holds the glow in red and the gloss in green. <flash>
+	elements say in which frames the creature's own shot lights it, and from where.
 */
 
 #ifdef HAVE_OPENGL
@@ -38,6 +39,13 @@ class Model3D;
 class OGL_ModelData;
 struct rectangle_definition;
 
+// The light of its own shot on a creature, in one frame of the model.
+struct ModelFlash {
+	float at[3] = {0, 0, 0}; // before the model's own scale and rotation, as its vertices
+	float reach = 300;       // where it has half its strength
+	float color[3] = {1, 1, 1};
+};
+
 class ModelPoses {
 public:
 	ModelPoses() = default;
@@ -51,11 +59,14 @@ public:
 	// Forgets the buffers; delete_buffers if the OpenGL context they are in lives.
 	void clear(bool delete_buffers);
 
+	std::map<std::pair<short, short>, ModelFlash> flashes; // of (sequence, frame)
+
 private:
 	using Moment = std::tuple<short, short, short, short>; // sequence, frame, next frame, step
 
 	void weld(const Model3D& model);
 	GLuint pose(Model3D& model, Moment moment);
+	void light_flash(const Model3D& model, short sequence, short frame, short next_frame, float mix) const;
 
 	std::vector<GLushort> _corners; // of each vertex, one corner in the model that has it
 	GLsizei _index_count = 0;

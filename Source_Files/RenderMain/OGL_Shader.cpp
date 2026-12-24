@@ -95,7 +95,9 @@ const char* Shader::_uniform_names[NUMBER_OF_UNIFORM_LOCATIONS] =
 	"fire",
 	"effect",
 	"tint",
-	"poseMix"
+	"poseMix",
+	"flashAt",
+	"flashColor"
 };
 
 const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] = 

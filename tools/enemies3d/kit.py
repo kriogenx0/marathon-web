@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_closing
 
-from rig import Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
+from rig import TO_ENGINE, Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
 import sdf  # found by rig.py
 from sdf import cone, ellipsoid, loft, place, union
 from shapes import Collection
@@ -241,6 +241,14 @@ class Burst:
         for i, d in enumerate(self.ways):
             out = unit(self.fold * (1 - opened) + d * opened)
             world[f"{self.name}{i}"] = (r @ aim(self.fold, [.31, .17, .93], out, [.31, .17, .93]), middle + r @ (out * reach * opened))
+
+    def lit(self, rig, world):
+        """Where it flashes in this pose; None if it doesn't."""
+        if world[f"{self.name}0"][1][0] >= AWAY[1][0]:
+            return None
+        parent = rig.parent[f"{self.name}0"]
+        r, at = world[parent]
+        return at + r @ (self.at - rig.joint[parent])
 
 
 class Biped:
@@ -487,10 +495,11 @@ class Creature:
     the number of the sequence that has them)."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
-                 stays="", variants=None, detail=1.0):
+                 stays="", variants=None, detail=1.0, flash=None):
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
         self.parts, self.sequences, self.materials = parts, sequences, materials
         self.scale, self.size, self.stays = scale, size, stays
+        self.flash = flash  # (Burst, colour of its light on the creature, how far that reaches)
         self.detail = detail  # share of the parts' triangles to keep
         self.sprite = Collection(collection)
         self.variants = variants or len(self.sprite.cluts)
@@ -559,6 +568,16 @@ class Creature:
                   f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true">']
         for k, (what, poses) in self.sequences.items():
             lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
+        if self.flash:
+            burst, colour_of, reach = self.flash
+            for k, (what, poses) in own.items():
+                for f, world in enumerate(poses):
+                    at = burst.lit(self.rig, world)
+                    if at is not None:
+                        x, y, z = TO_ENGINE @ at
+                        red, green, blue = colour_of
+                        lines.append(f'      <flash model_seq="{order[k]}" frame="{f}" x="{x:.0f}" y="{y:.0f}" z="{z:.0f}" reach="{reach:g}"'
+                                     f' red="{red:g}" green="{green:g}" blue="{blue:g}"/>')
         for i in range(self.variants):
             lines.append(f'      <skin clut="{i}" normal_image="models/{self.name}{i}.jpg"'
                          f' glow_image="models/{self.name}-surface.jpg"/>')
