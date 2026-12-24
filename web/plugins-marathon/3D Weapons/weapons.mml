@@ -30,11 +30,13 @@
       <part name="flash" hidden="true" red="0.05" green="0.62" blue="0.8"/>
       <key sequence="16" part="flash" frame="0" glow="1"/>
       <key sequence="16" part="flash" frame="1.2" glow="0"/>
+      <!-- early, because the drawn pose follows a moment behind and the last frame lasts one tick -->
       <key sequence="16" part="all" frame="0"/>
-      <key sequence="16" part="all" frame="0.6"/>
-      <key sequence="16" part="all" frame="1.5" pitch="20" y="-6"/>
-      <key sequence="16" part="all" frame="2.4" pitch="46" y="-2"/>
-      <key sequence="16" part="all" frame="3" pitch="40" y="-2"/>
+      <key sequence="16" part="all" frame="0.4"/>
+      <key sequence="16" part="all" frame="1" pitch="20" y="-6"/>
+      <key sequence="16" part="all" frame="1.4" pitch="26" y="-5"/>
+      <key sequence="16" part="all" frame="1.9" pitch="46" y="-2"/>
+      <key sequence="16" part="all" frame="3" pitch="46" y="-2"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11" x="0" y="-334" z="0" pitch="42" scale="2.0">
