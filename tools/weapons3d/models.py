@@ -39,6 +39,7 @@ M1_GREY = M((150, 153, 160), metal=.65, gloss=.6, kind=M.METAL)
 M1_HULL = M((118, 120, 122), metal=.35, gloss=.35, kind=M.METAL)    # the launcher's mottled grey
 M1_DARK = M((70, 72, 78), metal=.6, gloss=.5, kind=M.METAL)
 HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
+M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
 M1_SHELL = M((168, 18, 116), metal=.15, gloss=.62, kind=M.LEATHER)
 M1_SHELL_DARK = M((96, 8, 66), metal=.15, gloss=.5, kind=M.LEATHER)
 SHELL_DARK = M((78, 6, 50), metal=.25, gloss=.5, kind=M.LEATHER)
@@ -105,8 +106,17 @@ def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
     # and the suit's green sleeve flaring over the wrist.
     s0 = wrist + (np.array(elbow) - wrist) * .06
     knuckles = union(*[ellipsoid((13, 17, 20), (r + 38, y, 24)) for y in (50, 9, -31, -68)])
-    return [Piece(union(glove, knuckles, k=6), GLOVE, 3.2, .2),
-            Piece(forearm(s0, elbow, 56, 76, seed), SLEEVE, 4.5, .3)]
+    pieces = [Piece(union(glove, knuckles, k=6), GLOVE, 3.2, .2),
+              Piece(forearm(s0, elbow, 56, 76, seed), SLEEVE, 4.5, .3)]
+    if thumb:
+        # The originals' gloves are green on the outside of the thumb, down the
+        # side of the hand to the cuff.
+        outside = union(cone((14, 26, 86), (-30, 60, 63), 29, 25),
+                        cone((-30, 60, 63), (-r - 15, 73, 6), 25, 21),
+                        cone((-r - 15, 73, 6), (-r - 13, 77, -36), 21, 18),
+                        cone((-24, 40, 70), (r - 10, -52, 108), 30, 36), k=10)
+        pieces.append(Piece(both(outside, box((40, 120, 120), (-r - 26, 20, 40))), SLEEVE, 2.6, .2))
+    return pieces
 
 
 def _aim(d):
@@ -379,21 +389,27 @@ def casing(length, radius):
 # Marathon 1. Each is shaped after that game's own sprite (collection 1 of
 # its Shapes), seen from the same angle; the hands are the same outfit.
 def m1_magnum():
-    """Marathon 1's magnum, held upright and seen from behind: a round barrel
-    housing on top whose back shows a bright ring round a dark hole, a
-    narrower slide below with a two-post rear sight, no scope."""
+    """Marathon 1's magnum, built from its pickup picture (a side view): a long
+    near-black slide, a scope along the top at the back whose rear lens is the
+    bright circle seen in the hand, the hammer just behind the slide below the
+    scope, a maroon panel under the front of the barrel, a grey trigger guard
+    and a maroon grip sloping back. Held in the LEFT hand, as the original
+    shows (thumb on the right of the grip). Origin = grip; -z = muzzle."""
+    slide = union(box((24, 40, 205), (0, 172, -170), r=14),
+                  cyl(28, -360, 30, (0, 182), r=12), k=16)
     body = [
-        Piece(cut(cyl(40, -320, 40, (0, 168), r=12), cyl(18, 20, 60, (0, 168), r=2)), DARK, 3, .2),
-        Piece(cyl(18.5, 10, 30, (0, 168)), BLACK),                                    # dark centre
-        Piece(torus(26, 6, (0, 168, 38)), BRIGHT, 2.4),                               # bright ring
-        Piece(cut(cyl(40, -350, -300, (0, 168), r=8), cyl(18, -380, -320, (0, 168), r=1)), DARK, 3),
-        Piece(box((32, 36, 135), (0, 112, -175), r=14), DARK, 3, .2),                # slide
-        Piece(union(box((5, 9, 6), (-13, 112, -36), r=2), box((5, 9, 6), (13, 112, -36), r=2)), BRIGHT, 2.2),
-        Piece(box((22, 14, 70), (0, 76, -110), r=6), DARK),                           # frame
-        Piece(place(box((25, 78, 32), r=12), at=(0, 6, 12), rx=-10), BLACK),          # grip
-        Piece(torus(30, 6, (0, 48, -78), axis=0), DARK),                              # trigger guard
-    ] + grip_hand()
-    return {"body": body, "flash": flash(230, (0, 170, -380))}
+        Piece(slide, DARK, 3, .2),
+        Piece(union(cyl(24, -190, 30, (0, 240), r=8), box((10, 12, 30), (0, 218, -80), r=4)), DARK, 2.6),  # scope
+        Piece(cyl(10, 30, 37, (0, 240), r=3), BRIGHT, 2),                             # scope's rear lens
+        Piece(torus(15, 4, (0, 240, 33)), BLACK, 2),
+        Piece(place(box((5, 13, 7), r=2), at=(0, 196, 40), rx=25), M1_GREY, 2),       # hammer
+        Piece(box((18, 38, 100), (0, 96, -255), r=10), M1_MAROON, 3),                 # barrel panel
+        Piece(cut(cyl(28, -390, -350, (0, 182), r=6), cyl(11, -400, -330, (0, 182), r=1)), DARK, 2.4),
+        Piece(torus(36, 7, (0, 100, -90), axis=0), M1_GREY, 2.4),                     # trigger guard
+        Piece(place(box((22, 82, 32), r=12), at=(0, 60, 18), rx=-18), M1_MAROON),     # grip
+    ]
+    body += moved(grip_hand(elbow=(-420, -420, 520), seed=3), at=(0, 100, 20), scale=.8, mirror=True)
+    return {"body": body, "flash": flash(260, (0, 182, -420))}
 
 
 def m1_rifle():
