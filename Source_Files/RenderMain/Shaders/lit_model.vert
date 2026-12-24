@@ -3,6 +3,7 @@ R"(
 uniform float poseMix; // from the pose in gl_Vertex to the one in gl_MultiTexCoord1
 uniform vec4 flashAt; // where the creature's own shot flashes; w: how far it reaches, 0 for none
 varying vec3 eyePos;
+varying vec3 place;
 varying vec3 eyeFlash;
 varying vec3 eyeNormal;
 varying vec3 eyeUp;
@@ -15,6 +16,7 @@ void main(void) {
 	vec4 vertex = vec4(mix(gl_Vertex.xyz, gl_MultiTexCoord1.xyz, blend), 1.0);
 	gl_Position = gl_ModelViewProjectionMatrix * vertex;
 	classicDepth = gl_Position.z / 8192.0;
+	place = vertex.xyz * length(gl_ModelViewMatrix[0].xyz);
 #ifndef DISABLE_CLIP_VERTEX
 	gl_ClipVertex = gl_ModelViewMatrix * vertex;
 #endif

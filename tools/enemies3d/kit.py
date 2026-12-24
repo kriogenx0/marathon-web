@@ -529,7 +529,7 @@ def blend(ramps):
     return np.mean([[np.interp(np.linspace(0, len(r) - 1, most), range(len(r)), channel) for channel in np.transpose(r)] for r in ramps], axis=0).T
 
 
-GLASS = "glass"  # as a gloss
+GLASS, CLOUD = "glass", "cloud"  # as a gloss
 
 
 class Material:
@@ -537,7 +537,8 @@ class Material:
     dithers together, or a list with the colours of each variant. glow shines in the dark; glow and gloss can be functions of the shade.
     relief: how much the surface's details stand out, 0 to 1. GLASS as gloss makes it
     see-through, and with a glow of 1 a soft ball of light or gas; parts of glass come
-    last, with scene=False."""
+    last, with scene=False. CLOUD is a ball of smoke or fire that billows and thins
+    out in the course of its sequence."""
 
     def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0):
         self.ramp, self.surface, self.glow, self.gloss, self.relief = ramp, surface, glow, gloss, relief
@@ -615,16 +616,16 @@ class Creature:
         surface = np.zeros(value.shape + (3,))
         for k, m in enumerate(self.materials):
             here = material == k
-            clear = m.gloss == GLASS
+            clear = m.gloss in (GLASS, CLOUD)
             surface[here, 0], surface[here, 1] = of(m.glow)[here], 1 if clear else np.minimum(of(m.gloss)[here], .92)
-            surface[here, 2] = .5 + (height[here] - .5) * m.relief
+            surface[here, 2] = 1 if m.gloss == CLOUD else .5 + (height[here] - .5) * m.relief
         Image.fromarray((np.clip(surface, 0, 1) * 255).astype(np.uint8)).save(
             os.path.join(models, f"{self.name}-surface.jpg"), quality=88, subsampling=0)
 
         lines = ["<!--", f"  {self.title} as a 3D model in place of its sprites, collection {self.collection}.",
                  f"  Written by tools/enemies3d/{self.name}.py; see the README there for how it works."]
         lines += [f"  {self.stays}"] if self.stays else []
-        glass = ' glass="true"' if any(m.gloss == GLASS for m in self.materials) else ""
+        glass = ' glass="true"' if any(m.gloss in (GLASS, CLOUD) for m in self.materials) else ""
         lines += ["-->", "<marathon>", "  <opengl>",
                   f'    <model coll="{self.collection}" type="dim3" file="models/{self.name}.dim3"'
                   f' file1="models/{self.name}-poses.dim3"',

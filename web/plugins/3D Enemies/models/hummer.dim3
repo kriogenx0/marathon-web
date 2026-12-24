@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="587.9,464.8,660.5" offset="6.4,243.7,166.2"/>
+<Bound_Box size="588.2,528.5,669.6" offset="7,269.9,178.6"/>
 <Bones>
 <Bone tag="Body" c3="-60,0,200"/>
 <Bone tag="Head" c3="-20,0,300" parent="Body"/>
@@ -30,4 +30,16 @@
 <Bone tag="Turn7" c3="0,0,200"/>
 <Bone tag="Puff8" c3="0,0,200"/>
 <Bone tag="Turn8" c3="0,0,200"/>
+<Bone tag="Puff9" c3="0,0,200"/>
+<Bone tag="Turn9" c3="0,0,200"/>
+<Bone tag="Puff10" c3="0,0,200"/>
+<Bone tag="Turn10" c3="0,0,200"/>
+<Bone tag="Puff11" c3="0,0,200"/>
+<Bone tag="Turn11" c3="0,0,200"/>
+<Bone tag="Puff12" c3="0,0,200"/>
+<Bone tag="Turn12" c3="0,0,200"/>
+<Bone tag="Puff13" c3="0,0,200"/>
+<Bone tag="Turn13" c3="0,0,200"/>
+<Bone tag="Puff14" c3="0,0,200"/>
+<Bone tag="Turn14" c3="0,0,200"/>
 </Bones><Packed file="hummer.a1m"/></Model>

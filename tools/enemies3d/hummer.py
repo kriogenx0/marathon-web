@@ -6,15 +6,16 @@ from scipy.spatial.transform import Rotation
 import kit
 from kit import A, Creature, Glow, Material, chain, loft_y, rest, sides, smooth, tube
 from rig import Part, Skeleton, noise, turn, unit
-from sdf import both, box, cone, cut, cyl, ellipsoid, place, union
+from sdf import both, box, cone, cut, cyl, ellipsoid, place, torus, union
 
-BONE, BLUE, EYE, JET, DARK, BOLT, GUTS, CHIN, PLASMA, TIP = range(10)
+BONE, BLUE, EYE, JET, DARK, BOLT, GUTS, CHIN, PLASMA, TIP, RING, SMOKE = range(12)
 
 # ---- bones ----
 
 GUN_AT = A([0, 6, 122.0])
 SHOT = Glow("Shot", GUN_AT + [0, -2, 32])
-PUFFS, PUFF_AT = 9, (0, 200, 0)  # each has two bones, see kit.swell()
+PUFFS, PUFF_AT = 15, (0, 200, 0)  # each has two bones, see kit.swell()
+FIRE = 11  # of them burn, the others smoke
 RIG = Skeleton({"Body": (None, (0, 200, -60)), "Head": ("Body", (0, 300, -20)), "Eyes": ("Head", (0, 268, 190)), "Wing": ("Body", (0, 330, -120)),
                 "Jet": ("Body", (0, 118, -90)), "Fire": ("Jet", (0, 122, -200)), "Jaw": ("Body", (0, -58, -40)), "Aerial": ("Wing", (0, 425, -50)),
                 "Guts": (None, (0, 0, 0))} | SHOT.bones() | {"ShotTurn": (None, SHOT.at)}
@@ -56,16 +57,21 @@ def body():
     shell = union(trunk, *straps, k=34)
     shell = union(shell, *arms, k=46)
     shell = union(shell, tail, k=20)
-    vents = [box((36, 46, 58), (x, 45, -14), r=22) for x in (-96, 96)]
+    vents = [box((58, 48, 58), (x, 45, -14), r=20) for x in (-98, 98)]
+    vents += [ellipsoid((40, 25, 27), (x, 27, -150)) for x in (-98, 98)]
     mouth = tube([(0, 78, 170), (0, 30, 140), (0, -24, 104), (0, -60, 40)], [18, 30, 32, 28])
     closed = keel()
     return cut(cut(shell, egg(5), k=4), *vents, mouth, lambda p: closed(p) - 3, k=5)
 
 
 def grille():
-    """Ribs in the hollow on each side."""
-    bars = [cone((x, y, -66), (x, y, 40), 6.5, 6.5) for x in (-66, 66) for y in range(6, 88, 15)]
-    return union(*bars, *[box((6, 46, 54), (x, 45, -14), r=3) for x in (-58, 58)], k=2)
+    """The dark inside of the hollows."""
+    return union(*[cone((x, 0, -14), (x, 90, -14), 37, 37) for x in (-49, 49)])
+
+
+def rings():
+    """A heat sink in the hollow on each side: blue rings on top of each other."""
+    return union(*[place(torus(40, 5.2, axis=1), at=(x, y, -14)) for x in (-49, 49) for y in np.arange(4, 90, 13.5)])
 
 
 def crossbar():
@@ -73,13 +79,16 @@ def crossbar():
     a round boss above that a nozzle sticks out of."""
     wedge = lambda p: (226 + .55 * np.abs(p[:, 0]) + .35 * np.maximum(p[:, 2] + 150, 0) - p[:, 1]) * .8
     bar = cut(place(box((112, 84, 80), r=16), at=(0, 322, -122)), lambda p: -wedge(p), k=12)
-    boss = ellipsoid((44, 52, 26), (0, 352, -190))
-    return cut(union(bar, boss, k=9), ellipsoid((19, 17, 30), (0, 398, -208)), k=5)
+    # The boss is set in a groove; the latch on top of it hooks over a hole.
+    boss = lambda grown: ellipsoid((40 + grown, 50 + grown, 34 + grown), (0, 348, -192))
+    seat = union(cut(bar, boss(6), k=3), boss(0), k=2)
+    latch = chain([(0, 402, -178), (0, 408, -206), (0, 398, -222)], [15, 14, 9], 6)
+    return union(cut(seat, ellipsoid((20, 17, 34), (0, 382, -222)), k=4), latch, k=4)
 
 
 def nozzle():
     """The dark inside of the hole in the boss."""
-    return ellipsoid((17, 13, 14), (0, 392, -186))
+    return ellipsoid((19, 16, 12), (0, 381, -196))
 
 
 def orb():
@@ -147,13 +156,12 @@ def shards():
 
 
 def puff(i):
-    """A ball of burning plasma with torn tips, longest along y."""
+    """A billow of burning plasma or smoke, longest along y."""
     r = np.random.RandomState(20 + i)
-    out = [ellipsoid(r.uniform((70, 95, 70), (95, 130, 95)), (0, 0, 0))]
-    for k, z in enumerate(np.linspace(-.9, .95, 13)):
-        way = A([np.cos(k * 2.4) * np.sqrt(1 - z * z), z, np.sin(k * 2.4) * np.sqrt(1 - z * z)], float)
-        out.append(kit.chain([way * 50, way * 105, way * r.uniform(130, 185)], [44, 28, 6], 6))
-    return place(union(*out, k=24), at=PUFF_AT)
+    out = [ellipsoid((95, 115, 95))] + [ellipsoid(r.uniform((50, 55, 50), (75, 80, 75)), unit(r.normal(size=3)) * (62, 80, 62)) for _ in range(5)]
+    whole = union(*out, k=30)
+    grown = 1.9 if i == 0 else 1.25
+    return place(lambda p: whole(p / grown) * grown, at=PUFF_AT)
 
 
 def parts():
@@ -163,7 +171,9 @@ def parts():
         Part(eyes(), EYE, "Eyes", voxel=3.4, keep=.26),
         Part(eyes(12), DARK, "Head", voxel=4, keep=.3, scene=False),
         Part(body(), BONE, "Body", voxel=5, keep=.26),
-        Part(grille(), DARK, "Body", voxel=4, keep=.2),
+        Part(grille(), DARK, "Body", voxel=5, keep=.15),
+        Part(rings(), RING, "Body", voxel=3, keep=.16),
+        Part(union(*[ellipsoid((14, 22, 24), (x, 27, -150)) for x in (-62, 62)]), DARK, "Body", voxel=4, keep=.2),
         Part(crossbar(), BONE, "Wing", voxel=5, keep=.26),
         Part(nozzle(), DARK, "Wing", voxel=4, keep=.2),
         *two(orb(), BLUE, "Wing", voxel=5, keep=.3),
@@ -178,7 +188,7 @@ def parts():
         Part(guts(), GUTS, "Guts", voxel=5, keep=.2, scene=False),
         Part(shards(), BONE, "Guts", voxel=5, keep=.2, scene=False),
         Part(ellipsoid((44, 44, 44), SHOT.at), BOLT, lambda p: (["Shot"] * len(p), ["ShotTurn"] * len(p), np.full(len(p), .5)), voxel=4, keep=.3, scene=False),
-        *[Part(puff(i), PLASMA, lambda p, i=i: ([f"Puff{i}"] * len(p), [f"Turn{i}"] * len(p), np.full(len(p), .5)), voxel=8, keep=.2, scene=False) for i in range(PUFFS)],
+        *[Part(puff(i), PLASMA if i < FIRE else SMOKE, lambda p, i=i: ([f"Puff{i}"] * len(p), [f"Turn{i}"] * len(p), np.full(len(p), .5)), voxel=11, keep=.25, scene=False) for i in range(PUFFS)],
     ]
 
 
@@ -261,13 +271,19 @@ def bursting(count=10):
             drop = smooth(.4, 1, t)
             w["Guts"] = (turn(yaw=40 * (1 - drop)), A([10 * drop, 150 * (1 - drop) ** 1.5, 45 * drop]))
         kit.put_away(RIG, w, "Eyes", "Fire")
-        for i in range(PUFFS):
-            z = 1 - 2 * (i + .5) / PUFFS
+        for i in range(FIRE):
+            if i == 0:  # the heart of it
+                kit.swell(w, "Puff0", "Turn0", (0, 210, 0), (0, 1, 0), smooth(-.1, .3, t))
+                continue
+            z = 1 - 2 * (i - .5) / (FIRE - 1)
             way = unit(A([np.cos(i * 2.4) * np.sqrt(1 - z * z), z * .8 + .15, np.sin(i * 2.4) * np.sqrt(1 - z * z)]))
-            late = .03 * (i % 3)
-            grown = smooth(-.12 + late, .38 + late, t) * smooth(1.0, .55 + late, t)
-            if grown > .2:
-                kit.swell(w, f"Puff{i}", f"Turn{i}", A([0, 190, 0]) + way * (50 + 230 * t ** .7), way, grown)
+            grown = smooth(-.25, .45, t - .03 * (i % 3))
+            kit.swell(w, f"Puff{i}", f"Turn{i}", A([0, 190, 0]) + way * (50 + 170 * t ** .6), way, grown)
+        for i in range(FIRE, PUFFS):
+            way = A([np.cos(i * 1.6), 0, np.sin(i * 1.6)])
+            grown = smooth(.2, .9, t)
+            if grown > .15:
+                kit.swell(w, f"Puff{i}", f"Turn{i}", A([0, 160 + 260 * t, 0]) + way * (60 + 130 * t), (0, 1, 0), grown)
         out.append(w)
     return out
 
@@ -299,12 +315,6 @@ def plasma(p, n, ao, edge):
     return .74 + .9 * (noise(p * .035, 6) - .5) + .5 * (noise(p * .11, 7) - .5)
 
 
-def fumes(p, n, ao, edge):
-    """Bright inside, dark green out at the torn tips."""
-    far = np.linalg.norm(p - A(PUFF_AT), axis=1)
-    return plasma(p, n, ao, edge) * (.62 + .38 * smooth(165, 90, far))
-
-
 MATERIALS = [
     Material(1, shell, gloss=.5, relief=.2),
     Material(2, ball, gloss=.88, relief=0),
@@ -314,8 +324,10 @@ MATERIALS = [
     Material(4, kit.level(plasma, .7, .95), glow=1, gloss=kit.GLASS, relief=0),
     Material(5, kit.level(kit.wet, 0, .8), gloss=.6),
     Material(1, chin, gloss=.55, relief=.2),
-    Material(4, fumes, glow=1, gloss=kit.GLASS, relief=0),
+    Material(4, kit.level(plasma, .55, 1), glow=1, gloss=kit.CLOUD),
     Material(4, kit.level(kit.eye, .1, .7), gloss=.8, relief=0),
+    Material(2, lambda p, n, ao, edge: .16 + .5 * smooth(66, 92, np.abs(p[:, 0])) + .12 * n[:, 1], gloss=.75, relief=0),
+    Material([[(0, 0, 0), (70, 74, 70), (170, 176, 170)]] * 8, kit.level(plasma, .5, .8), glow=1, gloss=kit.CLOUD),
 ]
 
 if __name__ == "__main__":

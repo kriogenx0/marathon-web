@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="888.6,899.1,920.8" offset="7.9,433.6,457.8"/>
+<Bound_Box size="913.6,897,925" offset="9.1,443.6,462.3"/>
 <Bones>
 <Bone tag="Body" c3="-100,-60,520"/>
 <Bone tag="Head" c3="48,82,628" parent="Body"/>
@@ -8,9 +8,15 @@
 <Bone tag="Arm" c3="-60,-215,560" parent="Body"/>
 <Bone tag="Claw" c3="-90,160,430" parent="Body"/>
 <Bone tag="Storm" c3="0,0,469"/>
+<Bone tag="StormTurn" c3="0,0,469"/>
+<Bone tag="Sheet" c3="0,0,469"/>
+<Bone tag="SheetTurn" c3="0,0,469"/>
 <Bone tag="Fire" c3="0,0,469"/>
+<Bone tag="FireTurn" c3="0,0,469"/>
 <Bone tag="Embers" c3="0,0,455"/>
+<Bone tag="EmbersTurn" c3="0,0,455"/>
 <Bone tag="Last" c3="0,0,525"/>
+<Bone tag="LastTurn" c3="0,0,525"/>
 <Bone tag="Shot" c3="307,-352,425"/>
 <Bone tag="ShotTurn" c3="307,-352,425"/>
 </Bones><Packed file="defender.a1m"/></Model>

@@ -1,0 +1,8 @@
+<Model>
+<Bound_Box size="532.3,486.6,552.4" offset="4.2,282.1,12.3"/>
+<Bones>
+<Bone tag="Puff" c3="0,0,0"/>
+<Bone tag="PuffTurn" c3="0,0,0"/>
+<Bone tag="Fire" c3="0,0,0"/>
+<Bone tag="FireTurn" c3="0,0,0"/>
+</Bones><Packed file="smoke.a1m"/></Model>

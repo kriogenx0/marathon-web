@@ -5,7 +5,7 @@ from scipy.interpolate import PchipInterpolator
 import kit
 from kit import A, Creature, Glow, Material, rest, smooth, tube
 from rig import Part, Skeleton, noise, turn, unit
-from sdf import both, bump, cut, ellipsoid, union
+from sdf import bump, both, bump, cut, ellipsoid, union
 
 HIDE, GLASS, EYE, SPARK, STORM, FIRE, FACE, NOSE, SPECK, SPRAY, HAZE = range(11)
 
@@ -14,11 +14,11 @@ HIDE, GLASS, EYE, SPARK, STORM, FIRE, FACE, NOSE, SPECK, SPRAY, HAZE = range(11)
 HEAD_AT, EYE_AT = A([-82, 628, 48.0]), A([352, 425, 262.0])
 SHOT = Glow("Shot", EYE_AT + [0, 0, 45])
 # Films of light that close around the defender when it is hit or dies: radius,
-# height of their middle.
-FILMS = {"Storm": (468, 469), "Fire": (458, 469), "Embers": (420, 455), "Last": (315, 525)}
+# height of their middle. Each has two bones, see pose().
+FILMS = {"Storm": (468, 469), "Sheet": (454, 469), "Fire": (440, 469), "Embers": (420, 455), "Last": (315, 525)}
 RIG = Skeleton({"Body": (None, (60, 520, -100)), "Head": ("Body", tuple(HEAD_AT)), "Tail": ("Body", (92, 400, -125)), "Tip": ("Tail", (92, 90, -20)),
                 "Arm": ("Body", (215, 560, -60)), "Claw": ("Body", (-160, 430, -90))}
-               | {name: (None, (0, y, 0)) for name, (r, y) in FILMS.items()} | SHOT.bones() | {"ShotTurn": (None, SHOT.at)})
+               | {name + half: (None, (0, y, 0)) for name, (r, y) in FILMS.items() for half in ("", "Turn")} | SHOT.bones() | {"ShotTurn": (None, SHOT.at)})
 
 # ---- shapes ----
 
@@ -134,10 +134,15 @@ def face():
     return union(skull, ellipsoid((15, 17, 17), on_face(.15, -.68, .74)), *[ellipsoid((17, 14, 17), HEAD_AT + (s - HEAD_AT) * .88) for s in SOCKETS], k=3)
 
 
+BURNING = "Fire", "Embers", "Last"
+
+
 def film(name, seed, share, coarse):
     """A torn film around a ball, its holes drawn out from pole to pole."""
     radius, y = FILMS[name]
     skin = ellipsoid((radius,) * 3, (0, y, 0))
+    if name in BURNING:  # the shader tears these, see kit.CLOUD
+        return bump(skin, lambda p: 30 * (noise(p * .012, seed) - .5) + 14 * (noise(p * .03, seed + 1) - .5))
 
     def holes(p):
         q = globe(p, y)
@@ -167,10 +172,9 @@ def parts():
         Part(arm(), HIDE, "Arm", voxel=6, keep=.24),
         Part(claw(), HIDE, "Claw", voxel=6, keep=.24),
         Part(ellipsoid((82, 47, 62), EYE_AT), EYE, "Arm", voxel=4.5, keep=.4),
-        Part(film("Storm", 9, .565, 1.7), STORM, "Storm", voxel=11, keep=.12, scene=False),
-        Part(film("Fire", 21, .56, 1.6), FIRE, "Fire", voxel=11, keep=.10, scene=False),
-        Part(film("Embers", 33, .50, 2.0), FIRE, "Embers", voxel=11, keep=.10, scene=False),
-        Part(film("Last", 45, .44, 2.2), FIRE, "Last", voxel=9, keep=.10, scene=False),
+        *[Part(film(name, seed, share, coarse), m, lambda p, name=name: ([name] * len(p), [name + "Turn"] * len(p), np.full(len(p), .5)), voxel=11, keep=.11, scene=False)
+          for name, m, seed, share, coarse in (("Storm", STORM, 9, .565, 1.7), ("Sheet", STORM, 14, .60, 1.9), ("Fire", FIRE, 21, .56, 1.6),
+                                               ("Embers", FIRE, 33, .50, 2.0), ("Last", FIRE, 45, .44, 2.2))],
         Part(ellipsoid((191, 191, 191), HEAD_AT), GLASS, "Head", voxel=12, keep=.4, scene=False),
         *[Part(ellipsoid((size, size, size), SHOT.at), m, lambda p: (["Shot"] * len(p), ["ShotTurn"] * len(p), np.full(len(p), .5)), voxel=size / 11, keep=.3, scene=False)
           for size, m in ((62, SPARK), (118, HAZE), (105, SPRAY), (150, SPRAY))],
@@ -180,7 +184,9 @@ def parts():
 # ---- poses ----
 
 def pose(flash=0.0, gone=False, films=None, **moves):
-    """films: how each film that shows is turned."""
+    """films: how each film that shows is turned, and how wide it is open: 0 to 1.
+    Bones can't scale, so the film's corners lie halfway between two bones, and
+    turning those apart draws it in towards its poles."""
     w = rest(RIG, **moves)
     if flash > 0:
         at, to = w["Arm"]
@@ -189,26 +195,57 @@ def pose(flash=0.0, gone=False, films=None, **moves):
         kit.put_away(RIG, w, "Shot", "ShotTurn")
     for name in FILMS:
         if name in (films or {}):
-            w[name] = (turn(*films[name]), RIG.joint[name])
+            nod, yaw, wide = films[name]
+            half = np.degrees(np.arccos(np.clip(wide, 0, 1)))
+            for bone, way in ((name, -half), (name + "Turn", half)):
+                w[bone] = (turn(nod) @ turn(yaw=yaw + way), RIG.joint[bone])
         else:
-            kit.put_away(RIG, w, name)
+            kit.put_away(RIG, w, name, name + "Turn")
     if gone:
         kit.put_away(RIG, w, "Body")
     return w
 
 
-SPINS = [(0, 0), (25, 80), (-35, 200), (50, 290), (15, 140), (40, 20)]
+def struck(t, much=1.0):
+    """How it writhes at a tick."""
+    a = t * 1.1
+    return dict(Tail=turn(-8 * much + 7 * np.sin(a) * much, 0, 10 * np.sin(a + 2) * much), Tip=turn(-9 * much * np.sin(a + 1)),
+                Arm=turn(5 * np.sin(a + .6) * much, (4 * np.sin(a) - 24) * much), Claw=turn(5 * np.sin(a + 4) * much, 5 * np.cos(a) * much, 6 * np.sin(a + 3) * much))
+
+
+def storm(t):
+    """The shield's two layers at a tick, turning against each other."""
+    return {"Storm": (12 + 3 * t, 16 * t, smooth(-3, 1.5, t)), "Sheet": (-25 - 2 * t, 150 - 21 * t, smooth(-1.5, 3, t))}
+
+
+def being_hit():
+    """The shield springs up around it, crackles and closes: a pose for each tick."""
+    out = []
+    for t in range(10):
+        shut = smooth(11, 8, t)
+        out.append(pose(films={name: (nod, yaw, wide * shut) for name, (nod, yaw, wide) in storm(t).items() if wide * shut > .1}, **struck(t, shut)))
+    return out
+
+
+def dying():
+    """The same shield, but fire spreads under it, eats what is inside and burns out."""
+    out = []
+    for t in range(25):
+        films = {name: at for name, at in storm(t).items() if t < 13 and at[2] > .1}
+        if 4 <= t < 17:
+            films["Fire"] = (20 + 2 * t, 9 * t, smooth(2.5, 8, t))
+        if 12 <= t < 22:
+            films["Embers"] = (40 - 2 * t, 200 - 11 * t, smooth(10, 14, t))
+        if t >= 19:
+            films["Last"] = (30 + 2 * t, 14 * t, smooth(27, 21, t))
+        out.append(pose(films=films, gone=t >= 9, **struck(t, 1 + .06 * t)))
+    return out
 
 
 def sequences():
     whole = pose()
-    writhe = [dict(Tail=turn(-10, 0, 8), Claw=turn(0, 10, -14)), dict(Tail=turn(-4, 0, -10), Arm=turn(-8, 8)), dict(Tail=turn(-6), Claw=turn(10, 0, 12), Arm=turn(10))]
-    dying = [pose(films={"Storm": SPINS[0]}, **writhe[0]),
-             pose(films={"Storm": SPINS[1], "Embers": SPINS[0]}, Tail=turn(-12), Tip=turn(-14), Arm=turn(16)),
-             pose(films={"Storm": SPINS[2], "Fire": SPINS[0]}, Tail=turn(-20), Tip=turn(-20), Arm=turn(24), Claw=turn(20)),
-             pose(films={"Fire": SPINS[1], "Embers": SPINS[3]}, gone=True), pose(films={"Embers": SPINS[4]}, gone=True), pose(films={"Last": SPINS[5]}, gone=True)]
     return {0: ("moving", [whole]), 2: ("firing", [pose(shine, Arm=turn(-4 * shine)) for shine in (0, .3, .6, 1, .9, .6, 0)]),
-            3: ("being hit", [pose(films={"Storm": SPINS[i]}, **writhe[i]) for i in range(3)]), 6: ("dying", dying), 8: ("teleporting", [whole, whole])}
+            3: ("being hit", being_hit()), 6: ("dying", dying()), 8: ("teleporting", [whole, whole])}
 
 
 # ---- skin ----
@@ -268,6 +305,7 @@ def blaze(p, n, ao, edge):
 
 LIGHTNING = [(0, 0, 0), (4, 0, 70), (8, 0, 170), (10, 0, 245), (90, 95, 240), (163, 172, 238), (235, 236, 242), (255, 255, 255)]
 
+
 def spray(p, n, ao, edge):
     """Sparks, and nothing between them."""
     q = p - A(SHOT.at)
@@ -281,7 +319,7 @@ MATERIALS = [
     Material(3, pupil, glow=.12, gloss=.9),
     Material(3, kit.level(kit.bright, 0, .95), glow=1, gloss=kit.GLASS, relief=0),
     Material([LIGHTNING] * 8, lightning, glow=.75, gloss=.1, relief=0),
-    Material(0, blaze, glow=.7, gloss=.1, relief=0),
+    Material(0, blaze, glow=1, gloss=kit.CLOUD),
     Material((1, 4), flesh, glow=.1, gloss=.3),
     Material(5, nose, glow=.1, gloss=.3),
     Material(6, glass, glow=.8, gloss=.3),

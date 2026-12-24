@@ -29,6 +29,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -60,6 +72,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.1"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -91,6 +115,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.2"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -122,6 +158,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.3"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -153,6 +201,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.4"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -184,6 +244,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.5"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -215,6 +287,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.6"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -246,6 +330,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.7"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -277,6 +373,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.8"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -308,6 +416,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.9"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -339,6 +459,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.10"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -370,6 +502,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.11"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -401,6 +545,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.12"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="4.00" zrot="-0.00" move="0,0,0"/>
@@ -432,6 +588,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.13"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="4.00" zrot="-0.00" move="0,0,0"/>
@@ -463,6 +631,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.14"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="2.96" zrot="-0.00" move="0,0,0"/>
@@ -494,6 +674,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.15"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="1.04" zrot="-0.00" move="0,0,0"/>
@@ -525,6 +717,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="1.16"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -556,6 +760,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.0"><Bones>
 <Bone tag="Body" xrot="-14.82" yrot="-6.56" zrot="1.68" move="0,0,0"/>
@@ -587,6 +803,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.1"><Bones>
 <Bone tag="Body" xrot="-19.87" yrot="-8.37" zrot="2.86" move="0,0,0"/>
@@ -618,6 +846,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.2"><Bones>
 <Bone tag="Body" xrot="-25.30" yrot="-11.34" zrot="4.90" move="0,0,0"/>
@@ -649,6 +889,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.3"><Bones>
 <Bone tag="Body" xrot="-29.58" yrot="-14.77" zrot="7.42" move="0,0,0"/>
@@ -680,6 +932,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.4"><Bones>
 <Bone tag="Body" xrot="-31.59" yrot="-17.57" zrot="9.42" move="0,0,0"/>
@@ -711,6 +975,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.5"><Bones>
 <Bone tag="Body" xrot="-30.96" yrot="-18.68" zrot="9.87" move="0,0,0"/>
@@ -742,6 +1018,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.6"><Bones>
 <Bone tag="Body" xrot="-27.91" yrot="-17.79" zrot="8.54" move="0,0,0"/>
@@ -773,6 +1061,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.7"><Bones>
 <Bone tag="Body" xrot="-23.16" yrot="-15.40" zrot="6.18" move="0,0,0"/>
@@ -804,6 +1104,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.8"><Bones>
 <Bone tag="Body" xrot="-17.86" yrot="-12.37" zrot="3.85" move="0,0,0"/>
@@ -835,6 +1147,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.9"><Bones>
 <Bone tag="Body" xrot="-13.41" yrot="-9.45" zrot="2.21" move="0,0,0"/>
@@ -866,6 +1190,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.10"><Bones>
 <Bone tag="Body" xrot="-11.08" yrot="-7.24" zrot="1.40" move="0,0,0"/>
@@ -897,6 +1233,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.11"><Bones>
 <Bone tag="Body" xrot="-11.59" yrot="-6.18" zrot="1.25" move="0,0,0"/>
@@ -928,6 +1276,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="2.12"><Bones>
 <Bone tag="Body" xrot="-14.82" yrot="-6.56" zrot="1.68" move="0,0,0"/>
@@ -959,6 +1319,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="3.0"><Bones>
 <Bone tag="Body" xrot="-29.02" yrot="-16.06" zrot="7.95" move="0,0,0"/>
@@ -972,24 +1344,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-64.31" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="97.71" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="-49.37" move="15.1,16.5,34.7"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="103.54" move="15.1,16.5,34.7"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="-58.04" move="-35.3,-3.1,25.3"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="101.10" move="-35.3,-3.1,25.3"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-96.96" move="33.5,-25.7,16.8"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="49.14" move="33.5,-25.7,16.8"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-80.26" move="-8.1,45.6,8.9"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="72.65" move="-8.1,45.6,8.9"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="-23.51" move="-26.1,-41.1,1.3"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="135.63" move="-26.1,-41.1,1.3"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="29.89" move="48.2,13,-6.5"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="175.99" move="48.2,13,-6.5"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-141.38" move="-44.2,22.9,-14.7"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="11.52" move="-44.2,22.9,-14.7"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="129.63" move="16.5,-45.1,-23.9"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-71.23" move="16.5,-45.1,-23.9"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="79.55" move="16.5,40.1,-34.9"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="-134.35" move="16.5,40.1,-34.9"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="69.48" move="-27.5,-12.9,-49.7"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="-137.61" move="-27.5,-12.9,-49.7"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="3.1"><Bones>
 <Bone tag="Body" xrot="-29.02" yrot="-16.06" zrot="7.95" move="0,0,0"/>
@@ -1003,24 +1387,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="28.01" yrot="-0.00" zrot="-53.98" move="0,-46.7,77.8"/>
-<Bone tag="Turn0" xrot="28.01" yrot="-0.00" zrot="73.38" move="0,-46.7,77.8"/>
-<Bone tag="Puff1" xrot="-32.92" yrot="-36.38" zrot="-25.24" move="49.5,54,57.2"/>
-<Bone tag="Turn1" xrot="-32.92" yrot="-36.38" zrot="113.14" move="49.5,54,57.2"/>
-<Bone tag="Puff2" xrot="4.37" yrot="60.47" zrot="-46.04" move="-86.2,-7.6,38.9"/>
-<Bone tag="Turn2" xrot="4.37" yrot="60.47" zrot="102.49" move="-86.2,-7.6,38.9"/>
-<Bone tag="Puff3" xrot="35.21" yrot="-67.04" zrot="-121.78" move="74.8,-57.3,21.7"/>
-<Bone tag="Turn3" xrot="35.21" yrot="-67.04" zrot="5.57" move="74.8,-57.3,21.7"/>
-<Bone tag="Puff4" xrot="-76.85" yrot="49.29" zrot="-103.23" move="-17.1,96.8,4.7"/>
-<Bone tag="Turn4" xrot="-76.85" yrot="49.29" zrot="35.16" move="-17.1,96.8,4.7"/>
-<Bone tag="Puff5" xrot="57.51" yrot="93.04" zrot="7.49" move="-53.3,-83.8,-12.8"/>
-<Bone tag="Turn5" xrot="57.51" yrot="93.04" zrot="156.02" move="-53.3,-83.8,-12.8"/>
-<Bone tag="Puff6" xrot="-14.67" yrot="-103.37" zrot="65.37" move="93.6,25.2,-32.2"/>
-<Bone tag="Turn6" xrot="-14.67" yrot="-103.37" zrot="-167.28" move="93.6,25.2,-32.2"/>
-<Bone tag="Puff7" xrot="-24.18" yrot="120.09" zrot="131.17" move="-78.5,40.7,-55.5"/>
-<Bone tag="Turn7" xrot="-24.18" yrot="120.09" zrot="-90.44" move="-78.5,40.7,-55.5"/>
-<Bone tag="Puff8" xrot="36.44" yrot="-164.34" zrot="94.86" move="21.6,-59,-87"/>
-<Bone tag="Turn8" xrot="36.44" yrot="-164.34" zrot="-116.61" move="21.6,-59,-87"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-40.51" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="73.90" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="-35.56" move="28.9,31.5,75.4"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="89.73" move="28.9,31.5,75.4"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="-45.14" move="-67.5,-5.9,57.3"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="88.21" move="-67.5,-5.9,57.3"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-82.32" move="64,-49,41.2"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="34.51" move="64,-49,41.2"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-66.45" move="-15.4,87,26.1"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="58.84" move="-15.4,87,26.1"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="-10.62" move="-49.9,-78.5,11.5"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="122.74" move="-49.9,-78.5,11.5"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="44.53" move="92,24.7,-3.3"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="161.35" move="92,24.7,-3.3"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-127.57" move="-84.4,43.8,-19"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-2.29" move="-84.4,43.8,-19"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="142.52" move="31.5,-86.2,-36.5"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-84.12" move="31.5,-86.2,-36.5"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="94.18" move="31.6,76.6,-57.5"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="-148.99" move="31.6,76.6,-57.5"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="83.29" move="-52.5,-24.6,-85.9"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="-151.43" move="-52.5,-24.6,-85.9"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="3.2"><Bones>
 <Bone tag="Body" xrot="-29.02" yrot="-16.06" zrot="7.95" move="0,0,0"/>
@@ -1034,24 +1430,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="28.01" yrot="-0.00" zrot="-30.47" move="0,-61.2,105"/>
-<Bone tag="Turn0" xrot="28.01" yrot="-0.00" zrot="49.87" move="0,-61.2,105"/>
-<Bone tag="Puff1" xrot="-32.92" yrot="-36.38" zrot="-2.99" move="64.9,70.8,78"/>
-<Bone tag="Turn1" xrot="-32.92" yrot="-36.38" zrot="90.89" move="64.9,70.8,78"/>
-<Bone tag="Puff2" xrot="4.37" yrot="60.47" zrot="-25.19" move="-113,-9.9,54"/>
-<Bone tag="Turn2" xrot="4.37" yrot="60.47" zrot="81.63" move="-113,-9.9,54"/>
-<Bone tag="Puff3" xrot="35.21" yrot="-67.04" zrot="-98.28" move="98,-75.1,31.5"/>
-<Bone tag="Turn3" xrot="35.21" yrot="-67.04" zrot="-17.94" move="98,-75.1,31.5"/>
-<Bone tag="Puff4" xrot="-76.85" yrot="49.29" zrot="-80.97" move="-22.5,126.8,9.3"/>
-<Bone tag="Turn4" xrot="-76.85" yrot="49.29" zrot="12.90" move="-22.5,126.8,9.3"/>
-<Bone tag="Puff5" xrot="57.51" yrot="93.04" zrot="28.35" move="-69.9,-109.9,-13.7"/>
-<Bone tag="Turn5" xrot="57.51" yrot="93.04" zrot="135.16" move="-69.9,-109.9,-13.7"/>
-<Bone tag="Puff6" xrot="-14.67" yrot="-103.37" zrot="88.88" move="122.6,33,-39.1"/>
-<Bone tag="Turn6" xrot="-14.67" yrot="-103.37" zrot="169.22" move="122.6,33,-39.1"/>
-<Bone tag="Puff7" xrot="-24.18" yrot="120.09" zrot="153.43" move="-102.8,53.4,-69.6"/>
-<Bone tag="Turn7" xrot="-24.18" yrot="120.09" zrot="-112.70" move="-102.8,53.4,-69.6"/>
-<Bone tag="Puff8" xrot="36.44" yrot="-164.34" zrot="115.72" move="28.3,-77.4,-110.9"/>
-<Bone tag="Turn8" xrot="36.44" yrot="-164.34" zrot="-137.47" move="28.3,-77.4,-110.9"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-8.97" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="42.37" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="-19.04" move="36,39.3,96.3"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="73.21" move="36,39.3,96.3"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="-29.28" move="-84,-7.4,73.9"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="72.34" move="-84,-7.4,73.9"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-65.21" move="79.7,-61.1,53.8"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="17.39" move="79.7,-61.1,53.8"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-49.93" move="-19.2,108.4,35"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="42.32" move="-19.2,108.4,35"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="5.25" move="-62.2,-97.8,16.8"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="106.87" move="-62.2,-97.8,16.8"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="61.64" move="114.6,30.8,-1.7"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="144.24" move="114.6,30.8,-1.7"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-111.06" move="-105.1,54.6,-21.2"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-18.80" move="-105.1,54.6,-21.2"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="158.39" move="39.2,-107.3,-43"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-99.99" move="39.2,-107.3,-43"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="111.30" move="39.3,95.4,-69.2"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="-166.10" move="39.3,95.4,-69.2"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="99.80" move="-65.4,-30.6,-104.5"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="-167.94" move="-65.4,-30.6,-104.5"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="3.3"><Bones>
 <Bone tag="Body" xrot="-29.02" yrot="-16.06" zrot="7.95" move="0,0,0"/>
@@ -1065,24 +1473,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="28.01" yrot="-0.00" zrot="-3.01" move="0,-73.6,128.2"/>
-<Bone tag="Turn0" xrot="28.01" yrot="-0.00" zrot="22.41" move="0,-73.6,128.2"/>
-<Bone tag="Puff1" xrot="-32.92" yrot="-36.38" zrot="23.45" move="78,85.1,95.8"/>
-<Bone tag="Turn1" xrot="-32.92" yrot="-36.38" zrot="64.45" move="78,85.1,95.8"/>
-<Bone tag="Puff2" xrot="4.37" yrot="60.47" zrot="0.21" move="-135.9,-11.9,67"/>
-<Bone tag="Turn2" xrot="4.37" yrot="60.47" zrot="56.23" move="-135.9,-11.9,67"/>
-<Bone tag="Puff3" xrot="35.21" yrot="-67.04" zrot="-70.82" move="117.8,-90.3,39.9"/>
-<Bone tag="Turn3" xrot="35.21" yrot="-67.04" zrot="-45.40" move="117.8,-90.3,39.9"/>
-<Bone tag="Puff4" xrot="-76.85" yrot="49.29" zrot="-54.53" move="-27,152.5,13.2"/>
-<Bone tag="Turn4" xrot="-76.85" yrot="49.29" zrot="-13.53" move="-27,152.5,13.2"/>
-<Bone tag="Puff5" xrot="57.51" yrot="93.04" zrot="53.75" move="-84,-132.1,-14.5"/>
-<Bone tag="Turn5" xrot="57.51" yrot="93.04" zrot="109.76" move="-84,-132.1,-14.5"/>
-<Bone tag="Puff6" xrot="-14.67" yrot="-103.37" zrot="116.34" move="147.4,39.7,-45"/>
-<Bone tag="Turn6" xrot="-14.67" yrot="-103.37" zrot="141.76" move="147.4,39.7,-45"/>
-<Bone tag="Puff7" xrot="-24.18" yrot="120.09" zrot="179.87" move="-123.6,64.2,-81.6"/>
-<Bone tag="Turn7" xrot="-24.18" yrot="120.09" zrot="-139.13" move="-123.6,64.2,-81.6"/>
-<Bone tag="Puff8" xrot="36.44" yrot="-164.34" zrot="141.11" move="34,-93,-131.3"/>
-<Bone tag="Turn8" xrot="36.44" yrot="-164.34" zrot="-162.87" move="34,-93,-131.3"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="-0.45" move="41.7,45.6,113.3"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="54.62" move="41.7,45.6,113.3"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="-11.22" move="-97.4,-8.6,87.3"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="54.28" move="-97.4,-8.6,87.3"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-46.10" move="92.4,-70.8,63.9"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="-1.71" move="92.4,-70.8,63.9"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-31.34" move="-22.3,125.7,42.2"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="23.73" move="-22.3,125.7,42.2"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="23.31" move="-72.1,-113.4,21.1"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="88.81" move="-72.1,-113.4,21.1"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="80.75" move="132.9,35.8,-0.3"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="125.13" move="132.9,35.8,-0.3"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-92.47" move="-121.9,63.3,-23"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-37.39" move="-121.9,63.3,-23"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="176.45" move="45.5,-124.5,-48.3"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-118.05" move="45.5,-124.5,-48.3"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="130.40" move="45.6,110.6,-78.7"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="174.79" move="45.6,110.6,-78.7"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="118.39" move="-75.9,-35.5,-119.6"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="173.47" move="-75.9,-35.5,-119.6"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="3.4"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1096,24 +1516,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="39.37" move="0.7,-0.2,146.5"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="28.01" yrot="-0.00" zrot="9.70" move="0,-84.7,149.2"/>
-<Bone tag="Turn0" xrot="28.01" yrot="-0.00" zrot="9.70" move="0,-84.7,149.2"/>
-<Bone tag="Puff1" xrot="-32.92" yrot="-36.38" zrot="43.95" move="89.8,98,111.9"/>
-<Bone tag="Turn1" xrot="-32.92" yrot="-36.38" zrot="43.95" move="89.8,98,111.9"/>
-<Bone tag="Puff2" xrot="4.37" yrot="60.47" zrot="28.22" move="-156.5,-13.7,78.7"/>
-<Bone tag="Turn2" xrot="4.37" yrot="60.47" zrot="28.22" move="-156.5,-13.7,78.7"/>
-<Bone tag="Puff3" xrot="35.21" yrot="-67.04" zrot="-58.11" move="135.7,-104,47.5"/>
-<Bone tag="Turn3" xrot="35.21" yrot="-67.04" zrot="-58.11" move="135.7,-104,47.5"/>
-<Bone tag="Puff4" xrot="-76.85" yrot="49.29" zrot="-34.03" move="-31.1,175.6,16.8"/>
-<Bone tag="Turn4" xrot="-76.85" yrot="49.29" zrot="-34.03" move="-31.1,175.6,16.8"/>
-<Bone tag="Puff5" xrot="57.51" yrot="93.04" zrot="81.76" move="-96.7,-152.1,-15.1"/>
-<Bone tag="Turn5" xrot="57.51" yrot="93.04" zrot="81.76" move="-96.7,-152.1,-15.1"/>
-<Bone tag="Puff6" xrot="-14.67" yrot="-103.37" zrot="129.05" move="169.8,45.7,-50.3"/>
-<Bone tag="Turn6" xrot="-14.67" yrot="-103.37" zrot="129.05" move="169.8,45.7,-50.3"/>
-<Bone tag="Puff7" xrot="-24.18" yrot="120.09" zrot="-159.63" move="-142.4,73.9,-92.5"/>
-<Bone tag="Turn7" xrot="-24.18" yrot="120.09" zrot="-159.63" move="-142.4,73.9,-92.5"/>
-<Bone tag="Puff8" xrot="36.44" yrot="-164.34" zrot="169.12" move="39.2,-107.1,-149.7"/>
-<Bone tag="Turn8" xrot="36.44" yrot="-164.34" zrot="169.12" move="39.2,-107.1,-149.7"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="20.07" move="46.7,51,128.1"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="34.10" move="46.7,51,128.1"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="8.78" move="-109.1,-9.6,98.9"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="34.29" move="-109.1,-9.6,98.9"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-25.02" move="103.5,-79.3,72.8"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="-22.79" move="103.5,-79.3,72.8"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-10.82" move="-24.9,140.8,48.5"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="3.21" move="-24.9,140.8,48.5"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="43.31" move="-80.8,-127,24.8"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="68.81" move="-80.8,-127,24.8"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="101.83" move="148.8,40,0.8"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="104.05" move="148.8,40,0.8"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-71.94" move="-136.5,70.9,-24.5"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-57.92" move="-136.5,70.9,-24.5"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="-163.55" move="51,-139.4,-52.9"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-138.05" move="51,-139.4,-52.9"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="151.49" move="51.1,123.9,-86.9"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="153.71" move="51.1,123.9,-86.9"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="138.92" move="-85,-39.8,-132.7"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="152.94" move="-85,-39.8,-132.7"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-57.00" move="-111.8,-37.2,75.6"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="90.40" move="-111.8,-37.2,75.6"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-57.00" move="40.4,-110.6,75.6"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="90.40" move="40.4,-110.6,75.6"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-57.00" move="109.4,43.6,75.6"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="90.40" move="109.4,43.6,75.6"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-57.00" move="-46.8,108.1,75.6"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="90.40" move="-46.8,108.1,75.6"/>
 </Bones></Pose>
 <Pose name="3.5"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1127,24 +1559,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="33.33" move="7.5,-1.7,114.1"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="28.01" yrot="-0.00" zrot="7.97" move="0,-95.1,168.7"/>
-<Bone tag="Turn0" xrot="28.01" yrot="-0.00" zrot="11.42" move="0,-95.1,168.7"/>
-<Bone tag="Puff1" xrot="-32.92" yrot="-36.38" zrot="43.95" move="100.8,110,126.8"/>
-<Bone tag="Turn1" xrot="-32.92" yrot="-36.38" zrot="43.95" move="100.8,110,126.8"/>
-<Bone tag="Puff2" xrot="4.37" yrot="60.47" zrot="28.22" move="-175.6,-15.4,89.5"/>
-<Bone tag="Turn2" xrot="4.37" yrot="60.47" zrot="28.22" move="-175.6,-15.4,89.5"/>
-<Bone tag="Puff3" xrot="35.21" yrot="-67.04" zrot="-59.83" move="152.3,-116.7,54.5"/>
-<Bone tag="Turn3" xrot="35.21" yrot="-67.04" zrot="-56.38" move="152.3,-116.7,54.5"/>
-<Bone tag="Puff4" xrot="-76.85" yrot="49.29" zrot="-34.03" move="-34.9,197.1,20"/>
-<Bone tag="Turn4" xrot="-76.85" yrot="49.29" zrot="-34.03" move="-34.9,197.1,20"/>
-<Bone tag="Puff5" xrot="57.51" yrot="93.04" zrot="81.76" move="-108.6,-170.7,-15.8"/>
-<Bone tag="Turn5" xrot="57.51" yrot="93.04" zrot="81.76" move="-108.6,-170.7,-15.8"/>
-<Bone tag="Puff6" xrot="-14.67" yrot="-103.37" zrot="127.32" move="190.5,51.3,-55.3"/>
-<Bone tag="Turn6" xrot="-14.67" yrot="-103.37" zrot="130.77" move="190.5,51.3,-55.3"/>
-<Bone tag="Puff7" xrot="-24.18" yrot="120.09" zrot="-159.63" move="-159.8,82.9,-102.6"/>
-<Bone tag="Turn7" xrot="-24.18" yrot="120.09" zrot="-159.63" move="-159.8,82.9,-102.6"/>
-<Bone tag="Puff8" xrot="36.44" yrot="-164.34" zrot="169.12" move="44,-120.2,-166.8"/>
-<Bone tag="Turn8" xrot="36.44" yrot="-164.34" zrot="169.12" move="44,-120.2,-166.8"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="51.3,56,141.5"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="51.3,56,141.5"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="21.53" move="-119.7,-10.5,109.5"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="21.53" move="-119.7,-10.5,109.5"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="113.5,-87,80.9"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="113.5,-87,80.9"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-27.3,154.5,54.1"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-27.3,154.5,54.1"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="56.06" move="-88.6,-139.3,28.2"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="56.06" move="-88.6,-139.3,28.2"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="163.3,43.9,1.9"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="163.3,43.9,1.9"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-149.8,77.7,-25.9"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-149.8,77.7,-25.9"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="55.9,-152.9,-57"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="55.9,-152.9,-57"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="56,135.9,-94.4"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="56,135.9,-94.4"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="145.93" move="-93.2,-43.7,-144.6"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="145.93" move="-93.2,-43.7,-144.6"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-42.51" move="-125.5,-41.7,104.4"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="75.91" move="-125.5,-41.7,104.4"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-42.51" move="45.4,-124.2,104.4"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="75.91" move="45.4,-124.2,104.4"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-42.51" move="122.8,49,104.4"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="75.91" move="122.8,49,104.4"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-42.51" move="-52.6,121.3,104.4"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="75.91" move="-52.6,121.3,104.4"/>
 </Bones></Pose>
 <Pose name="3.6"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1158,24 +1602,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="23.32" move="18.8,-4.2,66.8"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="28.01" yrot="-0.00" zrot="-23.87" move="0,-104.8,187"/>
-<Bone tag="Turn0" xrot="28.01" yrot="-0.00" zrot="43.27" move="0,-104.8,187"/>
-<Bone tag="Puff1" xrot="-32.92" yrot="-36.38" zrot="16.80" move="111.1,121.3,140.8"/>
-<Bone tag="Turn1" xrot="-32.92" yrot="-36.38" zrot="71.10" move="111.1,121.3,140.8"/>
-<Bone tag="Puff2" xrot="4.37" yrot="60.47" zrot="8.75" move="-193.6,-17,99.7"/>
-<Bone tag="Turn2" xrot="4.37" yrot="60.47" zrot="47.69" move="-193.6,-17,99.7"/>
-<Bone tag="Puff3" xrot="35.21" yrot="-67.04" zrot="-91.68" move="167.9,-128.7,61.1"/>
-<Bone tag="Turn3" xrot="35.21" yrot="-67.04" zrot="-24.54" move="167.9,-128.7,61.1"/>
-<Bone tag="Puff4" xrot="-76.85" yrot="49.29" zrot="-61.18" move="-38.5,217.3,23.1"/>
-<Bone tag="Turn4" xrot="-76.85" yrot="49.29" zrot="-6.89" move="-38.5,217.3,23.1"/>
-<Bone tag="Puff5" xrot="57.51" yrot="93.04" zrot="62.28" move="-119.7,-188.2,-16.4"/>
-<Bone tag="Turn5" xrot="57.51" yrot="93.04" zrot="101.23" move="-119.7,-188.2,-16.4"/>
-<Bone tag="Puff6" xrot="-14.67" yrot="-103.37" zrot="95.48" move="210,56.5,-59.9"/>
-<Bone tag="Turn6" xrot="-14.67" yrot="-103.37" zrot="162.62" move="210,56.5,-59.9"/>
-<Bone tag="Puff7" xrot="-24.18" yrot="120.09" zrot="173.22" move="-176.1,91.4,-112.1"/>
-<Bone tag="Turn7" xrot="-24.18" yrot="120.09" zrot="-132.49" move="-176.1,91.4,-112.1"/>
-<Bone tag="Puff8" xrot="36.44" yrot="-164.34" zrot="149.65" move="48.5,-132.6,-182.9"/>
-<Bone tag="Turn8" xrot="36.44" yrot="-164.34" zrot="-171.41" move="48.5,-132.6,-182.9"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="55.5,60.5,153.9"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="55.5,60.5,153.9"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="21.53" move="-129.5,-11.4,119.2"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="21.53" move="-129.5,-11.4,119.2"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="122.8,-94.1,88.3"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="122.8,-94.1,88.3"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-29.6,167.1,59.4"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-29.6,167.1,59.4"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="56.06" move="-95.8,-150.7,31.3"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="56.06" move="-95.8,-150.7,31.3"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="176.6,47.5,2.9"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="176.6,47.5,2.9"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-162,84.1,-27.2"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-162,84.1,-27.2"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="60.5,-165.4,-60.8"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="60.5,-165.4,-60.8"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="60.6,146.9,-101.3"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="60.6,146.9,-101.3"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="145.93" move="-100.8,-47.2,-155.6"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="145.93" move="-100.8,-47.2,-155.6"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-25.51" move="-139.2,-46.3,133.3"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="58.90" move="-139.2,-46.3,133.3"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-25.51" move="50.4,-137.8,133.3"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="58.90" move="50.4,-137.8,133.3"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-25.51" move="136.2,54.4,133.3"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="58.90" move="136.2,54.4,133.3"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-25.51" move="-58.3,134.6,133.3"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="58.90" move="-58.3,134.6,133.3"/>
 </Bones></Pose>
 <Pose name="3.7"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1189,24 +1645,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="12.40" move="31.1,-6.9,25.9"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="28.01" yrot="-0.00" zrot="-50.91" move="0,-114.1,204.4"/>
-<Bone tag="Turn0" xrot="28.01" yrot="-0.00" zrot="70.31" move="0,-114.1,204.4"/>
-<Bone tag="Puff1" xrot="-32.92" yrot="-36.38" zrot="-13.12" move="120.9,132,154.1"/>
-<Bone tag="Turn1" xrot="-32.92" yrot="-36.38" zrot="101.02" move="120.9,132,154.1"/>
-<Bone tag="Puff2" xrot="4.37" yrot="60.47" zrot="-24.62" move="-210.7,-18.5,109.4"/>
-<Bone tag="Turn2" xrot="4.37" yrot="60.47" zrot="81.06" move="-210.7,-18.5,109.4"/>
-<Bone tag="Puff3" xrot="35.21" yrot="-67.04" zrot="-118.72" move="182.7,-140.1,67.4"/>
-<Bone tag="Turn3" xrot="35.21" yrot="-67.04" zrot="2.50" move="182.7,-140.1,67.4"/>
-<Bone tag="Puff4" xrot="-76.85" yrot="49.29" zrot="-91.10" move="-41.9,236.5,26"/>
-<Bone tag="Turn4" xrot="-76.85" yrot="49.29" zrot="23.04" move="-41.9,236.5,26"/>
-<Bone tag="Puff5" xrot="57.51" yrot="93.04" zrot="28.91" move="-130.3,-204.9,-16.9"/>
-<Bone tag="Turn5" xrot="57.51" yrot="93.04" zrot="134.60" move="-130.3,-204.9,-16.9"/>
-<Bone tag="Puff6" xrot="-14.67" yrot="-103.37" zrot="68.44" move="228.6,61.5,-64.3"/>
-<Bone tag="Turn6" xrot="-14.67" yrot="-103.37" zrot="-170.34" move="228.6,61.5,-64.3"/>
-<Bone tag="Puff7" xrot="-24.18" yrot="120.09" zrot="143.30" move="-191.7,99.5,-121.1"/>
-<Bone tag="Turn7" xrot="-24.18" yrot="120.09" zrot="-102.56" move="-191.7,99.5,-121.1"/>
-<Bone tag="Puff8" xrot="36.44" yrot="-164.34" zrot="116.28" move="52.7,-144.3,-198.2"/>
-<Bone tag="Turn8" xrot="36.44" yrot="-164.34" zrot="-138.04" move="52.7,-144.3,-198.2"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="59.4,64.8,165.4"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="59.4,64.8,165.4"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="21.53" move="-138.6,-12.2,128.3"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="21.53" move="-138.6,-12.2,128.3"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="131.5,-100.8,95.2"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="131.5,-100.8,95.2"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-31.7,178.8,64.2"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-31.7,178.8,64.2"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="56.06" move="-102.6,-161.3,34.2"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="56.06" move="-102.6,-161.3,34.2"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="189,50.9,3.8"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="189,50.9,3.8"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-173.4,90,-28.4"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-173.4,90,-28.4"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="64.7,-177.1,-64.4"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="64.7,-177.1,-64.4"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="64.9,157.3,-107.7"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="64.9,157.3,-107.7"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="145.93" move="-107.9,-50.6,-165.9"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="145.93" move="-107.9,-50.6,-165.9"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-6.49" move="-152.9,-50.9,162.2"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="39.89" move="-152.9,-50.9,162.2"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-6.49" move="55.3,-151.3,162.2"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="39.89" move="55.3,-151.3,162.2"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-6.49" move="149.6,59.7,162.2"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="39.89" move="149.6,59.7,162.2"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-6.49" move="-64.1,147.8,162.2"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="39.89" move="-64.1,147.8,162.2"/>
 </Bones></Pose>
 <Pose name="3.8"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1220,24 +1688,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="3.61" move="40.9,-9.1,4.1"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="63.1,68.8,176.3"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="63.1,68.8,176.3"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="21.53" move="-147.2,-12.9,136.9"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="21.53" move="-147.2,-12.9,136.9"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="139.6,-107,101.7"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="139.6,-107,101.7"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-33.6,189.9,68.9"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-33.6,189.9,68.9"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="56.06" move="-108.9,-171.3,36.9"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="56.06" move="-108.9,-171.3,36.9"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="200.7,54,4.6"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="200.7,54,4.6"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-184.2,95.6,-29.6"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-184.2,95.6,-29.6"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="68.7,-188.1,-67.8"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="68.7,-188.1,-67.8"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="68.9,167.1,-113.8"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="68.9,167.1,-113.8"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="145.93" move="-114.6,-53.7,-175.5"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="145.93" move="-114.6,-53.7,-175.5"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="14.48" move="-166.6,-55.4,191.1"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="18.92" move="-166.6,-55.4,191.1"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="14.48" move="60.3,-164.9,191.1"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="18.92" move="60.3,-164.9,191.1"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="14.48" move="163.1,65.1,191.1"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="18.92" move="163.1,65.1,191.1"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="14.48" move="-69.8,161.1,191.1"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="18.92" move="-69.8,161.1,191.1"/>
 </Bones></Pose>
 <Pose name="3.9"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1251,24 +1731,36 @@
 <Bone tag="Guts" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="45,-10,0"/>
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
 <Bone tag="ShotTurn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999846,-1000000,999996"/>
-<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
-<Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Turn0" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,10"/>
+<Bone tag="Puff1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="66.6,72.7,186.7"/>
+<Bone tag="Turn1" xrot="-19.29" yrot="-18.70" zrot="27.09" move="66.6,72.7,186.7"/>
+<Bone tag="Puff2" xrot="3.56" yrot="45.06" zrot="21.53" move="-155.4,-13.7,145.1"/>
+<Bone tag="Turn2" xrot="3.56" yrot="45.06" zrot="21.53" move="-155.4,-13.7,145.1"/>
+<Bone tag="Puff3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="147.4,-113,107.9"/>
+<Bone tag="Turn3" xrot="30.90" yrot="-51.33" zrot="-23.91" move="147.4,-113,107.9"/>
+<Bone tag="Puff4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-35.5,200.5,73.3"/>
+<Bone tag="Turn4" xrot="-65.71" yrot="23.09" zrot="-3.81" move="-35.5,200.5,73.3"/>
+<Bone tag="Puff5" xrot="55.30" yrot="66.69" zrot="56.06" move="-115,-180.9,39.5"/>
+<Bone tag="Turn5" xrot="55.30" yrot="66.69" zrot="56.06" move="-115,-180.9,39.5"/>
+<Bone tag="Puff6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="211.9,57,5.4"/>
+<Bone tag="Turn6" xrot="-15.02" yrot="-85.83" zrot="102.94" move="211.9,57,5.4"/>
+<Bone tag="Puff7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-194.4,100.9,-30.7"/>
+<Bone tag="Turn7" xrot="-27.30" yrot="96.07" zrot="-64.93" move="-194.4,100.9,-30.7"/>
+<Bone tag="Puff8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="72.6,-198.5,-71"/>
+<Bone tag="Turn8" xrot="64.47" yrot="-130.06" zrot="-150.80" move="72.6,-198.5,-71"/>
+<Bone tag="Puff9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="72.7,176.4,-119.5"/>
+<Bone tag="Turn9" xrot="-53.30" yrot="-146.41" zrot="152.60" move="72.7,176.4,-119.5"/>
+<Bone tag="Puff10" xrot="14.93" yrot="145.30" zrot="145.93" move="-121,-56.7,-184.8"/>
+<Bone tag="Turn10" xrot="14.93" yrot="145.30" zrot="145.93" move="-121,-56.7,-184.8"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-180.3,-60,220"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-180.3,-60,220"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="16.70" move="65.2,-178.5,220"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="16.70" move="65.2,-178.5,220"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="16.70" move="176.5,70.4,220"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="16.70" move="176.5,70.4,220"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-75.5,174.3,220"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-75.5,174.3,220"/>
 </Bones></Pose>
 <Pose name="4.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1300,6 +1792,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="4.1"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1331,6 +1835,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="4.2"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1362,6 +1878,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 <Pose name="4.3"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000060,-1000000,999800"/>
@@ -1393,6 +1921,18 @@
 <Bone tag="Turn7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Puff8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 <Bone tag="Turn8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Puff14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
+<Bone tag="Turn14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,999800"/>
 </Bones></Pose>
 </Poses><Animations>
 <Animation name="0"><Poses><Pose name="0.0"/></Poses></Animation>

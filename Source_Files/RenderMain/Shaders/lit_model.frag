@@ -7,11 +7,12 @@ uniform float flare;        // what the player's shots light up, as on walls
 uniform float selfLuminosity;
 uniform float time;
 uniform float effect;       // 0 none, 1 one flat colour, 2 static, 3 invisible
-uniform vec4 tint;          // effect 0: red 0 draws what is solid, 1 the glass; 1: colour; 2 and 3: strength
+uniform vec4 tint;          // effect 0: red 0 draws what is solid, 1 the glass, green: how far its sequence has come; 1: colour; 2 and 3: strength
 uniform vec4 flashAt;       // w: how far the creature's own shot reaches, 0 for none
 uniform vec4 flashColor;
 uniform float fogMode;
 varying vec3 eyePos;
+varying vec3 place;         // on the model
 varying vec3 eyeFlash;
 varying vec3 eyeNormal;
 varying vec3 eyeUp;
@@ -44,6 +45,22 @@ vec3 rough(vec3 n, vec2 uv) {
 	return normalize(max(abs(area), 0.000001) * n - slope);
 }
 
+// Soft random values that fill space, 0 to 1.
+float scatter(vec3 p) {
+	p = fract(p * 0.3183099 + 0.1) * 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float haze(vec3 p) {
+	vec3 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	vec2 o = vec2(0.0, 1.0);
+	return mix(mix(mix(scatter(i), scatter(i + o.yxx), f.x), mix(scatter(i + o.xyx), scatter(i + o.yyx), f.x), f.y),
+		mix(mix(scatter(i + o.xxy), scatter(i + o.yxy), f.x), mix(scatter(i + o.xyy), scatter(i + o.yyy), f.x), f.y), f.z);
+}
+float billows(vec3 p) {
+	return 0.5 * haze(p) + 0.27 * haze(p * 2.1 + 3.7) + 0.15 * haze(p * 4.3 + 9.1) + 0.08 * haze(p * 8.9 + 5.3);
+}
+
 // How much light a rough surface mirrors (GGX, as on the walls).
 float mirrored(float cosine, float roughness) {
 	float a2 = roughness * roughness * roughness * roughness;
@@ -53,7 +70,7 @@ float mirrored(float cosine, float roughness) {
 
 void main(void) {
 	vec3 skin = texture2D(texture0, gl_TexCoord[0].xy).rgb;
-	vec2 surface = texture2D(texture1, gl_TexCoord[0].xy).rg;
+	vec3 surface = texture2D(texture1, gl_TexCoord[0].xy).rgb;
 	vec3 v = normalize(-eyePos);
 	vec3 n = rough(normalize(eyeNormal), gl_TexCoord[0].xy);
 	vec3 up = normalize(eyeUp);
@@ -97,6 +114,24 @@ void main(void) {
 		alpha = smoothstep(0.08, 0.75, facing) * thick;
 		if (alpha < 0.04) discard;
 		color = skin / thick * (0.35 + 0.85 * facing) + vec3(0.35) * pow(facing, 6.0) * skin.g;
+		if (surface.b > 0.9) {
+			// Smoke or fire: it billows, and thins out as it gets old. What is grey
+			// needs light to be seen by.
+			float age = tint.g;
+			vec3 q = place / 110.0;
+			float cloud = billows(q - vec3(0.0, 0.0, 1.5 * age));
+			float roll = billows(q * 1.9 + 11.0);
+			float most = max(skin.r, max(skin.g, skin.b));
+			float grey = 1.0 - (most - min(skin.r, min(skin.g, skin.b))) / max(most, 0.01);
+			grey = smoothstep(0.5, 0.8, grey);
+			float eaten = mix(0.20 + 0.42 * age, 0.34 + 0.22 * age, grey);
+			alpha *= smoothstep(eaten, eaten + 0.26, cloud * 0.8 + 0.28 * facing) * (1.0 - age * age * age);
+			if (alpha < 0.02) discard;
+			vec3 smoke = skin * (0.25 + 1.3 * roll) * (0.7 + 0.3 * dot(n, up)) * amount;
+			float hot = smoothstep(0.35 + 0.5 * age, 0.85 + 0.4 * age, roll * 0.9 + 0.4 * facing);
+			vec3 fire = skin * (0.1 + 1.7 * roll) + mix(skin / max(most, 0.1), vec3(1.0), 0.4) * hot * 0.8;
+			color = mix(fire, smoke, grey);
+		}
 	} else if (gloss > 0.97 && effect < 0.5) {
 		// Smoky glass: darker towards its edge, with a broad glare on top and a
 		// small glint beside it wherever you stand. Only models that say they have

@@ -272,7 +272,11 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 	s->setFloat(Shader::U_SelfLuminosity, self_luminosity);
 	s->setFloat(Shader::U_Effect, effect);
 	const bool glass = model.Glass && effect == 0;
-	if (effect == 0) tint[0] = 0; // what is solid
+	if (effect == 0)
+	{
+		tint[0] = 0; // what is solid
+		tint[1] = std::clamp((rect.ModelFrame + rect.MixFrac) / std::max(model.Model.NumSeqFrames(rect.ModelSequence) - 1, 1), 0.f, 1.f);
+	}
 	s->setVector4(Shader::U_Tint, tint);
 	s->setFloat(Shader::U_Time, float(machine_tick_count() % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
 	model.Poses->draw(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
