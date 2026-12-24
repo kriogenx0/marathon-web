@@ -647,6 +647,15 @@ def m1_flamethrower():
     goes into ("where hand goes", "see right hand here"). The left hand holds
     a handle on the left side. Origin = back of the sleeve; -z = barrel."""
     gauge = dict(at=(0, 70, 66), rx=-12)
+    # The back of the right glove, under the dial: knuckles across the top,
+    # four fingers curling down round the front of the sleeve, a narrower
+    # wrist going into the green cuff.
+    fingers_r = union(*[union(cone((x, 30, 58), (x + 2, 2, 70), r, r * .92),
+                              cone((x + 2, 2, 70), (x + 3, -24, 56), r * .92, r * .82), k=4)
+                        for x, r in ((-22, 10), (-2, 10.5), (18, 10.5), (36, 9))], k=1.5)
+    knuckles_r = union(*[ellipsoid((9, 8, 9), (x, 32, 56)) for x in (-22, -2, 18, 36)])
+    back_r = union(ellipsoid((40, 26, 26), (8, 28, 34)), cone((10, 10, 34), (44, -44, 96), 30, 32), k=12)
+    right_hand = union(back_r, knuckles_r, fingers_r, k=4)
     arm = union(cyl(50, -420, 20, (0, 70), r=16), ellipsoid((50, 50, 46), (0, 70, 20)), k=20)
     body = [
         Piece(arm, M1_GREY, 3.5, .2),                                                  # silver upper arm
@@ -670,10 +679,11 @@ def m1_flamethrower():
         Piece(cone((0, -30, -60), (0, -420, -40), 14, 14), BLACK, 2.6),                  # hose to the backpack
         Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-74, 10, -30), rz=18), BLACK, 2.6),  # left handle, fingers against the housing
         # the back of the right glove fills the space below the dial, going into the sleeve
-        Piece(union(ellipsoid((44, 36, 34), (14, 8, 34)), cone((14, 0, 20), (40, -40, 90), 36, 38), k=14), GLOVE, 2.6, .25),
-        Piece(forearm((40, -40, 90), (220, -380, 440), 42, 60, 6), SLEEVE, 4.5, .3),   # green cuff at its lower right
+        Piece(right_hand, GLOVE, 2, .3),
+        Piece(forearm((44, -44, 96), (330, -330, 380), 40, 58, 6), SLEEVE, 4.5, .3),   # green cuff out to the lower right
     ]
-    body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
+    # left arm comes in at a slant from the lower left, its fingers against the housing
+    body += moved(grip_hand(elbow=(430, -330, 300), seed=7), at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
     return {"body": body,
             "pilot": [Piece(ellipsoid((9, 9, 20), (0, 70, -470)), lamp((90, 150, 255), 1), 2)],
             "flash": flash(330, (0, 70, -500))}
