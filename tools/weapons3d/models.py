@@ -12,6 +12,10 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
+REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref")  # Bungie's in-hand pictures traced by relief.py
+
+from relief import Picture
+from scipy import ndimage
 from sdf import (Material, Piece, both, box, build_part, bump, cone, cut, cyl, ellipsoid,
                  flash_quad, loft, place, torus, union, write_model)
 
@@ -37,6 +41,8 @@ SHELL = M((132, 14, 78), metal=.25, gloss=.6, kind=M.LEATHER)      # alien weapo
 # Marathon 1's own guns (web/plugins-marathon/3D Weapons).
 M1_GREY = M((150, 153, 160), metal=.65, gloss=.6, kind=M.METAL)
 M1_HULL = M((78, 80, 82), metal=.2, gloss=.35, kind=M.PLAIN)    # the launcher's mottled grey
+M1_HULL_PALE = M((150, 152, 155), metal=.2, gloss=.4, kind=M.PLAIN)  # its worn pale top
+M1_HULL_DARK = M((30, 31, 34), metal=.2, gloss=.3, kind=M.PLAIN)     # its shadowed underside
 M1_DARK = M((70, 72, 78), metal=.6, gloss=.5, kind=M.METAL)
 HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
 M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion pistol's frame
@@ -411,30 +417,31 @@ def casing(length, radius):
 # Marathon 1. Each is shaped after that game's own sprite (collection 1 of
 # its Shapes), seen from the same angle; the hands are the same outfit.
 def m1_fist():
-    """Marathon 1's fist (Alex's notes on its pictures): the LEFT hand,
-    upright, seen from the finger side with the thumb across the top, its
-    fingers closed tight round a short steel rod. The rod is mostly hidden
-    by the hand: a ball end shows above the thumb and below the little
-    finger (the punch frames). A studded steel bar joined to the rod's top
-    runs down over the knuckles, a thin wire curves from it round the
-    outside of the wrist, and a pale band circles the sleeve.
-    Built as a right hand, then mirrored. Origin = the rod's middle; +y = up."""
-    rod = union(cyl(14, -50, 70, (0, 0), r=5, axis=1),
-                ellipsoid((18, 17, 18), (0, 74, 0)), ellipsoid((17, 16, 17), (0, -54, 0)), k=6)
-    knuckles = [(50, 50, -14), (54, 25, -18), (54, 0, -18), (50, -24, -14)]
-    bar = union(cone((0, 82, 0), (42, 70, -16), 8, 8),
-                *[cone(p, q, 8, 8) for p, q in zip([(42, 70, -16)] + knuckles[:-1], knuckles)], k=6)
-    studs = union(*[ellipsoid((11, 11, 11), (x + 9, y, z - 8)) for x, y, z in knuckles])
-    wire = union(cone((-8, 86, 4), (-30, 24, 30), 3.5, 3.5), cone((-30, 24, 30), (-4, -60, 70), 3.5, 3.5),
-                 cone((-4, -60, 70), (-64, -186, 134), 3.5, 3.5), k=6)  # from the bar's top round the thumb side of the wrist
-    elbow = np.array([-120, -360, 260]); wrist = np.array([40, -70, 50])
-    at = wrist + .32 * (elbow - wrist)
-    band = place(cyl(50, -14, 14, r=4), at=tuple(at), **_aim(elbow - wrist))
-    body = [Piece(rod, M1_STEEL, 2.2, .3), Piece(union(bar, studs, k=3), BRIGHT, 2.2, .3),
-            Piece(wire, DARK, 1.6), Piece(band, M1_GREY, 3),
-            Piece(box((34, 56, 22), (18, 10, -12), r=18), GLOVE, 3)]  # fills the closed fingers into one fist
-    body += grip_hand(elbow=tuple(elbow), radius=14, seed=8)
-    return {"body": moved(body, mirror=True)}
+    """Marathon 1's fist, traced from its in-hand picture (Alex's notes: the
+    LEFT hand, palm and thumb toward the player, fingers closed round a rod
+    whose end shows at the top, the same brown glove with green on the outside
+    of the thumb). The arm rises from the lower left into an upright fist with
+    a studded steel bar over the knuckles, a wire round the wrist and a pale
+    band on the sleeve. The picture's folds between the fingers become creases."""
+    pic = Picture(os.path.join(REF, "m1_fist.png"))
+    green = pic.mask(lambda r, g, b: (g > r + 6) & (g >= b))
+    metal = pic.mask(lambda r, g, b: (abs(r - g) < 14) & (abs(g - b) < 14) & (r + g + b > 3 * 55)) & ~green
+    band = pic.mask(lambda r, g, b: r + g + b > 3 * 175) & (np.arange(pic.h)[:, None] > pic.h * .7)
+    body = [
+        Piece(pic.relief(pic.alpha, depth=200, detail=12), GLOVE, 2.4, .3),
+        Piece(pic.relief(green, depth=200, detail=12, lift=2), SLEEVE, 2.4),
+        Piece(pic.relief(metal & ~band, depth=200, detail=12, lift=3, smooth=0), BRIGHT, 2),
+        Piece(pic.relief(band, depth=200, detail=12, lift=3), M1_GREY, 2),
+    ]
+    # round steel studs where the picture has bright highlights on the bar
+    pic.relief(pic.alpha, depth=200, detail=12)
+    rows, cols = np.mgrid[:pic.h, :pic.w]
+    hi = pic.mask(lambda r, g, b: r + g + b > 3 * 150) & (rows < pic.h * .55) & (cols > pic.w * .3)
+    lab, n = ndimage.label(hi)
+    studs = [ellipsoid((7, 7, 6), pic.at(*c)) for c in ndimage.center_of_mass(hi, lab, range(1, n + 1))]
+    if studs:
+        body.append(Piece(union(*studs), BRIGHT, 1.6))
+    return {"body": body}
 
 
 def m1_magnum():
@@ -554,43 +561,31 @@ def m1_fusion():
 
 
 def m1_launcher():
-    """Marathon 1's rocket launcher, built from its pickup picture (a side
-    view) and carried on the left shoulder: two ribbed grey tubes in front,
-    and at the back, beside the player's head, a mottled shark-like head with
-    a big dark eye ring, a small thin fin, caution tape (Alex) over a fine seam on
-    its inner side and brown teeth along its underside. Origin = middle of the head;
-    -z = muzzle."""
-    def pits(p):
-        n = np.sin(p[:, 0] * .11 + 1.3) * np.sin(p[:, 1] * .13 + .4) * np.sin(p[:, 2] * .07 + 2.1)
-        return -6 * np.clip(n - .55, 0, 1) / .45
-    head = union(ellipsoid((80, 125, 150), (0, 40, 20)),
-                 cone((0, 0, 80), (0, -40, 220), 85, 62),
-                 cone((0, 30, -120), (0, 25, -230), 80, 80), k=40)
-    tubes = union(cyl(46, -800, -200, (0, 68), r=10), cyl(46, -760, -200, (0, -22), r=10), k=8)
-    bores = union(cyl(30, -830, -740, (0, 68), r=2), cyl(30, -790, -700, (0, -22), r=2))
-    ribs = union(*[both(union(cyl(50, z0, z1, (0, 68), r=2), cyl(50, z0, z1, (0, -22), r=2)), box((80, 140, 400), (0, 23, -400)))
-                   for z0, z1 in ((-700, -665), (-635, -600), (-250, -220))])
-    stripes = union(*[place(box((40, 16, 3.2), r=.5), at=(-60, -14, z), rx=35) for z in range(146, 220, 14)])
-    # Caution tape (Alex): a thin flat strip stuck to the curved side.
-    tape_band = both(lambda p: head(p) - 1.6, box((50, 10, 34), (-60, -14, 180), r=.5))
-    eye = dict(at=(-78, 30, -110), ry=90)
+    """Marathon 1's rocket launcher, traced from its in-hand picture: carried
+    on the left shoulder and seen nearly side-on from beside the head, its
+    mottled grey body falls from the top left in one S-shaped slope to a small
+    nose with a short fin above it. The caution tape (Alex) sits above a level
+    seam, and dark red ribs run along the bottom. The picture's spots and
+    dents become dents in the hull. The rockets (Alex: the two tubes of the
+    pickup) are out of view, ahead of the nose."""
+    pic = Picture(os.path.join(REF, "m1_launcher.png"))
+    yellow = pic.mask(lambda r, g, b: (r > 120) & (g > 120) & (b < 70))
+    tape = ndimage.binary_fill_holes(ndimage.binary_closing(yellow, iterations=3)) & pic.alpha
+    red = pic.mask(lambda r, g, b: (r > g + 18) & (r > b + 18))
+    pale = pic.mask(lambda r, g, b: (r + g + b > 3 * 140) & (abs(r - b) < 20)) & ~tape
+    dark = ndimage.binary_closing(pic.mask(lambda r, g, b: r + g + b < 3 * 46), iterations=2) & pic.alpha & ~tape & ~red
+    lab, n = ndimage.label(dark)
+    sizes = ndimage.sum(dark, lab, range(1, n + 1))
+    dark = np.isin(lab, 1 + np.nonzero(sizes > 120)[0])          # the shadowed underside, not the small spots
     body = [
-        Piece(head, M1_HULL, 4, .2),
-        Piece(cut(tubes, bores), M1_GREY, 4, .2),
-        Piece(ribs, M1_DARK, 3),
-        Piece(place(torus(34, 10), **eye), BLACK, 3),                                  # eye ring
-        Piece(place(cyl(26, -4, 6, r=3), **eye), M1_DARK, 3),
-        Piece(place(box((3.5, 24, 30), r=2.5), at=(0, 118, -200), rx=-28), M1_HULL, 2),  # short curved blade just above the nose
-        Piece(both(lambda p: head(p) - 1.5, box((95, 22, 260), (0, 150, -10), r=4)), M1_STEEL, 2.4),  # pale rim along the top edge
-        Piece(cut(tape_band, stripes), HAZARD, 1.2),
-        Piece(both(tape_band, stripes), BLACK, 1.2),
-        Piece(both(lambda p: head(p) - 1.2, box((60, 2.2, 150), (-50, -32, 130), r=.5)), M1_DARK, 1.2),  # fine seam line
-        Piece(ellipsoid((6, 7, 7), (-72, -52, -60)), BRIGHT, 2),                       # bolt
-        Piece(union(*[cone((x, -70, z), (x, -92, z + 3), 8, 4) for z in range(-20, 210, 16) for x in (-44, 44)]),
-              M1_MAROON, 2),                                                           # ribbed dark-red teeth
+        Piece(pic.relief(pic.alpha, depth=420, detail=7), M1_HULL, 3, .25),
+        Piece(pic.relief(pale, depth=420, detail=7, lift=1.5), M1_HULL_PALE, 2.4),
+        Piece(pic.relief(dark, depth=420, detail=7, lift=.8), M1_HULL_DARK, 2.4),
+        Piece(pic.relief(tape, depth=420, detail=7, lift=1.2), BLACK, 1.6),
+        Piece(pic.relief(yellow & tape, depth=420, detail=7, lift=2, smooth=0), HAZARD, 1.2),
+        Piece(pic.relief(red, depth=420, detail=7, lift=2), M1_MAROON, 2.4),
     ]
-    # built with the taped side at -x, then mirrored, so that side faces the head with the nose ahead
-    return {"body": moved(body, mirror=True), "flash": flash(500, (0, 23, -860))}
+    return {"body": body, "flash": flash(500, (260, -60, -200))}
 
 
 def m1_flamethrower():
@@ -628,40 +623,26 @@ def m1_flamethrower():
 
 
 def m1_alien():
-    """Marathon 1's alien gun. Alex's notes: it wraps the player's right
-    side, worn from the shoulder down, and the hand reaches in through an
-    opening on its left ("top of hand"); a row of upright cyan ribs sits in
-    a dark slot along the lower front, where the shot comes out. In first
-    person you look down at it from the shoulder: the magenta flesh curves up
-    and over the hand, then slopes down to the right, with a long cyan oval
-    on its flank and the first ribs at the lower right. From the pickup: two
-    lobes like ears at the front top and a small cyan eye.
-    Origin = the hand; -z = front."""
-    def flesh(p):
-        return (8 * np.sin(p[:, 0] * .05 + p[:, 2] * .03) * np.sin(p[:, 1] * .045 + p[:, 2] * .02)
-                + 3 * np.sin(p[:, 0] * .09 + p[:, 1] * .07) * np.sin(p[:, 2] * .08 + p[:, 1] * .05))
-    shell = union(ellipsoid((190, 150, 300), (150, 10, -120)),                  # main body beside and over the hand
-                  ellipsoid((150, 120, 150), (60, 70, 40)),                     # curve over the hand
-                  ellipsoid((120, 140, 130), (-30, 150, 60)),                   # tall lobe arching over the hand
-                  ellipsoid((120, 95, 160), (230, -70, -330)),                  # lower front snout
-                  place(ellipsoid((40, 66, 34)), at=(150, 150, -330), rx=30),   # lobes at the front top
-                  place(ellipsoid((36, 58, 30)), at=(240, 140, -300), rx=25), k=60)
-    opening = union(ellipsoid((85, 80, 110), (-95, 10, 70)), cyl(70, 0, 400, (-20, -30), r=20), k=30)  # hand reaches in at the back left
-    slot = box((70, 30, 40), (230, -150, -380), r=10)
-    oval_at = dict(at=(-50, 40, -160), ry=10, rx=-10)
-    socket = place(ellipsoid((30, 40, 90)), **oval_at)
+    """Marathon 1's alien gun, traced from its in-hand picture (Alex: it wraps
+    the player's right side, the back of the glove shows through its inner
+    opening, and a row of cyan ribs sits at the lower front). The picture's
+    outline is the model's profile from the game camera, with rounded depth
+    behind it; the glove, the cyan oval and the ribs are laid on its front,
+    and the picture's dark spots become dents in the flesh."""
+    pic = Picture(os.path.join(REF, "m1_alien.png"))
+    w = pic.w
+    cols = np.arange(w)[None, :]
+    cyan = ndimage.binary_fill_holes(pic.mask(lambda r, g, b: (b > r + 30) & (g > r + 10)))
+    left = cols < w * .4
+    green = ndimage.binary_fill_holes(ndimage.binary_closing(pic.mask(lambda r, g, b: (g > r + 6) & (g >= b)) & left, iterations=2)) & pic.alpha
+    brown = pic.mask(lambda r, g, b: (r >= g) & (b <= g + 8) & (r < 110)) & (cols < w * .32) & ~green
     body = [
-        Piece(bump(cut(shell, union(opening, slot, socket)), flesh), M1_SHELL, 6, .2),
-        Piece(both(bump(shell, flesh), lambda p: socket(p) - 8), M1_SHELL_DARK, 4, .2),   # dark socket round the oval
-        Piece(both(bump(shell, flesh), lambda p: slot(p) - 8), BLACK, 4),                 # dark slot holding the ribs
-        Piece(both(bump(shell, flesh), lambda p: -opening(p) - 14), M1_SHELL_DARK, 6, .2),
-        Piece(union(*[box((6, 18, 8), (x, -150, -380), r=3) for x in range(180, 290, 20)]), lamp((70, 200, 215), .4), 2),  # cyan ribs (Alex)
-        Piece(place(ellipsoid((18, 28, 74)), at=(-32, 40, -160), ry=10, rx=-10), lamp((34, 140, 160), .3), 2.4),  # long cyan oval
-        Piece(ellipsoid((12, 14, 12), (290, 140, -330)), lamp((90, 220, 235), .9), 2),  # small eye
+        Piece(pic.relief(pic.alpha, depth=300, detail=14, round_px=None), M1_SHELL, 3, .25),
+        Piece(pic.relief(green, depth=300, detail=14, lift=7, round_px=None), SLEEVE, 2.4),
+        Piece(pic.relief(brown, depth=300, detail=14, lift=5, round_px=None), GLOVE, 2.4),
+        Piece(pic.relief(cyan, depth=300, detail=14, lift=6, round_px=None), lamp((40, 170, 190), .35), 2),
     ]
-    body += moved(grip_hand(elbow=(-60, -420, 460), seed=5), at=(0, 0, 0), rx=-15)
-    # built on the left and mirrored, so it sits on the right arm with the hand opening on its inner side
-    return {"body": moved(body, mirror=True), "flash": flash(300, (-230, -150, -500))}
+    return {"body": body, "flash": flash(300, (150, -40, -60))}
 
 
 MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,

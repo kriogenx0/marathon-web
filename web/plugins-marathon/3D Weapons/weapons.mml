@@ -6,7 +6,7 @@
 -->
 <marathon>
   <opengl>
-    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="20" y="110" z="0" pitch="10" yaw="200" scale="2.6" roll="25">
+    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="29.9" y="251.3" z="0" scale="2.666">
       <key sequence="1" part="all" frame="0"/>
       <key sequence="1" part="all" frame="1" x="130" y="130" z="-420" roll="-70" pitch="10"/>
       <key sequence="1" part="all" frame="2"/>
@@ -47,7 +47,7 @@
       <key sequence="11" part="all" frame="2"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_launcher.a1w" sequences="7,2,9" x="-40" y="170" z="0" pitch="-14" roll="22" scale="3.0" yaw="-15">
+    <weapon_model collection="1" file="models/m1_launcher.a1w" sequences="7,2,9" x="105.5" y="125.5" z="0" scale="2.439">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="2" part="flash" frame="0" glow="1"/>
@@ -67,7 +67,7 @@
       <key sequence="13" part="all" frame="1" z="14"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_alien.a1w" sequences="18,15,19" x="40" y="60" z="0" pitch="20" roll="60" scale="1.9" yaw="-35">
+    <weapon_model collection="1" file="models/m1_alien.a1w" sequences="18,15,19" x="125" y="240" z="0" scale="2.7">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="15" part="flash" frame="0" glow="0"/>
