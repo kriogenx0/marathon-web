@@ -42,7 +42,7 @@ HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
 M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion pistol's frame
 M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
 M1_OLIVE = M((86, 92, 52), metal=.3, gloss=.45, kind=M.METAL)
-M1_SHELL = M((168, 18, 116), metal=.15, gloss=.62, kind=M.LEATHER)
+M1_SHELL = M((140, 14, 96), metal=.15, gloss=.62, kind=M.LEATHER)
 M1_SHELL_DARK = M((96, 8, 66), metal=.15, gloss=.5, kind=M.LEATHER)
 SHELL_DARK = M((78, 6, 50), metal=.25, gloss=.5, kind=M.LEATHER)
 HIDE = M((206, 188, 22), metal=.1, gloss=.55, kind=M.LEATHER)
@@ -572,19 +572,20 @@ def m1_alien():
                  place(ellipsoid((40, 70, 34)), at=(40, 150, -350), rx=25),   # front lobe
                  place(ellipsoid((36, 60, 30)), at=(40, 135, -260), rx=15),   # rear lobe
                  k=60)
-    hollow = ellipsoid((80, 85, 170), (-60, -10, 60))
+    hollow = ellipsoid((85, 90, 150), (130, -20, 110))
     shell = bump(cut(head, hollow), flesh)
-    gills = union(*[place(box((6, 30, 3), r=2), at=(-150, 70 - 3 * i, -120 - 22 * i), rz=-15) for i in range(4)])
-    teeth = union(*[place(ellipsoid((14, 22, 12)), at=(40 + 70 * np.sin(t), -125, -330 + 100 * np.cos(t)))
+    gills = union(*[place(box((6, 30, 3), r=2), at=(190, 70 - 3 * i, -120 - 22 * i), rz=15) for i in range(4)])
+    teeth = union(*[place(ellipsoid((14, 22, 12)), at=(40 + 70 * np.sin(t), -105, -330 + 100 * np.cos(t)))
                     for t in np.linspace(-1.3, 1.3, 9) if np.cos(t) > -0.2])
     body = [
         Piece(cut(shell, gills), M1_SHELL, 6, .2),
-        Piece(both(head, union(hollow, ellipsoid((95, 100, 180), (-60, -10, 60)))), M1_SHELL_DARK, 6, .2),
+        Piece(both(head, union(hollow, ellipsoid((100, 105, 165), (130, -20, 110)))), M1_SHELL_DARK, 6, .2),
         Piece(teeth, lamp((70, 210, 225), .35), 2.4),
-        Piece(place(cone((0, 0, 0), (0, 0, 50), 36, 14), at=(70, 40, 60), rx=-15, ry=25), lamp((60, 200, 220), .5), 2.4),  # bulb
-        Piece(ellipsoid((14, 18, 14), (-120, 95, -300)), lamp((90, 220, 235), .9), 2),      # eye
-        Piece(ellipsoid((14, 18, 14), (190, 95, -300)), lamp((90, 220, 235), .9), 2),
-    ] + moved(grip_hand(elbow=(-300, -200, 560), seed=8), at=(-60, -10, -20), mirror=True)
+        Piece(place(cone((0, 0, 0), (0, 0, 50), 34, 12), at=(170, 50, -60), ry=80, rx=-20), lamp((60, 200, 220), .5), 2.4),  # bulb
+        Piece(ellipsoid((14, 18, 14), (-88, 60, -300)), lamp((90, 220, 235), .9), 2),      # eye
+        Piece(ellipsoid((14, 18, 14), (168, 60, -300)), lamp((90, 220, 235), .9), 2),
+        Piece(cone((130, -20, 40), (150, -330, 560), 58, 70), SLEEVE, 5),             # arm inside the gun
+    ]
     return {"body": body, "flash": flash(300, (40, -20, -480))}
 
 

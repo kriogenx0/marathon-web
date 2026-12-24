@@ -67,7 +67,7 @@
       <key sequence="13" part="all" frame="1" z="14"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_alien.a1w" sequences="18,15,19" x="120" y="45" z="0" pitch="15" scale="1.39" yaw="15">
+    <weapon_model collection="1" file="models/m1_alien.a1w" sequences="18,15,19" x="-200" y="60" z="0" pitch="12" roll="-12" scale="1.7" yaw="-50">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="15" part="flash" frame="0" glow="0"/>
