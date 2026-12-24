@@ -43,6 +43,7 @@ M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion p
 M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
 M1_OLIVE = M((86, 92, 52), metal=.3, gloss=.45, kind=M.METAL)
 M1_STEEL = M((92, 94, 98), metal=.85, gloss=.6, kind=M.METAL)
+M1_GUNMETAL = M((24, 25, 28), metal=.9, gloss=.75, kind=M.METAL)   # near-black with sharp highlights
 M1_SHELL = M((118, 10, 82), metal=.15, gloss=.62, kind=M.LEATHER)
 M1_SHELL_DARK = M((96, 8, 66), metal=.15, gloss=.5, kind=M.LEATHER)
 SHELL_DARK = M((78, 6, 50), metal=.25, gloss=.5, kind=M.LEATHER)
@@ -461,51 +462,49 @@ def m1_magnum():
 
 
 def m1_rifle():
-    """Marathon 1's assault rifle, built from its pickup picture (a side view,
-    about 10 mm a pixel) with Alex's notes on it: the stepped bullet barrel at
-    the front, a dark upper receiver with a block of three red lights on top
-    and heat sink plates along its sides by the barrel, below it a cluster of
-    smooth grenade cylinders with rounded ends and a band round the middle,
-    ringed round under and beside the receiver, a small grenade
-    barrel in front of them, the trigger just in front of the pistol grip
-    inside a pale guard that sweeps down from behind the cylinders, and an
-    open stock frame behind with a thin pale strip curving down beneath it.
-    In first person you look along it from behind and above.
-    Origin = the grip; -z = muzzle."""
-    receiver = union(box((38, 36, 185), (0, 45, -205), r=14),
-                     box((34, 30, 60), (0, 40, -10), r=12), k=12)
-    barrel = union(cyl(50, -470, -420, (0, 50), r=8), cyl(40, -540, -470, (0, 50), r=7),
-                   cyl(30, -610, -540, (0, 50), r=6), k=4)
-    fins = union(*[box((48, 3, 70), (0, y, -390), r=1.2) for y in range(20, 84, 9)])
-    # The grenade cylinders ring the barrel below and at the sides, so the
-    # gun is wide seen from behind, as in the in-hand picture, and shows four
-    # rows from the side, as in the pickup.
-    tube_at = [(110 * np.cos(np.radians(q)), -40 + 110 * np.sin(np.radians(q)))
-               for q in (-20, -55, -90, -125, -160, 160, 20)]
-    tubes = union(*[cyl(27, -420, -30, (x, y), r=18) for x, y in tube_at])
-    # A smooth dark shroud round the cylinders, tapering to the front like a
-    # bell; the cylinders' rounded back ends stick out of it as the arc of
-    # bright blocks in the in-hand picture.
-    shroud = cut(cone((0, -40, -70), (0, 0, -440), 150, 72), cyl(124, -60, 40, (0, -40)))
-    bands = union(*[cyl(29, -260, -225, (x, y), r=3) for x, y in tube_at])
+    """Marathon 1's assault rifle. In first person (what players see all the
+    time, so it wins where the pictures clash) you look along it from behind
+    and a little above: a near-black bell-shaped housing that runs off the
+    bottom of the view, narrowing to a stepped tip, the bullet barrel (Alex).
+    A window round the upper half of the housing shows a ring of heat sink
+    plates (Alex: "plates, like heat sink"), which from above-behind read as
+    the arc of bright blocks. Red lights sit low on the left of the back, with
+    a thin bright rib down the middle. From the pickup and Alex's notes: four
+    separate smooth grenade cylinders under the housing with a band round the
+    middle, a small grenade barrel, the trigger inside a pale guard, a pistol
+    grip and an open stock with a pale strip curving down beneath it.
+    Origin = middle of the back of the housing; -z = muzzle."""
+    housing = union(ellipsoid((146, 146, 34), (0, 0, 0)),
+                    cyl(142, -240, 0, r=30),
+                    cone((0, 0, -240), (0, 0, -360), 130, 66), k=30)
+    window = both(cyl(160, -215, -140), box((170, 110, 60), (0, 110, -178), r=0))
+    core = cyl(84, -250, -100, r=6)
+    plates = union(*[place(box((5, 30, 36), (0, 112, 0), r=1.5), at=(0, 0, -178), rz=a)
+                     for a in np.linspace(-72, 72, 13)])
+    tip = union(cyl(64, -420, -350, r=10), cyl(50, -470, -420, r=8),
+                ellipsoid((40, 40, 30), (0, 0, -476)), k=4)
+    tube_at = [(-42, -190), (42, -190), (-42, -250), (42, -250)]
+    tubes = union(*[cyl(28, -400, -60, (x, y), r=20) for x, y in tube_at])
+    bands = union(*[cyl(30, -250, -215, (x, y), r=3) for x, y in tube_at])
     body = [
-        Piece(receiver, DARK, 4, .2),
-        Piece(barrel, M1_STEEL, 3.5, .2),                                            # bullet barrel (Alex)
-        Piece(cyl(14, -640, -600, (0, 50)), BLACK, 2),
-        Piece(both(fins, cyl(60, -440, -340, (0, 50))), M1_GREY, 1.8, .3),           # heat sink plates (Alex)
-        Piece(box((30, 14, 95), (0, 92, -255), r=6), DARK, 2.6),                     # light block on top
-        Piece(union(*[ellipsoid((8, 7, 8), (0, 106, z)) for z in (-320, -255, -190)]), lamp((240, 30, 20), .9), 2),
-        Piece(tubes, M1_GREY, 3, .3),                                                # grenade cylinders (Alex)
-        Piece(shroud, M1_DARK, 5, .2),
+        Piece(cut(housing, window), M1_GUNMETAL, 5, .2),
+        Piece(core, BLACK, 4),
+        Piece(plates, BRIGHT, 2, .3),                                                # heat sink plates (Alex)
+        Piece(tip, M1_GUNMETAL, 3.5, .2),                                            # bullet barrel (Alex)
+        Piece(cyl(16, -510, -480), BLACK, 2),
+        Piece(box((5, 6, 70), (0, 143, -70), r=2), BRIGHT, 1.8, .3),                 # thin bright rib
+        Piece(union(*[ellipsoid((6.5, 6.5, 6.5), at) for at in ((-62, 128, -112), (-84, 116, -62), (-102, 100, -14))]),
+              lamp((240, 30, 20), .9), 2),                                           # red lights (Alex: 3)
+        Piece(tubes, M1_STEEL, 3, .3),                                               # grenade cylinders (Alex)
         Piece(bands, BLACK, 2.4),
-        Piece(cyl(16, -470, -420, (-10, -100), r=4), BLACK, 2),                      # grenade barrel
-        Piece(place(box((22, 100, 32), r=10), at=(0, -120, 30), rx=-22), BLACK, 3),  # pistol grip
-        Piece(union(cone((0, -40, -80), (0, -150, -20), 7, 7), cone((0, -150, -20), (0, -250, 70), 7, 7), k=6), M1_GREY, 2, .3),  # pale guard
-        Piece(cone((0, -10, -40), (0, -70, -45), 7, 5), BLACK, 1.8),                 # trigger (Alex)
-        Piece(cut(box((22, 55, 165), (0, 25, 165), r=12), box((40, 32, 130), (0, 25, 165), r=8)), DARK, 3, .2),  # open stock frame (Alex)
-        Piece(union(cone((0, -15, 110), (0, -40, 280), 6, 6), cone((0, -40, 280), (0, -75, 390), 6, 5), k=6), M1_GREY, 2, .3),
-    ] + moved(grip_hand(elbow=(260, -420, 420), seed=4), at=(0, -120, 30), rx=-22)
-    return {"body": body, "flash": flash(380, (0, 50, -660))}
+        Piece(cyl(16, -450, -400, (0, -220), r=4), BLACK, 2),                        # grenade barrel
+        Piece(place(box((22, 90, 30), r=10), at=(0, -300, 60), rx=-22), BLACK, 3),   # pistol grip
+        Piece(union(cone((0, -270, -60), (0, -360, 10), 7, 7), cone((0, -360, 10), (0, -400, 100), 7, 7), k=6), M1_GREY, 2, .3),  # pale guard
+        Piece(cone((0, -280, -20), (0, -330, -24), 7, 5), BLACK, 1.8),               # trigger (Alex)
+        Piece(cut(box((22, 55, 150), (0, -120, 200), r=12), box((40, 32, 118), (0, -120, 200), r=8)), M1_GUNMETAL, 3, .2),  # open stock frame
+        Piece(union(cone((0, -170, 110), (0, -200, 260), 6, 6), cone((0, -200, 260), (0, -235, 360), 6, 5), k=6), M1_GREY, 2, .3),
+    ] + moved(grip_hand(elbow=(260, -420, 420), seed=4), at=(0, -300, 60), rx=-22)
+    return {"body": body, "flash": flash(380, (0, 0, -530))}
 
 
 def m1_fusion():
