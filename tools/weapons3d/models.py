@@ -412,17 +412,28 @@ def casing(length, radius):
 # its Shapes), seen from the same angle; the hands are the same outfit.
 def m1_fist():
     """Marathon 1's fist (Alex's notes on its pictures): the LEFT hand,
-    seen from the palm side with the thumb across the top, its fingers
-    closed round a short steel rod. The rod's rounded ends stick out above
-    and below the fist (the round knob shows in the punch frames), and a
-    thin wire runs from the lower end back along the arm.
-    Origin = the rod's middle; +y = up along the rod."""
-    rod = union(cyl(14, -88, 96, (0, 0), r=5, axis=1),
-                ellipsoid((20, 20, 20), (0, 98, 0)), ellipsoid((20, 20, 20), (0, -90, 0)), k=8)
-    body = [Piece(rod, M1_STEEL, 2.2, .3)]
-    wire = union(cone((0, -104, 6), (40, -170, 90), 3.5, 3.5), cone((40, -170, 90), (110, -250, 230), 3.5, 3.5), k=4)
-    body.append(Piece(wire, DARK, 1.6))
-    body += grip_hand(elbow=(215, -330, 300), radius=14, seed=8)
+    upright, seen from the finger side with the thumb across the top, its
+    fingers closed tight round a short steel rod. The rod is mostly hidden
+    by the hand: a ball end shows above the thumb and below the little
+    finger (the punch frames). A studded steel bar joined to the rod's top
+    runs down over the knuckles, a thin wire curves from it round the
+    outside of the wrist, and a pale band circles the sleeve.
+    Built as a right hand, then mirrored. Origin = the rod's middle; +y = up."""
+    rod = union(cyl(14, -50, 70, (0, 0), r=5, axis=1),
+                ellipsoid((18, 17, 18), (0, 74, 0)), ellipsoid((17, 16, 17), (0, -54, 0)), k=6)
+    knuckles = [(50, 50, -14), (54, 25, -18), (54, 0, -18), (50, -24, -14)]
+    bar = union(cone((0, 82, 0), (42, 70, -16), 8, 8),
+                *[cone(p, q, 8, 8) for p, q in zip([(42, 70, -16)] + knuckles[:-1], knuckles)], k=6)
+    studs = union(*[ellipsoid((11, 11, 11), (x + 9, y, z - 8)) for x, y, z in knuckles])
+    wire = union(cone((-8, 86, 4), (-30, 24, 30), 3.5, 3.5), cone((-30, 24, 30), (-4, -60, 70), 3.5, 3.5),
+                 cone((-4, -60, 70), (-64, -186, 134), 3.5, 3.5), k=6)  # from the bar's top round the thumb side of the wrist
+    elbow = np.array([-120, -360, 260]); wrist = np.array([40, -70, 50])
+    at = wrist + .32 * (elbow - wrist)
+    band = place(cyl(50, -14, 14, r=4), at=tuple(at), **_aim(elbow - wrist))
+    body = [Piece(rod, M1_STEEL, 2.2, .3), Piece(union(bar, studs, k=3), BRIGHT, 2.2, .3),
+            Piece(wire, DARK, 1.6), Piece(band, M1_GREY, 3),
+            Piece(box((34, 56, 22), (18, 10, -12), r=18), GLOVE, 3)]  # fills the closed fingers into one fist
+    body += grip_hand(elbow=tuple(elbow), radius=14, seed=8)
     return {"body": moved(body, mirror=True)}
 
 

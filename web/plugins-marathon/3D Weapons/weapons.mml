@@ -6,7 +6,7 @@
 -->
 <marathon>
   <opengl>
-    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="0" y="130" z="0" pitch="-30" yaw="-50" scale="2.5" roll="-30">
+    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="20" y="110" z="0" pitch="10" yaw="200" scale="2.6" roll="25">
       <key sequence="1" part="all" frame="0"/>
       <key sequence="1" part="all" frame="1" x="130" y="130" z="-420" roll="-70" pitch="10"/>
       <key sequence="1" part="all" frame="2"/>
