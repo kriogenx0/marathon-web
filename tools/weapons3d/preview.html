@@ -69,7 +69,7 @@ function evaluate(def, sequence, part, t, hidden) {
 }
 
 const cache = {};
-window.draw = async ({ file, sequence, t = 0, w = 800, h = 640, height = 1.0667, width = 0.5, light = 0.8, orbit = null, mirror = false, bg = [0.2, 0.22, 0.27], zoom = 1, clear = true, view = null, yaw = 0 }) => {
+window.draw = async ({ file, sequence, t = 0, w = 800, h = 640, height = 1.0667, width = 0.5, light = 0.8, orbit = null, mirror = false, bg = [0.2, 0.22, 0.27], zoom = 1, clear = true, view = null, yaw = 0, ammo = 1 }) => {
   if (clear) { canvas.width = w; canvas.height = h; gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   gl.viewport(...(view || [0, 0, w, h]));
   gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -85,6 +85,7 @@ window.draw = async ({ file, sequence, t = 0, w = 800, h = 640, height = 1.0667,
   const all = partDef('all');
   m = posed(m, evaluate(def, sequence, 'all', t, false), xyz(all, ''), xyz(all, 'pivot_'));
   const poses = parts.map((p) => evaluate(def, sequence, p.name, t, partDef(p.name)?.getAttribute('hidden') === 'true'));
+  parts.forEach((p, i) => { if (poses[i]) poses[i].roll += num(partDef(p.name), 'ammo_roll') * ammo; });
   const fire = Math.max(0, ...parts.map((p, i) => (p.flags & 1 && poses[i] ? poses[i].glow : 0)));
   gl.uniformMatrix4fv(U('uP'), false, P);
   for (const [n, v] of Object.entries({ light, fire, yaw, pitch: 0, time: 1.3 + t, effect: 0 })) gl.uniform1f(U(n), v);

@@ -192,6 +192,7 @@ Engine changes for the browser:
 - `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
   3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.
   `GameWorld/weapons.cpp` passes it how far each weapon's animation is.
+  A part can follow the ammo left in the magazine (`ammo_roll`), for dials.
 
 - `RenderMain/LitModels.cpp`: draws the models Aleph One can show in place of
   sprites (`<opengl><model>` in MML) from vertex buffers with light that follows

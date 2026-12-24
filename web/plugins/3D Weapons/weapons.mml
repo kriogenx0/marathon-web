@@ -9,6 +9,7 @@
   part          One part of the model. x, y, z: its rest position. pivot_x,
                 pivot_y, pivot_z: the point it turns about. hidden: only drawn
                 while a key shows it. red, green, blue: a muzzle flash's colour.
+                ammo_roll: degrees it turns as the magazine fills, for a dial.
                 The part named "all" is the whole weapon.
   key           The pose of a part at a frame of a sequence; poses in between
                 are interpolated. x, y, z, pitch, yaw, roll add to the rest

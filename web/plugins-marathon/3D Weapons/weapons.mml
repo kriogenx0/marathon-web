@@ -6,7 +6,7 @@
 -->
 <marathon>
   <opengl>
-    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="126" y="316" z="0" scale="2.7">
+    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="126" y="330" z="0" scale="2.45">
       <key sequence="1" part="all" frame="0"/>
       <key sequence="1" part="all" frame="1" x="90" y="110" z="-300" roll="-28" pitch="-28"/>
       <key sequence="1" part="all" frame="2"/>
@@ -60,6 +60,9 @@
 
     <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="0" y="65" z="0" pitch="-9" scale="1.9">
       <part name="all" pivot_y="0" pivot_z="100"/>
+      <part name="needle" y="78" z="66" ammo_roll="-120"/>
+      <key sequence="14" part="needle" frame="0" pitch="-12" roll="60"/>
+      <key sequence="13" part="needle" frame="0" pitch="-12" roll="60"/>
       <part name="flash" hidden="true"/>
       <key sequence="13" part="flash" frame="0" glow="0.9"/>
       <key sequence="13" part="flash" frame="1" glow="0.9"/>

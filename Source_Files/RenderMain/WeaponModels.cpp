@@ -44,6 +44,7 @@
 #include "GLCapture.h" // browser: the three.js renderer records these draws
 
 extern GLdouble Screen_2_Clip[16];
+extern player_weapon_data* get_player_weapon_data(const short player_index); // weapons.cpp
 
 namespace {
 
@@ -143,6 +144,7 @@ struct Key {
 struct PartDefinition {
 	Point rest, pivot;
 	bool hidden = false;
+	float ammo_roll = 0; // turned by this many degrees more when the magazine is full
 	float tint[3] = {1.f, 0.72f, 0.2f}; // muzzle flash colour
 	std::map<short, std::vector<Key>> tracks; // by sequence
 
@@ -318,6 +320,16 @@ struct Model {
 std::vector<std::shared_ptr<Model>> models;
 std::map<std::pair<short, short>, std::shared_ptr<Model>> models_by_sequence; // collection, sequence
 
+// How full the magazine of the weapon in hand is, 0 to 1
+float loaded_ammo()
+{
+	const short weapon = get_player_weapon_data(current_player_index)->current_weapon;
+	if (weapon == NONE) return 0;
+	const short maximum = get_player_weapon_ammo_maximum(current_player_index, weapon, _primary_weapon);
+	if (maximum <= 0) return 0;
+	return std::clamp(get_player_weapon_ammo_count(current_player_index, weapon, _primary_weapon) / float(maximum), 0.f, 1.f);
+}
+
 // ---- motion between frames ----
 
 // The game steps 30 times a second and jumps between sequences; the drawn pose
@@ -460,6 +472,8 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	{
 		const Part& part = model.parts[i];
 		const bool visible = part.definition->evaluate(display.shape_index, frame, target);
+		if (part.definition->ammo_roll != 0)
+			target.v[Pose::Roll] += part.definition->ammo_roll * loaded_ammo();
 		if (visible && f.visible[i] && !part.additive)
 			pursue(f.parts[i], target);
 		else
@@ -632,6 +646,7 @@ void parse_mml_opengl_weapon_model(const InfoTree& root)
 		tree.read_attr("pivot_y", part.pivot.y);
 		tree.read_attr("pivot_z", part.pivot.z);
 		tree.read_attr("hidden", part.hidden);
+		tree.read_attr("ammo_roll", part.ammo_roll);
 		tree.read_attr("red", part.tint[0]);
 		tree.read_attr("green", part.tint[1]);
 		tree.read_attr("blue", part.tint[2]);
