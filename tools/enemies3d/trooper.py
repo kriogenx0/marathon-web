@@ -6,7 +6,7 @@ from kit import A, Biped, Burst, Creature, Material, chain, fold, loft_y, noise,
 from rig import Part, Skeleton, turn, unit
 from sdf import both, box, bump, cone, cut, ellipsoid, place, union
 
-SKIN, ARMOUR, EYE, GUN, ARCH, GEM, GORE, FLASH, DARK, VENTS = range(10)
+SKIN, ARMOUR, EYE, GUN, ARCH, GEM, GORE, FLASH, DARK, VENTS, FACE = range(11)
 
 # ---- bones ----
 
@@ -68,6 +68,17 @@ def gauntlet():
     return union(both(shell, lambda p: np.abs(along(p) - 60) - 62), lip, k=5)
 
 
+def resting_hand():
+    """The left one lies on top of the gun: a flat palm, the fingers draped over
+    the far side, the thumb along the near one."""
+    palm = unit(np.cross(ARM, [0, 0, 1]))
+    top = W + ARM * BODY.fist
+    at = lambda out, down, z: top + ARM * out + palm * down + [0, 0, z]
+    fingers = [chain([at(-8, 1, z), at(14, 0, z * 1.1), at(29, 13, z * 1.15), at(33, 34, z * 1.15), at(28, 49, z * 1.1)], [13, 13, 12, 10, 6], 4) for z in (-17, 13)]
+    thumb = chain([at(-20, 2, 14), at(-8, 7, 34), at(6, 11, 46), at(16, 20, 50)], [11, 11, 9, 5], 4)
+    return union(cone(W - ARM * 10, W + ARM * 10, 14, 17), cone(W + ARM * 8, at(0, 1, 0), 17, 20), *fingers, thumb, k=6)
+
+
 def hand():
     """Two thick fingers and a thumb, closed around a bar that lies across the palm."""
     palm = unit(np.cross(ARM, [0, 0, 1]))
@@ -106,7 +117,7 @@ def shell():
 
 
 # The head is a polished black bubble. All that shows through it are three dim
-# red lights; the white on the sprite is light mirrored in its crown.
+# red lights and, below them, the faintest of faces; the white on the sprite is light mirrored in its crown.
 # It comes to a blunt point, a little towards the back.
 DOME = union(loft_y([(690, 92, 74, 30), (720, 92, 76, 30), (752, 85, 72, 26), (786, 74, 64, 19), (818, 59, 53, 11), (846, 41, 38, 3), (864, 25, 24, -2), (874, 9, 9, -5)]),
              ellipsoid((90, 50, 70), (0, 708, 34)), k=24)
@@ -114,6 +125,19 @@ DOME = union(loft_y([(690, 92, 74, 30), (720, 92, 76, 30), (752, 85, 72, 26), (7
 
 def eyes():
     return both(lambda p: DOME(p) - 1.6, union(*[place(ellipsoid((10, 6, 60)), at=(x, y, 90), rz=a) for x, y, a in ((-25, 750, -12), (25, 750, 12), (0, 756, 0))]))
+
+
+def features(p):
+    """How light a face is behind the glass: long, with sunken cheeks and folded jaws."""
+    x, y = np.abs(p[:, 0]), p[:, 1]
+    spot = lambda ax, ay, w, h: np.exp(-((x - ax) / w) ** 2 - ((y - ay) / h) ** 2)
+    v = spot(0, 724, 6, 18) + .8 * spot(19, 729, 12, 6) + .75 * spot(24, 710, 8, 13) + .9 * spot(9, 694, 6, 14)
+    return v * (1 - .8 * spot(0, 692, 2.5, 13))
+
+
+def face():
+    """Just to be made out below the eyes; only its lit parts, so that it has no outline."""
+    return both(lambda p: DOME(p) - 1.6, lambda p: (.22 - features(p)) * 12, lambda p: 40 - p[:, 2])
 
 
 def pauldron():
@@ -186,12 +210,14 @@ def parts():
         *two(foot(), SKIN, "Foot", voxel=4, keep=.24),
         *two(arm(), SKIN, ELBOW, voxel=4.6, keep=.3),
         *two(gauntlet(), ARMOUR, "LArm", voxel=4, keep=.2),
-        *two(hand(), SKIN, "Hand", voxel=3.6, keep=.2),
+        two(resting_hand(), SKIN, "Hand", voxel=3.6, keep=.2)[0],
+        two(hand(), SKIN, "Hand", voxel=3.6, keep=.2)[1],
         *two(pauldron(), ARMOUR, "Chest", voxel=4, keep=.2),
         *two(orb(), ARCH, "Chest", voxel=3.4, keep=.3),
         Part(shell(), ARMOUR, TRUNK, voxel=5, keep=.24),
         Part(DOME, DARK, "Head", voxel=3.6, keep=.3),
         Part(vents(), VENTS, "Chest", voxel=3, keep=.24),
+        Part(face(), FACE, "Head", voxel=2.6, keep=.4),
         Part(eyes(), EYE, "Head", voxel=1.5, keep=.6),
         Part(jewels(), GEM, "Chest", voxel=3.6, keep=.3),
         Part(loincloth(), ARMOUR, "Pelvis", voxel=4.6, keep=.24),
@@ -214,7 +240,7 @@ def pose(flash=0.0, gores=None, apart=(), **body):
 # The gun held out from the right side, the left hand reaching across to it.
 AIM = dict(pelvis=(0, 446, 0), hips=turn(6, -6), chest=turn(10, -10), head=turn(0, -4), foot_l=(96, 0, -96), foot_r=(-118, 0, 104),
            toes_l=turn(0, 12), toes_r=turn(0, -34), knee_l=(.25, 0, 1), knee_r=(-.8, 0, 1),
-           prop=(-88, 556, 200), prop_way=(0, .01, 1), prop_side=(0, 1, 0), grip_l=-16, grip_r=-96,
+           prop=(-88, 556, 200), prop_way=(0, .01, 1), prop_side=(0, 1, 0), grip_l=-6, grip_r=-96,
            hold_l=((-1, -.15, 0), (0, -1, 0)), hold_r=((1, .1, 0), (0, 1, 0)),
            elbow_l=(.9, -.35, .2), elbow_r=(-1, -.5, -.3))
 ACROSS = dict(grip_l=226, grip_r=-84, hold_l=((0, .5, 1), (0, 1, -.5)), hold_r=((0, -.4, 1), (0, -1, -.4)),
@@ -305,6 +331,11 @@ def glass(p, n, ao, edge):
     return .02 + .42 * smooth(.78, 1.0, n @ unit([0, .80, .60])) ** 1.5
 
 
+def shimmer(p, n, ao, edge):
+    """The face, mostly lost in the dark."""
+    return .34 * smooth(.2, 1.1, features(p)) * (.8 + .5 * noise(p * .2, 4))
+
+
 def fire_skin(p, n, ao, edge):
     return .62 + .7 * (noise(p * .09, 3) - .5)
 
@@ -320,6 +351,7 @@ MATERIALS = [
     Material([[(255, 170, 0), (255, 225, 20), (255, 250, 130)]] * 3, fire_skin, glow=1.0, gloss=.1),
     Material(0, glass, gloss=.68, relief=0),
     Material(0, nozzle, gloss=.45, relief=.2),
+    Material(7, shimmer, gloss=.35, relief=0),
 ]
 
 if __name__ == "__main__":
