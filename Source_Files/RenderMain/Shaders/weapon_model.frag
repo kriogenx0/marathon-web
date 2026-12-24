@@ -44,6 +44,15 @@ vec3 room(vec3 d, float blur) {
 
 void main(void) {
 	float kind = surface.w;
+	if (kind > 5.5) {
+		// A glow around the gun: a slightly larger copy of it, drawn behind it,
+		// so the gun covers all but a thin rim.
+		float facing = dot(normalize(eyeNormal), normalize(-eyePos));
+		if (facing < 0.0) discard;
+		float strength = mix(0.45, 1.0, smoothstep(0.0, 0.4, facing)) * glow * tint.a;
+		gl_FragColor = vec4(tint.rgb * strength, strength);
+		return;
+	}
 	if (kind > 4.5) {
 		float r = length(grain.xy);
 		float a = atan(grain.y, grain.x);

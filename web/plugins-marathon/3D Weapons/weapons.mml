@@ -28,8 +28,8 @@
       <part name="all" pivot_y="60" pivot_z="-30"/>
       <!-- the original's blue glow, then its kick: the muzzle swings up until the top shows -->
       <part name="flash" hidden="true" red="0.05" green="0.62" blue="0.8"/>
-      <key sequence="16" part="flash" frame="0" glow="0.85"/>
-      <key sequence="16" part="flash" frame="1.2" glow="0" scale="1.2"/>
+      <key sequence="16" part="flash" frame="0" glow="1"/>
+      <key sequence="16" part="flash" frame="1.2" glow="0"/>
       <key sequence="16" part="all" frame="0"/>
       <key sequence="16" part="all" frame="0.6"/>
       <key sequence="16" part="all" frame="1.5" pitch="20" y="-6"/>

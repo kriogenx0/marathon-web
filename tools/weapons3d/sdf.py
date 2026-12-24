@@ -164,7 +164,7 @@ class Material:
     """kind selects the surface grain in the shader (see weapon3d.frag).
     paint, if given, maps (N, 3) vertex positions to (N, 3) colours, for
     colour that fades across a surface instead of one flat rgb."""
-    METAL, LEATHER, CLOTH, WOOD, PLAIN, FLASH = range(6)
+    METAL, LEATHER, CLOTH, WOOD, PLAIN, FLASH, HALO = range(7)
 
     def __init__(self, rgb, metal=0.0, gloss=0.3, glow=0.0, kind=PLAIN, paint=None):
         self.rgb, self.metal, self.gloss, self.glow, self.kind = rgb, metal, gloss, glow, kind
@@ -279,6 +279,14 @@ def write_model(path, parts):
             fh.write(rec.tobytes())
             fh.write(tris.astype("<u2").tobytes())
         return fh.tell()
+
+
+def halo_part(pieces, width, voxel=5.0):
+    """The outline of pieces, `width` larger all round, for a glow around them;
+    the shader draws only the rim that shows past the gun."""
+    outline = union(*[p.shape for p in pieces])
+    v, t, n = mesh(Piece(lambda p: outline(p) - width, None, voxel))
+    return [(v, n, np.ones(len(v), F), Material((255, 255, 255), glow=1, kind=Material.HALO))], t
 
 
 def flash_quad(size, center):

@@ -18,7 +18,7 @@ from hand import FINGERS, LEATHER, Hand
 from relief import Picture, rect2d, line2d, decal
 from scipy import ndimage
 from sdf import (Material, Piece, both, box, build_part, bump, cone, cut, cyl, ellipsoid,
-                 flash_quad, loft, place, rot, torus, union, write_model)
+                 flash_quad, halo_part, loft, place, rot, torus, union, write_model)
 
 M = Material
 STEEL = M((56, 60, 74), metal=.75, gloss=.62, kind=M.METAL)   # the originals' dark blue steel
@@ -193,6 +193,10 @@ def moved(pieces, **kw):
 
 def flash(size, center):
     return ("flash", size, center)
+
+
+def halo(pieces, width):
+    return ("halo", pieces, width)
 
 
 # ---- weapons ----
@@ -603,11 +607,11 @@ def m1_fusion():
     bright stud over the hand. Under it a teal frame runs from a front block
     with a pale panel round to the grip, enclosing the fingers. Held in the
     left hand like the magnum. Origin = grip; -z = muzzle."""
-    frame = union(box((30, 76, 20), (0, -54, -100), r=11),                     # front block
-                  box((28, 17, 52), (0, -130, -56), r=9),                      # bottom bar
-                  place(box((26, 78, 34), r=12), at=(0, -64, -10), rx=-8), k=12)  # grip
+    frame = union(box((12, 76, 20), (-8, -54, -100), r=7),                     # front block
+                  box((12, 17, 52), (-8, -130, -56), r=7),                      # bottom bar
+                  place(box((13, 78, 34), r=9), at=(-6, -64, -10), rx=-8), k=12)  # grip
     # The groove is widest at the muzzle and runs out in a point near the back.
-    groove = cone((0, 80, 34), (0, 78, -130), 5, 19)
+    groove = cone((0, 84, 46), (0, 82, -130), 7, 25)
     dip = cyl(46, -300, 300, (0, 124))          # the two shoulders seen from behind
 
     def shell(p):                    # a little narrower towards the muzzle
@@ -627,12 +631,12 @@ def m1_fusion():
         Piece(union(*[ellipsoid((4.6, 4.6, 2.2), (x, 44, 66)) for x in (-24, 0, 24)]), lamp((150, 20, 14), .3), 1.2),  # subtle (Alex)
         Piece(ellipsoid((5, 5, 5), (0, -20, 50)), BRIGHT, 1.4, .4),                      # small stud above the hand
         Piece(frame, M1_TEAL, 3, .2),
-        Piece(box((6, 52, 12), (-31, -54, -100), r=4), lamp((200, 205, 210), .15), 2.4),  # pale panel
-        Piece(box((6, 52, 12), (31, -54, -100), r=4), lamp((200, 205, 210), .15), 2.4),
+        Piece(box((5, 52, 12), (-17, -54, -100), r=4), lamp((200, 205, 210), .15), 2.4),  # pale panel
+        Piece(box((5, 52, 12), (1, -54, -100), r=4), lamp((200, 205, 210), .15), 2.4),
         Piece(union(cone((0, 14, -66), (0, -22, -72), 6, 5), cone((0, -22, -72), (0, -40, -62), 5, 4)), BRIGHT, 1.8),
     ]
-    body += held((.17, -.4, 1), size=HAND / 1.86, seed=4, at=(0, -40, -8), radius=28, rx=-8, mirror=True)
-    return {"body": body, "flash": flash(150, (0, 40, -112))}
+    body += held((.17, -.4, 1), size=HAND / 1.86, seed=4, at=(-6, -40, -8), radius=16, rx=-8, mirror=True)
+    return {"body": body, "flash": halo(body, 7)}   # a thin blue outline, as in the original
 
 
 def m1_launcher():
@@ -781,7 +785,7 @@ def build(name, out):
     parts, tris = [], 0
     for part, spec in model.items():
         if isinstance(spec, tuple):
-            groups, idx = flash_quad(*spec[1:])
+            groups, idx = {"flash": flash_quad, "halo": halo_part}[spec[0]](*spec[1:])
             parts.append((part, True, groups, idx))
         else:
             groups, idx = build_part(spec)

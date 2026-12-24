@@ -23,6 +23,8 @@ python3 models.py "../../web/plugins/3D Weapons/models" magnum    # one
   `web/plugins/3D Weapons/weapons.mml`, which documents its elements. Changing
   them needs no new models. A part's `ammo_roll` turns it with the ammo left in the
   magazine: Marathon's flamethrower has its dial's needle on it.
+- A `flash` part is either `flash()` (a burst of fire) or `halo()` (a thin glow
+  around the whole gun, as on the Marathon 1 fusion pistol).
 - `preview.html` draws a model with the engine's own shaders and the MML, so a
   change shows without building the engine. Serve the repository's root
   (`python3 -m http.server`), open `/tools/weapons3d/preview.html` and call
