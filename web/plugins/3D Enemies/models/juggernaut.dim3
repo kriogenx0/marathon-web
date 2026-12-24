@@ -1,29 +1,18 @@
 <Model>
-<Bound_Box size="2015.5,2210.2,1941.8" offset="62.9,892.9,827"/>
+<Bound_Box size="1896.1,2143.3,1864.3" offset="16.7,821.2,861.4"/>
 <Bones>
+<Bone tag="Glow" c3="460,0,560"/>
 <Bone tag="Scrap" c3="0,0,0"/>
 <Bone tag="Trunk" c3="-300,0,900"/>
 <Bone tag="Head" c3="250,0,1480" parent="Trunk"/>
 <Bone tag="PodL" c3="-60,-430,1300" parent="Trunk"/>
 <Bone tag="HatchL" c3="-230,-700,1470" parent="PodL"/>
+<Bone tag="LidL" c3="-230,-700,1470" parent="PodL"/>
 <Bone tag="ArmL" c3="60,-690,640" parent="Trunk"/>
-<Bone tag="DiscL" c3="-150,-395,335" parent="Trunk"/>
-<Bone tag="FlashL0" c3="960,-690,600" parent="ArmL"/>
-<Bone tag="FlashL1" c3="960,-690,600" parent="ArmL"/>
-<Bone tag="FlashL2" c3="960,-690,600" parent="ArmL"/>
-<Bone tag="FlashL3" c3="960,-690,600" parent="ArmL"/>
-<Bone tag="FlashL4" c3="960,-690,600" parent="ArmL"/>
-<Bone tag="FlashL5" c3="960,-690,600" parent="ArmL"/>
-<Bone tag="FlashL6" c3="960,-690,600" parent="ArmL"/>
+<Bone tag="DiscL" c3="-120,-385,335" parent="Trunk"/>
 <Bone tag="PodR" c3="-60,430,1300" parent="Trunk"/>
 <Bone tag="HatchR" c3="-230,700,1470" parent="PodR"/>
+<Bone tag="LidR" c3="-230,700,1470" parent="PodR"/>
 <Bone tag="ArmR" c3="60,690,640" parent="Trunk"/>
-<Bone tag="DiscR" c3="-150,395,335" parent="Trunk"/>
-<Bone tag="FlashR0" c3="960,690,600" parent="ArmR"/>
-<Bone tag="FlashR1" c3="960,690,600" parent="ArmR"/>
-<Bone tag="FlashR2" c3="960,690,600" parent="ArmR"/>
-<Bone tag="FlashR3" c3="960,690,600" parent="ArmR"/>
-<Bone tag="FlashR4" c3="960,690,600" parent="ArmR"/>
-<Bone tag="FlashR5" c3="960,690,600" parent="ArmR"/>
-<Bone tag="FlashR6" c3="960,690,600" parent="ArmR"/>
+<Bone tag="DiscR" c3="-120,385,335" parent="Trunk"/>
 </Bones><Packed file="juggernaut.a1m"/></Model>

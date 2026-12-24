@@ -42,6 +42,24 @@ def chain(points, radii, k=8.0):
     return union(*[cone(points[i], points[i + 1], radii[i], radii[i + 1]) for i in range(len(points) - 1)], k=k)
 
 
+def tube(points, radii, steps=4):
+    """A limb along a smooth curve through the points, without chain()'s swellings
+    where its pieces meet."""
+    q = np.column_stack([A(points, float), radii])
+    ends = np.vstack([2 * q[0] - q[1], q, 2 * q[-1] - q[-2]])
+    t = np.arange(steps)[:, None] / steps
+    line = [((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3) / 2 for a, b, c, d in zip(ends, ends[1:], ends[2:], ends[3:])]
+    line = np.vstack([*line, q[-1:]])
+    pieces = [cone(a[:3], b[:3], a[3], b[3]) for a, b in zip(line, line[1:])]
+
+    def f(p):
+        out = pieces[0](p)
+        for piece in pieces[1:]:
+            np.minimum(out, piece(p), out=out)
+        return out
+    return f
+
+
 def loft_y(sections, power=2.0):
     """Hull along y. sections: (y, half width, half depth[, middle z])."""
     s = sorted((-q[0], q[1], (q[3] if len(q) > 3 else 0) - q[2], (q[3] if len(q) > 3 else 0) + q[2]) for q in sections)
@@ -249,6 +267,25 @@ class Burst:
         parent = rig.parent[f"{self.name}0"]
         r, at = world[parent]
         return at + r @ (self.at - rig.joint[parent])
+
+
+class Glow:
+    """The light of a shot whose flash doesn't show, on a bone of its own."""
+
+    def __init__(self, name, at):
+        self.name, self.at = name, tuple(at)
+
+    def bones(self, parent=None):
+        return {self.name: (parent, self.at)}
+
+    def place(self, rig, world, shining):
+        """shining: whether, or where else than usual."""
+        at = self.at if shining is True else shining
+        world[self.name] = (np.eye(3), A(at, float)) if shining else AWAY
+
+    def lit(self, rig, world):
+        at = world[self.name][1]
+        return None if at[0] >= AWAY[1][0] else at
 
 
 class Biped:
@@ -499,7 +536,7 @@ class Creature:
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
         self.parts, self.sequences, self.materials = parts, sequences, materials
         self.scale, self.size, self.stays = scale, size, stays
-        self.flash = flash  # (Burst, colour of its light on the creature, how far that reaches)
+        self.flash = flash  # (Burst, colour of its light on the creature, how far that reaches, or that by sequence)
         self.detail = detail  # share of the parts' triangles to keep
         self.sprite = Collection(collection)
         self.variants = variants or len(self.sprite.cluts)
@@ -576,7 +613,7 @@ class Creature:
                     if at is not None:
                         x, y, z = TO_ENGINE @ at
                         red, green, blue = colour_of
-                        lines.append(f'      <flash model_seq="{order[k]}" frame="{f}" x="{x:.0f}" y="{y:.0f}" z="{z:.0f}" reach="{reach:g}"'
+                        lines.append(f'      <flash model_seq="{order[k]}" frame="{f}" x="{x:.0f}" y="{y:.0f}" z="{z:.0f}" reach="{reach[k] if isinstance(reach, dict) else reach:g}"'
                                      f' red="{red:g}" green="{green:g}" blue="{blue:g}"/>')
         for i in range(self.variants):
             lines.append(f'      <skin clut="{i}" normal_image="models/{self.name}{i}.jpg"'
@@ -650,4 +687,7 @@ def _tile(a):
 
 def _close(a):
     mesh, rig, world, skin, yaw, scale = a
-    return draw(mesh, rig, world, skin, yaw, height=860, width=860, scale=.84 * scale, up=470 / scale)
+    v = mesh.posed(rig, world)[0]
+    v = v[np.abs(v).max(1) < 1e5]
+    fit = min(1, 1080 / max(np.ptp(v[:, 1]), 1.05 * np.ptp(v[:, 0]), 1.05 * np.ptp(v[:, 2])) / scale)
+    return draw(mesh, rig, world, skin, yaw, height=860, width=860, scale=.84 * scale * fit, up=470 / scale / fit)
