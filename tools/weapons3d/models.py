@@ -581,36 +581,37 @@ def m1_launcher():
 
 
 def m1_flamethrower():
-    """Marathon 1's flamethrower. The player pictures show it is two parts:
-    fuel tanks with hazard stripes worn as a backpack, and a hose down to a
-    separate gun held in front in both hands. Only the gun shows in first
-    person: a round grey rear housing with the pressure dial on its back and
-    a cap on top, a dark body running forward to the nozzle with a grey top
-    plate, red and yellow lights by the nozzle, a pale cylinder underneath,
-    and the hose leaving from below. Origin = between the hands; -z = nozzle."""
-    gauge = dict(at=(0, 70, 112), rx=-15)
-    rear = union(place(cyl(78, -40, 100, r=34), at=(0, 40, 0)), ellipsoid((60, 50, 70), (0, 60, 10)), k=30)
+    """Marathon 1's flamethrower. Alex's notes on its pickup and player
+    pictures: the striped tanks are a backpack, joined by a hose to the hand
+    unit. The unit is a silver upper arm with the dial on its back end (facing
+    the player) and the barrel at the front, the flame coming out of a red and
+    yellow glow inside it; a thin dark prong under the barrel; a dark body
+    below the arm; and under that a pale silver sleeve that the right forearm
+    goes into ("where hand goes", "see right hand here"). The left hand holds
+    a handle on the left side. Origin = back of the sleeve; -z = barrel."""
+    gauge = dict(at=(0, 70, 66), rx=-12)
+    arm = union(cyl(50, -420, 20, (0, 70), r=16), ellipsoid((50, 50, 46), (0, 70, 20)), k=20)
     body = [
-        Piece(rear, M1_GREY, 4, .2),                                                      # rear housing
-        Piece(union(ellipsoid((40, 22, 40), (0, 120, 20)), cyl(12, 120, 160, (0, 20), axis=1, r=4), k=10), DARK, 3),  # cap
-        Piece(box((58, 62, 170), (0, 30, -190), r=30), DARK, 4, .2),                      # body
-        Piece(box((46, 10, 120), (0, 92, -170), r=6), M1_GREY, 3),                       # top plate
-        Piece(place(cut(cyl(40, -10, 10, r=4), cyl(33, 4, 30, r=1)), **gauge), BRIGHT, 2.2),  # dial
-        Piece(place(cyl(33, -4, 7, r=1), **gauge), lamp((235, 235, 230), .22), 2.2),
-        Piece(place(cone((0, 0, 9), (20, 12, 9), 3, 2), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
-        Piece(union(*[ellipsoid((5, 6, 6), (x, y, -350)) for x in (-58, 58) for y in (50, 30)]), lamp((240, 40, 20), .9), 2),
-        Piece(union(*[ellipsoid((5, 6, 6), (x, 10, -350)) for x in (-58, 58)]), lamp((240, 200, 30), .9), 2),
-        Piece(cyl(18, -430, -360, (0, 20), r=4), M1_DARK, 2.6),                          # nozzle
-        Piece(cyl(52, -260, -40, (0, -70), r=16), M1_GREY, 4, .2),                       # pale cylinder
-        Piece(cone((0, -100, -120), (0, -420, -60), 14, 14), BLACK, 2.6),                # hose to the backpack
-        Piece(union(place(cyl(14, -60, 50, axis=1, r=4), at=(92, -60, 60), rz=-30),
-                    place(cyl(14, -60, 50, axis=1, r=4), at=(-92, -60, 60), rz=30)), BLACK, 2.6),  # handles
+        Piece(arm, M1_GREY, 3.5, .2),                                                  # silver upper arm
+        Piece(box((40, 18, 46), (0, 132, 0), r=8), M1_DARK, 2.6),                       # cap on top at the back
+        Piece(place(cut(cyl(34, -8, 8, r=3), cyl(28, 3, 20, r=1)), **gauge), BRIGHT, 2),  # dial on the back end (Alex)
+        Piece(place(cyl(28, -3, 5, r=1), **gauge), lamp((235, 235, 230), .22), 2),
+        Piece(place(cone((0, 0, 7), (16, 10, 7), 2.5, 1.5), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
+        Piece(cut(cyl(40, -480, -410, (0, 70), r=6), cyl(26, -500, -440, (0, 70))), M1_DARK, 2.4),  # barrel (Alex)
+        Piece(cyl(25, -470, -440, (0, 70)), lamp((250, 120, 20), 1), 2),                 # red and yellow glow inside
+        Piece(ellipsoid((14, 14, 8), (0, 70, -452)), lamp((240, 40, 16), 1), 2),
+        Piece(cone((0, 30, -400), (0, 10, -520), 6, 4), BLACK, 1.8),                     # thin prong under the barrel
+        Piece(box((46, 36, 170), (0, 4, -200), r=16), DARK, 3.5, .2),                    # dark body
+        Piece(cut(cyl(54, -200, 30, (28, -62), r=12), cyl(44, -60, 60, (28, -62))), M1_GREY, 3, .3),  # silver sleeve
+        Piece(cone((0, -30, -60), (0, -420, -40), 14, 14), BLACK, 2.6),                  # hose to the backpack
+        Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-82, -40, -110), rz=18), BLACK, 2.6),  # left handle
+        Piece(cone((28, -62, -70), (60, -120, 110), 40, 38), GLOVE, 3, .2),             # right glove going into the sleeve
+        Piece(forearm((60, -120, 110), (220, -380, 440), 44, 60, 6), SLEEVE, 4.5, .3),  # right forearm
     ]
-    body += moved(grip_hand(elbow=(260, -420, 420), seed=6), at=(92, -60, 60), rx=-10, rz=-30)
-    body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-92, -60, 60), rx=-10, rz=30, mirror=True)
+    body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-82, -40, -110), rx=-10, rz=18, mirror=True)
     return {"body": body,
-            "pilot": [Piece(ellipsoid((9, 9, 20), (0, 20, -442)), lamp((90, 150, 255), 1), 2)],
-            "flash": flash(330, (0, 20, -450))}
+            "pilot": [Piece(ellipsoid((9, 9, 20), (0, 70, -470)), lamp((90, 150, 255), 1), 2)],
+            "flash": flash(330, (0, 70, -500))}
 
 
 def m1_alien():
