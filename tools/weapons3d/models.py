@@ -85,37 +85,47 @@ def fingers(chains, k=5.0):
 
 
 def grip_hand(elbow=(215, -330, 300), radius=30, thumb=True, seed=0.0):
-    """Right hand closed round an upright handle at the origin, seen from behind."""
+    """Right hand closed round an upright handle at the origin, seen from
+    behind, with human proportions: the back of the hand and the knuckles on
+    the outer (+x) side, four jointed fingers wrapping round the front of the
+    handle with their tips on the far side, the palm and its heel behind the
+    handle, and the thumb along the inner side pointing forward. Units are
+    millimetres-ish: a finger is about 22 thick, the palm about 85 wide."""
     r = radius
     ch = []
-    for i, y in enumerate((52, 10, -31, -69)):
-        o = (0, 2, 0, -8)[i]
-        ch.append(([(r + 24, y, 34), (r + 20, y - 2, -24), (r - 8, y - 4, -r - 30 - o),
-                    (-r + 2, y - 5, -r - 24 - o), (-r - 19, y - 6, -8)],
-                   (21, 22, 21, 18.5)[i]))
+    for i, (y, rad, back) in enumerate(((44, 11.5, 0), (20, 12, 2), (-4, 11.5, 5), (-27, 10, 9))):
+        mcp = (r + 16, y, 16 + back)                 # knuckle
+        pip = (r + 8, y - 2, -r - 10 + back * .5)    # first joint, front of the handle
+        dip = (-r + 6, y - 3, -r - 12)               # second joint, across the front
+        tip = (-r - 8, y - 4, -r + 10)               # tip on the far side
+        ch.append(([mcp, pip, dip, tip], rad))
     digits = fingers(ch, k=3)
-    palm = union(box((27, 66, 36), (r + 4, -8, 46), r=24), ellipsoid((40, 56, 36), (6, 2, 62)), k=18)
+    # Palm: from the knuckles round the back of the handle to the thumb's base,
+    # with the heel of the hand below.
+    palm = union(box((12, 40, 26), (r + 10, 4, 20), r=10),
+                 box((r + 8, 36, 12), (2, 0, r + 10), r=10),
+                 ellipsoid((26, 26, 18), (-r * .4, -30, r + 14)), k=14)
     if thumb:
-        digits = union(digits, cone((14, 26, 84), (-30, 58, 62), 27, 23),
-                       cone((-30, 58, 62), (-r - 14, 72, 6), 23, 19),
-                       cone((-r - 14, 72, 6), (-r - 12, 76, -36), 19, 16), k=9)
-    wrist = np.array([r + 22, -58, 104])
+        digits = union(digits, cone((-r * .3, 8, r + 16), (-r - 6, 40, 8), 17, 14),
+                       cone((-r - 6, 40, 8), (-r - 8, 46, -28), 14, 12),
+                       cone((-r - 8, 46, -28), (-r - 6, 46, -52), 12, 10), k=8)
+    wrist = np.array([r * .5, -72, r + 34])
     w2 = wrist + (np.array(elbow) - wrist) * .16
-    glove = union(digits, palm, cone((r + 2, -14, 62), wrist, 50, 40), cone(wrist, w2, 40, 42), k=12)
+    glove = union(digits, palm, cone((r * .5, -30, r + 18), wrist, 34, 30), cone(wrist, w2, 30, 34), k=12)
     # As in the original sprites: plain red-brown gloves, no straps or pads,
     # and the suit's green sleeve flaring over the wrist.
     s0 = wrist + (np.array(elbow) - wrist) * .06
-    knuckles = union(*[ellipsoid((13, 17, 20), (r + 38, y, 24)) for y in (50, 9, -31, -68)])
-    pieces = [Piece(union(glove, knuckles, k=6), GLOVE, 3.2, .2),
-              Piece(forearm(s0, elbow, 56, 76, seed), SLEEVE, 4.5, .3)]
+    knuckles = union(*[ellipsoid((8, 10, 10), (r + 24, y, 16 + back)) for y, back in ((44, 0), (20, 2), (-4, 5), (-27, 9))])
+    pieces = [Piece(union(glove, knuckles, k=5), GLOVE, 2.6, .2),
+              Piece(forearm(s0, elbow, 46, 62, seed), SLEEVE, 4.5, .3)]
     if thumb:
         # The originals' gloves are green on the outside of the thumb, down the
         # side of the hand to the cuff.
-        outside = union(cone((14, 26, 86), (-30, 60, 63), 29, 25),
-                        cone((-30, 60, 63), (-r - 15, 73, 6), 25, 21),
-                        cone((-r - 15, 73, 6), (-r - 13, 77, -36), 21, 18),
-                        cone((-24, 40, 70), (r - 10, -52, 108), 30, 36), k=10)
-        pieces.append(Piece(both(outside, box((40, 120, 120), (-r - 26, 20, 40))), SLEEVE, 2.6, .2))
+        outside = union(cone((-r * .3, 8, r + 18), (-r - 8, 40, 8), 19, 16),
+                        cone((-r - 8, 40, 8), (-r - 10, 46, -28), 16, 14),
+                        cone((-r - 10, 46, -28), (-r - 8, 46, -52), 14, 12),
+                        cone((-r * .3, -10, r + 20), wrist, 30, 32), k=8)
+        pieces.append(Piece(both(outside, box((40, 120, 140), (-r - 22, 0, 10))), SLEEVE, 2.4, .2))
     return pieces
 
 
@@ -414,7 +424,7 @@ def m1_magnum():
                     at=(0, 60, 18), rx=-18), M1_MAROON),
         Piece(place(cyl(6, 22, 26, (-50, 6), r=1, axis=0), at=(0, 60, 18), rx=-18), BRIGHT, 2),  # screw
     ]
-    body += moved(grip_hand(elbow=(-420, -420, 520), seed=3), at=(0, 100, 20), scale=.8, mirror=True)
+    body += moved(grip_hand(elbow=(-420, -420, 520), seed=3), at=(0, 98, 14), rx=-18, mirror=True)
     return {"body": body, "flash": flash(260, (0, 182, -420))}
 
 
@@ -469,19 +479,19 @@ def m1_launcher():
     bores = union(cyl(30, -830, -740, (0, 68), r=2), cyl(30, -790, -700, (0, -22), r=2))
     ribs = union(*[both(union(cyl(50, z0, z1, (0, 68), r=2), cyl(50, z0, z1, (0, -22), r=2)), box((80, 140, 400), (0, 23, -400)))
                    for z0, z1 in ((-700, -665), (-635, -600), (-250, -220))])
-    stripes = union(*[place(box((4, 30, 12), r=1), at=(84, -18, z), rx=35) for z in range(-110, 20, 30)])
-    eye = dict(at=(80, 22, 40), ry=90)
+    stripes = union(*[place(box((4, 30, 12), r=1), at=(-84, -18, z), rx=35) for z in range(10, 140, 30)])
+    eye = dict(at=(-80, 22, 40), ry=90)
     body = [
         Piece(head, M1_HULL, 6, .2),
         Piece(cut(tubes, bores), M1_GREY, 4, .2),
         Piece(ribs, M1_DARK, 3),
         Piece(place(torus(34, 10), **eye), BLACK, 3),                                  # eye ring
         Piece(place(cyl(26, -4, 6, r=3), **eye), M1_DARK, 3),
-        Piece(place(cone((0, 0, 0), (0, 110, 70), 30, 4), at=(0, 115, -60)), M1_HULL, 3),  # hooked fin
-        Piece(cut(box((8, 16, 70), (80, -18, -45), r=3), stripes), HAZARD, 2.4),
-        Piece(both(box((10, 16, 70), (80, -18, -45), r=3), stripes), BLACK, 2.4),
-        Piece(box((6, 5, 150), (68, -52, 0), r=2), M1_DARK, 2.4),                     # rail
-        Piece(ellipsoid((6, 7, 7), (72, -52, -120)), BRIGHT, 2),                       # bolt
+        Piece(place(union(cone((0, 0, 0), (0, 60, 20), 24, 12), cone((0, 60, 20), (0, 85, 70), 12, 3), k=6), at=(0, 80, 130)), M1_HULL, 3),  # hooked fin
+        Piece(cut(box((8, 16, 70), (-80, -18, 75), r=3), stripes), HAZARD, 2.4),
+        Piece(both(box((10, 16, 70), (-80, -18, 75), r=3), stripes), BLACK, 2.4),
+        Piece(box((6, 5, 150), (-68, -52, 60), r=2), M1_DARK, 2.4),                     # rail
+        Piece(ellipsoid((6, 7, 7), (-72, -52, -60)), BRIGHT, 2),                       # bolt
         Piece(union(*[cone((x, -72, z), (x, -110, z + 6), 11, 3) for z in range(-10, 200, 26) for x in (-40, 40)]),
               M1_MAROON, 2.4),                                                         # teeth
         Piece(place(box((20, 85, 28), r=8), at=(0, -150, -470), rx=-15), M1_MAROON, 3),  # grip
