@@ -21,8 +21,17 @@ function Triggers.idle()
   if ticks == 1 then MonsterTypes["minor fighter"].enemies["player"] = false end
   if ticks == 45 then
     for m in Monsters() do if not m.player then m:delete() end end
-    local a = math.rad(p.yaw)
-    fighter = Monsters.new(p.x + 0.9 * math.cos(a), p.y + 0.9 * math.sin(a), 0, p.polygon, "minor fighter")
+    -- The level has several starts, and at some a wall is right ahead: turn to
+    -- where the fighter has room.
+    local a, x, y
+    for turn = 0, 350, 10 do
+      a = math.rad(p.yaw + turn)
+      x, y = p.x + 0.9 * math.cos(a), p.y + 0.9 * math.sin(a)
+      if p.polygon:contains(p.x + 1.3 * math.cos(a), p.y + 1.3 * math.sin(a)) then break end
+    end
+    p.yaw = math.deg(a) % 360
+    p.pitch = 0
+    fighter = Monsters.new(x, y, 0, p.polygon, "minor fighter")
     fighter.active = false
     fighter.yaw = (p.yaw + 180) % 360
   end

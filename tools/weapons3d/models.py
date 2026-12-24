@@ -126,7 +126,7 @@ def suit_hand(handle, thumb, seed=0.0, outer=(-.35, 1, 0), share=.4, length=330)
         return np.maximum(-share * 38 - (p - np.float32([-3, 0, 0])) @ o, 24 - p[:, 2])
     strip = cone(tuple(hand.joints["thumb-metacarpal"] + [-2, 14, 0]), (-6, 27, 44), 13, 19)
     panels = union(hand.back, hand.thumb, strip, on_arm, k=10)
-    return [Piece(suit, SUIT, 2.0, .2), Piece(both(lambda p: suit(p) - 1.5, panels), SUIT_GREEN, 1.6, .28)], hand
+    return [Piece(suit, SUIT, 2.0, .12), Piece(both(lambda p: suit(p) - 1.5, panels), SUIT_GREEN, 1.8, .15)], hand
 
 
 def from_hand(pieces, turn, middle, size):
