@@ -537,8 +537,8 @@ def m1_launcher():
     """Marathon 1's rocket launcher, built from its pickup picture (a side
     view) and carried on the left shoulder: two ribbed grey tubes in front,
     and at the back, beside the player's head, a mottled shark-like head with
-    a big dark eye ring, a hooked fin, a hazard stripe over a rail on its
-    side and brown teeth along its underside. Origin = middle of the head;
+    a big dark eye ring, a small thin fin, caution tape (Alex) over a fine seam on
+    its inner side and brown teeth along its underside. Origin = middle of the head;
     -z = muzzle."""
     def pits(p):
         n = np.sin(p[:, 0] * .11 + 1.3) * np.sin(p[:, 1] * .13 + .4) * np.sin(p[:, 2] * .07 + 2.1)
@@ -550,21 +550,23 @@ def m1_launcher():
     bores = union(cyl(30, -830, -740, (0, 68), r=2), cyl(30, -790, -700, (0, -22), r=2))
     ribs = union(*[both(union(cyl(50, z0, z1, (0, 68), r=2), cyl(50, z0, z1, (0, -22), r=2)), box((80, 140, 400), (0, 23, -400)))
                    for z0, z1 in ((-700, -665), (-635, -600), (-250, -220))])
-    stripes = union(*[place(box((10, 20, 5), r=1), at=(-76, -18, z), rx=35) for z in range(110, 240, 18)])
+    stripes = union(*[place(box((40, 16, 3.2), r=.5), at=(-60, -14, z), rx=35) for z in range(146, 220, 14)])
+    # Caution tape (Alex): a thin flat strip stuck to the curved side.
+    tape_band = both(lambda p: head(p) - 1.6, box((50, 10, 34), (-60, -14, 180), r=.5))
     eye = dict(at=(-78, 30, -110), ry=90)
     body = [
-        Piece(head, M1_HULL, 6, .2),
+        Piece(head, M1_GREY, 6, .2),
         Piece(cut(tubes, bores), M1_GREY, 4, .2),
         Piece(ribs, M1_DARK, 3),
         Piece(place(torus(34, 10), **eye), BLACK, 3),                                  # eye ring
         Piece(place(cyl(26, -4, 6, r=3), **eye), M1_DARK, 3),
-        Piece(place(union(cone((0, 0, 0), (0, 40, 14), 16, 8), cone((0, 40, 14), (0, 56, 46), 8, 2), k=4), at=(0, 62, 175)), M1_HULL, 3),  # hooked fin
-        Piece(cut(box((8, 16, 70), (-74, -18, 175), r=3), stripes), HAZARD, 2.4),
-        Piece(both(box((12, 16, 70), (-74, -18, 175), r=3), stripes), BLACK, 2.4),
-        Piece(box((6, 5, 170), (-66, -52, 120), r=2), M1_DARK, 2.4),                     # rail
+        Piece(place(union(cone((0, 0, 0), (0, 26, 10), 8, 4), cone((0, 26, 10), (0, 36, 32), 4, 1), k=3), at=(-20, 66, 178)), M1_HULL, 2),  # small thin fin
+        Piece(cut(tape_band, stripes), HAZARD, 1.2),
+        Piece(both(tape_band, stripes), BLACK, 1.2),
+        Piece(both(lambda p: head(p) - 1.2, box((60, 2.2, 150), (-50, -32, 130), r=.5)), M1_DARK, 1.2),  # fine seam line
         Piece(ellipsoid((6, 7, 7), (-72, -52, -60)), BRIGHT, 2),                       # bolt
-        Piece(union(*[cone((x, -72, z), (x, -110, z + 6), 11, 3) for z in range(-10, 200, 26) for x in (-40, 40)]),
-              M1_MAROON, 2.4),                                                         # teeth
+        Piece(union(*[cone((x, -70, z), (x, -112, z + 4), 8, 3) for z in range(-20, 210, 16) for x in (-44, 44)]),
+              M1_MAROON, 2),                                                           # ribbed dark-red teeth
         Piece(place(box((20, 85, 28), r=8), at=(0, -150, -470), rx=-15), M1_MAROON, 3),  # grip
     ]
     return {"body": body, "flash": flash(500, (0, 23, -860))}
