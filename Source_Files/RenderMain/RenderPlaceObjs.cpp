@@ -174,11 +174,16 @@ static world_point3d drawn_location(const object_data* object)
 	world_point3d at = object->location;
 	if (GET_OBJECT_OWNER(object) != _object_is_projectile || object->lingering) return at;
 
-	const auto projectile = get_projectile_data(object->permutation);
+	// An object can be drawn while its projectile, or the shooter, is already gone.
+	const size_t index = object->permutation;
+	if (index >= ProjectileList.size() || !SLOT_IS_USED(&ProjectileList[index])) return at;
+	const auto projectile = &ProjectileList[index];
 	const int joined = 3 * WORLD_ONE / 2;
-	if (projectile->owner_index == NONE || projectile->distance_travelled >= joined) return at;
+	if (get_object_data(projectile->object_index) != object || projectile->distance_travelled >= joined) return at;
 
-	const auto monster = get_monster_data(projectile->owner_index);
+	const size_t owner = projectile->owner_index;
+	if (projectile->owner_index == NONE || owner >= MonsterList.size() || !SLOT_IS_USED(&MonsterList[owner])) return at;
+	const auto monster = &MonsterList[owner];
 	if (MONSTER_IS_PLAYER(monster)) return at;
 	const auto shooter = get_object_data(monster->object_index);
 	short sequence;
