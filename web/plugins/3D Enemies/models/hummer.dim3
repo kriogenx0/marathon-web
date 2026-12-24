@@ -1,26 +1,15 @@
 <Model>
-<Bound_Box size="497.7,589.9,609.5" offset="-17,260.4,163.7"/>
+<Bound_Box size="514.5,571.7,583.6" offset="-11.7,254,164.2"/>
 <Bones>
 <Bone tag="Body" c3="-60,0,200"/>
 <Bone tag="Head" c3="-20,0,300" parent="Body"/>
+<Bone tag="Eyes" c3="190,0,268" parent="Head"/>
 <Bone tag="Wing" c3="-120,0,330" parent="Body"/>
 <Bone tag="Jet" c3="-90,0,118" parent="Body"/>
-<Bone tag="Jaw" c3="-110,0,-30" parent="Body"/>
-<Bone tag="Aerial" c3="-40,0,415" parent="Wing"/>
+<Bone tag="Fire" c3="-200,0,122" parent="Jet"/>
+<Bone tag="Jaw" c3="-40,0,-58" parent="Body"/>
+<Bone tag="Aerial" c3="-50,0,425" parent="Wing"/>
 <Bone tag="Guts" c3="0,0,0"/>
 <Bone tag="Cloud" c3="0,0,200"/>
-<Bone tag="Flash0" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash1" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash2" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash3" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash4" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash5" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash6" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash7" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash8" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash9" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash10" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash11" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash12" c3="150,0,22" parent="Body"/>
-<Bone tag="Flash13" c3="150,0,22" parent="Body"/>
+<Bone tag="Shot" c3="154,0,4"/>
 </Bones><Packed file="hummer.a1m"/></Model>

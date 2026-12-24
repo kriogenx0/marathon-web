@@ -1,97 +1,128 @@
 """The S'pht'Kr's flying drone, or hummer, modelled after its sprites (Shapes collection 15)."""
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 import kit
-from kit import A, Burst, Creature, Material, chain, loft_y, rest, sides
+from kit import A, Creature, Glow, Material, chain, loft_y, rest, sides, smooth, tube
 from rig import Part, Skeleton, noise, turn
-from sdf import both, box, cone, cut, cyl, ellipsoid, place, torus, union
+from sdf import both, box, cone, cut, cyl, ellipsoid, place, union
 
-BONE, BLUE, EYE, JET, DARK, BOLT, GUTS = range(7)
+BONE, BLUE, EYE, JET, DARK, BOLT, GUTS, CHIN, PLASMA = range(9)
 
 # ---- bones ----
 
-GUN_AT = A([0, 22, 150.0])
-MUZZLE = Burst("Flash", 14, GUN_AT, fold=(0, 0, 1), forward=-.5)
-RIG = Skeleton({"Body": (None, (0, 200, -60)), "Head": ("Body", (0, 300, -20)), "Wing": ("Body", (0, 330, -120)), "Jet": ("Body", (0, 118, -90)),
-                "Jaw": ("Body", (0, -30, -110)), "Aerial": ("Wing", (0, 415, -40)), "Guts": (None, (0, 0, 0)), "Cloud": (None, (0, 200, 0))}
-               | MUZZLE.bones("Body"))
+GUN_AT = A([0, 6, 122.0])
+SHOT = Glow("Shot", GUN_AT + [0, -2, 32])
+RIG = Skeleton({"Body": (None, (0, 200, -60)), "Head": ("Body", (0, 300, -20)), "Eyes": ("Head", (0, 268, 190)), "Wing": ("Body", (0, 330, -120)),
+                "Jet": ("Body", (0, 118, -90)), "Fire": ("Jet", (0, 122, -200)), "Jaw": ("Body", (0, -58, -40)), "Aerial": ("Wing", (0, 425, -50)),
+                "Guts": (None, (0, 0, 0)), "Cloud": (None, (0, 200, 0))} | SHOT.bones())
 
 # ---- shapes ----
 
+EYES = [(0, 302, 190), (-29, 251, 190), (29, 251, 190)]
+
+
+# The head's outline: height, half width, half depth, middle.
+EGG = A([(138, 6, 8, 120), (150, 32, 38, 117), (172, 54, 62, 110), (205, 69, 88, 101), (260, 76, 112, 91), (320, 65, 114, 78), (372, 48, 92, 58), (404, 31, 64, 40), (424, 15, 32, 25), (430, 4, 9, 18)], float)
+
+
+def egg(grown=0.0):
+    """The head: pointed on top, widest at the eyes, round below."""
+    y = np.linspace(EGG[0, 0], EGG[-1, 0], 26)
+    rows = [(at, x + grown, z + grown, mid) for at, (x, z, mid) in zip(y, PchipInterpolator(EGG[:, 0], EGG[:, 1:])(y))]
+    return loft_y([(at + np.sign(i - 12) * (grown if i in (0, 25) else 0), *row) for i, (at, *row) in enumerate(rows)])
+
 
 def head():
-    dome = union(ellipsoid((74, 118, 158), (0, 300, 52)), ellipsoid((56, 80, 70), (0, 262, 150)), k=40)
-    beak = ellipsoid((50, 60, 70), (0, 186, 128))
-    seam = both(lambda p: np.abs(p[:, 1] - 214 + .25 * (p[:, 2] - 100)) - 4, lambda p: 60 - p[:, 2])
-    sockets = [ellipsoid((21, 21, 20), at) for at in EYES]
-    return cut(union(dome, beak, k=24), seam, *sockets, k=5)
+    """A chin with a hollow under the eyes, and three sockets."""
+    return cut(egg(), ellipsoid((70, 50, 40), (0, 178, 222)), *[ellipsoid((19, 19, 18), at) for at in EYES], k=7)
 
 
-EYES = [(0, 304, 216), (-29, 256, 212), (29, 256, 212)]
+def eyes(size=18):
+    return union(*[ellipsoid((size, size, size), at) for at in EYES])
 
 
-def eyes():
-    return union(*[ellipsoid((18.5, 18.5, 18), at) for at in EYES])
-
-
-def straps():
-    """The collar that runs from the shoulders down around the head."""
-    return union(*[chain([(x * .82, 398, -70), (x, 330, 0), (x * 1.02, 230, 60), (x * .92, 140, 104), (x * .5, 76, 130)], [22, 26, 26, 26, 20], 14) for x in (-82, 82)],
-                 ellipsoid((60, 60, 60), (0, 330, -90)), k=16)
-
-
-def trunk():
-    hull = loft_y([(-54, 40, 70, -40), (-10, 72, 120, -30), (60, 80, 126, -10), (130, 82, 112, 10), (220, 80, 90, -20), (300, 74, 60, -60)])
-    vents = [box((30, 62, 56), (x, 26, -34), r=6) for x in (-92, 92)]
-    tail = place(box((82, 34, 40), r=16), at=(0, 22, -158))
-    throat = ellipsoid((30, 52, 80), (0, 20, 130))
-    return cut(union(hull, tail, k=22), *vents, throat, k=8)
+def body():
+    """Trunk and collar in one: two broad straps run from the shoulders down
+    around the head and meet in the chest."""
+    trunk = loft_y([(392, 70, 40, -80), (320, 76, 62, -72), (230, 92, 92, -42), (170, 98, 118, -6), (110, 91, 116, 34), (50, 86, 112, 16), (-6, 73, 98, 0), (-34, 46, 80, -16), (-56, 20, 50, -30)])
+    straps = [tube([(x * .84, 366, -72), (x * .98, 326, -26), (x, 250, 34), (x * .94, 180, 82), (x * .66, 124, 118), (x * .26, 84, 126)], [26, 30, 31, 32, 31, 24]) for x in (-80, 80)]
+    tail = union(chain([(0, -44, -40), (0, -38, -100), (0, 0, -140)], [30, 32, 38], 12), place(box((90, 40, 38), r=32), at=(0, 26, -148)), k=20)
+    shell = union(trunk, *straps, k=34)
+    shell = union(shell, tail, k=20)
+    vents = [box((36, 46, 58), (x, 45, -14), r=22) for x in (-96, 96)]
+    mouth = tube([(0, 78, 170), (0, 30, 140), (0, -24, 104), (0, -60, 40)], [18, 30, 32, 28])
+    closed = keel()
+    return cut(cut(shell, egg(5), k=4), *vents, mouth, lambda p: closed(p) - 3, k=5)
 
 
 def grille():
-    bars = [cone((x, y, -84), (x, y, 14), 7, 7) for x in (-72, 72) for y in range(-24, 86, 16)]
-    return union(*bars, *[box((8, 58, 52), (x, 26, -34), r=3) for x in (-62, 62)], k=2)
+    """Ribs in the hollow on each side."""
+    bars = [cone((x, y, -66), (x, y, 40), 6.5, 6.5) for x in (-66, 66) for y in range(6, 88, 15)]
+    return union(*bars, *[box((6, 46, 54), (x, 45, -14), r=3) for x in (-58, 58)], k=2)
 
 
 def crossbar():
-    bar = union(place(box((112, 66, 54), r=26), at=(0, 334, -124)), ellipsoid((60, 70, 40), (0, 334, -170)), k=20)
-    cups = [cyl(82, -8, 8, r=5) for _ in (0, 1)]
-    ends = [place(c, at=(x, 334, -120), ry=90) for c, x in zip(cups, (-114, 114))]
-    nub = cone((0, 360, -190), (0, 372, -216), 24, 14)
-    chevron = [cone((s * 96, 330, -186), (0, 262, -200), 10, 10) for s in (-1, 1)]
-    return union(bar, *ends, nub, *chevron, k=10)
+    """Carries the two blue balls. Its underside is a wedge seen from behind, with
+    a round boss above that a nozzle sticks out of."""
+    wedge = lambda p: (226 + .55 * np.abs(p[:, 0]) + .35 * np.maximum(p[:, 2] + 150, 0) - p[:, 1]) * .8
+    bar = cut(place(box((108, 88, 78), r=30), at=(0, 318, -122)), lambda p: -wedge(p), k=12)
+    boss = ellipsoid((44, 52, 26), (0, 352, -190))
+    return cut(union(bar, boss, k=9), ellipsoid((19, 17, 30), (0, 398, -208)), k=5)
+
+
+def rings():
+    """The dark gaps between the bar and its balls, and the nozzle's inside."""
+    return union(*[place(cyl(80, -7, 7, r=3), at=(x, 326, -122), ry=90) for x in (-107, 107)], ellipsoid((18, 16, 18), (0, 398, -190)))
 
 
 def orb():
-    return both(ellipsoid((92, 92, 92), (112, 334, -120)), lambda p: 116 - p[:, 0])
+    return both(ellipsoid((82, 80, 88), (113, 326, -122)), lambda p: 114 - p[:, 0])
 
 
 def strut():
-    return union(cone((78, 120, 20), (122, 118, -90), 26, 24), ellipsoid((28, 28, 32), (118, 122, -60)), k=10)
+    return tube([(70, 206, 32), (88, 158, 24), (104, 130, 0), (114, 126, -46), (118, 124, -100)], [26, 28, 28, 28, 28])
 
 
 def casing():
-    outer = both(ellipsoid((156, 58, 400), (0, 118, -130)), lambda p: np.abs(p[:, 2] + 148) - 66)
-    return cut(outer, both(ellipsoid((140, 44, 400), (0, 118, -130)), lambda p: p[:, 2] + 196), k=3)
+    outer = both(ellipsoid((153, 56, 420), (0, 122, -130)), lambda p: np.abs(p[:, 2] + 145) - 62)
+    return cut(outer, both(ellipsoid((139, 45, 420), (0, 122, -130)), lambda p: p[:, 2] + 188), k=3)
 
 
 def jet():
-    return both(ellipsoid((141, 45, 400), (0, 118, -130)), lambda p: np.abs(p[:, 2] + 200) - 7 - 3 * noise(p * .09, 4))
+    return both(ellipsoid((140, 46, 400), (0, 122, -130)), lambda p: np.abs(p[:, 2] + 198) - 6 - 3 * noise(p * .09, 4))
+
+
+def cold_jet():
+    return both(ellipsoid((140, 46, 400), (0, 122, -130)), lambda p: np.abs(p[:, 2] + 184) - 5)
+
+
+def keel():
+    return tube([(0, -52, -60), (0, -46, 30), (0, -12, 104), (0, 34, 138), (0, 82, 148)], [26, 36, 42, 37, 16])
 
 
 def jaw():
-    line = [(0, -44, -130), (0, -58, -40), (0, -36, 60), (0, 24, 128), (0, 92, 160)]
-    keel = chain(line, [28, 34, 34, 30, 14], 16)
-    return cut(keel, ellipsoid((20, 26, 60), (0, 26, 100)), k=8)
+    """The keel folds down like a scoop to fire."""
+    ridge = tube([(0, 88, 158), (0, 40, 172), (0, -20, 144)], [6, 7, 5])
+    hollow = tube([(0, -26, 0), (0, -6, 84), (0, 36, 112), (0, 86, 124)], [16, 27, 28, 20])
+    return cut(union(keel(), ridge, k=10), hollow, k=5)
 
 
-def barrel():
-    return union(ellipsoid((13, 13, 26), GUN_AT + [0, 0, -14]), ellipsoid((10, 10, 14), GUN_AT + [0, 22, -30]), k=3)
+def gun():
+    return ellipsoid((20, 20, 20), GUN_AT)
+
+
+def spot():
+    return ellipsoid((13, 13, 13), GUN_AT + [0, 34, -8])
+
+
+def mount():
+    return union(cone(GUN_AT + [0, 0, -8], GUN_AT + [0, 0, -70], 25, 25), cone(GUN_AT + [0, 34, -12], GUN_AT + [0, 30, -60], 17, 17), k=6)
 
 
 def aerial():
-    beads = [ellipsoid((5, 5, 5), A([0, 415, -40]) + A([0, 76, -205]) * t) for t in np.linspace(.1, 1, 12)]
-    return union(cone((0, 410, -30), (0, 491, -245), 3, 2.4), *beads)
+    beads = [ellipsoid((5, 5, 5), A([0, 412, -40]) + A([0, 79, -205]) * t) for t in np.linspace(.1, 1, 12)]
+    return union(cone((0, 412, -40), (0, 491, -245), 3, 2.4), *beads)
 
 
 def guts():
@@ -115,44 +146,53 @@ def shards():
 
 
 def cloud():
+    """Puffs of green plasma with short torn tips."""
     r = np.random.RandomState(2)
-    burst = kit.splash(1.35)
-    puffs = [ellipsoid(r.uniform(60, 125, 3), r.uniform(-125, 125, 3)) for _ in range(9)]
-    return lambda p, f=union(burst, *puffs, k=30): f(p - A([0, 200, 0], np.float32))
+    out = [ellipsoid(r.uniform(55, 105, 3), r.uniform(-110, 110, 3)) for _ in range(9)]
+    for i, z in enumerate(np.linspace(-.92, .92, 34)):
+        way = A([np.cos(i * 2.4) * np.sqrt(1 - z * z), np.sin(i * 2.4) * np.sqrt(1 - z * z), z], float)
+        out.append(kit.chain([way * 60, way * 130, way * r.uniform(160, 215) + r.uniform(-14, 14, 3)], [44, 26, 5], 6))
+    return lambda p, f=union(*out, k=22): f(p - A([0, 200, 0], np.float32))
 
 
 def parts():
     two = lambda f, m, b, **kw: sides(RIG, f, m, b, **kw)
     return [
-        Part(head(), BONE, "Head", voxel=4.6, keep=.22),
-        Part(eyes(), EYE, "Head", voxel=3, keep=.24),
-        Part(straps(), BONE, "Body", voxel=5, keep=.24),
-        Part(trunk(), BONE, "Body", voxel=5, keep=.24),
+        Part(head(), CHIN, "Head", voxel=4.4, keep=.24),
+        Part(eyes(), EYE, "Eyes", voxel=3.4, keep=.26),
+        Part(eyes(12), DARK, "Head", voxel=4, keep=.3, scene=False),
+        Part(body(), BONE, "Body", voxel=5, keep=.26),
         Part(grille(), DARK, "Body", voxel=4, keep=.2),
-        Part(crossbar(), BONE, "Wing", voxel=5, keep=.24),
-        *two(orb(), BLUE, "Wing", voxel=5, keep=.24),
+        Part(crossbar(), BONE, "Wing", voxel=5, keep=.26),
+        Part(rings(), DARK, "Wing", voxel=4, keep=.2),
+        *two(orb(), BLUE, "Wing", voxel=5, keep=.3),
         *two(strut(), BONE, "Jet", voxel=5, keep=.3),
-        Part(casing(), BLUE, "Jet", voxel=5, keep=.24),
-        Part(jet(), JET, "Jet", voxel=4.4, keep=.2),
-        Part(jaw(), BONE, "Jaw", voxel=4.4, keep=.24),
-        Part(barrel(), JET, "Body", voxel=3, keep=.3),
+        Part(casing(), BLUE, "Jet", voxel=5, keep=.26),
+        Part(jet(), JET, "Fire", voxel=4.4, keep=.2),
+        Part(cold_jet(), DARK, "Jet", voxel=5, keep=.1),
+        Part(jaw(), BONE, "Jaw", voxel=4.2, keep=.26),
+        Part(mount(), BONE, "Body", voxel=4, keep=.24),
+        Part(gun(), JET, "Body", voxel=3, keep=.3),
+        Part(spot(), EYE, "Body", voxel=3, keep=.3),
         Part(aerial(), DARK, "Aerial", voxel=2.4, keep=.2),
-        *MUZZLE.parts(BOLT, 90, 16, voxel=3.4, keep=.25),
+        Part(ellipsoid((31, 31, 31), SHOT.at), BOLT, "Shot", voxel=4, keep=.3, scene=False),
         Part(guts(), GUTS, "Guts", voxel=5, keep=.2, scene=False),
         Part(shards(), BONE, "Guts", voxel=5, keep=.2, scene=False),
-        Part(cloud(), BOLT, "Cloud", voxel=8, keep=.2, scene=False),
+        Part(cloud(), PLASMA, "Cloud", voxel=8, keep=.2, scene=False),
     ]
 
 
 # ---- poses ----
 
-def pose(gape=0.0, flash=0.0, cloud=None, guts=False, **moves):
+def pose(gape=0.0, flash=False, cloud=None, guts=False, broken=False, **moves):
     w = rest(RIG, Jaw=turn(gape), **moves)
-    MUZZLE.place(RIG, w, flash, 0)
+    SHOT.place(RIG, w, flash)
     if cloud is None:
         kit.put_away(RIG, w, "Cloud")
     else:
         w["Cloud"] = (turn(*cloud), RIG.joint["Cloud"])
+    if broken:
+        kit.put_away(RIG, w, "Eyes", "Fire")
     if not guts:
         kit.put_away(RIG, w, "Guts")
     return w
@@ -161,31 +201,61 @@ def pose(gape=0.0, flash=0.0, cloud=None, guts=False, **moves):
 def wreck(yaw=0.0):
     """The wings and the jet lie around what was inside."""
     q = turn(yaw=yaw)
-    w = pose(guts=True)
+    w = pose(guts=True, broken=True)
     kit.put_away(RIG, w, "Body")
-    for name, r, at in (("Wing", turn(-20, 24, 16), (-20, 104, -60)), ("Jet", turn(50, 40, 20), (60, 70, 130))):
+    for name, r, at in (("Wing", turn(-34, 12, 14), (0, 96, -70)), ("Jet", turn(60, 40, 20), (70, 60, -170))):
         kit.drop(RIG, w, name, q @ r, q @ A(at, float))
-    kit.put_away(RIG, w, "Aerial", "Head")
-    w["Guts"] = (q, A([0, 0, 0], float))
+    kit.put_away(RIG, w, "Aerial", "Head", "Fire", "Eyes")
+    w["Guts"] = (q, q @ A([10, 0, 45], float))
     return w
 
 
 def sequences():
-    tilt = lambda a, b, **kw: pose(Body=turn(a, 0, b), Head=turn(14, 10, -8), Jet=turn(-16, 14, 0), Aerial=turn(-30, 40), **kw)
-    return {0: ("moving", [pose()]), 1: ("firing", [pose(30), pose(32), pose(32), pose(36, 1.0, Body=turn(-4))]),
+    tilt = lambda a, b, **kw: pose(broken=True, Body=turn(a, 0, b), Head=turn(14, 10, -8), Jet=turn(-16, 14, 0), Aerial=turn(-30, 40), **kw)
+    return {0: ("moving", [pose()]), 1: ("firing", [pose(36), pose(36), pose(36), pose(42, True, Body=turn(-3))]),
             2: ("dying", [tilt(8, 16), tilt(14, 30, gape=16)]), 3: ("exploding", [tilt(18, 40, cloud=(0, 0)), tilt(24, 50, gape=30, cloud=(50, 90)), tilt(30, 64, gape=40, cloud=(20, 200))]),
             4: ("dead", [wreck(0), wreck(70), wreck(160), wreck(250)])}
 
 
+# ---- skin ----
+
+def shell(p, n, ao, edge):
+    """Cream lacquer, bright on top and dark towards the belly."""
+    v = .43 + .34 * n[:, 1] + .13 * smooth(-60, 400, p[:, 1]) + .07 * (noise(p * .02, 1) - .5) + .05 * (noise(p * .3, 2) - .5)
+    return np.clip(v + .12 * np.clip(edge - .45, 0, 1), .04, 1) * (.12 + .88 * ao ** 1.4)
+
+
+def chin(p, n, ao, edge):
+    """The head, nearly black in the hollow under the eyes."""
+    return shell(p, n, ao, edge) * (1 - .75 * smooth(226, 200, p[:, 1]) * smooth(110, 140, p[:, 2]))
+
+
+def ball(p, n, ao, edge):
+    return (.42 + .26 * n[:, 1]) * (.4 + .6 * ao)
+
+
+def plasma(p, n, ao, edge):
+    return .74 + .9 * (noise(p * .035, 6) - .5) + .5 * (noise(p * .11, 7) - .5)
+
+
+def fumes(p, n, ao, edge):
+    """Bright inside, dark green out at the torn edges."""
+    far = np.linalg.norm(p - A([0, 200, 0]), axis=1)
+    return plasma(p, n, ao, edge) * (.22 + .78 * smooth(200, 95, far))
+
+
 MATERIALS = [
-    Material(1, kit.level(kit.lacquer, .04, 1.05), gloss=lambda v: .3 + .3 * v),
-    Material(2, kit.level(kit.lacquer, .05, .95), gloss=.9),
-    Material(3, kit.eye, glow=.6, gloss=.9),
-    Material(4, lambda p, n, ao, edge: .45 + .7 * noise(p * .12, 2) * ao, glow=.9, gloss=.2),
-    Material(2, kit.level(kit.metal, 0, .45), gloss=.4),
-    Material(4, kit.level(kit.bright, 0, .8), glow=1.0, gloss=.1),
+    Material(1, shell, gloss=.5, relief=.2),
+    Material(2, ball, gloss=.88, relief=0),
+    Material(3, lambda p, n, ao, edge: .62 + .3 * n[:, 1], glow=.3, gloss=.8, relief=0),
+    Material(4, lambda p, n, ao, edge: .6 + .5 * (noise(p * .12, 2) - .5), glow=.9, gloss=.2, relief=0),
+    Material(2, kit.level(kit.metal, 0, .32), gloss=.4),
+    Material(4, plasma, glow=.75, gloss=.1, relief=0),
     Material(5, kit.level(kit.wet, 0, .8), gloss=.6),
+    Material(1, chin, gloss=.55, relief=.2),
+    Material(4, fumes, glow=.7, gloss=.1, relief=0),
 ]
 
 if __name__ == "__main__":
-    Creature("hummer", "The flying drone", 15, RIG, parts, sequences(), MATERIALS, stays="Its bolt (5), the bolt's burst (6) and the sparks (7) stay sprites.", detail=1.2).main()
+    Creature("hummer", "The flying drone", 15, RIG, parts, sequences(), MATERIALS, stays="Its bolt (5), the bolt's burst (6) and the sparks (7) stay sprites.", detail=1.2,
+             flash=(SHOT, (.12, 1.8, .22), 330)).main()
