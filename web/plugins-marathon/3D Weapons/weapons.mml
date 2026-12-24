@@ -58,7 +58,7 @@
       <key sequence="2" part="all" frame="1"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="-8" y="82" z="0" pitch="20" scale="1.15" yaw="-15">
+    <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="-40" y="60" z="0" pitch="15" yaw="180" scale="1.3">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="13" part="flash" frame="0" glow="0.9"/>
