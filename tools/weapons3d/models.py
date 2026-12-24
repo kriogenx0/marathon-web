@@ -39,6 +39,7 @@ M1_GREY = M((150, 153, 160), metal=.65, gloss=.6, kind=M.METAL)
 M1_HULL = M((118, 120, 122), metal=.35, gloss=.35, kind=M.METAL)    # the launcher's mottled grey
 M1_DARK = M((70, 72, 78), metal=.6, gloss=.5, kind=M.METAL)
 HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
+M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion pistol's frame
 M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
 M1_SHELL = M((168, 18, 116), metal=.15, gloss=.62, kind=M.LEATHER)
 M1_SHELL_DARK = M((96, 8, 66), metal=.15, gloss=.5, kind=M.LEATHER)
@@ -429,37 +430,53 @@ def m1_magnum():
 
 
 def m1_rifle():
-    """The assault rifle, seen from behind and a little above: a wide silver
-    dome rising to a peak, ringed near its base by a dark band of white
-    cooling slats, with a slit and two red lights on the band."""
-    c = (0, 0, -200)
-    dome = union(ellipsoid((230, 170, 250), c), cone((0, 80, -200), (0, 230, -210), 90, 10), k=60)
-    hull = cut(dome, box((600, 300, 800), (0, -190, -200), r=1))
-    band = both(ellipsoid((236, 176, 256), c), box((600, 60, 800), (0, -10, -200), r=1))
-    slats = union(*[place(box((14, 52, 34), r=3), at=(222 * np.sin(a), -10, -200 + 242 * np.cos(a)), ry=np.degrees(a))
-                    for a in np.linspace(-1.3, 1.3, 17)])
+    """Marathon 1's assault rifle, built from its pickup picture (a side
+    view): a big drum round the barrel made of bright fins running along it
+    over a dark core (from behind, the fins read as the arc of white slats),
+    a long receiver on top with three red lights on its rail, a rounded cowl
+    at the back, a slanted grip and a thin curved stock. It points straight
+    ahead and no hands show. Origin = grip; -z = muzzle."""
+    fins = union(*[place(box((5, 16, 180), r=3), at=(108 * np.sin(t), -5 + 108 * np.cos(t), -340), rz=-np.degrees(t))
+                   for t in np.linspace(0, 2 * np.pi, 22, endpoint=False)])
     body = [
-        Piece(cut(hull, band), M1_GREY, 5, .16),
-        Piece(cut(band, slats), BLACK, 4),
-        Piece(both(band, slats), BRIGHT, 3),
-        Piece(box((10, 56, 20), (0, -10, 52), r=3), BLACK, 3),                     # slit
-        Piece(union(ellipsoid((9, 9, 7), (-70, -4, 50)), ellipsoid((7, 7, 6), (-54, -26, 52))), lamp((235, 30, 20), .9), 1.6),
+        Piece(cyl(100, -520, -160, (0, -5), r=14), BLACK, 4),                       # drum core
+        Piece(fins, M1_GREY, 3, .16),
+        Piece(union(box((34, 42, 300), (0, 128, -260), r=14),
+                    ellipsoid((60, 70, 120), (0, 110, 0)), k=40), DARK, 4, .2),       # receiver and cowl
+        Piece(cyl(16, -720, -520, (0, 130), r=4), DARK, 3),                          # barrel tip
+        Piece(box((14, 12, 90), (0, 180, -300), r=4), M1_DARK, 2.4),                 # top rail
+        Piece(union(*[ellipsoid((6, 5, 6), (0, 194, z)) for z in (-360, -300, -240)]), lamp((240, 30, 20), .9), 2),
+        Piece(union(cone((0, 130, 100), (0, 90, 260), 10, 8), cone((0, 90, 260), (0, 20, 300), 8, 7),
+                    cone((0, 40, 40), (0, -10, 240), 7, 6), k=8), M1_DARK, 2.4),      # curved stock
+        Piece(place(box((20, 85, 28), r=10), at=(0, -60, 10), rx=-25), BLACK, 3),     # grip
+        Piece(torus(30, 6, (0, -20, -60), axis=0), M1_DARK, 2.4),
     ]
-    return {"body": body, "flash": flash(330, (0, 40, -480))}
+    return {"body": body, "flash": flash(420, (0, 130, -760))}
 
 
 def m1_fusion():
-    """The grey fusion pistol: a rounded head with a dark face holding three
-    red lights, over a dark muzzle, on a grip."""
-    head = union(ellipsoid((66, 40, 90), (0, 176, -80)), ellipsoid((52, 34, 50), (0, 168, 10)), k=24)
+    """Marathon 1's fusion pistol, built from its pickup picture (a side
+    view): a dark boxy upper body with a rail, a rounded silver back with
+    three red lights on it (what the player sees), a teal frame below that
+    runs from a front block with a pale panel round to the grip, enclosing
+    the fingers, and a small trigger. Held in the left hand like the magnum.
+    Origin = grip; -z = muzzle."""
+    frame = union(box((34, 90, 38), (0, -70, -300), r=12),                     # front block
+                  box((32, 22, 130), (0, -150, -150), r=10),                    # bottom bar
+                  place(box((32, 85, 36), r=12), at=(0, -70, -10), rx=-8), k=14)  # grip
     body = [
-        Piece(cut(head, box((90, 26, 30), (0, 178, 62), r=8)), M1_GREY, 3.5, .2),
-        Piece(both(ellipsoid((60, 36, 60), (0, 176, 10)), box((84, 24, 26), (0, 178, 50), r=8)), BLACK, 2.6),
-        Piece(union(*[ellipsoid((9, 9, 7), (x, 178, 66)) for x in (-26, 0, 26)]), lamp((240, 30, 24), 1), 1.6),
-        Piece(union(ellipsoid((30, 28, 40), (0, 128, 10)), cyl(18, -200, -40, (0, 130), r=5)), M1_DARK, 3),
-        Piece(place(box((27, 98, 34), r=12), at=(0, -14, 20), rx=-10), BLACK),
-    ] + grip_hand(seed=4)
-    return {"body": body, "flash": flash(240, (0, 150, -260))}
+        Piece(box((40, 40, 215), (0, 40, -155), r=12), DARK, 3, .2),           # upper body
+        Piece(box((12, 8, 170), (0, 86, -170), r=3), BLACK, 2.4),               # rail
+        Piece(box((44, 44, 22), (0, 42, 62), r=20), M1_GREY, 3, .2),                # silver back
+        Piece(box((46, 10, 10), (0, 22, 80), r=4), BLACK, 2.2),                 # band holding the lights
+        Piece(union(*[ellipsoid((7, 7, 5), (x, 22, 90)) for x in (-22, 0, 22)]), lamp((240, 40, 20), 1), 2),
+        Piece(frame, M1_TEAL, 3.5, .2),
+        Piece(box((6, 60, 26), (-35, -60, -300), r=4), lamp((200, 205, 210), .15), 2.4),  # pale panel
+        Piece(box((6, 60, 26), (35, -60, -300), r=4), lamp((200, 205, 210), .15), 2.4),
+        Piece(union(cone((0, -4, -86), (0, -40, -92), 6, 5), cone((0, -40, -92), (0, -60, -80), 5, 4)), BRIGHT, 1.8),
+    ]
+    body += moved(grip_hand(elbow=(-420, -420, 520), seed=4), at=(0, -12, -6), rx=-8, mirror=True)
+    return {"body": body, "flash": flash(300, (0, 40, -420))}
 
 
 def m1_launcher():
