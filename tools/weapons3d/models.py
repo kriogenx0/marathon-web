@@ -652,7 +652,7 @@ def m1_flamethrower():
         Piece(arm, M1_GREY, 3.5, .2),                                                  # silver upper arm
         Piece(box((40, 18, 46), (0, 132, 0), r=8), M1_DARK, 2.6),                       # cap on top at the back
         # dark housing over the back end, with the dial (Alex) in a small half-round window sunk into it
-        Piece(cut(box((48, 42, 36), (0, 72, 44), r=16), place(both(cyl(30, -2, 40, r=2), box((40, 34, 40), (0, 26, 0), r=0)), **gauge)),
+        Piece(cut(union(box((48, 42, 34), (0, 72, 44), r=24), ellipsoid((54, 48, 30), (0, 70, 52)), k=10), place(both(cyl(30, -2, 40, r=2), box((40, 34, 40), (0, 26, 0), r=0)), **gauge)),
               M1_GUNMETAL, 2.6, .25),
         Piece(place(both(cyl(29, -6, 2, r=1), box((40, 34, 10), (0, 26, 0), r=0)), **gauge), lamp((232, 232, 226), .2), 1.6),
         Piece(place(cone((0, 4, 4), (-14, 22, 4), 2.2, 1.4), **gauge), lamp((225, 30, 16), .4), 1, .5),
@@ -664,11 +664,14 @@ def m1_flamethrower():
         Piece(ellipsoid((14, 14, 8), (0, 70, -452)), lamp((240, 40, 16), 1), 2),
         Piece(cone((0, 30, -400), (0, 10, -520), 6, 4), BLACK, 1.8),                     # thin prong under the barrel
         Piece(box((46, 36, 170), (0, 4, -200), r=16), DARK, 3.5, .2),                    # dark body
-        Piece(cut(cyl(54, -200, 30, (28, -62), r=12), cyl(44, -60, 60, (28, -62))), M1_GREY, 3, .3),  # silver sleeve
+        Piece(union(*[ellipsoid((5, 5, 4), at) for at in ((-40, 104, 70), (40, 104, 70), (-46, 40, 66), (46, 40, 66))]), M1_GREY, 1.4),  # bolts on the housing
+        Piece(cone((62, 112, 36), (62, -30, 36), 9, 9), M1_GREY, 1.8),                         # silver tube down the right side
+        Piece(cyl(46, -200, 0, (20, -18), r=14), M1_GREY, 3, .3),                              # silver sleeve, closed: the hand covers its mouth
         Piece(cone((0, -30, -60), (0, -420, -40), 14, 14), BLACK, 2.6),                  # hose to the backpack
         Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-74, 10, -30), rz=18), BLACK, 2.6),  # left handle, fingers against the housing
-        Piece(cone((28, -62, -70), (60, -120, 110), 40, 38), GLOVE, 3, .2),             # right glove going into the sleeve
-        Piece(forearm((60, -120, 110), (220, -380, 440), 44, 60, 6), SLEEVE, 4.5, .3),  # right forearm
+        # the back of the right glove fills the space below the dial, going into the sleeve
+        Piece(union(ellipsoid((44, 36, 34), (14, 8, 34)), cone((14, 0, 20), (40, -40, 90), 36, 38), k=14), GLOVE, 2.6, .25),
+        Piece(forearm((40, -40, 90), (220, -380, 440), 42, 60, 6), SLEEVE, 4.5, .3),   # green cuff at its lower right
     ]
     body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
     return {"body": body,
