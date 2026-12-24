@@ -186,9 +186,11 @@ void main(void) {
 		color *= 0.15;
 		alpha = clamp(tint.a + 0.35 * rim, 0.0, 1.0);
 	} else if (effect > 1.5) {
-		vec2 at = floor(gl_FragCoord.xy * 0.5) + floor(time * 30.0) * 7.0;
-		float snow = fract(sin(dot(fract(at / 641.0) * 641.0, vec2(12.9898, 78.233))) * 43758.5453);
-		color = mix(color, vec3(snow), tint.a);
+		// Coloured static that thins out to nothing, as on the sprites (invincible.frag).
+		vec2 at = fract((floor(gl_FragCoord.xy * 0.5) + floor(time * 30.0) * 7.0) / 641.0) * 641.0;
+		color = fract(sin(vec3(dot(at, vec2(12.9898, 78.233)), dot(at, vec2(39.346, 11.135)), dot(at, vec2(73.156, 52.235)))) * 43758.5453);
+		float peak = max(color.r, max(color.g, color.b));
+		if (peak * peak * peak < 1.0 - tint.a) discard;
 	} else if (effect > 0.5) {
 		color = tint.rgb * (0.12 + 1.1 * room * dot(skin, vec3(0.33)) + 0.3 * rim);
 	}

@@ -1,30 +1,15 @@
 <Model>
-<Bound_Box size="505.8,480.4,929.7" offset="26.9,240.6,510.4"/>
+<Bound_Box size="537.8,772.3,922.6" offset="89.5,386,509.7"/>
 <Bones>
 <Bone tag="Body" c3="0,0,720"/>
-<Bone tag="Head" c3="-20,0,790" parent="Body"/>
-<Bone tag="Braid" c3="-80,0,930" parent="Body"/>
-<Bone tag="RobeL" c3="-78,0,720" parent="Body"/>
-<Bone tag="RobeR" c3="-78,0,720" parent="Body"/>
-<Bone tag="HemL" c3="20,-150,420" parent="RobeL"/>
-<Bone tag="HemR" c3="20,150,420" parent="RobeR"/>
+<Bone tag="Head" c3="-40,0,830" parent="Body"/>
+<Bone tag="Braid" c3="-52,0,952" parent="Head"/>
+<Bone tag="Tail" c3="-128,0,800" parent="Braid"/>
+<Bone tag="SideL" c3="-76,-96,700" parent="Body"/>
+<Bone tag="SideR" c3="-76,96,700" parent="Body"/>
+<Bone tag="FoldL" c3="92,-150,700" parent="SideL"/>
+<Bone tag="FoldR" c3="92,150,700" parent="SideR"/>
 <Bone tag="Pot" c3="20,0,640" parent="Body"/>
-<Bone tag="Flash0" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash1" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash2" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash3" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash4" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash5" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash6" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash7" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash8" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash9" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash10" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash11" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash12" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash13" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash14" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash15" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash16" c3="158,0,705" parent="Body"/>
-<Bone tag="Flash17" c3="158,0,705" parent="Body"/>
+<Bone tag="Shot" c3="180,0,699"/>
+<Bone tag="Turn" c3="180,0,699"/>
 </Bones><Packed file="compiler.a1m"/></Model>
