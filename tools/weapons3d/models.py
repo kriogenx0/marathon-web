@@ -51,6 +51,7 @@ M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion p
 M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
 M1_OLIVE = M((86, 92, 52), metal=.3, gloss=.45, kind=M.METAL)
 M1_STEEL = M((92, 94, 98), metal=.85, gloss=.6, kind=M.METAL)
+M1_SILVER = M((168, 171, 176), metal=.35, gloss=.55, kind=M.METAL)   # traced guns' light metal
 M1_GUNMETAL = M((24, 25, 28), metal=.9, gloss=.75, kind=M.METAL)   # near-black with sharp highlights
 M1_SHELL = M((104, 8, 72), metal=.1, gloss=.45, kind=M.LEATHER)
 M1_SHELL_DARK = M((96, 8, 66), metal=.15, gloss=.5, kind=M.LEATHER)
@@ -501,49 +502,31 @@ def m1_magnum():
 
 
 def m1_rifle():
-    """Marathon 1's assault rifle. In first person (what players see all the
-    time, so it wins where the pictures clash) you look along it from behind
-    and a little above: a near-black bell-shaped housing that runs off the
-    bottom of the view, narrowing to a stepped tip, the bullet barrel (Alex).
-    A window round the upper half of the housing shows a ring of heat sink
-    plates (Alex: "plates, like heat sink"), which from above-behind read as
-    the arc of bright blocks. Red lights sit low on the left of the back, with
-    a thin bright rib down the middle. From the pickup and Alex's notes: four
-    separate smooth grenade cylinders under the housing with a band round the
-    middle, a small grenade barrel, the trigger inside a pale guard, a pistol
-    grip and an open stock with a pale strip curving down beneath it.
-    Origin = middle of the back of the housing; -z = muzzle."""
-    housing = union(ellipsoid((146, 146, 34), (0, 0, 0)),
-                    cyl(142, -240, 0, r=30),
-                    cone((0, 0, -240), (0, 0, -360), 130, 66), k=30)
-    window = both(cyl(160, -215, -140), box((170, 110, 60), (0, 110, -178), r=0))
-    core = cyl(84, -250, -100, r=6)
-    plates = union(*[place(box((5, 30, 36), (0, 112, 0), r=1.5), at=(0, 0, -178), rz=a)
-                     for a in np.linspace(-72, 72, 13)])
-    tip = union(cyl(64, -420, -350, r=10), cyl(50, -470, -420, r=8),
-                ellipsoid((40, 40, 30), (0, 0, -476)), k=4)
-    tube_at = [(-42, -190), (42, -190), (-42, -250), (42, -250)]
-    tubes = union(*[cyl(28, -400, -60, (x, y), r=20) for x, y in tube_at])
-    bands = union(*[cyl(30, -250, -215, (x, y), r=3) for x, y in tube_at])
+    """Marathon 1's assault rifle, traced from its in-hand picture: held at the
+    hip and seen from behind and above, a near-black housing spreads wide and
+    runs off the bottom of the screen, with a bright crest and right flank.
+    In a dark opening across its back sit the heat-sink plates (Alex: "metal
+    plates, like heat sink"), with a grey rib running down below them and two
+    red lights at the lower left (two of the pickup's three; the third is
+    hidden). The grenade cylinders and bullet barrel (Alex's pickup notes)
+    are ahead of the housing, out of view."""
+    pic = Picture(os.path.join(REF, "m1_rifle.png"), cropped=("bottom",))
+    rows, cols = pic.grid()
+    dark = _clean(pic, pic.mask(lambda r, g, b: r + g + b < 3 * 40), 2)   # the opening and the shadowed lower housing
+    kw = dict(depth=380, detail=5)
     body = [
-        Piece(cut(housing, window), M1_GUNMETAL, 5, .2),
-        Piece(core, BLACK, 4),
-        Piece(plates, BRIGHT, 2, .3),                                                # heat sink plates (Alex)
-        Piece(tip, M1_GUNMETAL, 3.5, .2),                                            # bullet barrel (Alex)
-        Piece(cyl(16, -510, -480), BLACK, 2),
-        Piece(box((5, 6, 70), (0, 143, -70), r=2), BRIGHT, 1.8, .3),                 # thin bright rib
-        Piece(union(*[ellipsoid((6.5, 6.5, 6.5), at) for at in ((-62, 128, -112), (-84, 116, -62), (-102, 100, -14))]),
-              lamp((240, 30, 20), .9), 2),                                           # red lights (Alex: 3)
-        Piece(tubes, M1_STEEL, 3, .3),                                               # grenade cylinders (Alex)
-        Piece(bands, BLACK, 2.4),
-        Piece(cyl(16, -450, -400, (0, -220), r=4), BLACK, 2),                        # grenade barrel
-        Piece(place(box((22, 90, 30), r=10), at=(0, -300, 60), rx=-22), BLACK, 3),   # pistol grip
-        Piece(union(cone((0, -270, -60), (0, -360, 10), 7, 7), cone((0, -360, 10), (0, -400, 100), 7, 7), k=6), M1_GREY, 2, .3),  # pale guard
-        Piece(cone((0, -280, -20), (0, -330, -24), 7, 5), BLACK, 1.8),               # trigger (Alex)
-        Piece(cut(box((22, 55, 150), (0, -120, 200), r=12), box((40, 32, 118), (0, -120, 200), r=8)), M1_GUNMETAL, 3, .2),  # open stock frame
-        Piece(union(cone((0, -170, 110), (0, -200, 260), 6, 6), cone((0, -200, 260), (0, -235, 360), 6, 5), k=6), M1_GREY, 2, .3),
-    ] + moved(grip_hand(elbow=(260, -420, 420), seed=4), at=(0, -300, 60), rx=-22)
-    return {"body": body, "flash": flash(380, (0, 0, -530))}
+        Piece(pic.relief(pic.alpha, **kw), M1_SILVER, 3, .25),
+        Piece(pic.relief(dark, lift=1, smooth=2.5, **kw), M1_GUNMETAL, 2.4),
+    ]
+    pic.relief(pic.alpha, **kw)
+    plates = [(35, 45, 9, 12), (35, 55, 6.5, 12), (36.5, 65.5, 9.5, 12), (40.5, 75, 6.5, 8)]
+    body += [
+        Piece(decal(pic, union(*[rect2d(pic, r, c, w, h, r=.6) for r, c, w, h in plates]), lift=3, bulge=2, round_px=1.2), BRIGHT, 1),
+        Piece(decal(pic, rect2d(pic, 52, 49.5, 5, 18, r=1), lift=1.5, bulge=2, round_px=2), M1_STEEL, 1.2),
+        Piece(decal(pic, union(line2d(pic, [(46, 28)], 1.7), line2d(pic, [(53, 26)], 1.7)), lift=1.5, bulge=1.5, round_px=1.7),
+              lamp((200, 20, 16), .8), 1),
+    ]
+    return {"body": body, "flash": flash(400, (0, 120, -400))}
 
 
 def m1_fusion():
@@ -628,37 +611,35 @@ def m1_launcher():
 
 
 def m1_flamethrower():
-    """Marathon 1's flamethrower. Alex's notes on its pickup and player
-    pictures: the striped tanks are a backpack, joined by a hose to the hand
-    unit. The unit is a silver upper arm with the dial on its back end (facing
-    the player) and the barrel at the front, the flame coming out of a red and
-    yellow glow inside it; a thin dark prong under the barrel; a dark body
-    below the arm; and under that a pale silver sleeve that the right forearm
-    goes into ("where hand goes", "see right hand here"). The left hand holds
-    a handle on the left side. Origin = back of the sleeve; -z = barrel."""
-    gauge = dict(at=(0, 70, 66), rx=-12)
-    arm = union(cyl(50, -420, 20, (0, 70), r=16), ellipsoid((50, 50, 46), (0, 70, 20)), k=20)
+    """Marathon 1's flamethrower, traced from its in-hand picture. Alex's
+    notes on its pickup and player pictures: the hand unit is a silver upper
+    arm with the dial on its back end, facing the player, and the barrel at
+    the front; under it a dark body and a pale sleeve that the right forearm
+    goes into ("where hand goes", "see right hand here"); the left hand holds
+    it from the left. Both gloves are the same brown with green sleeves. The
+    hose runs back to the backpack tanks, out of view."""
+    pic = Picture(os.path.join(REF, "m1_flamethrower.png"), cropped=("bottom",))
+    rows, cols = pic.grid()
+    green = _clean(pic, pic.mask(lambda r, g, b: (g > r + 6) & (g >= b)) & (rows > 36), 3)
+    brown = _clean(pic, pic.mask(lambda r, g, b: (r > g + 8) & (r + g + b < 3 * 110)) & (rows > 36), 2) & ~green
+    dark = _largest(_clean(pic, ndimage.gaussian_filter(pic.mask(lambda r, g, b: (abs(r - b) < 24) & (r + g + b < 3 * 70)).astype(np.float32), 1.5) > .5, 3) & ~brown & ~green, 3)
+    pipe = _clean(pic, pic.mask(lambda r, g, b: r > g + 8) & (rows < 13) & (cols > 58), 1)
+    kw = dict(depth=300, detail=8)
     body = [
-        Piece(arm, M1_GREY, 3.5, .2),                                                  # silver upper arm
-        Piece(box((40, 18, 46), (0, 132, 0), r=8), M1_DARK, 2.6),                       # cap on top at the back
-        Piece(place(cut(cyl(34, -8, 8, r=3), cyl(28, 3, 20, r=1)), **gauge), BRIGHT, 2),  # dial on the back end (Alex)
-        Piece(place(cyl(28, -3, 5, r=1), **gauge), lamp((235, 235, 230), .22), 2),
-        Piece(place(cone((0, 0, 7), (16, 10, 7), 2.5, 1.5), **gauge), lamp((225, 30, 16), .4), 1.2, .5),
-        Piece(cut(cyl(40, -480, -410, (0, 70), r=6), cyl(26, -500, -440, (0, 70))), M1_DARK, 2.4),  # barrel (Alex)
-        Piece(cyl(25, -470, -440, (0, 70)), lamp((250, 120, 20), 1), 2),                 # red and yellow glow inside
-        Piece(ellipsoid((14, 14, 8), (0, 70, -452)), lamp((240, 40, 16), 1), 2),
-        Piece(cone((0, 30, -400), (0, 10, -520), 6, 4), BLACK, 1.8),                     # thin prong under the barrel
-        Piece(box((46, 36, 170), (0, 4, -200), r=16), DARK, 3.5, .2),                    # dark body
-        Piece(cut(cyl(54, -200, 30, (28, -62), r=12), cyl(44, -60, 60, (28, -62))), M1_GREY, 3, .3),  # silver sleeve
-        Piece(cone((0, -30, -60), (0, -420, -40), 14, 14), BLACK, 2.6),                  # hose to the backpack
-        Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-82, -40, -110), rz=18), BLACK, 2.6),  # left handle
-        Piece(cone((28, -62, -70), (60, -120, 110), 40, 38), GLOVE, 3, .2),             # right glove going into the sleeve
-        Piece(forearm((60, -120, 110), (220, -380, 440), 44, 60, 6), SLEEVE, 4.5, .3),  # right forearm
+        Piece(pic.relief(pic.alpha, **kw), M1_SILVER, 3, .25),
+        Piece(pic.relief(dark, lift=1, smooth=3, **kw), M1_GUNMETAL, 2.4),
+        Piece(pic.relief(pipe, lift=2, bulge=3, smooth=1.5, **kw), M1_MAROON, 1.6),
+        Piece(pic.relief(brown, lift=4, bulge=8, smooth=2, **kw), GLOVE, 2.4),
+        Piece(pic.relief(green, lift=3, bulge=5, smooth=2, **kw), SLEEVE, 2.4),
     ]
-    body += moved(grip_hand(elbow=(260, -420, 420), seed=7), at=(-82, -40, -110), rx=-10, rz=18, mirror=True)
-    return {"body": body,
-            "pilot": [Piece(ellipsoid((9, 9, 20), (0, 70, -470)), lamp((90, 150, 255), 1), 2)],
-            "flash": flash(330, (0, 70, -500))}
+    pic.relief(pic.alpha, **kw)
+    dial = rect2d(pic, 21.5, 59.5, 13, 6, r=2.9)
+    body += [
+        Piece(decal(pic, rect2d(pic, 21.5, 59.5, 16, 8.5, r=4), lift=5, bulge=2, round_px=2), M1_GUNMETAL, 1.2),
+        Piece(decal(pic, dial, lift=6.5, bulge=1, round_px=2), M((232, 230, 222), gloss=.7, kind=M.PLAIN), 1),
+        Piece(decal(pic, line2d(pic, [(20.5, 56.5), (22.5, 59)], .55), lift=8), lamp((210, 30, 20), .6), .8),
+    ]
+    return {"body": body, "flash": flash(500, (60, 200, -500))}
 
 
 def m1_alien():
