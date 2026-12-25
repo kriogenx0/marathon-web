@@ -17,8 +17,9 @@ REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref")  # Bungie'
 from hand import FINGERS, LEATHER, Hand
 from relief import Picture, rect2d, line2d, decal
 from scipy import ndimage
+from scipy.interpolate import PchipInterpolator
 from sdf import (Material, Piece, both, box, build_part, bump, cone, cut, cyl, ellipsoid,
-                 flash_quad, halo_part, loft, place, rot, torus, union, write_model)
+                 flash_quad, halo_part, loft, place, rot, slab, torus, union, write_model)
 
 M = Material
 STEEL = M((56, 60, 74), metal=.75, gloss=.62, kind=M.METAL)   # the originals' dark blue steel
@@ -54,6 +55,7 @@ M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion p
 M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
 M1_OLIVE = M((86, 92, 52), metal=.3, gloss=.45, kind=M.METAL)
 M1_STEEL = M((92, 94, 98), metal=.85, gloss=.6, kind=M.METAL)
+FUSION_STEEL = M((80, 82, 86), metal=.75, gloss=.6, kind=M.METAL)
 M1_SILVER = M((168, 171, 176), metal=.35, gloss=.55, kind=M.METAL)   # traced guns' light metal
 M1_GUNMETAL = M((24, 25, 28), metal=.9, gloss=.75, kind=M.METAL)   # near-black with sharp highlights
 M1_SHELL = M((104, 8, 72), metal=.1, gloss=.45, kind=M.LEATHER)
@@ -126,10 +128,14 @@ def suit_hand(handle, thumb, seed=0.0, length=330):
     def wrist(p):
         x, y, z = p.T
         fold = 1 - .3 * y - .15 * x + 2 * np.sin(y * .13) - z
-        brown = np.maximum(np.maximum(np.abs(x - 4 - 2 * np.sin(z * .06)) - 19 + z * .03, 3 - y), z - 170)
+        brown = np.maximum(np.maximum(np.abs(x - 16 - 2 * np.sin(z * .06)) - 30 + z * .03, -22 - y), z - 170)
         return np.maximum(fold, -brown)
-    strip = cone(tuple(hand.joints["thumb-metacarpal"] + [-8, 8, 0]), (-30, 12, 44), 10, 14)
-    green = union(hand.back, hand.thumb, strip, k=10)
+    strip = cone(tuple(hand.joints["thumb-metacarpal"] + [-20, -2, -4]), (-30, 8, 42), 19, 19)
+    def thumb_edge(p):      # only the thumb's outer edge: what the player sees of it from behind is brown (Alex's pin)
+        a, b = (hand.joints[n].astype(np.float32) for n in ("thumb-phalanx-proximal", "thumb-tip"))
+        t = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), -.6, 1)
+        return np.maximum(hand.thumb(p), p[:, 0] - (a[0] + t * (b[0] - a[0])) + 3)
+    green = union(lambda p: np.maximum(hand.back(p), p[:, 1] - 13), thumb_edge, strip, k=14)
 
     def panels(p):          # the hand's are drawn in a little: more of it is brown (Alex)
         return union(lambda q: green(q) + 5, wrist, k=8)(p)
@@ -597,45 +603,81 @@ def m1_rifle():
     return {"body": body, "flash": flash(380, (0, 0, -530))}
 
 
-def m1_fusion():
-    """Marathon 1's fusion pistol, from its pickup picture (a side view) and
-    its four in-hand pictures: idle, and three of the kick, the last of which
-    shows the top and how short the gun is. The upper body is
-    one broad steel shell as wide as the back, two rounded ridges with a deep
-    groove between them (Alex: "groove down the middle"). Its back has a thin
-    line over three small red lights, and narrows below them to a point with a
-    bright stud over the hand. Under it a teal frame runs from a front block
-    with a pale panel round to the grip, enclosing the fingers. Held in the
-    left hand like the magnum. Origin = grip; -z = muzzle."""
-    frame = union(box((12, 76, 20), (-8, -54, -100), r=7),                     # front block
-                  box((12, 17, 52), (-8, -130, -56), r=7),                      # bottom bar
-                  place(box((13, 78, 34), r=9), at=(-6, -64, -10), rx=-8), k=12)  # grip
-    # The groove is widest at the muzzle and runs out in a point near the back.
-    groove = cone((0, 84, 46), (0, 82, -130), 7, 25)
-    dip = cyl(46, -300, 300, (0, 124))          # the two shoulders seen from behind
+def _smooth(points, rounds=2):
+    """A closed polygon with its corners cut off round."""
+    a = np.array(points, float)
+    for _ in range(rounds):
+        b = np.roll(a, -1, axis=0)
+        a = np.stack([.75 * a + .25 * b, .25 * a + .75 * b], axis=1).reshape(-1, 2)
+    return a
 
-    def shell(p):                    # a little narrower towards the muzzle
-        q = p * np.float32([1, 1, 1])
-        q[:, 0] /= 1 - .0009 * np.clip(40 - p[:, 2], 0, 200)
-        return .85 * box((52, 36, 88), (0, 56, -24), r=26)(q)
+
+def m1_fusion():
+    """Marathon 1's fusion pistol. Its side is the drawing in the game's weapon
+    display (Shapes collection 0, bitmap 16) and its pickup; its back, top and
+    size come from the four in-hand pictures. A deep block at the front, a
+    closed opening for the fingers, and a grip that flows up into a curved back.
+    The steel upper body is wide, with two rounded ridges and a groove between
+    them (Alex: "groove down the middle"). The back has a thin line over three
+    small red lights and narrows below them to a point with a bright stud.
+    Held in the left hand like the magnum. Origin = grip; -z = muzzle."""
+    def at(col, row):               # a pixel of the drawing, in (z, y)
+        return 62 - (87 - col) * 1.9, 87 - (row - 3.5) * 3.4 - max(row - 24, 0) * .1
+    outline = [at(*c) for c in (
+        (8.5, 5), (10, 3.5), (74, 3.5), (78, 5), (82, 9), (83, 12), (84, 16.5), (86, 19), (87, 23), (85.5, 27), (81, 32),
+        (78.5, 37), (78, 42), (78.5, 48), (80, 51.5), (83, 54.5), (82, 57.5), (54, 57.5), (50.5, 53), (45.5, 49), (11, 49), (8.5, 46))]
+    opening = [at(*c) for c in (
+        (37.5, 28), (63, 28), (66, 30), (66, 33), (63, 37.5), (65, 40), (67, 47), (67.5, 54), (58, 54), (55, 50),
+        (52, 42), (50.5, 39), (45, 37.5), (41, 33.5))]
+
+    behind = PchipInterpolator([-30, -20, -6, 16, 38, 64, 80, 90], [12, 12.5, 16, 36, 50, 51, 45, 36])
+    ahead = PchipInterpolator([-30, -14, 4, 36, 64, 80, 90], [16, 17, 42, 50, 51, 45, 36])
+
+    def half(p):
+        # Wide above, and behind it narrowing below the lights towards the stud.
+        _, y, z = p.T
+        y = np.clip(y, -30, 90)
+        share = np.clip((z - 8) / 26, 0, 1)
+        wide = ahead(y) + (behind(y) - ahead(y)) * share * share * (3 - 2 * share)
+        return (wide * (1 - .0008 * np.clip(20 - z, 0, 200))).astype(np.float32)
+    whole = slab(_smooth(outline), [_smooth(opening)], half, r=10)
+    # A soft valley between the ridges, deeper towards the muzzle.
+    valley = cone((0, 106, 74), (0, 92, -140), 24, 25)
+    groove = cone((0, 78, 26), (0, 66, -140), 7, 13)
+    shaped = cut(cut(whole, valley, k=12), groove, k=5)
+    seam = at(0, 23)[1]
+
+    def upper(p):                   # steel above the seam; the back stays steel down to the lights
+        return seam - p[:, 1]
+
+    def paint(p):                   # the teal starts under the seam, at the back lower down, behind the hand
+        return p[:, 1] + 10 + np.clip(p[:, 2] - 24, 0, 30) * 1.4
+
+    def vents(p):                   # the row of slots along the side, towards the back
+        z, y = p[:, 2], p[:, 1]
+        z0, z1 = at(52, 0)[0], at(80, 0)[0]
+        slot = np.maximum(np.maximum(z0 - z, z - z1), np.abs(y - at(0, 14.5)[1]) - 5)
+        bars = 1.2 - np.abs((z - z0) % 10.6 - 5.3 + 4.1)
+        return np.maximum(np.maximum(slot, bars), 36 - np.abs(p[:, 0]))
+    front, muzzle = at(21, 0)[0], at(8.5, 0)[0]
+    lights = [(x, 34) for x in (-27, 0, 27)]
     body = [
-        Piece(cut(cut(shell, dip, k=8), groove, k=5), M1_STEEL, 2, .35),
-        Piece(both(cut(shell, dip, k=8), lambda p: groove(p) - 2, lambda p: -groove(p) - .4), DARK, 1.4, .35),       # the groove's dark floor
-        Piece(box((31, .8, 1.6), (0, 59, 63.6), r=.6), BLACK, .9, .6),                                # thin line over the lights
-        Piece(cut(cyl(14, -124, -90, (0, 50), r=4), cyl(8, -140, -105, (0, 50), r=1)), DARK, 2),       # muzzle
-        # its back is cut flat, so it meets the housing in one straight line (Alex)
-        Piece(both(union(box((40, 7, 26), (0, 24, 32), r=5),
-                         *[cone((x, 16, 40), (0, -20, 36), 14, 13) for x in (-24, 0, 24)], k=8), lambda p: p[:, 2] - 57), DARK, 2, .3),
-        Piece(union(*[box((3.4, 6, 3), (x, 17, 56), r=1.4) for x in (-20, -10, 0, 10, 20)]), BLACK, 1.6),  # small dark details
-        Piece(union(*[cyl(7, 60, 66, (x, 44)) for x in (-24, 0, 24)]), DARK, 1.4),                     # sockets
-        Piece(union(*[ellipsoid((4.6, 4.6, 2.2), (x, 44, 66)) for x in (-24, 0, 24)]), lamp((150, 20, 14), .3), 1.2),  # subtle (Alex)
-        Piece(ellipsoid((5, 5, 5), (0, -20, 50)), BRIGHT, 1.4, .4),                      # small stud above the hand
-        Piece(frame, M1_TEAL, 3, .2),
-        Piece(box((5, 52, 12), (-17, -54, -100), r=4), lamp((200, 205, 210), .15), 2.4),  # pale panel
-        Piece(box((5, 52, 12), (1, -54, -100), r=4), lamp((200, 205, 210), .15), 2.4),
-        Piece(union(cone((0, 14, -66), (0, -22, -72), 6, 5), cone((0, -22, -72), (0, -40, -62), 5, 4)), BRIGHT, 1.8),
+        Piece(cut(both(shaped, upper), vents, cyl(20, -400, muzzle + 6, (0, 46), r=1)), FUSION_STEEL, 1.8, .3),
+        Piece(both(lambda p: whole(p) + 3, lambda p: np.abs(p[:, 1] - at(0, 14.5)[1]) - 8, lambda p: p[:, 2] - 45), BLACK, 2.4, .3),  # inside the slots
+        Piece(both(whole, lambda p: -upper(p), lambda p: -paint(p)), DARK, 1.8, .3),              # the dark back, narrowing to the stud
+        Piece(both(cut(whole, valley, k=12), lambda p: groove(p) - 2.5, lambda p: -groove(p) - .6, lambda p: p[:, 2] - 24), DARK, 1.5, .3),  # the groove's dark floor
+        Piece(both(whole, lambda p: paint(p)), M1_TEAL, 2.2, .25),                                # block, bar and grip
+        Piece(box((30, .8, 1.6), (0, 49, 59.6), r=.6), BLACK, .9, .6),                                 # thin line over the lights
+        Piece(union(*[cyl(8.2, 52, 59, (x, y), r=2) for x, y in lights]), M1_STEEL, 1.2),         # bright rims
+        Piece(union(*[ellipsoid((5.6, 5.6, 2.6), (x, y, 59)) for x, y in lights]), lamp((120, 14, 11), .1), 1.1),  # subtle (Alex)
+        Piece(ellipsoid((5.5, 5.5, 4), (0, -9, 49)), BRIGHT, 1.3, .4),                               # small stud above the hand
+        Piece(ellipsoid((9, 14, 20), (0, 77, at(25, 0)[0])), BRIGHT, 1.8, .3),                   # sight, in the groove
+        Piece(union(*[cyl(r, z - 3, z + 3, (0, 44), r=2) for r, z in ((30, muzzle), (25, muzzle - 6), (19, muzzle - 12))], k=3), DARK, 2),  # muzzle
+        Piece(union(box((17.6, 23, 15), (0, -39, front), r=2), box((46.5, 3.6, 15), (0, 13, front), r=2), box((39, 3.6, 15), (0, 1, front), r=2)),
+              M1_SILVER, 1.8, .3),                                                                   # pale panel and bars on the block
+        Piece(cone((0, 2, at(62, 0)[0]), (0, -18, at(60, 0)[0]), 5, 4), BRIGHT, 1.6),                # trigger
     ]
-    body += held((.17, -.4, 1), size=HAND / 1.86, seed=4, at=(-6, -40, -8), radius=16, rx=-8, mirror=True)
+    body += held((.28, -.4, 1), size=HAND / 1.86, seed=4, at=(0, -47, at(72, 0)[0]), radius=17, rx=-4, mirror=True)
     return {"body": body, "flash": halo(body, 7)}   # a thin blue outline, as in the original
 
 

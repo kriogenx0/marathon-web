@@ -77,6 +77,30 @@ def torus(radius, thick, center=(0, 0, 0), axis=2):
     return f
 
 
+def slab(outline, holes=(), half=None, r=4.0):
+    """A side view given thickness: outline and holes are closed (z, y)
+    polygons, half(p) half the width at each point, edges rounded by r."""
+    def ring(points, q):
+        a = np.array(points, F)
+        b = np.roll(a, -1, axis=0)
+        best, inside = np.full(len(q), 1e18, F), np.zeros(len(q), bool)
+        for s, e in zip(a, b):
+            w, along = q - s, e - s
+            t = np.clip((w @ along) / max(float(along @ along), 1e-6), 0, 1)
+            best = np.minimum(best, ((w - t[:, None] * along) ** 2).sum(1))
+            if s[1] != e[1]:
+                cross = (s[1] > q[:, 1]) != (e[1] > q[:, 1])
+                inside ^= cross & (w[:, 0] < w[:, 1] / along[1] * along[0])
+        return np.where(inside, -1, 1) * np.sqrt(best)
+
+    def f(p):
+        q = p[:, [2, 1]]
+        d = np.max([ring(outline, q)] + [-ring(h, q) for h in holes], axis=0) + r
+        e = np.abs(p[:, 0]) - half(p) + r
+        return np.minimum(np.maximum(d, e), 0) + np.hypot(np.maximum(d, 0), np.maximum(e, 0)) - r
+    return f
+
+
 def loft(sections, r=0.0, power=2.0):
     """Hull along z. sections: (z, half width, y bottom, y top) with increasing z;
     the cross-section is a superellipse (power 2 round, higher squarer)."""
