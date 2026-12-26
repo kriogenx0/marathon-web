@@ -3,6 +3,7 @@
         minimum_version="20150620">
   <mml file="bolt.mml"/>
   <mml file="compiler.mml"/>
+  <mml file="crew.mml"/>
   <mml file="cyborg.mml"/>
   <mml file="defender.mml"/>
   <mml file="enforcer.mml"/>

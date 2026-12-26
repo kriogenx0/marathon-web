@@ -1,6 +1,5 @@
 """The Pfhor fighter, modelled after its sprites (Shapes collection 9)."""
 import numpy as np
-from scipy.spatial.transform import Rotation
 
 import kit
 from kit import A, Biped, Creature, Glow, Material, chain, gem, loft_y, mirrored, noise, scatter, sides, slim, smooth, tear, tube
@@ -297,24 +296,11 @@ STRUCK = {**GUARD, "chest": turn(26, 22), "head": turn(4, 0), "prop": (30, 455, 
           "pelvis": (0, 396, 14), "foot_l": (150, 0, -30), "foot_r": (-168, 0, 60), "elbow_l": (1, 0, -.4), "elbow_r": (-1, .1, -.3)}
 
 
-def between(a, b, u):
-    """The arguments of a pose on the way from one to another."""
-    out = {}
-    for name in a:
-        x, y = A(a[name], float), A(b[name], float)
-        if x.shape == (3, 3):
-            q = Rotation.from_matrix(x)
-            out[name] = (q * Rotation.from_rotvec((q.inv() * Rotation.from_matrix(y)).as_rotvec() * u)).as_matrix()
-        else:
-            out[name] = x + (y - x) * u
-    return out
-
-
 def swing(t):
     """t in ticks: it charges the staff, lifts it and brings it down on the 12th."""
     if t < 9:
-        return between(GUARD, RAISED, smooth(1, 8, t))
-    return between(RAISED, STRUCK, smooth(9.5, 13, t))
+        return kit.between(GUARD, RAISED, smooth(1, 8, t))
+    return kit.between(RAISED, STRUCK, smooth(9.5, 13, t))
 
 
 def attack():

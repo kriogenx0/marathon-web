@@ -1,0 +1,47 @@
+<Model>
+<Bound_Box size="770.6,593.1,832.5" offset="-32,321.3,384"/>
+<Bones>
+<Bone tag="Pelvis" c3="-4,0,440"/>
+<Bone tag="Chest" c3="-8,0,520" parent="Pelvis"/>
+<Bone tag="Head" c3="-4,0,676" parent="Chest"/>
+<Bone tag="Gun" c3="0,-330,420"/>
+<Bone tag="ThighL" c3="-2,-37,428" parent="Pelvis"/>
+<Bone tag="ShinL" c3="-2,-37,244" parent="ThighL"/>
+<Bone tag="FootL" c3="-2,-37,48" parent="ShinL"/>
+<Bone tag="UArmL" c3="-10,-70,634" parent="Chest"/>
+<Bone tag="LArmL" c3="-5.1,-114,520.3" parent="UArmL"/>
+<Bone tag="HandL" c3="-0.8,-153,419.7" parent="LArmL"/>
+<Bone tag="ThighR" c3="-2,37,428" parent="Pelvis"/>
+<Bone tag="ShinR" c3="-2,37,244" parent="ThighR"/>
+<Bone tag="FootR" c3="-2,37,48" parent="ShinR"/>
+<Bone tag="UArmR" c3="-10,70,634" parent="Chest"/>
+<Bone tag="LArmR" c3="-5.1,114,520.3" parent="UArmR"/>
+<Bone tag="HandR" c3="-0.8,153,419.7" parent="LArmR"/>
+<Bone tag="Flash0" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash1" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash2" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash3" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash4" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash5" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash6" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash7" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash8" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash9" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash10" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash11" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash12" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Flash13" c3="25,-330,536" parent="Gun"/>
+<Bone tag="Spray0" c3="0,0,0"/>
+<Bone tag="Spray1" c3="0,0,0"/>
+<Bone tag="Spray2" c3="0,0,0"/>
+<Bone tag="Ribs" c3="0,0,0"/>
+<Bone tag="Gore0" c3="10,0,590"/>
+<Bone tag="Gore1" c3="10,0,590"/>
+<Bone tag="Gore2" c3="10,0,590"/>
+<Bone tag="Gore3" c3="10,0,590"/>
+<Bone tag="Gore4" c3="10,0,590"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
+<Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
+</Bones><Packed file="crew.a1m"/></Model>

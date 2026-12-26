@@ -3,15 +3,15 @@ import numpy as np
 
 import kit
 from kit import A, Burst, Creature, Material, chain, scatter, sides, tear
-from people import (GUN_AT, HEAD, Person, Poses, bursting, eyeballs, eyes, falling, hair, hairs, leather, pistol, ribs, ruin, skin,
+from people import (GUN_AT, HEAD, Person, Poses, bursting, eyeballs, eyes, falling, hair, hairs, leather, pistol, ribs, ruin, skin, spray,
                     skull, twill)
 from rig import Part, turn
 from sdf import box, cyl, ellipsoid, place, union
 
 CLOTH, LEATHER, SKIN, HAIR, EYE, STEEL, LENS, GORE, FLASH, BONE = range(10)
 
-MUZZLE = Burst("Flash", 8, GUN_AT + [0, 100, 26], forward=-.1)
-WHO = Person(MUZZLE.bones("Gun"))
+MUZZLE = Burst("Flash", 14, GUN_AT + [0, 116, 25], forward=-.1)
+WHO = Person(MUZZLE.bones("Gun") | {f"Spray{i}": (None, (0, 0, 0)) for i in range(3)})
 RIG, BODY = WHO.rig, WHO.body
 
 
@@ -29,7 +29,7 @@ def glass():
 
 
 def badge():
-    return place(ellipsoid((9, 9, 3)), at=(36, 622, 52), ry=16)
+    return place(ellipsoid((9, 9, 3)), at=(-44, 616, 50), ry=-22)
 
 
 def parts():
@@ -51,8 +51,9 @@ def parts():
         Part(glass(), LENS, "Head", voxel=2, keep=.4),
         Part(badge(), STEEL, "Chest", voxel=2.4, keep=.4),
         Part(pistol(), STEEL, "Gun", voxel=2.6, keep=.2),
-        *MUZZLE.parts(FLASH, 62, 9, voxel=3, keep=.25),
-        *kit.gore((0, 590, 10), .8, GORE),
+        *MUZZLE.parts(FLASH, 30, 6, voxel=3, keep=.25),
+        *[Part(spray(i), GORE, f"Spray{i}", voxel=4.4, keep=.2, scene=False) for i in range(3)],
+        *kit.gore((0, 590, 10), .7, GORE, pool=(kit.stains(1.1), GORE)),
         Part(ribs(), BONE, "Ribs", voxel=3.6, keep=.2, scene=False),
     ]
 
@@ -69,6 +70,7 @@ def _neck_bones(p):
 def pose(flash=0.0, gores=None, apart=(), **body):
     w = BODY.pose(RIG, **body)
     MUZZLE.place(RIG, w, flash, 10)
+    kit.put_away(RIG, w, "Spray0", "Spray1", "Spray2")
     kit.put_away(RIG, w, "Ribs")
     scatter(RIG, w, gores)
     tear(RIG, w, apart)
@@ -82,33 +84,58 @@ def remains(yaw=0.0):
     return w
 
 
+def die(keys):
+    """The chest bursts open and the pistol is gone from the hand: it is there to be picked up."""
+    out = kit.play(RIG, pose(**Poses.READY), keys, 3)
+    for tick, w in enumerate(out[1:], 1):
+        kit.put_away(RIG, w, "Gun")
+        r, at = w["Chest"]
+        if tick < 15:
+            # Out of the breast, but upright: the blood falls.
+            w[f"Spray{(tick > 4) + (tick > 9)}"] = (turn(), at + r @ A([0, 80, 52]) + [0, 0, 14])
+    return out
+
+
+def shoot():
+    """One pose a tick: the arms come down and out, the shot throws them up, and they settle."""
+    out = []
+    for t in range(19):
+        level = float(kit.smooth(0, 5.5, t) * kit.smooth(18.5, 13, t))
+        kick = float(kit.smooth(5, 6, t) * kit.smooth(11, 6.5, t))
+        body = kit.between(Poses.READY, Poses.AIM, level)
+        body["prop"] = body["prop"] + A([0, 16, -18]) * kick
+        body["prop_way"] = body["prop_way"] + A([0, .2, 0]) * kick
+        body["chest"] = turn(-5 * kick) @ body["chest"]
+        out.append(pose(**body, flash=1.0 if 6 <= t <= 8 else 0.0))
+    return out
+
+
 def sequences():
     run = [pose(**{**Poses.READY, "hips": turn(5, -4), "chest": turn(7, -8), **legs}) for legs in Poses.stride()]
-    kick = {**Poses.AIM, "prop": (-12, 690, 232), "prop_way": (0, .16, 1), "chest": turn(-1, -4)}
-    drop = [((-250, 560, 100), (-.5, .6, .5)), ((-280, 470, 100), (-.8, .3, .5)), ((-300, 320, 90), (-.9, -.1, .4)),
-            ((-310, 130, 80), (-.9, -.3, .3)), ((-314, 22, 70), (-.9, 0, .4))]
-    dead = [pose(**Poses.lying(yaw, knees, arms)) for yaw, knees, arms in ((0, 1.05, 0), (180, 1, 1), (35, .8, 2), (215, .9, 0))]
-    burst = bursting(RIG, pose, remains())
-    return {0: ("running", run), 1: ("dying", falling(pose, drop)), 2: ("dying (hard)", burst), 3: ("dead", dead),
-            4: ("dead (hard)", [remains(), remains(140)]),
-            5: ("firing", [pose(**Poses.READY), pose(**kick, flash=1.0), pose(**Poses.AIM)]),
-            6: ("standing", [pose(**Poses.READY)]), 9: ("teleporting in", 6),
+    ready = pose(**Poses.READY)
+    fall = die(falling(pose, [(GUN_AT, (0, 1, 0))] * 5))
+    burst = die(bursting(RIG, pose, remains()))
+    return {0: ("running", run), 1: ("dying", fall),
+            2: ("dying (hard)", burst), 3: ("dead", [fall[-1]] * 4),
+            4: ("dead (hard)", [burst[-1]] * 2), 5: ("firing", shoot()),
+            6: ("standing", [ready]), 9: ("teleporting in", 6),
             10: ("being hit", [pose(**Poses.HIT)]), 11: ("assimilated, exploding", 2)}
 
 
 MATERIALS = [
-    Material(8, twill, gloss=.12, relief=.45),
-    Material(0, leather, gloss=.42, relief=.6),
-    Material(9, skin, gloss=.34, relief=.4),
-    Material(0, hairs, gloss=.30),
+    Material(8, twill, gloss=.12, relief=.2, grain=.12),
+    Material(0, leather, gloss=.42, relief=.5, grain=.6),
+    Material(9, skin, gloss=.3, relief=.3, grain=.2),
+    Material(0, hairs, gloss=.16, grain=.3),
     Material(0, eyes, gloss=.95, relief=0),
     Material(0, kit.level(kit.metal, .05, .8), gloss=.7, relief=.5),
     Material(1, kit.level(kit.eye, .1, .9), glow=.1, gloss=1.0),
     Material(3, kit.wet, gloss=.7),
-    Material([[(255, 120, 0), (255, 215, 40), (255, 245, 150)]] * 5, kit.bright, glow=1.0, gloss=.1),
+    Material([[(230, 170, 0), (255, 215, 20), (255, 245, 120)]] * 5, kit.bright, glow=1.0, gloss=.1),
     Material(7, kit.horn, gloss=.4),
 ]
 
 if __name__ == "__main__":
     Creature("crew", "The Marathon's crew", 12, RIG, parts, sequences(), MATERIALS, scale=1.0,
-             stays="Teleporting out (8) and the blood splashes (7, 12) stay sprites.", detail=1.3).main()
+             stays="Teleporting out (8) and the blood splashes (7, 12) stay sprites.", detail=1.3,
+             flash=(MUZZLE, (1.5, 1.15, .1), 230)).main()

@@ -1,0 +1,30 @@
+<!--
+  The Marathon's crew as a 3D model in place of its sprites, collection 12.
+  Written by tools/enemies3d/crew.py; see the README there for how it works.
+  Teleporting out (8) and the blood splashes (7, 12) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="12" type="dim3" file="models/crew.dim3" file1="models/crew-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1722">
+      <seq_map seq="0" model_seq="0"/>  <!-- running -->
+      <seq_map seq="1" model_seq="1"/>  <!-- dying -->
+      <seq_map seq="2" model_seq="2"/>  <!-- dying (hard) -->
+      <seq_map seq="3" model_seq="3"/>  <!-- dead -->
+      <seq_map seq="4" model_seq="4"/>  <!-- dead (hard) -->
+      <seq_map seq="5" model_seq="5"/>  <!-- firing -->
+      <seq_map seq="6" model_seq="6"/>  <!-- standing -->
+      <seq_map seq="9" model_seq="6"/>  <!-- teleporting in -->
+      <seq_map seq="10" model_seq="7"/>  <!-- being hit -->
+      <seq_map seq="11" model_seq="2"/>  <!-- assimilated, exploding -->
+      <flash model_seq="5" frame="6" x="328" y="8" z="771" reach="230" red="1.5" green="1.15" blue="0.1"/>
+      <flash model_seq="5" frame="7" x="329" y="8" z="770" reach="230" red="1.5" green="1.15" blue="0.1"/>
+      <flash model_seq="5" frame="8" x="335" y="8" z="762" reach="230" red="1.5" green="1.15" blue="0.1"/>
+      <skin clut="0" normal_image="models/crew0.jpg" glow_image="models/crew-surface.jpg"/>
+      <skin clut="1" normal_image="models/crew1.jpg" glow_image="models/crew-surface.jpg"/>
+      <skin clut="2" normal_image="models/crew2.jpg" glow_image="models/crew-surface.jpg"/>
+      <skin clut="3" normal_image="models/crew3.jpg" glow_image="models/crew-surface.jpg"/>
+      <skin clut="4" normal_image="models/crew4.jpg" glow_image="models/crew-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

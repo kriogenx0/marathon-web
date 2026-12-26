@@ -43,30 +43,30 @@ class Person:
     def boot(self):
         """Up to the knee, laced with straps outside, with a proper heel and sole."""
         k, f = self.K, self.F
-        shaft = union(loft_y([(k[1] + 14, 33, 34, 6), (k[1] - 16, 34, 36, 2), (k[1] - 70, 34, 38, -8), (k[1] - 130, 27, 29, -5),
+        shaft = union(loft_y([(k[1] + 12, 31, 32, 6), (k[1] - 16, 31, 33, 2), (k[1] - 70, 31, 35, -8), (k[1] - 130, 25, 27, -5),
                               (f[1] + 8, 25, 28, 0)]), k=6)
         shaft = place(shaft, at=(k[0], 0, 0))
-        front = ellipsoid((21, 30, 14), k + [0, 4, 30])  # knee guard
-        foot = union(ellipsoid((25, 26, 36), f + [0, -14, 6]), ellipsoid((29, 21, 42), f + [3, -26, 54]),
+        front = ellipsoid((19, 40, 11), k + [0, 14, 30])  # knee guard
+        foot = union(ellipsoid((25, 26, 36), f + [0, -14, 6]), ellipsoid((28, 21, 37), f + [3, -26, 48]),
                      ellipsoid((23, 24, 24), f + [0, -20, -18]), k=16)
-        sole = union(ellipsoid((31, 60, 58), f + [2, -34, 38]), ellipsoid((25, 60, 32), f + [0, -34, -14]), k=14)
+        sole = union(ellipsoid((30, 60, 52), f + [2, -34, 34]), ellipsoid((25, 60, 32), f + [0, -34, -14]), k=14)
         sole = both(sole, lambda p: np.abs(p[:, 1] - 6) - 7)
-        straps = [both(lambda p, y=y: np.abs(p[:, 1] - y) - 5, lambda p: shaft(p) - 4.5) for y in np.linspace(k[1] - 28, f[1] + 34, 5)]
-        buckles = [box((9, 13, 15), (k[0] + 33 - 1.6 * i, y, -3), r=2.5) for i, y in enumerate(np.linspace(k[1] - 28, f[1] + 34, 5))]
+        straps = [both(lambda p, y=y: np.abs(p[:, 1] - y) - 3.5, lambda p: shaft(p) - 1.6) for y in np.linspace(k[1] - 28, f[1] + 34, 5)]
+        buckles = [box((4, 5, 8), (k[0] + 34 - 1.6 * i, y, -3), r=2) for i, y in enumerate(np.linspace(k[1] - 28, f[1] + 34, 5))]
         above = lambda p: 0 - p[:, 1]
         return both(union(union(shaft, foot, front, k=9), *straps, *buckles, sole, k=2.5), above)
 
     def sleeve(self):
         s, e, w = self.S, self.E, self.W
         upper = union(ellipsoid((31, 35, 35), s + [0, -4, 0]), cone(s, s + ARM * 70, 30, 27), cone(s + ARM * 70, e, 27, 22), k=14)
-        fore = union(cone(e, e + ARM * 40, 22, 24), cone(e + ARM * 40, w, 24, 17), k=12)
+        fore = union(cone(e, e + ARM * 40, 21, 18), cone(e + ARM * 40, w, 18, 13), k=12)
         return bump(union(upper, fore, k=12), creases(e[1], 28, 2.0, tilt=-.3))
 
     def gauntlet(self):
         """The long cuff of the glove."""
         e, w = self.E, self.W
         along = lambda p: (p - A(e, np.float32)) @ A(ARM, np.float32)
-        shell = cone(e + ARM * 12, w + ARM * 4, 29, 21)
+        shell = cone(e + ARM * 12, w + ARM * 4, 27, 19)
         ribs = [both(lambda p, d=d: np.abs(along(p) - d) - 2.2, lambda p: shell(p) - 2.5) for d in (34, 50, 66, 82)]
         return union(both(shell, lambda p: np.abs(along(p) - 62) - 46), *ribs, k=2)
 
@@ -103,12 +103,12 @@ class Person:
 
     def belt(self):
         """A webbing belt with a buckle and pouches."""
-        band = both(loft_y([(446, 66, 54, -6), (470, 63, 50, -5), (492, 61, 47, -4)], power=2.4), lambda p: np.abs(p[:, 1] - 472) - 13)
-        pouches = [place(box((w, 36, 17), r=5), at=(np.sin(a) * 62, 464, np.cos(a) * 50 - 5), ry=np.degrees(a))
+        band = both(loft_y([(446, 66, 54, -6), (470, 63, 50, -5), (492, 61, 47, -4)], power=2.4), lambda p: np.abs(p[:, 1] - 472) - 17)
+        pouches = [place(box((w * .64, 26, 13), r=5), at=(np.sin(a) * 62, 464, np.cos(a) * 50 - 5), ry=np.degrees(a))
                    for a, w in ((.75, 30), (-.75, 30), (1.5, 36), (-1.5, 36), (2.5, 30), (-2.5, 30))]
-        flaps = [place(box((w + 2, 11, 19), r=3), at=(np.sin(a) * 62, 478, np.cos(a) * 50 - 5), ry=np.degrees(a))
+        flaps = [place(box((w * .64 + 1.5, 9, 14.5), r=3), at=(np.sin(a) * 62, 478, np.cos(a) * 50 - 5), ry=np.degrees(a))
                  for a, w in ((.75, 30), (-.75, 30), (1.5, 36), (-1.5, 36), (2.5, 30), (-2.5, 30))]
-        buckle = box((28, 22, 8), (0, 472, 46), r=3)
+        buckle = box((14, 11, 5), (0, 472, 46), r=3)
         return union(band, *pouches, *flaps, buckle, k=2)
 
     # ---- the head ----
@@ -122,7 +122,7 @@ def creases(middle, reach, deep, tilt=0.0):
     def f(p):
         near = np.exp(-((p[:, 1] - middle) / reach) ** 2)
         wave = np.sin((p[:, 1] + tilt * p[:, 0] + .5 * p[:, 2]) * .30 + 4 * noise(p * .02, 11))
-        return deep * near * wave + 1.6 * (noise(p * [.035, .02, .035], 12) - .5)
+        return .8 * deep * near * wave + .8 * (noise(p * [.025, .012, .025], 12) - .5)
     return f
 
 
@@ -152,29 +152,33 @@ def eyeballs():
 def hair():
     """Cropped short: a cap over the cranium, open at the face and the ears."""
     at = HEAD
-    cap = bump(ellipsoid((44.5, 50.5, 53), at + [0, 16, -8]), lambda p: 1.6 * (noise(p * .35, 21) - .5))
+    # Flat on top, square at the temples.
+    shape = loft_y([(at[1] - 30, 30, 30, -18), (at[1] - 4, 41, 47, -9), (at[1] + 30, 43, 51, -7), (at[1] + 54, 39, 45, -7),
+                         (at[1] + 66, 30, 35, -8)], power=2.5)
+    cap = bump(shape, lambda p: 1.6 * (noise(p * .35, 21) - .5))
     line = lambda p: np.minimum(at[1] + 25 - p[:, 1] - 2, (p[:, 2] - at[2] - 2) * .8 + (at[1] - 6 - p[:, 1]) * 0)
     front = lambda p: both(lambda q: at[1] + 29 - .10 * np.abs(q[:, 0]) - q[:, 1] - 0.0 * q[:, 2])(p)
     # In front of the ears it starts at the forehead, behind them at the nape.
-    low = lambda p: np.where(p[:, 2] > at[2] + 4, front(p), at[1] - 30 - p[:, 1])
-    burns = [box((8, 26, 11), at + [x * 38, 8, 7], r=3) for x in (-1, 1)]
+    low = lambda p: np.where(p[:, 2] > at[2] + 4, front(p), at[1] - 22 + .5 * np.clip(p[:, 2] - at[2] + 34, 0, 30) - p[:, 1])
+    burns = [box((5, 15, 7), at + [x * 38, 8, 7], r=3) for x in (-1, 1)]
     return union(both(cap, low), *burns, k=3)
 
 
 # ---- a pistol, upright in the grip: the barrel along +y, the grip along z ----
 
 def pistol():
-    """The .44 as the crew carry it; the hand holds it at GUN_AT."""
+    """The .44 as the crew carry it, a slender revolver; the hand holds it at GUN_AT."""
     g = GUN_AT
-    slide = box((15, 98, 19), g + [0, 38, 25], r=3.5)
-    barrel = cyl(5.5, g[1] + 80, g[1] + 100, center=(g[0], g[2] + 26), r=1.5, axis=1)
-    frame = box((12, 62, 11), g + [0, 24, 14], r=3)
-    grip = place(box((13, 23, 48), r=5), at=g + [0, -5, -6], rx=12)
-    guard = cut(box((6, 32, 20), g + [0, 24, 2], r=7), box((12, 23, 12), g + [0, 24, 3], r=5))
-    sight = box((4, 8, 5), g + [0, 80, 36], r=1.2)
-    grooves = [box((20, 2.4, 13), g + [0, y, 30], r=1) for y in (-4, 1, 6, 11)]
-    return cut(union(slide, barrel, frame, grip, guard, sight, k=1.5), *grooves,
-               cyl(3.2, g[1] + 88, g[1] + 112, center=(g[0], g[2] + 26), r=0, axis=1), k=1)
+    along = lambda r, low, high, z: cyl(r, g[1] + low, g[1] + high, center=(g[0], g[2] + z), r=1.2, axis=1)
+    drum = cut(along(14, 6, 38, 19), *[cyl(3, g[1] + 12, g[1] + 40, center=(g[0] + 14.5 * np.cos(a), g[2] + 19 + 14.5 * np.sin(a)), r=1, axis=1)
+                                       for a in np.arange(6) * np.pi / 3 + .5], k=1)
+    frame = union(box((6, 24, 5), g + [0, 20, 34], r=1.5), box((5, 6, 14), g + [0, 2, 18], r=2), box((5, 22, 3.5), g + [0, 20, 6], r=1.5), k=2)
+    barrel = union(along(8.6, 38, 114, 25), along(5, 38, 100, 12), box((2.6, 36, 4), g + [0, 76, 34], r=1), k=2)
+    grip = place(box((7, 11, 26), r=4), at=g + [0, -6, -8], rx=14)
+    guard = cut(box((3, 14, 9), g + [0, 20, -4], r=5), box((6, 10, 5.5), g + [0, 20, -3], r=4))
+    sight = box((1.6, 4, 4), g + [0, 107, 39], r=.8)
+    hammer = chain([g + [0, -2, 26], g + [0, -12, 34]], [4, 3], 2)
+    return cut(union(drum, frame, barrel, grip, guard, sight, hammer, k=1.2), along(4.6, 104, 124, 25), k=.6)
 
 
 # ---- surfaces ----
@@ -226,11 +230,11 @@ class Poses:
     pose(gores=, apart=, flash=, **what Biped.pose takes)."""
 
     # The pistol held up beside the head in both hands.
-    READY = dict(pelvis=(0, 432, 0), hips=turn(0, -6), chest=turn(2, -10), head=turn(0, 4), foot_l=(98, 0, -6), foot_r=(-92, 0, 22),
+    READY = dict(pelvis=(0, 432, 0), hips=turn(0, -6), chest=turn(2, -10), head=turn(0, 4), foot_l=(94, 0, 0), foot_r=(-90, 0, 8),
                  toes_l=turn(0, 26), toes_r=turn(0, -22), knee_l=(.3, 0, 1), knee_r=(-.3, 0, 1),
-                 prop=(-62, 706, 104), prop_way=(-.22, .86, .46), prop_side=(.1, -.45, .9), grip_l=-14, grip_r=6,
-                 elbow_l=(.75, -1, .1), elbow_r=(-1, -.9, -.1))
-    AIM = {**READY, "chest": turn(3, -4), "head": turn(2, 0), "prop": (-12, 676, 246), "prop_way": (0, .02, 1),
+                 prop=(-66, 690, 106), prop_way=(-.32, .84, .42), prop_side=(.1, -.45, .9), grip_l=-14, grip_r=6,
+                 elbow_l=(.34, -1, .1), elbow_r=(-.38, -1, .05))
+    AIM = {**READY, "chest": turn(3, -4), "head": turn(2, 0), "prop": (-8, 706, 238), "prop_way": (0, .02, 1),
            "prop_side": (0, 1, 0), "grip_l": -10, "grip_r": 4, "elbow_l": (.6, -1, 0), "elbow_r": (-.6, -1, 0)}
     HIT = {**READY, "pelvis": (0, 426, -18), "hips": turn(-3, 6), "chest": turn(-12, 14), "head": turn(-10, 24), "foot_l": (72, 0, 40),
            "foot_r": (-66, 0, -46), "toes_r": turn(6, -18), "prop": (26, 616, 112), "prop_way": (.30, .9, .2)}
@@ -244,8 +248,8 @@ class Poses:
                        knee_l=(.08, 0, 1), knee_r=(-.1, 0, 1), pelvis=at(0, 436, 0))
         return [passing, contact, kit.other_side(passing), kit.other_side(contact)]
 
-    REEL = dict(gores="bleed", pelvis=(0, 422, -30), hips=turn(-10, 8), chest=turn(-24, 10), head=turn(-46, 14), foot_l=(66, 20, 62),
-                foot_r=(-40, 0, -24), toes_l=turn(-22, 10), knee_l=(.3, 0, 1), knee_r=(-.3, 0, 1), prop=(-250, 560, 100),
+    REEL = dict(gores="bleed", pelvis=(0, 422, -30), hips=turn(-10, 8), chest=turn(-24, 10), head=turn(-46, 14), foot_l=(70, 62, 66),
+                foot_r=(-50, 14, -24), toes_l=turn(-22, 10), knee_l=(.3, 0, 1), knee_r=(-.3, 0, 1), prop=(-250, 560, 100),
                 prop_way=(-.5, .6, .5), hand_l=(214, 640, 70), hand_r=(-196, 566, 70), elbow_l=(.4, -1, -.3), elbow_r=(-.4, -1, -.3))
 
     @staticmethod
@@ -279,6 +283,29 @@ def ribs():
     spine = chain([(-54, 14, -10), (0, 20, -16), (54, 12, -8)], [9, 10, 8], 5)
     bows = [chain([(x, 18, -14), (x + 3, 46, 6), (x + 2, 48, 34), (x - 2, 28, 54)], [5, 5, 4.4, 3], 4) for x in (-44, -26, -8, 10, 28, 46)]
     return union(spine, *bows, k=4)
+
+
+SPRAYS = ((100, 26, .0), (150, 30, .0), (180, 34, .4))  # how far it reaches, how many streaks, where they begin
+
+
+def spray(step):
+    """Blood bursting out of the chest towards +z, in three stages: streaks that
+    bend over and fall, and in the end come apart in drops."""
+    reach, count, start = SPRAYS[step]
+    rng = np.random.default_rng(7)
+    shapes = [ellipsoid((40, 44, 20), (0, -6, 0))] if step < 2 else []
+    for i in range(count):
+        z = 1 - 1.15 * (i + .5) / count
+        turned = i * 2.4 + rng.uniform(-.3, .3)
+        way = A([np.cos(turned) * np.sqrt(1 - z * z), np.sin(turned) * np.sqrt(1 - z * z) + .15, z * .8])
+        far, thick = reach * rng.uniform(.65, 1.25), rng.uniform(6, 10.5)
+        at = lambda s: way * far * s + A([0, -.42, 0]) * far * s * s
+        steps = np.linspace(start, 1, 5)
+        if step == 2 and i % 2:
+            shapes += [ellipsoid((thick, thick * 1.5, thick), at(s)) for s in steps[1::2]]
+        else:
+            shapes.append(chain([at(s) for s in steps], [thick * r for r in (1.1, .8, .75, 1.0, .7)], 2))
+    return union(*shapes, k=3)
 
 
 def ruin(rig, world, yaw=0.0, whole=False):

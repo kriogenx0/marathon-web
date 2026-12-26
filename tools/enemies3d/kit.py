@@ -213,6 +213,19 @@ def twins(name):
     return lambda p: ([name] * len(p), [name + "2"] * len(p), np.full(len(p), .5))
 
 
+def between(a, b, u):
+    """The arguments of a pose on the way from one to another."""
+    out = {}
+    for name in a:
+        x, y = A(a[name], float), A(b[name], float)
+        if x.shape == (3, 3):
+            q = Rotation.from_matrix(x)
+            out[name] = (q * Rotation.from_rotvec((q.inv() * Rotation.from_matrix(y)).as_rotvec() * u)).as_matrix()
+        else:
+            out[name] = x + (y - x) * u
+    return out
+
+
 def there(place):
     return place[1][0] < AWAY[1][0]
 
