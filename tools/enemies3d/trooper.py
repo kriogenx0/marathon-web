@@ -14,7 +14,7 @@ ARM = unit([.42, -.9, .06])
 GUN_AT = A([430.0, 400, 0])
 MUZZLE = Burst("Flash", 1, GUN_AT + [0, 330, 3], forward=1.0)
 BODY = Biped(pelvis=(0, 450, -20), chest=(0, 520, -25), head=(0, 740, 0), hip=(50, 458, -20), thigh=204, shin=213,
-             shoulder=(112, 672, -20), upper=138, fore=128, fist=36, arm=ARM, prop=("Gun", GUN_AT), palm=27,
+             shoulder=(112, 672, -20), upper=138, fore=152, fist=36, arm=ARM, prop=("Gun", GUN_AT), palm=27,
              more=MUZZLE.bones("Gun") | kit.gore_bones((0, 640, -40)))
 RIG = Skeleton(BODY.bones)
 J = RIG.joint
@@ -47,7 +47,7 @@ def greave():
 
 
 def thigh_plate():
-    return cut(ellipsoid((27, 72, 34), H + [33, -76, 0]), ellipsoid((37, 96, 40), H + [2, -70, 0]), k=4)
+    return cut(ellipsoid((26, 68, 23), H + [31, -78, 14]), ellipsoid((37, 96, 40), H + [2, -70, 0]), k=4)
 
 
 def foot():
@@ -65,7 +65,7 @@ def gauntlet():
     along = lambda p: (p - A(E, np.float32)) @ A(ARM, np.float32)
     shell = cone(E - ARM * 6, W - ARM * 4, 35, 27)
     lip = both(lambda p: np.abs(along(p) - 2) - 5, lambda p: shell(p) - 3)
-    return union(both(shell, lambda p: np.abs(along(p) - 60) - 62), lip, k=5)
+    return union(both(shell, lambda p: np.abs(along(p) - 72) - 74), lip, k=5)
 
 
 def resting_hand():
@@ -92,21 +92,21 @@ def hand():
 
 # The body without the head: a hump that is highest behind the neck.
 HULL = union(loft_y([(476, 88, 72, -36), (506, 102, 92, -40), (560, 110, 108, -46), (620, 116, 108, -50), (676, 122, 100, -52),
-                     (724, 110, 84, -62), (768, 86, 68, -62), (806, 58, 50, -56), (832, 18, 18, -48)], power=2.3),
+                     (724, 112, 88, -60), (768, 92, 78, -56), (808, 70, 64, -46), (838, 48, 46, -36), (858, 16, 16, -28)], power=2.2),
              ellipsoid((58, 60, 66), (90, 700, -40)), ellipsoid((58, 60, 66), (-90, 700, -40)), k=24)
 
 
 def lips(k):
     """The raised edge of the collar, from the shoulder to the jewel on the breast."""
-    return chain([(k * 104, 700, 26), (k * 80, 690, 66), (k * 52, 688, 90), (k * 36, 676, 98), (k * 27, 650, 94), (k * 20, 612, 84)],
-                 [9, 13, 14, 13, 12, 7], 9)
+    return chain([(k * 104, 716, 26), (k * 84, 720, 70), (k * 58, 708, 98), (k * 30, 692, 112), (k * 9, 678, 116), (k * 5, 660, 112)],
+                 [9, 13, 13, 12, 11, 8], 9)
 
 
 def shell():
     """The armour over chest and back, split open in front below the neck."""
-    opening = union(place(ellipsoid((84, 80, 82)), at=(0, 752, 50)), ellipsoid((24, 60, 40), (0, 660, 78)), k=14)
-    belly = ellipsoid((84, 90, 46), (0, 572, 44))
-    ribs = [both(lambda p, y=y: np.abs(p[:, 1] + .12 * p[:, 2] - y) - 5,
+    opening = union(place(ellipsoid((84, 80, 82)), at=(0, 780, 46)), ellipsoid((16, 24, 30), (0, 640, 118)), k=8)
+    belly = union(ellipsoid((84, 90, 46), (0, 572, 44)), ellipsoid((86, 66, 58), (0, 648, 46)), k=20)
+    ribs = [both(lambda p, y=y: np.abs(p[:, 1] - .16 * p[:, 2] - y - 8) - 5,
                  lambda p: np.where(np.abs(p[:, 0]) > 70, -(HULL(p) + 9), 9.0)) for y in (504, 534, 564, 594)]
     waist = both(lambda p: np.abs(p[:, 1] - 492) - 3, lambda p: -(HULL(p) + 5))
     slit = place(ellipsoid((27, 60, 40)), at=(0, 676, -152), rx=-14)
@@ -120,7 +120,7 @@ def shell():
 # red lights and, below them, the faintest of faces; the white on the sprite is light mirrored in its crown.
 # It comes to a blunt point, a little towards the back.
 DOME = union(loft_y([(690, 92, 74, 30), (720, 92, 76, 30), (752, 85, 72, 26), (786, 74, 64, 19), (818, 59, 53, 11), (846, 41, 38, 3), (864, 25, 24, -2), (874, 9, 9, -5)]),
-             ellipsoid((90, 50, 70), (0, 708, 34)), k=24)
+             ellipsoid((86, 44, 62), (0, 724, 30)), k=24)
 
 
 def eyes():
@@ -142,13 +142,13 @@ def face():
 
 def pauldron():
     """The cape over the shoulder: smooth, with a thick rim that arches over the
-    arm from the breast to the back, two small spikes and a socket for the orb."""
+    arm from the breast to the back, a small spike and a socket for the orb."""
     cape = union(ellipsoid((44, 58, 86), S + [0, 6, -24]), ellipsoid((41, 41, 42), ORB - [4, 2, 20]), ellipsoid((40, 74, 46), (92, 664, -104)), k=30)
     rim = chain([(98, 598, 58), (116, 640, 48), (128, 676, 20), (132, 694, -26), (128, 676, -76), (116, 630, -118), (98, 566, -136)],
                 [9, 14, 17, 19, 19, 17, 8], 24)
     under = ellipsoid((60, 60, 62), S + [34, -62, -8])  # where the arm comes out
-    spikes = [chain([S + [30, y, z], S + [56, y, z], S + [84, y - 10, z]], [10, 7, 1.5], 6) for y, z in ((14, 2), (4, -24))]
-    return cut(union(cut(cape, under, k=8), rim, *spikes, k=12), ellipsoid((26, 26, 26), ORB + [2, 0, 12]), k=4)
+    spike = [chain([S + [26, y, z], S + [46, y - 4, z], S + [64, y - 12, z]], [11, 7, 1.5], 6) for y, z in ((-4, 22),)]
+    return cut(union(cut(cape, under, k=8), rim, *spike, k=12), ellipsoid((26, 26, 26), ORB + [2, 0, 12]), k=4)
 
 
 def orb():
@@ -156,7 +156,7 @@ def orb():
 
 
 def jewels():
-    drop = union(ellipsoid((18, 19, 13), (0, 664, 102)), cone((0, 668, 102), (0, 698, 104), 14, 4), k=10)
+    drop = union(ellipsoid((19, 21, 14), (0, 647, 113)), cone((0, 652, 113), (0, 682, 122), 14, 4), k=10)
     return union(drop, place(ellipsoid((17, 42, 20)), at=(0, 676, -134), rx=-14))
 
 
@@ -173,8 +173,8 @@ def vents():
     out = []
     for k in (1, -1):
         at = VENT * [k, 1, 1]
-        tube = cone(at - BLOW * 26, at + BLOW * 32, 26, 31)
-        lip = cone(at + BLOW * 27, at + BLOW * 34, 32, 32)
+        tube = cone(at - BLOW * 26, at + BLOW * 18, 26, 30)
+        lip = cone(at + BLOW * 13, at + BLOW * 20, 31, 31)
         out.append(cut(union(tube, lip, k=5), bore(k), k=2))
     return union(*out)
 
@@ -191,13 +191,13 @@ def gun_metal():
     for the hands and a butt that droops."""
     g = GUN_AT
     top = union(cone(g + [0, -130, -4], g + [0, 60, 0], 17, 20), cone(g + [0, 60, 0], g + [0, 306, 3], 20, 15), k=4)
-    belly = place(loft_y([(-54, 10, 16, -4), (-24, 28, 50, -38), (30, 38, 72, -60), (60, 39, 76, -64), (112, 35, 60, -48), (160, 22, 34, -22), (196, 10, 14, -2)], power=2.2), at=g)
-    keel = cone(g + [0, 46, -112], g + [0, 50, -146], 17, 4)
+    belly = place(loft_y([(-58, 12, 18, -6), (-30, 26, 44, -34), (20, 33, 60, -50), (56, 34, 64, -54), (104, 31, 54, -44), (160, 25, 38, -28), (220, 20, 26, -14), (276, 14, 16, -4)], power=2.2), at=g)
+    keel = cone(g + [0, 46, -98], g + [0, 50, -122], 17, 6)
     rim = cone(g + [0, 298, 3], g + [0, 310, 3], 18, 18)
-    second = cone(g + [0, 84, -92], g + [0, 160, -96], 21, 16)
+    second = cone(g + [0, 84, -84], g + [0, 142, -88], 18, 14)
     butt = chain([g + [0, -122, -6], g + [0, -150, -24], g + [0, -158, -66]], [21, 25, 9], 10)
-    lumpy = lambda p: 1.2 * np.sin(p[:, 1] * .07 + p[:, 2] * .06) + 1.2 * np.sin(p[:, 0] * .11 + p[:, 1] * .04)
-    bores = [cone(g + [0, 235, 3], g + [0, 340, 3], 10, 12), cone(g + [0, 120, -95], g + [0, 190, -97], 9, 10)]
+    lumpy = lambda p: .5 * np.sin(p[:, 1] * .07 + p[:, 2] * .06) + .5 * np.sin(p[:, 0] * .11 + p[:, 1] * .04)
+    bores = [cone(g + [0, 235, 3], g + [0, 340, 3], 10, 12), cone(g + [0, 118, -87], g + [0, 170, -89], 8, 9)]
     return cut(union(bump(union(top, belly, k=12), lumpy), keel, butt, rim, second, k=9), *bores, k=3)
 
 
@@ -240,9 +240,9 @@ def pose(flash=0.0, gores=None, apart=(), **body):
 # The gun held out from the right side, the left hand reaching across to it.
 AIM = dict(pelvis=(0, 446, 0), hips=turn(6, -6), chest=turn(10, -10), head=turn(0, -4), foot_l=(96, 0, -96), foot_r=(-118, 0, 104),
            toes_l=turn(0, 12), toes_r=turn(0, -34), knee_l=(.25, 0, 1), knee_r=(-.8, 0, 1),
-           prop=(-88, 556, 200), prop_way=(0, .01, 1), prop_side=(0, 1, 0), grip_l=-6, grip_r=-96,
+           prop=(-84, 554, 196), prop_way=(0, .01, 1), prop_side=(0, 1, 0), grip_l=-6, grip_r=-96,
            hold_l=((-1, -.15, 0), (0, -1, 0)), hold_r=((1, .1, 0), (0, 1, 0)),
-           elbow_l=(.9, -.35, .2), elbow_r=(-1, -.5, -.3))
+           elbow_l=(.4, -.3, 1), elbow_r=(-1, -.5, -.3))
 ACROSS = dict(grip_l=226, grip_r=-84, hold_l=((0, .5, 1), (0, 1, -.5)), hold_r=((0, -.4, 1), (0, -1, -.4)),
               elbow_l=(.7, -1, -.3), elbow_r=(-.8, -.8, -.4))
 RUN = dict(hips=turn(8), chest=turn(12), head=turn(2), prop=(-52, 572, 164), prop_way=(1, .02, .06), prop_side=(0, 1, .1), **ACROSS)
@@ -258,7 +258,7 @@ def run():
 
 def fire(flash):
     back = 16 * flash
-    return pose(**{**AIM, "prop": (-88, 556 + back * .3, 200 - back), "chest": turn(10 - 5 * flash, -10), "flash": flash})
+    return pose(**{**AIM, "prop": (-84, 554 + back * .3, 196 - back), "chest": turn(10 - 5 * flash, -10), "flash": flash})
 
 
 HIT = dict(pelvis=(0, 466, -26), hips=turn(-4, 8), chest=turn(-14, 12), foot_l=(24, 0, 24), foot_r=(-16, 34, -70), toes_r=turn(42),
@@ -294,7 +294,9 @@ def hide(p, n, ao, edge):
     """Pale skin with dark specks, darker towards the body."""
     specks = smooth(.70, .84, noise(p * .17, 8)) * .34 + smooth(.72, .84, noise(p * .30, 9)) * .22
     v = .74 + .22 * (noise(p * .02, 1) - .5) + .14 * (noise(p * [.12, .03, .12], 4) - .5) + .10 * (noise(p * .5, 3) - .5) - specks
-    return (v + .18 * (edge - .5)) * (.05 + .95 * ao ** 1.6)
+    # The thighs are in the dark on the inside and behind.
+    away = smooth(.22, -.50, n[:, 2] * .8 + n[:, 0] * np.sign(p[:, 0]) * .6) * (p[:, 1] < 470) * smooth(K[1] - 10, K[1] + 40, p[:, 1])
+    return (v + .18 * (edge - .5)) * (.05 + .95 * ao ** 1.6) * (1 - .78 * away)
 
 
 def carapace(p, n, ao, edge):
@@ -310,7 +312,7 @@ def carapace(p, n, ao, edge):
 def pitted(p, n, ao, edge):
     """Cast, stony metal."""
     pits = smooth(.66, .84, noise(p * .24, 5))
-    v = .44 + .30 * (noise(p * .025, 1) - .5) + .20 * (noise(p * .3, 3) - .5) - .22 * pits + .10 * np.clip(n[:, 2], 0, 1)
+    v = .44 + .30 * (noise(p * .025, 1) - .5) + .20 * (noise(p * .3, 3) - .5) - .10 * pits + .10 * np.clip(n[:, 2], 0, 1)
     front = smooth(.35, .9, n[:, 1])  # black when it points at you
     return (v + .55 * np.clip(edge - .45, 0, 1)) * (.05 + .95 * ao ** 1.5) * (1 - .75 * front)
 
@@ -342,12 +344,12 @@ def fire_skin(p, n, ao, edge):
 
 MATERIALS = [
     Material(9, hide, gloss=.16, relief=.12),
-    Material(7, carapace, gloss=lambda v: .42 + .30 * v, relief=.45),
+    Material(7, carapace, gloss=lambda v: .42 + .30 * v, relief=.3),
     Material(3, kit.level(kit.eye, 0, .34), glow=.25, gloss=.68, relief=0),
-    Material(0, kit.level(pitted, 0, .58), gloss=.42, relief=.18),
+    Material(0, kit.level(pitted, .04, .74), gloss=.45, relief=.1),
     Material(0, pearl, gloss=.9, relief=.2),
     Material(6, kit.level(kit.eye, .2, .9), glow=.08, gloss=.9, relief=0),
-    Material(6, kit.wet, gloss=.6),
+    Material(6, kit.level(kit.wet, 0, .72), gloss=.6),
     Material([[(255, 170, 0), (255, 225, 20), (255, 250, 130)]] * 3, fire_skin, glow=1.0, gloss=.1),
     Material(0, glass, gloss=.68, relief=0),
     Material(0, nozzle, gloss=.45, relief=.2),
