@@ -434,7 +434,8 @@ class Biped:
              elbow_l=(1, -.5, -.3), elbow_r=(-1, -.5, -.3), hold_l=None, hold_r=None):
         """World transforms of the bones. Feet are given by where the sole's middle
         rests; hands by how far along the prop they hold it, or a free position. hold is
-        the way the back of a hand points and the way its palm faces."""
+        the way the hand reaches and the way its palm faces; for a handle that sticks
+        out of the prop also where that is and which way it runs, as the prop was modelled."""
         joint, w = rig.joint, {}
         chest = hips if chest is None else chest
         head = chest if head is None else head
@@ -459,6 +460,10 @@ class Biped:
             shoulder = w["Chest"][1] + chest @ (joint["UArm" + s] - joint["Chest"])
             target = np.asarray(free, float) if free is not None else np.asarray(prop, float) + way * grip
             if hold and free is None:
+                way = unit(prop_way)
+                if len(hold) > 2:
+                    r = w[self.prop][0]
+                    target, way = np.asarray(prop, float) + r @ A(hold[2], float), unit(r @ A(hold[3], float))
                 d = unit(A(hold[0], float) - way * (A(hold[0], float) @ way))
                 along = way * (np.sign(k * np.cross(d, way) @ A(hold[1], float)) or 1)
                 bend, end = rig.bend(shoulder, target - d * self.fist - k * np.cross(d, along) * self.palm, self.upper, self.fore, elbow)

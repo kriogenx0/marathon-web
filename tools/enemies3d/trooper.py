@@ -193,12 +193,15 @@ def gun_metal():
     top = union(cone(g + [0, -130, -4], g + [0, 60, 0], 17, 20), cone(g + [0, 60, 0], g + [0, 306, 3], 20, 15), k=4)
     belly = place(loft_y([(-58, 12, 18, -6), (-30, 26, 44, -34), (20, 33, 60, -50), (56, 34, 64, -54), (104, 31, 54, -44), (160, 25, 38, -28), (220, 20, 26, -14), (276, 14, 16, -4)], power=2.2), at=g)
     keel = cone(g + [0, 46, -98], g + [0, 50, -122], 17, 6)
+    # The handle, and the thin guard below that closes it off.
+    handle = cone(g + [0, -62, -10], g + [0, -71, -108], 13, 11)
+    guard = chain([g + [0, -72, -106], g + [0, -40, -112], g + [0, 36, -96]], [7, 6, 7], 3)
     rim = cone(g + [0, 298, 3], g + [0, 310, 3], 18, 18)
     second = cone(g + [0, 84, -84], g + [0, 142, -88], 18, 14)
     butt = chain([g + [0, -122, -6], g + [0, -150, -24], g + [0, -158, -66]], [21, 25, 9], 10)
     lumpy = lambda p: .5 * np.sin(p[:, 1] * .07 + p[:, 2] * .06) + .5 * np.sin(p[:, 0] * .11 + p[:, 1] * .04)
     bores = [cone(g + [0, 235, 3], g + [0, 340, 3], 10, 12), cone(g + [0, 118, -87], g + [0, 170, -89], 8, 9)]
-    return cut(union(bump(union(top, belly, k=12), lumpy), keel, butt, rim, second, k=9), *bores, k=3)
+    return cut(union(bump(union(top, belly, k=12), lumpy), keel, butt, rim, second, handle, guard, k=7), *bores, k=3)
 
 
 def parts():
@@ -237,15 +240,17 @@ def pose(flash=0.0, gores=None, apart=(), **body):
     return w
 
 
-# The gun held out from the right side, the left hand reaching across to it.
-AIM = dict(pelvis=(0, 446, 0), hips=turn(6, -6), chest=turn(10, -10), head=turn(0, -4), foot_l=(96, 0, -96), foot_r=(-118, 0, 104),
+# The gun held out from the right side, the left hand reaching across to it, the
+# right one inside it, around the handle.
+HANDLE = (0, -67, -60), (0, -.09, -1)
+AIM = dict(pelvis=(0, 446, 0), hips=turn(4, -6), chest=turn(5, -10), head=turn(0, -4), foot_l=(96, 0, -96), foot_r=(-118, 0, 104),
            toes_l=turn(0, 12), toes_r=turn(0, -34), knee_l=(.25, 0, 1), knee_r=(-.8, 0, 1),
            prop=(-84, 554, 196), prop_way=(0, .01, 1), prop_side=(0, 1, 0), grip_l=-6, grip_r=-96,
-           hold_l=((-1, -.15, 0), (0, -1, 0)), hold_r=((1, .1, 0), (0, 1, 0)),
+           hold_l=((-1, -.15, 0), (0, -1, 0)), hold_r=((.75, .1, .65), (.6, 0, -.8), *HANDLE),
            elbow_l=(.4, -.3, 1), elbow_r=(-1, -.5, -.3))
 ACROSS = dict(grip_l=226, grip_r=-84, hold_l=((0, .5, 1), (0, 1, -.5)), hold_r=((0, -.4, 1), (0, -1, -.4)),
               elbow_l=(.7, -1, -.3), elbow_r=(-.8, -.8, -.4))
-RUN = dict(hips=turn(8), chest=turn(12), head=turn(2), prop=(-52, 572, 164), prop_way=(1, .02, .06), prop_side=(0, 1, .1), **ACROSS)
+RUN = dict(hips=turn(5), chest=turn(7), head=turn(1), prop=(-52, 572, 164), prop_way=(1, .02, .06), prop_side=(0, 1, .1), **ACROSS)
 
 
 def run():
@@ -258,7 +263,7 @@ def run():
 
 def fire(flash):
     back = 16 * flash
-    return pose(**{**AIM, "prop": (-84, 554 + back * .3, 196 - back), "chest": turn(10 - 5 * flash, -10), "flash": flash})
+    return pose(**{**AIM, "prop": (-84, 554 + back * .3, 196 - back), "chest": turn(5 - 4 * flash, -10), "flash": flash})
 
 
 HIT = dict(pelvis=(0, 466, -26), hips=turn(-4, 8), chest=turn(-14, 12), foot_l=(24, 0, 24), foot_r=(-16, 34, -70), toes_r=turn(42),
