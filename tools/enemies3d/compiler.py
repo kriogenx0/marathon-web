@@ -11,7 +11,7 @@ SHELL, ROBE, GEM, EYE, DARK, POT, CHAIN, GLOW, HAZE = range(9)
 # ---- bones ----
 
 GEM_AT = A([0, 703, 146.0])
-SHOT = Glow("Shot", GEM_AT + [0, -4, 34])
+SHOT = Glow("Shot", GEM_AT + [0, 0, 14])
 # The robe hangs from the neck and opens in two folds on each side: at its back
 # corner, and at its front corner, whose edge curls back in.
 RIG = Skeleton({"Body": (None, (0, 720, 0)), "Head": ("Body", (0, 830, -40)), "Braid": ("Head", (0, 952, -52)), "Tail": ("Braid", (0, 800, -128)),
@@ -183,7 +183,7 @@ def parts():
         Part(plug(), CHAIN, "Tail", voxel=3, keep=.2),
         Part(lamps(), EYE, "Tail", voxel=2, keep=.2),
         *[Part(ellipsoid((r, r, r), SHOT.at), m, lambda p: (["Shot"] * len(p), ["Turn"] * len(p), np.full(len(p), .5)), voxel=r / 11, keep=.3, scene=False)
-          for r, m in ((44, GLOW), (104, HAZE))],
+          for r, m in ((40, GLOW), (78, HAZE))],
     ]
 
 
@@ -216,8 +216,19 @@ def dying(count=13):
     return out
 
 
+def attack():
+    """One pose a tick. Light gathers in the gem while the robe opens; on the 12th
+    tick it leaves as the bolt (bolt.py); an afterglow stays while the robe is wide."""
+    out = []
+    for t in range(25):
+        wide = smooth(0, 11, t) * smooth(24, 17, t)
+        light = smooth(2, 11, t) if t <= 12 else .62 * smooth(20, 16, t)
+        out.append(pose(.06 + .94 * wide, light if light > .03 else 0, sway=-np.cos(t / 24 * 2 * np.pi) * (1 - wide)))
+    return out
+
+
 def sequences():
-    return {0: ("idle", [pose()]), 1: ("attacking", [pose(.14, sway=-1), pose(.45, .5), pose(1, 1.0), pose(.2, sway=1.5)]),
+    return {0: ("idle", [pose()]), 1: ("attacking", attack()),
             2: ("dying", dying()),
             3: ("moving", [pose(sway=1), pose(sway=-1)]), 7: ("being hit", [pose(.16, sway=-1, Head=turn(-12, 10))])}
 
@@ -260,5 +271,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("compiler", "The S'pht compiler", 16, RIG, parts, sequences(), MATERIALS, stays="Its bolts (4), their bursts (5) and its own burst (6) stay sprites.", detail=1.2,
-             flash=(SHOT, (1.15, 1.1, .1), 120)).main()
+    Creature("compiler", "The S'pht compiler", 16, RIG, parts, sequences(), MATERIALS, stays="Its bolts (4), their trail (5) and burst (6) are bolt.mml.", detail=1.2,
+             flash=(SHOT, (1.25, 1.2, .1), 210)).main()

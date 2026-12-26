@@ -1,0 +1,19 @@
+<!--
+  The compiler's bolt as a 3D model in place of its sprites, collection 16.
+  Written by tools/enemies3d/bolt.py; see the README there for how it works.
+  The compiler itself (0 to 3 and 7) is compiler.mml.
+-->
+<marathon>
+  <opengl>
+    <model coll="16" type="dim3" file="models/bolt.dim3" file1="models/bolt-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1214" glass="true">
+      <seq_map seq="4" model_seq="0"/>  <!-- bolt -->
+      <seq_map seq="5" model_seq="1"/>  <!-- its trail -->
+      <seq_map seq="6" model_seq="2"/>  <!-- its burst -->
+      <skin clut="0" normal_image="models/bolt0.jpg" glow_image="models/bolt-surface.jpg"/>
+      <skin clut="1" normal_image="models/bolt1.jpg" glow_image="models/bolt-surface.jpg"/>
+      <skin clut="2" normal_image="models/bolt2.jpg" glow_image="models/bolt-surface.jpg"/>
+      <skin clut="3" normal_image="models/bolt3.jpg" glow_image="models/bolt-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

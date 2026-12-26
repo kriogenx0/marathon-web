@@ -1,29 +1,44 @@
 <!--
   The S'pht compiler as a 3D model in place of its sprites, collection 16.
   Written by tools/enemies3d/compiler.py; see the README there for how it works.
-  Its bolts (4), their bursts (5) and its own burst (6) stay sprites.
+  Its bolts (4), their trail (5) and burst (6) are bolt.mml.
 -->
 <marathon>
   <opengl>
     <model coll="16" type="dim3" file="models/compiler.dim3" file1="models/compiler-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="2023" glass="true">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="2000" glass="true">
       <seq_map seq="0" model_seq="0"/>  <!-- idle -->
       <seq_map seq="1" model_seq="1"/>  <!-- attacking -->
       <seq_map seq="2" model_seq="2"/>  <!-- dying -->
       <seq_map seq="3" model_seq="3"/>  <!-- moving -->
       <seq_map seq="7" model_seq="4"/>  <!-- being hit -->
-      <flash model_seq="1" frame="1" x="180" y="0" z="699" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="1" frame="2" x="180" y="0" z="699" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="3" x="175" y="-10" z="712" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="4" x="174" y="-2" z="718" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="5" x="173" y="5" z="724" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="6" x="171" y="8" z="731" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="7" x="169" y="6" z="736" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="8" x="168" y="1" z="741" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="9" x="166" y="-2" z="745" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="10" x="164" y="-2" z="747" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="11" x="163" y="-1" z="749" reach="120" red="1.15" green="1.1" blue="0.1"/>
-      <flash model_seq="2" frame="12" x="161" y="0" z="751" reach="120" red="1.15" green="1.1" blue="0.1"/>
+      <flash model_seq="1" frame="3" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="4" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="5" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="6" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="7" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="8" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="9" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="10" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="11" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="12" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="13" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="14" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="15" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="16" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="17" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="18" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="1" frame="19" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="3" x="155" y="-9" z="715" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="4" x="154" y="-1" z="720" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="5" x="152" y="5" z="727" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="6" x="151" y="7" z="732" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="7" x="149" y="5" z="738" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="8" x="147" y="1" z="742" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="9" x="146" y="-2" z="746" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="10" x="144" y="-2" z="748" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="11" x="142" y="-1" z="750" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="2" frame="12" x="141" y="0" z="752" reach="210" red="1.25" green="1.2" blue="0.1"/>
       <skin clut="0" normal_image="models/compiler0.jpg" glow_image="models/compiler-surface.jpg"/>
       <skin clut="1" normal_image="models/compiler1.jpg" glow_image="models/compiler-surface.jpg"/>
       <skin clut="2" normal_image="models/compiler2.jpg" glow_image="models/compiler-surface.jpg"/>

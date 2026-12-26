@@ -1,6 +1,7 @@
 <plugin name="3D Enemies" version="1.0"
         description="Real 3D models for all enemies, in place of their sprites (OpenGL renderer)"
         minimum_version="20150620">
+  <mml file="bolt.mml"/>
   <mml file="compiler.mml"/>
   <mml file="cyborg.mml"/>
   <mml file="defender.mml"/>

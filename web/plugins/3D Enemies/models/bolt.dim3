@@ -1,0 +1,32 @@
+<Model>
+<Bound_Box size="302.3,297.7,296.5" offset="0.1,148.9,0.2"/>
+<Bones>
+<Bone tag="Core" c3="0,0,0"/>
+<Bone tag="Core2" c3="0,0,0"/>
+<Bone tag="Haze" c3="0,0,0"/>
+<Bone tag="Haze2" c3="0,0,0"/>
+<Bone tag="Dust" c3="0,0,0"/>
+<Bone tag="Dust2" c3="0,0,0"/>
+<Bone tag="Cage" c3="0,0,0"/>
+<Bone tag="NetA" c3="0,0,0"/>
+<Bone tag="NetB" c3="0,0,0"/>
+<Bone tag="NetC" c3="0,0,0"/>
+<Bone tag="L0" c3="0,0,0"/>
+<Bone tag="L1" c3="0,0,0"/>
+<Bone tag="L2" c3="0,0,0"/>
+<Bone tag="L3" c3="0,0,0"/>
+<Bone tag="L4" c3="0,0,0"/>
+<Bone tag="L5" c3="0,0,0"/>
+<Bone tag="S0" c3="0,0,0"/>
+<Bone tag="S1" c3="0,0,0"/>
+<Bone tag="S2" c3="0,0,0"/>
+<Bone tag="S3" c3="0,0,0"/>
+<Bone tag="S4" c3="0,0,0"/>
+<Bone tag="S5" c3="0,0,0"/>
+<Bone tag="S6" c3="0,0,0"/>
+<Bone tag="S7" c3="0,0,0"/>
+<Bone tag="S8" c3="0,0,0"/>
+<Bone tag="S9" c3="0,0,0"/>
+<Bone tag="S10" c3="0,0,0"/>
+<Bone tag="S11" c3="0,0,0"/>
+</Bones><Packed file="bolt.a1m"/></Model>

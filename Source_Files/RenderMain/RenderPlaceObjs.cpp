@@ -179,7 +179,7 @@ static world_point3d drawn_location(const object_data* object)
 	if (index >= ProjectileList.size() || !SLOT_IS_USED(&ProjectileList[index])) return at;
 	const auto projectile = &ProjectileList[index];
 	const int joined = 3 * WORLD_ONE / 2;
-	if (get_object_data(projectile->object_index) != object || projectile->distance_travelled >= joined) return at;
+	if (get_object_data(projectile->object_index) != object) return at;
 
 	const size_t owner = projectile->owner_index;
 	if (projectile->owner_index == NONE || owner >= MonsterList.size() || !SLOT_IS_USED(&MonsterList[owner])) return at;
@@ -192,9 +192,12 @@ static world_point3d drawn_location(const object_data* object)
 
 	// Which of its guns: the nearest to where this shot started.
 	const float c = float(cosine_table[object->facing]) / TRIG_MAGNITUDE, s = float(sine_table[object->facing]) / TRIG_MAGNITUDE;
-	const float gone = projectile->distance_travelled;
 	const float x = at.x - shooter->location.x, y = at.y - shooter->location.y;
-	const float start[3] = {x * c + y * s - gone, y * c - x * s, float(at.z - shooter->location.z)};
+	// Not distance_travelled, which the game counts only for shots with a maximum range.
+	const float gone = std::max(x * c + y * s, 0.f);
+	if (gone >= joined) return at;
+	const float climb = float(sine_table[projectile->elevation]) / std::max(float(cosine_table[projectile->elevation]), 1.f);
+	const float start[3] = {0, y * c - x * s, at.z - shooter->location.z - gone * climb};
 	float nearest = float(WORLD_ONE) * WORLD_ONE, off[3] = {0, 0, 0};
 	for (const auto& [frame, flash] : model->Poses->flashes)
 	{

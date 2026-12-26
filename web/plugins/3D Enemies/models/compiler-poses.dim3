@@ -9,36 +9,153 @@
 <Bone tag="FoldL" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="FoldR" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="1.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Braid" xrot="-0.00" yrot="3.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Tail" xrot="-0.00" yrot="5.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="SideL" xrot="-0.57" yrot="1.98" zrot="8.39" move="0,-4.5,0"/>
-<Bone tag="SideR" xrot="0.57" yrot="1.98" zrot="-8.39" move="0,4.5,0"/>
-<Bone tag="FoldL" xrot="0.15" yrot="3.00" zrot="-0.60" move="-0,0,-0"/>
-<Bone tag="FoldR" xrot="-0.15" yrot="3.00" zrot="0.60" move="-0,-0,-0"/>
+<Bone tag="SideL" xrot="-0.25" yrot="2.00" zrot="3.59" move="0,-0.9,0"/>
+<Bone tag="SideR" xrot="0.25" yrot="2.00" zrot="-3.59" move="0,0.9,0"/>
+<Bone tag="FoldL" xrot="0.02" yrot="3.00" zrot="-0.39" move="0,0,0"/>
+<Bone tag="FoldR" xrot="-0.02" yrot="3.00" zrot="0.39" move="0,-0,0"/>
 <Bone tag="Pot" xrot="-0.00" yrot="-4.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="1.1"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="SideL" xrot="-0.90" yrot="-0.00" zrot="27.00" move="0,-35.7,0"/>
-<Bone tag="SideR" xrot="0.90" yrot="-0.00" zrot="-27.00" move="0,35.7,0"/>
-<Bone tag="FoldL" xrot="6.72" yrot="-0.00" zrot="1.67" move="0,-0,-0"/>
-<Bone tag="FoldR" xrot="-6.72" yrot="-0.00" zrot="-1.67" move="0,0,-0"/>
-<Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-43.30" move="0,0,0"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="76.70" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="2.83" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="4.72" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="SideL" xrot="-0.33" yrot="1.88" zrot="4.91" move="0,-1.6,0"/>
+<Bone tag="SideR" xrot="0.33" yrot="1.88" zrot="-4.91" move="0,1.6,0"/>
+<Bone tag="FoldL" xrot="0.02" yrot="2.83" zrot="-0.48" move="-0,0,0"/>
+<Bone tag="FoldR" xrot="-0.02" yrot="2.83" zrot="0.48" move="-0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-3.77" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="1.2"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="2.37" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="3.95" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-0.52" yrot="1.56" zrot="8.50" move="0,-4.6,0"/>
+<Bone tag="SideR" xrot="0.52" yrot="1.56" zrot="-8.50" move="0,4.6,0"/>
+<Bone tag="FoldL" xrot="0.15" yrot="2.37" zrot="-0.61" move="-0,-0,0"/>
+<Bone tag="FoldR" xrot="-0.15" yrot="2.37" zrot="0.61" move="-0,0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-3.16" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+</Bones></Pose>
+<Pose name="1.3"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="1.73" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="2.89" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-0.74" yrot="1.12" zrot="13.89" move="0,-11.4,0"/>
+<Bone tag="SideR" xrot="0.74" yrot="1.12" zrot="-13.89" move="0,11.4,0"/>
+<Bone tag="FoldL" xrot="1.17" yrot="1.73" zrot="-0.42" move="0,0,0"/>
+<Bone tag="FoldR" xrot="-1.17" yrot="1.73" zrot="0.42" move="0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-2.31" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-71.34" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="104.73" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.4"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="1.05" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="1.75" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-0.93" yrot="0.66" zrot="20.54" move="0,-22.8,0"/>
+<Bone tag="SideR" xrot="0.93" yrot="0.66" zrot="-20.54" move="0,22.8,0"/>
+<Bone tag="FoldL" xrot="3.57" yrot="1.05" zrot="0.38" move="-0,0,-0"/>
+<Bone tag="FoldR" xrot="-3.57" yrot="1.05" zrot="-0.38" move="-0,-0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-1.40" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-66.05" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="99.45" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.5"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="0.44" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="0.74" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="SideL" xrot="-1.07" yrot="0.26" zrot="27.96" move="0,-37.7,0"/>
+<Bone tag="SideR" xrot="1.07" yrot="0.26" zrot="-27.96" move="0,37.7,0"/>
+<Bone tag="FoldL" xrot="7.22" yrot="0.44" zrot="1.98" move="0,0,-0"/>
+<Bone tag="FoldR" xrot="-7.22" yrot="0.44" zrot="-1.98" move="0,-0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.59" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-58.27" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="91.67" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.6"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-1.19" yrot="0.00" zrot="35.63" move="0,-53.7,0"/>
+<Bone tag="SideR" xrot="1.19" yrot="0.00" zrot="-35.63" move="0,53.7,0"/>
+<Bone tag="FoldL" xrot="11.46" yrot="-0.00" zrot="4.42" move="0,-0,-0"/>
+<Bone tag="FoldR" xrot="-11.46" yrot="-0.00" zrot="-4.42" move="0,0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-48.65" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="82.05" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.7"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.23" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.39" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="SideL" xrot="-1.33" yrot="-0.11" zrot="43.05" move="0,-67.7,0"/>
+<Bone tag="SideR" xrot="1.33" yrot="-0.11" zrot="-43.05" move="0,67.7,0"/>
+<Bone tag="FoldL" xrot="15.36" yrot="-0.24" zrot="7.58" move="0,-0,0"/>
+<Bone tag="FoldR" xrot="-15.36" yrot="-0.24" zrot="-7.58" move="0,0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="0.31" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-37.64" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="71.04" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.8"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.27" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.46" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-1.52" yrot="-0.12" zrot="49.71" move="0,-77.4,0"/>
+<Bone tag="SideR" xrot="1.52" yrot="-0.12" zrot="-49.71" move="0,77.4,0"/>
+<Bone tag="FoldL" xrot="18.15" yrot="-0.28" zrot="11.13" move="-0,0,-0"/>
+<Bone tag="FoldR" xrot="-18.15" yrot="-0.28" zrot="-11.13" move="-0,-0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="0.37" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-25.51" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="58.90" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.9"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.18" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.31" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="SideL" xrot="-1.74" yrot="-0.07" zrot="55.09" move="0,-82.4,0"/>
+<Bone tag="SideR" xrot="1.74" yrot="-0.07" zrot="-55.09" move="0,82.4,0"/>
+<Bone tag="FoldL" xrot="19.58" yrot="-0.19" zrot="14.51" move="-0,-0,-0"/>
+<Bone tag="FoldR" xrot="-19.58" yrot="-0.19" zrot="-14.51" move="-0,0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="0.25" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-12.40" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="45.80" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.10"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.06" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.10" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="SideL" xrot="-1.92" yrot="-0.02" zrot="58.69" move="0,-83.9,0"/>
+<Bone tag="SideR" xrot="1.92" yrot="-0.02" zrot="-58.69" move="0,83.9,0"/>
+<Bone tag="FoldL" xrot="19.98" yrot="-0.06" zrot="17.03" move="0,-0,0"/>
+<Bone tag="FoldR" xrot="-19.98" yrot="-0.06" zrot="-17.03" move="0,0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="0.08" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="1.65" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="31.75" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.11"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -51,18 +168,174 @@
 <Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
 <Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
 </Bones></Pose>
-<Pose name="1.3"><Bones>
+<Pose name="1.12"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Braid" xrot="-0.00" yrot="-4.50" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Tail" xrot="-0.00" yrot="-7.50" zrot="-0.00" move="0,0,0"/>
-<Bone tag="SideL" xrot="0.22" yrot="-2.93" zrot="12.00" move="0,-8.7,0"/>
-<Bone tag="SideR" xrot="-0.22" yrot="-2.93" zrot="-12.00" move="0,8.7,0"/>
-<Bone tag="FoldL" xrot="0.64" yrot="-4.50" zrot="-0.61" move="-0,-0,-0"/>
-<Bone tag="FoldR" xrot="-0.64" yrot="-4.50" zrot="0.61" move="-0,0,-0"/>
-<Bone tag="Pot" xrot="-0.00" yrot="6.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-2.00" yrot="-0.00" zrot="60.00" move="0,-84,0"/>
+<Bone tag="SideR" xrot="2.00" yrot="-0.00" zrot="-60.00" move="0,84,0"/>
+<Bone tag="FoldL" xrot="20.00" yrot="-0.00" zrot="18.00" move="-0,0,0"/>
+<Bone tag="FoldR" xrot="-20.00" yrot="-0.00" zrot="-18.00" move="-0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.13"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-2.00" yrot="-0.00" zrot="60.00" move="0,-84,0"/>
+<Bone tag="SideR" xrot="2.00" yrot="-0.00" zrot="-60.00" move="0,84,0"/>
+<Bone tag="FoldL" xrot="20.00" yrot="-0.00" zrot="18.00" move="-0,0,0"/>
+<Bone tag="FoldR" xrot="-20.00" yrot="-0.00" zrot="-18.00" move="-0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-34.98" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="68.38" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.14"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-2.00" yrot="-0.00" zrot="60.00" move="0,-84,0"/>
+<Bone tag="SideR" xrot="2.00" yrot="-0.00" zrot="-60.00" move="0,84,0"/>
+<Bone tag="FoldL" xrot="20.00" yrot="-0.00" zrot="18.00" move="-0,0,0"/>
+<Bone tag="FoldR" xrot="-20.00" yrot="-0.00" zrot="-18.00" move="-0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-34.98" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="68.38" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.15"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-2.00" yrot="-0.00" zrot="60.00" move="0,-84,0"/>
+<Bone tag="SideR" xrot="2.00" yrot="-0.00" zrot="-60.00" move="0,84,0"/>
+<Bone tag="FoldL" xrot="20.00" yrot="-0.00" zrot="18.00" move="-0,0,0"/>
+<Bone tag="FoldR" xrot="-20.00" yrot="-0.00" zrot="-18.00" move="-0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-34.98" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="68.38" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.16"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-2.00" yrot="-0.00" zrot="60.00" move="0,-84,0"/>
+<Bone tag="SideR" xrot="2.00" yrot="-0.00" zrot="-60.00" move="0,84,0"/>
+<Bone tag="FoldL" xrot="20.00" yrot="-0.00" zrot="18.00" move="-0,0,0"/>
+<Bone tag="FoldR" xrot="-20.00" yrot="-0.00" zrot="-18.00" move="-0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-34.98" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="68.38" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.17"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-2.00" yrot="-0.00" zrot="60.00" move="0,-84,0"/>
+<Bone tag="SideR" xrot="2.00" yrot="-0.00" zrot="-60.00" move="0,84,0"/>
+<Bone tag="FoldL" xrot="20.00" yrot="-0.00" zrot="18.00" move="-0,0,0"/>
+<Bone tag="FoldR" xrot="-20.00" yrot="-0.00" zrot="-18.00" move="-0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-41.76" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="75.16" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.18"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-1.90" yrot="-0.00" zrot="56.88" move="0,-83.3,0"/>
+<Bone tag="SideR" xrot="1.90" yrot="-0.00" zrot="-56.88" move="0,83.3,0"/>
+<Bone tag="FoldL" xrot="19.81" yrot="0.00" zrot="15.78" move="0,0,-0"/>
+<Bone tag="FoldR" xrot="-19.81" yrot="0.00" zrot="-15.78" move="0,-0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-55.24" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="88.64" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.19"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="0.15" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="0.26" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-1.70" yrot="0.07" zrot="48.82" move="0,-76.3,0"/>
+<Bone tag="SideR" xrot="1.70" yrot="0.07" zrot="-48.82" move="0,76.3,0"/>
+<Bone tag="FoldL" xrot="17.75" yrot="0.16" zrot="10.75" move="0,-0,-0"/>
+<Bone tag="FoldR" xrot="-17.75" yrot="0.16" zrot="-10.75" move="0,0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.21" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-67.74" move="0,0,0"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="101.14" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.20"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="0.59" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="0.98" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-1.50" yrot="0.31" zrot="37.79" move="0,-58,0"/>
+<Bone tag="SideR" xrot="1.50" yrot="0.31" zrot="-37.79" move="0,58,0"/>
+<Bone tag="FoldL" xrot="12.58" yrot="0.60" zrot="5.41" move="0,0,-0"/>
+<Bone tag="FoldR" xrot="-12.58" yrot="0.60" zrot="-5.41" move="0,-0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-0.79" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+</Bones></Pose>
+<Pose name="1.21"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="1.29" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="2.14" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="SideL" xrot="-1.23" yrot="0.77" zrot="25.78" move="0,-33.2,0"/>
+<Bone tag="SideR" xrot="1.23" yrot="0.77" zrot="-25.78" move="0,33.2,0"/>
+<Bone tag="FoldL" xrot="6.06" yrot="1.29" zrot="1.50" move="-0,0,-0"/>
+<Bone tag="FoldR" xrot="-6.06" yrot="1.29" zrot="-1.50" move="-0,-0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-1.72" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+</Bones></Pose>
+<Pose name="1.22"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="2.08" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="3.47" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="SideL" xrot="-0.85" yrot="1.34" zrot="14.77" move="0,-12.8,0"/>
+<Bone tag="SideR" xrot="0.85" yrot="1.34" zrot="-14.77" move="0,12.8,0"/>
+<Bone tag="FoldL" xrot="1.43" yrot="2.08" zrot="-0.34" move="-0,-0,-0"/>
+<Bone tag="FoldR" xrot="-1.43" yrot="2.08" zrot="0.34" move="-0,0,-0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-2.78" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+</Bones></Pose>
+<Pose name="1.23"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="2.74" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="4.56" zrot="-0.00" move="-0,0,-0"/>
+<Bone tag="SideL" xrot="-0.44" yrot="1.81" zrot="6.71" move="0,-2.9,0"/>
+<Bone tag="SideR" xrot="0.44" yrot="1.81" zrot="-6.71" move="0,2.9,0"/>
+<Bone tag="FoldL" xrot="0.04" yrot="2.74" zrot="-0.57" move="-0,-0,0"/>
+<Bone tag="FoldR" xrot="-0.04" yrot="2.74" zrot="0.57" move="-0,0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-3.65" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+</Bones></Pose>
+<Pose name="1.24"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Head" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Braid" xrot="-0.00" yrot="3.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Tail" xrot="-0.00" yrot="5.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="SideL" xrot="-0.25" yrot="2.00" zrot="3.59" move="0,-0.9,0"/>
+<Bone tag="SideR" xrot="0.25" yrot="2.00" zrot="-3.59" move="0,0.9,0"/>
+<Bone tag="FoldL" xrot="0.02" yrot="3.00" zrot="-0.39" move="0,0,0"/>
+<Bone tag="FoldR" xrot="-0.02" yrot="3.00" zrot="0.39" move="0,-0,0"/>
+<Bone tag="Pot" xrot="-0.00" yrot="-4.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="2.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -74,8 +347,8 @@
 <Bone tag="FoldL" xrot="0.12" yrot="-0.00" zrot="-0.61" move="0,0,0"/>
 <Bone tag="FoldR" xrot="-0.12" yrot="-0.00" zrot="0.61" move="0,-0,0"/>
 <Bone tag="Pot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="2.1"><Bones>
 <Bone tag="Body" xrot="-2.51" yrot="0.27" zrot="3.11" move="-1.7,0,2"/>
@@ -87,8 +360,8 @@
 <Bone tag="FoldL" xrot="0.30" yrot="-3.75" zrot="-0.63" move="-0,-0,-0"/>
 <Bone tag="FoldR" xrot="-0.30" yrot="-3.75" zrot="0.63" move="-0,0,-0"/>
 <Bone tag="Pot" xrot="-7.50" yrot="-1.51" zrot="0.20" move="-0,-0,-0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="2.2"><Bones>
 <Bone tag="Body" xrot="-3.40" yrot="1.01" zrot="4.10" move="-3.3,0,4"/>
@@ -100,8 +373,8 @@
 <Bone tag="FoldL" xrot="1.42" yrot="-4.99" zrot="-0.51" move="-0,0,-0"/>
 <Bone tag="FoldR" xrot="-1.42" yrot="-4.99" zrot="0.51" move="-0,-0,-0"/>
 <Bone tag="Pot" xrot="-9.96" yrot="-3.05" zrot="0.53" move="-0,0,-0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="2.3"><Bones>
 <Bone tag="Body" xrot="-2.44" yrot="2.09" zrot="2.83" move="-5,0,6"/>
@@ -113,8 +386,8 @@
 <Bone tag="FoldL" xrot="4.15" yrot="-3.51" zrot="0.27" move="-0,0,-0"/>
 <Bone tag="FoldR" xrot="-4.15" yrot="-3.51" zrot="-0.27" move="-0,-0,-0"/>
 <Bone tag="Pot" xrot="-6.98" yrot="-4.53" zrot="0.55" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-72.28" move="-4.6,-9.8,13"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="105.68" move="-4.6,-9.8,13"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-72.28" move="-4.7,-8.6,12.2"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="105.68" move="-4.7,-8.6,12.2"/>
 </Bones></Pose>
 <Pose name="2.4"><Bones>
 <Bone tag="Body" xrot="-0.40" yrot="3.39" zrot="0.45" move="-6.7,0,8"/>
@@ -126,8 +399,8 @@
 <Bone tag="FoldL" xrot="8.32" yrot="-0.57" zrot="2.39" move="0,-0,-0"/>
 <Bone tag="FoldR" xrot="-8.32" yrot="-0.57" zrot="-2.39" move="0,0,-0"/>
 <Bone tag="Pot" xrot="-1.12" yrot="-6.00" zrot="0.12" move="-0,-0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-66.99" move="-5.7,-1.6,18.7"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="100.39" move="-5.7,-1.6,18.7"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-66.99" move="-5.9,-1.4,17.5"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="100.39" move="-5.9,-1.4,17.5"/>
 </Bones></Pose>
 <Pose name="2.5"><Bones>
 <Bone tag="Body" xrot="1.47" yrot="4.78" zrot="-1.55" move="-8.3,0,10"/>
@@ -139,8 +412,8 @@
 <Bone tag="FoldL" xrot="12.80" yrot="2.04" zrot="6.02" move="-0,-0,0"/>
 <Bone tag="FoldR" xrot="-12.80" yrot="2.04" zrot="-6.02" move="-0,0,0"/>
 <Bone tag="Pot" xrot="3.97" yrot="-7.52" zrot="-0.52" move="-0,-0,-0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-58.22" move="-7.3,5.4,25.2"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="91.61" move="-7.3,5.4,25.2"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-58.22" move="-7.5,4.8,23.5"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="91.61" move="-7.5,4.8,23.5"/>
 </Bones></Pose>
 <Pose name="2.6"><Bones>
 <Bone tag="Body" xrot="2.21" yrot="6.15" zrot="-2.22" move="-10,0,12"/>
@@ -152,8 +425,8 @@
 <Bone tag="FoldL" xrot="16.42" yrot="3.02" zrot="10.35" move="-0,-0,-0"/>
 <Bone tag="FoldR" xrot="-16.42" yrot="3.02" zrot="-10.35" move="-0,0,-0"/>
 <Bone tag="Pot" xrot="5.79" yrot="-9.05" zrot="-0.92" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-46.98" move="-9,7.8,31.7"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="80.38" move="-9,7.8,31.7"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-46.98" move="-9.2,6.8,29.5"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="80.38" move="-9.2,6.8,29.5"/>
 </Bones></Pose>
 <Pose name="2.7"><Bones>
 <Bone tag="Body" xrot="1.65" yrot="7.38" zrot="-1.59" move="-11.7,0,14"/>
@@ -165,8 +438,8 @@
 <Bone tag="FoldL" xrot="18.68" yrot="2.20" zrot="14.25" move="0,-0,-0"/>
 <Bone tag="FoldR" xrot="-18.68" yrot="2.20" zrot="-14.25" move="0,0,-0"/>
 <Bone tag="Pot" xrot="4.22" yrot="-10.53" zrot="-0.78" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-33.94" move="-10.5,5.6,37.4"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="67.34" move="-10.5,5.6,37.4"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-33.94" move="-10.9,4.9,34.8"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="67.34" move="-10.9,4.9,34.8"/>
 </Bones></Pose>
 <Pose name="2.8"><Bones>
 <Bone tag="Body" xrot="0.44" yrot="8.33" zrot="-0.41" move="-13.3,0,16"/>
@@ -178,8 +451,8 @@
 <Bone tag="FoldL" xrot="19.78" yrot="0.57" zrot="16.92" move="0,0,0"/>
 <Bone tag="FoldR" xrot="-19.78" yrot="0.57" zrot="-16.92" move="0,-0,0"/>
 <Bone tag="Pot" xrot="1.09" yrot="-12.00" zrot="-0.23" move="0,-0,-0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-19.48" move="-12.2,1.4,42.3"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="52.87" move="-12.2,1.4,42.3"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-19.48" move="-12.6,1.3,39.4"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="52.87" move="-12.6,1.3,39.4"/>
 </Bones></Pose>
 <Pose name="2.9"><Bones>
 <Bone tag="Body" xrot="-0.53" yrot="8.90" zrot="0.49" move="-15,0,18"/>
@@ -191,8 +464,8 @@
 <Bone tag="FoldL" xrot="20.21" yrot="-0.68" zrot="17.76" move="-0,-0,-0"/>
 <Bone tag="FoldR" xrot="-20.21" yrot="-0.68" zrot="-17.76" move="-0,0,-0"/>
 <Bone tag="Pot" xrot="-1.31" yrot="-13.50" zrot="0.32" move="0,-0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-3.70" move="-13.9,-1.7,46.1"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="37.10" move="-13.9,-1.7,46.1"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-3.70" move="-14.3,-1.5,43"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="37.10" move="-14.3,-1.5,43"/>
 </Bones></Pose>
 <Pose name="2.10"><Bones>
 <Bone tag="Body" xrot="-0.74" yrot="9.00" zrot="0.67" move="-16.7,0,20"/>
@@ -204,8 +477,8 @@
 <Bone tag="FoldL" xrot="20.31" yrot="-0.94" zrot="19.07" move="0,0,0"/>
 <Bone tag="FoldR" xrot="-20.31" yrot="-0.94" zrot="-19.07" move="0,-0,0"/>
 <Bone tag="Pot" xrot="-1.81" yrot="-15.01" zrot="0.49" move="0,0,-0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="14.22" move="-15.6,-2.4,48.4"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="19.18" move="-15.6,-2.4,48.4"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="14.22" move="-16,-2.1,45.3"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="19.18" move="-16,-2.1,45.3"/>
 </Bones></Pose>
 <Pose name="2.11"><Bones>
 <Bone tag="Body" xrot="-0.36" yrot="9.00" zrot="0.33" move="-18.3,0,22"/>
@@ -217,8 +490,8 @@
 <Bone tag="FoldL" xrot="20.17" yrot="-0.46" zrot="21.96" move="0,-0,-0"/>
 <Bone tag="FoldR" xrot="-20.17" yrot="-0.46" zrot="-21.96" move="0,0,-0"/>
 <Bone tag="Pot" xrot="-0.88" yrot="-16.50" zrot="0.26" move="0,-0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-17.3,-1.2,50.4"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-17.3,-1.2,50.4"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-17.6,-1,47.2"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-17.6,-1,47.2"/>
 </Bones></Pose>
 <Pose name="2.12"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="9.00" zrot="-0.00" move="-20,0,24"/>
@@ -230,8 +503,8 @@
 <Bone tag="FoldL" xrot="20.00" yrot="-0.00" zrot="23.65" move="0,-0,0"/>
 <Bone tag="FoldR" xrot="-20.00" yrot="-0.00" zrot="-23.65" move="0,0,0"/>
 <Bone tag="Pot" xrot="-0.00" yrot="-18.00" zrot="-0.00" move="0,0,-0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-18.9,0,52.4"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-18.9,0,52.4"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-19.3,0,49.2"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="16.70" move="-19.3,0,49.2"/>
 </Bones></Pose>
 <Pose name="3.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -243,8 +516,8 @@
 <Bone tag="FoldL" xrot="-0.00" yrot="-3.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="FoldR" xrot="-0.00" yrot="-3.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Pot" xrot="-0.00" yrot="4.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="3.1"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -256,8 +529,8 @@
 <Bone tag="FoldL" xrot="-0.00" yrot="3.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="FoldR" xrot="-0.00" yrot="3.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Pot" xrot="-0.00" yrot="-4.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 <Pose name="4.0"><Bones>
 <Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
@@ -269,12 +542,12 @@
 <Bone tag="FoldL" xrot="0.29" yrot="3.00" zrot="-0.60" move="-0,0,0"/>
 <Bone tag="FoldR" xrot="-0.29" yrot="3.00" zrot="0.60" move="-0,-0,0"/>
 <Bone tag="Pot" xrot="-0.00" yrot="-4.00" zrot="-0.00" move="0,0,0"/>
-<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
-<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999820,-1000000,999301"/>
+<Bone tag="Shot" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
+<Bone tag="Turn" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999840,-1000000,999297"/>
 </Bones></Pose>
 </Poses><Animations>
 <Animation name="0"><Poses><Pose name="0.0"/></Poses></Animation>
-<Animation name="1"><Poses><Pose name="1.0"/><Pose name="1.1"/><Pose name="1.2"/><Pose name="1.3"/></Poses></Animation>
+<Animation name="1"><Poses><Pose name="1.0"/><Pose name="1.1"/><Pose name="1.2"/><Pose name="1.3"/><Pose name="1.4"/><Pose name="1.5"/><Pose name="1.6"/><Pose name="1.7"/><Pose name="1.8"/><Pose name="1.9"/><Pose name="1.10"/><Pose name="1.11"/><Pose name="1.12"/><Pose name="1.13"/><Pose name="1.14"/><Pose name="1.15"/><Pose name="1.16"/><Pose name="1.17"/><Pose name="1.18"/><Pose name="1.19"/><Pose name="1.20"/><Pose name="1.21"/><Pose name="1.22"/><Pose name="1.23"/><Pose name="1.24"/></Poses></Animation>
 <Animation name="2"><Poses><Pose name="2.0"/><Pose name="2.1"/><Pose name="2.2"/><Pose name="2.3"/><Pose name="2.4"/><Pose name="2.5"/><Pose name="2.6"/><Pose name="2.7"/><Pose name="2.8"/><Pose name="2.9"/><Pose name="2.10"/><Pose name="2.11"/><Pose name="2.12"/></Poses></Animation>
 <Animation name="3"><Poses><Pose name="3.0"/><Pose name="3.1"/></Poses></Animation>
 <Animation name="4"><Poses><Pose name="4.0"/></Poses></Animation>

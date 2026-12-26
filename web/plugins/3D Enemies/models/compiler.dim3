@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="537.8,772.3,922.6" offset="89.5,386,509.7"/>
+<Bound_Box size="509.5,767.2,910.1" offset="92.7,383.7,510.9"/>
 <Bones>
 <Bone tag="Body" c3="0,0,720"/>
 <Bone tag="Head" c3="-40,0,830" parent="Body"/>
@@ -10,6 +10,6 @@
 <Bone tag="FoldL" c3="92,-150,700" parent="SideL"/>
 <Bone tag="FoldR" c3="92,150,700" parent="SideR"/>
 <Bone tag="Pot" c3="20,0,640" parent="Body"/>
-<Bone tag="Shot" c3="180,0,699"/>
-<Bone tag="Turn" c3="180,0,699"/>
+<Bone tag="Shot" c3="160,0,703"/>
+<Bone tag="Turn" c3="160,0,703"/>
 </Bones><Packed file="compiler.a1m"/></Model>
