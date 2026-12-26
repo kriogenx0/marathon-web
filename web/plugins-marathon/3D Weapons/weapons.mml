@@ -33,10 +33,10 @@
       <!-- early, because the drawn pose follows a moment behind and the last frame lasts one tick -->
       <key sequence="16" part="all" frame="0"/>
       <key sequence="16" part="all" frame="0.4"/>
-      <key sequence="16" part="all" frame="1" pitch="15" y="-14"/>
-      <key sequence="16" part="all" frame="1.4" pitch="18" y="-14"/>
-      <key sequence="16" part="all" frame="1.9" pitch="44" y="-10"/>
-      <key sequence="16" part="all" frame="3" pitch="44" y="-10"/>
+      <key sequence="16" part="all" frame="1" pitch="9" y="-12"/>
+      <key sequence="16" part="all" frame="1.4" pitch="11" y="-12"/>
+      <key sequence="16" part="all" frame="1.9" pitch="27" y="-14"/>
+      <key sequence="16" part="all" frame="3" pitch="27" y="-14"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11" x="0" y="-334" z="0" pitch="42" scale="2.0">

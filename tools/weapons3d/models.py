@@ -617,12 +617,14 @@ def m1_fusion():
     display (Shapes collection 0, bitmap 16) and its pickup; its back, top and
     size come from the four in-hand pictures. A deep block at the front, a
     closed opening for the fingers, and a grip that flows up into a curved back.
-    The steel upper body is wide, with two rounded ridges and a groove between
+    It is as long as the pickup, and its sides are blue up to the top (Alex);
+    the back and the top are steel, as in hand.
+    The upper body is wide, with two rounded ridges and a groove between
     them (Alex: "groove down the middle"). The back has a thin line over three
     small red lights and narrows below them to a point with a bright stud.
     Held in the left hand like the magnum. Origin = grip; -z = muzzle."""
     def at(col, row):               # a pixel of the drawing, in (z, y)
-        return 62 - (87 - col) * 1.9, 87 - (row - 3.5) * 3.4 - max(row - 24, 0) * .1
+        return 62 - (87 - col) * 3.1, 87 - (row - 3.5) * 3.4 - max(row - 24, 0) * .1
     outline = [at(*c) for c in (
         (8.5, 5), (10, 3.5), (74, 3.5), (78, 5), (82, 9), (83, 12), (84, 16.5), (86, 19), (87, 23), (85.5, 27), (81, 32),
         (78.5, 37), (78, 42), (78.5, 48), (80, 51.5), (83, 54.5), (82, 57.5), (54, 57.5), (50.5, 53), (45.5, 49), (11, 49), (8.5, 46))]
@@ -637,47 +639,57 @@ def m1_fusion():
         # Wide above, and behind it narrowing below the lights towards the stud.
         _, y, z = p.T
         y = np.clip(y, -30, 90)
-        share = np.clip((z - 8) / 26, 0, 1)
+        share = np.clip((z - 2) / 34, 0, 1)
         wide = ahead(y) + (behind(y) - ahead(y)) * share * share * (3 - 2 * share)
-        return (wide * (1 - .0008 * np.clip(20 - z, 0, 200))).astype(np.float32)
+        return (wide * (1 - .0005 * np.clip(20 - z, 0, 260))).astype(np.float32)
     whole = slab(_smooth(outline), [_smooth(opening)], half, r=10)
     # A soft valley between the ridges, deeper towards the muzzle.
-    valley = cone((0, 106, 74), (0, 92, -140), 24, 25)
-    groove = cone((0, 78, 26), (0, 66, -140), 7, 13)
+    valley = cone((0, 106, 74), (0, 92, -210), 24, 25)
+    groove = cone((0, 78, 22), (0, 66, -210), 7, 13)
     shaped = cut(cut(whole, valley, k=12), groove, k=5)
     seam = at(0, 23)[1]
 
-    def upper(p):                   # steel above the seam; the back stays steel down to the lights
-        return seam - p[:, 1]
+    def steel(p):                   # the back down past the lights, and the top between the sides' upper edges
+        x, y, z = p.T
+        return np.min([np.maximum(40 - z, seam - y), np.maximum(np.abs(x) - 37, 66 - y), np.maximum(np.abs(x) - 21, 44 - y)], axis=0)
 
-    def paint(p):                   # the teal starts under the seam, at the back lower down, behind the hand
-        return p[:, 1] + 10 + np.clip(p[:, 2] - 24, 0, 30) * 1.4
+    def dark(p):                    # the back below the steel, narrowing to the stud
+        x, y, z = p.T
+        return np.maximum(np.maximum(26 - z, y - seam), -24 - y)
+
+    def blue(p):
+        return np.maximum(-steel(p), -dark(p))
+
+    def fade(p):                    # the pickup's blue, darker towards the top
+        t = np.clip((p[:, 1:2] + 50) / 125, 0, 1) ** .8
+        return np.array([18, 132, 154]) * (1 - t) + np.array([8, 66, 82]) * t
 
     def vents(p):                   # the row of slots along the side, towards the back
         z, y = p[:, 2], p[:, 1]
         z0, z1 = at(52, 0)[0], at(80, 0)[0]
         slot = np.maximum(np.maximum(z0 - z, z - z1), np.abs(y - at(0, 14.5)[1]) - 5)
-        bars = 1.2 - np.abs((z - z0) % 10.6 - 5.3 + 4.1)
+        bars = 1.6 - np.abs((z - z0) % (5.6 * 3.1) - 1.2)
         return np.maximum(np.maximum(slot, bars), 36 - np.abs(p[:, 0]))
     front, muzzle = at(21, 0)[0], at(8.5, 0)[0]
     lights = [(x, 34) for x in (-27, 0, 27)]
     body = [
-        Piece(cut(both(shaped, upper), vents, cyl(20, -400, muzzle + 6, (0, 46), r=1)), FUSION_STEEL, 1.8, .3),
-        Piece(both(lambda p: whole(p) + 3, lambda p: np.abs(p[:, 1] - at(0, 14.5)[1]) - 8, lambda p: p[:, 2] - 45), BLACK, 2.4, .3),  # inside the slots
-        Piece(both(whole, lambda p: -upper(p), lambda p: -paint(p)), DARK, 1.8, .3),              # the dark back, narrowing to the stud
-        Piece(both(cut(whole, valley, k=12), lambda p: groove(p) - 2.5, lambda p: -groove(p) - .6, lambda p: p[:, 2] - 24), DARK, 1.5, .3),  # the groove's dark floor
-        Piece(both(whole, lambda p: paint(p)), M1_TEAL, 2.2, .25),                                # block, bar and grip
+        Piece(both(shaped, steel), FUSION_STEEL, 1.8, .3),
+        Piece(cut(both(whole, blue), vents, cyl(20, -400, muzzle + 6, (0, 46), r=1)), M1_TEAL.painted(fade), 1.8, .3),
+        Piece(both(lambda p: whole(p) - .5, lambda p: np.abs(p[:, 1] - seam) - 1.3, lambda p: p[:, 2] - 42, lambda p: at(30, 0)[0] - p[:, 2]), BLACK, 1.3, .4),  # seam
+        Piece(both(lambda p: whole(p) + 3, lambda p: np.abs(p[:, 1] - at(0, 14.5)[1]) - 8, lambda p: p[:, 2] - 38), BLACK, 2.4, .3),  # inside the slots
+        Piece(both(whole, dark), DARK, 1.8, .3),                                                     # the dark back, narrowing to the stud
+        Piece(both(cut(whole, valley, k=12), lambda p: groove(p) - 2.5, lambda p: -groove(p) - .6, lambda p: p[:, 2] - 20), DARK, 1.5, .3),  # the groove's dark floor
         Piece(box((30, .8, 1.6), (0, 49, 59.6), r=.6), BLACK, .9, .6),                                 # thin line over the lights
         Piece(union(*[cyl(8.2, 52, 59, (x, y), r=2) for x, y in lights]), M1_STEEL, 1.2),         # bright rims
         Piece(union(*[ellipsoid((5.6, 5.6, 2.6), (x, y, 59)) for x, y in lights]), lamp((120, 14, 11), .1), 1.1),  # subtle (Alex)
         Piece(ellipsoid((5.5, 5.5, 4), (0, -9, 49)), BRIGHT, 1.3, .4),                               # small stud above the hand
-        Piece(ellipsoid((9, 14, 20), (0, 77, at(25, 0)[0])), BRIGHT, 1.8, .3),                   # sight, in the groove
+        Piece(ellipsoid((9, 14, 28), (0, 77, at(25, 0)[0])), BRIGHT, 1.8, .3),                   # sight, in the groove
         Piece(union(*[cyl(r, z - 3, z + 3, (0, 44), r=2) for r, z in ((30, muzzle), (25, muzzle - 6), (19, muzzle - 12))], k=3), DARK, 2),  # muzzle
-        Piece(union(box((17.6, 23, 15), (0, -39, front), r=2), box((46.5, 3.6, 15), (0, 13, front), r=2), box((39, 3.6, 15), (0, 1, front), r=2)),
+        Piece(union(box((17.6, 23, 23), (0, -39, front), r=2), box((46.5, 3.6, 23), (0, 13, front), r=2), box((39, 3.6, 23), (0, 1, front), r=2)),
               M1_SILVER, 1.8, .3),                                                                   # pale panel and bars on the block
         Piece(cone((0, 2, at(62, 0)[0]), (0, -18, at(60, 0)[0]), 5, 4), BRIGHT, 1.6),                # trigger
     ]
-    body += held((.28, -.4, 1), size=HAND / 1.86, seed=4, at=(0, -47, at(72, 0)[0]), radius=17, rx=-4, mirror=True)
+    body += held((.28, -.4, 1), size=HAND / 1.86, seed=4, at=(0, -47, at(72, 0)[0]), radius=19, rx=-4, mirror=True)
     return {"body": body, "flash": halo(body, 7)}   # a thin blue outline, as in the original
 
 
