@@ -186,22 +186,25 @@ def loincloth():
 
 
 def gun_metal():
-    """Flat on top, where the long barrel runs from end to end. A deep belly
-    hangs under it, with a second, short barrel at its foot. Behind are a neck
-    for the hands and a butt that droops."""
+    """Traced from the sprite's side view, muzzle up here. The top is one straight
+    line. Below it the barrel swells evenly up to a step, where a second, short
+    barrel looks out of the belly. The belly ends in a point at the bottom; behind
+    it are the handle inside its guard, a neck and a butt that droops."""
     g = GUN_AT
-    top = union(cone(g + [0, -130, -4], g + [0, 60, 0], 17, 20), cone(g + [0, 60, 0], g + [0, 306, 3], 20, 15), k=4)
-    belly = place(loft_y([(-58, 12, 18, -6), (-30, 26, 44, -34), (20, 33, 60, -50), (56, 34, 64, -54), (104, 31, 54, -44), (160, 25, 38, -28), (220, 20, 26, -14), (276, 14, 16, -4)], power=2.2), at=g)
-    keel = cone(g + [0, 46, -98], g + [0, 50, -122], 17, 6)
-    # The handle, and the thin guard below that closes it off.
-    handle = cone(g + [0, -62, -10], g + [0, -71, -108], 13, 11)
-    guard = chain([g + [0, -72, -106], g + [0, -40, -112], g + [0, 36, -96]], [7, 6, 7], 3)
-    rim = cone(g + [0, 298, 3], g + [0, 310, 3], 18, 18)
-    second = cone(g + [0, 84, -84], g + [0, 142, -88], 18, 14)
-    butt = chain([g + [0, -122, -6], g + [0, -150, -24], g + [0, -158, -66]], [21, 25, 9], 10)
+    at = lambda *sections: place(loft_y(sections, power=2.3), at=g)
+    barrel = at((140, 28, 40, -23), (198, 24, 33, -16), (244, 19, 25, -8), (290, 13, 16, 1), (311, 11, 11, 6))
+    belly = at((-14, 18, 30, -13), (8, 26, 44, -27), (28, 31, 56, -39), (50, 34, 66, -49), (92, 34, 68, -51), (130, 33, 62, -45), (162, 29, 54, -37), (182, 23, 42, -25))
+    keel = cone(g + [0, 84, -78], g + [0, 82, -133], 40, 4)
+    second = cone(g + [0, 100, -95], g + [0, 178, -95], 17, 15)
+    neck = at((-112, 15, 25, -10), (0, 18, 28, -12))
+    butt = at((-166, 9, 12, -17), (-152, 14, 28, -27), (-134, 17, 48, -41), (-94, 16, 38, -22))
+    handle = cone(g + [0, -36, -30], g + [0, -40, -108], 13, 11)
+    guard = chain([g + [0, -42, -106], g + [0, -10, -110], g + [0, 50, -108]], [6, 5, 6], 3)
+    rim = cone(g + [0, 302, 6], g + [0, 313, 6], 13, 13)
     lumpy = lambda p: .5 * np.sin(p[:, 1] * .07 + p[:, 2] * .06) + .5 * np.sin(p[:, 0] * .11 + p[:, 1] * .04)
-    bores = [cone(g + [0, 235, 3], g + [0, 340, 3], 10, 12), cone(g + [0, 118, -87], g + [0, 170, -89], 8, 9)]
-    return cut(union(bump(union(top, belly, k=12), lumpy), keel, butt, rim, second, handle, guard, k=7), *bores, k=3)
+    bores = [cone(g + [0, 262, 6], g + [0, 330, 6], 7, 8), cone(g + [0, 140, -95], g + [0, 200, -95], 9, 10)]
+    whole = union(bump(union(barrel, belly, k=5), lumpy), neck, butt, handle, k=8)
+    return cut(union(whole, keel, rim, second, guard, k=4), *bores, k=3)
 
 
 def parts():
@@ -242,13 +245,13 @@ def pose(flash=0.0, gores=None, apart=(), **body):
 
 # The gun held out from the right side, the left hand reaching across to it, the
 # right one inside it, around the handle.
-HANDLE = (0, -67, -60), (0, -.09, -1)
+HANDLE = (0, -38, -72), (0, -.05, -1)
 AIM = dict(pelvis=(0, 446, 0), hips=turn(4, -6), chest=turn(5, -10), head=turn(0, -4), foot_l=(96, 0, -96), foot_r=(-118, 0, 104),
            toes_l=turn(0, 12), toes_r=turn(0, -34), knee_l=(.25, 0, 1), knee_r=(-.8, 0, 1),
-           prop=(-84, 554, 196), prop_way=(0, .01, 1), prop_side=(0, 1, 0), grip_l=-6, grip_r=-96,
-           hold_l=((-1, -.15, 0), (0, -1, 0)), hold_r=((.75, .1, .65), (.6, 0, -.8), *HANDLE),
-           elbow_l=(.4, -.3, 1), elbow_r=(-1, -.5, -.3))
-ACROSS = dict(grip_l=226, grip_r=-84, hold_l=((0, .5, 1), (0, 1, -.5)), hold_r=((0, -.4, 1), (0, -1, -.4)),
+           prop=(-94, 592, 160), prop_way=(.05, .01, 1), prop_side=(0, 1, 0), grip_l=0, grip_r=-96,
+           hold_l=((-1, .62, .1), (0, -1, 0)), hold_r=((.75, .1, .65), (.6, 0, -.8), *HANDLE),
+           elbow_l=(.4, -.6, 1), elbow_r=(-1, -.5, -.3))
+ACROSS = dict(grip_l=222, grip_r=-68, hold_l=((0, .5, 1), (0, 1, -.5)), hold_r=((0, -.4, 1), (0, -1, -.4)),
               elbow_l=(.7, -1, -.3), elbow_r=(-.8, -.8, -.4))
 RUN = dict(hips=turn(5), chest=turn(7), head=turn(1), prop=(-52, 572, 164), prop_way=(1, .02, .06), prop_side=(0, 1, .1), **ACROSS)
 
@@ -263,7 +266,7 @@ def run():
 
 def fire(flash):
     back = 16 * flash
-    return pose(**{**AIM, "prop": (-84, 554 + back * .3, 196 - back), "chest": turn(5 - 4 * flash, -10), "flash": flash})
+    return pose(**{**AIM, "prop": (-94, 592 + back * .3, 160 - back), "chest": turn(5 - 4 * flash, -10), "flash": flash})
 
 
 HIT = dict(pelvis=(0, 466, -26), hips=turn(-4, 8), chest=turn(-14, 12), foot_l=(24, 0, 24), foot_r=(-16, 34, -70), toes_r=turn(42),
@@ -317,7 +320,7 @@ def carapace(p, n, ao, edge):
 def pitted(p, n, ao, edge):
     """Cast, stony metal."""
     pits = smooth(.66, .84, noise(p * .24, 5))
-    v = .44 + .30 * (noise(p * .025, 1) - .5) + .20 * (noise(p * .3, 3) - .5) - .10 * pits + .10 * np.clip(n[:, 2], 0, 1)
+    v = .44 + .30 * (noise(p * .025, 1) - .5) + .20 * (noise(p * .3, 3) - .5) - .10 * pits + .26 * n[:, 2]
     front = smooth(.35, .9, n[:, 1])  # black when it points at you
     return (v + .55 * np.clip(edge - .45, 0, 1)) * (.05 + .95 * ao ** 1.5) * (1 - .75 * front)
 
@@ -351,7 +354,7 @@ MATERIALS = [
     Material(9, hide, gloss=.16, relief=.12),
     Material(7, carapace, gloss=lambda v: .42 + .30 * v, relief=.3),
     Material(3, kit.level(kit.eye, 0, .34), glow=.25, gloss=.68, relief=0),
-    Material(0, kit.level(pitted, .04, .74), gloss=.45, relief=.1),
+    Material(0, kit.level(pitted, .06, .92), gloss=.45, relief=.1),
     Material(0, pearl, gloss=.9, relief=.2),
     Material(6, kit.level(kit.eye, .2, .9), glow=.08, gloss=.9, relief=0),
     Material(6, kit.level(kit.wet, 0, .72), gloss=.6),
