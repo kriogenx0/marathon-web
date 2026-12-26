@@ -1,0 +1,32 @@
+<!--
+  The crew in vacuum suits as a 3D model in place of its sprites, collection 13.
+  Written by tools/enemies3d/vacsuit.py; see the README there for how it works.
+  Teleporting out (8) and the sparks (7, 12) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="13" type="dim3" file="models/vacsuit.dim3" file1="models/vacsuit-poses.dim3"
+           lit="true" scale="1.06" side="0" force_sprite_depth="true" skin_span="1722">
+      <seq_map seq="0" model_seq="0"/>  <!-- running -->
+      <seq_map seq="1" model_seq="1"/>  <!-- dying -->
+      <seq_map seq="2" model_seq="2"/>  <!-- dying (hard) -->
+      <seq_map seq="3" model_seq="3"/>  <!-- dead -->
+      <seq_map seq="4" model_seq="4"/>  <!-- dead (hard) -->
+      <seq_map seq="5" model_seq="5"/>  <!-- firing -->
+      <seq_map seq="6" model_seq="6"/>  <!-- standing -->
+      <seq_map seq="9" model_seq="6"/>  <!-- teleporting in -->
+      <seq_map seq="10" model_seq="7"/>  <!-- being hit -->
+      <seq_map seq="11" model_seq="8"/>  <!-- assimilated, exploding -->
+      <seq_map seq="13" model_seq="9"/>  <!-- firing a charge -->
+      <flash model_seq="5" frame="6" x="302" y="10" z="728" reach="280" red="1.1" green="1.25" blue="1.9"/>
+      <flash model_seq="5" frame="7" x="303" y="10" z="727" reach="280" red="1.1" green="1.25" blue="1.9"/>
+      <flash model_seq="5" frame="8" x="307" y="10" z="721" reach="280" red="1.1" green="1.25" blue="1.9"/>
+      <flash model_seq="9" frame="30" x="302" y="10" z="728" reach="280" red="1.1" green="1.25" blue="1.9"/>
+      <flash model_seq="9" frame="31" x="307" y="10" z="721" reach="280" red="1.1" green="1.25" blue="1.9"/>
+      <skin clut="0" normal_image="models/vacsuit0.jpg" glow_image="models/vacsuit-surface.jpg"/>
+      <skin clut="1" normal_image="models/vacsuit1.jpg" glow_image="models/vacsuit-surface.jpg"/>
+      <skin clut="2" normal_image="models/vacsuit2.jpg" glow_image="models/vacsuit-surface.jpg"/>
+      <skin clut="3" normal_image="models/vacsuit3.jpg" glow_image="models/vacsuit-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

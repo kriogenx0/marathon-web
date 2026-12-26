@@ -14,5 +14,6 @@
   <mml file="smoke.mml"/>
   <mml file="tick.mml"/>
   <mml file="trooper.mml"/>
+  <mml file="vacsuit.mml"/>
   <mml file="yeti.mml"/>
 </plugin>
