@@ -275,6 +275,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 	if (effect == 0)
 	{
 		tint[0] = 0; // what is solid
+		tint[3] = glass; // does it have more than that?
 		tint[2] = model.SkinSpan * model.Scale;
 		tint[1] = std::clamp((rect.ModelFrame + rect.MixFrac) / std::max(model.Model.NumSeqFrames(rect.ModelSequence) - 1, 1), 0.f, 1.f);
 	}

@@ -22,7 +22,7 @@ from scipy.spatial.transform import Rotation
 
 from rig import TO_ENGINE, Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
 import sdf  # found by rig.py
-from sdf import cone, ellipsoid, loft, place, union
+from sdf import bump, cone, ellipsoid, loft, place, union
 from shapes import Collection
 
 A = np.array
@@ -201,11 +201,11 @@ def swell(world, name, twin, at, way, width):
     world[twin] = (along @ turn(yaw=half), A(at, float))
 
 
-def gore(at, size, material, spread=1.0):
-    """What a body spills: lumps, a splash and a puddle, for the bones of gore_bones()."""
+def gore(at, size, material, spread=1.0, pool=None):
+    """What a body spills: lumps, a splash and a puddle (or pool: another shape and its material), for the bones of gore_bones()."""
     return lumps(at, size, material, spread=spread) + [
         Part(splash(size), material, twins("Splash"), voxel=7, keep=.18, scene=False),
-        Part(puddle(size), material, twins("Puddle"), voxel=7, keep=.1, scene=False)]
+        Part(*(pool or (puddle(size), material)), twins("Puddle"), voxel=7, keep=.1, scene=False)]
 
 
 def twins(name):
@@ -328,6 +328,19 @@ def puddle(size):
         edge = 235 + 32 * np.sin(around * 5 + 1) + 24 * np.sin(around * 8) + 15 * np.sin(around * 13 + 2)
         return np.maximum((np.hypot(p[:, 0], p[:, 2]) - edge * size) * .5, np.abs(p[:, 1] - 7) - 7)
     return union(film, *bits, k=10)
+
+
+def stains(size):
+    """Less than a puddle: a few flat blots that run into each other, and drops beside them."""
+    r = np.random.RandomState(11)
+    out = []
+    for x, z, a, b in ((0, 0, 95, 62), (-85, 55, 70, 40), (80, -45, 82, 38), (120, 60, 48, 30), (-60, -95, 58, 34), (15, 120, 62, 32)):
+        out.append(place(ellipsoid((a * size, 9, b * size)), at=(x * size, 4, z * size), ry=r.uniform(-35, 35)))
+    for a in r.uniform(0, 6.28, 9):
+        fat = r.uniform(7, 17) * size
+        out.append(ellipsoid((fat * 1.5, 6, fat), A([np.cos(a), 0, np.sin(a)]) * r.uniform(165, 235) * size + [0, 3, 0]))
+    film = bump(union(*out, k=9), lambda p: 7 * np.sin(p[:, 0] * .09 + 1) * np.sin(p[:, 2] * .11))
+    return lambda p: np.maximum(film(p), np.abs(p[:, 1] - 5) - 6)
 
 
 def lumps(at, size, material, count=5, spread=1.0):

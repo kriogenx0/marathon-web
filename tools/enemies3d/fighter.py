@@ -7,7 +7,7 @@ from kit import A, Biped, Creature, Glow, Material, chain, gem, loft_y, mirrored
 from rig import Part, Skeleton, aim, turn, unit
 from sdf import both, box, bump, cone, cut, ellipsoid, place, torus, union
 
-SKIN, ARMOUR, EYE, SHAFT, BLADE, CLAW, GORE, SPARK, HAZE, SMOKE = range(10)
+SKIN, ARMOUR, EYE, SHAFT, BLADE, CLAW, GORE, SPARK, HAZE, SMOKE, STAIN = range(11)
 
 # ---- bones ----
 
@@ -207,6 +207,30 @@ def blade():
     return union(gem(on_staff(692), 114, 30, 22), *leaves, k=2)
 
 
+def needles():
+    """The charge: a small knot of light that spits thin sparks to all sides."""
+    r = np.random.RandomState(4)
+    out = [bump(ellipsoid((33, 33, 33), SPARK_AT), lambda p: 9 * (noise(p * .09, 5) - .5))]
+    for i, z in enumerate(np.linspace(-.97, .97, 64)):
+        way = unit(A([np.cos(i * 2.4) * np.sqrt(1 - z * z), np.sin(i * 2.4) * np.sqrt(1 - z * z), z], float) + r.uniform(-.25, .25, 3))
+        far = 44 + 50 * r.uniform() ** 2
+        bend = r.uniform(-11, 11, 3)
+        out.append(tube([SPARK_AT, SPARK_AT + way * far * .6 + bend, SPARK_AT + way * far], [6, 3.4, 1.6], 1))
+    return union(*out, k=2)
+
+
+def wisp(seed):
+    """A tuft of the trail: frayed strands side by side, no two tufts alike."""
+    r = np.random.RandomState(20 + seed)
+    out = []
+    for i in range(5):
+        x, z = r.uniform(-24, 24, 2) * (i > 0)
+        y, half, lean = r.uniform(-34, 34) * (i > 0), r.uniform(26, 62), r.uniform(-16, 16, 2)
+        fat = r.uniform(5, 11) + 7 * (i == 0)
+        out.append(tube([SPARK_AT + [x - lean[0], y - half, z - lean[1]], SPARK_AT + [x, y, z], SPARK_AT + [x + lean[0], y + half, z + lean[1]]], [2, fat, 2], 3))
+    return union(*out, k=4)
+
+
 def parts():
     return [
         *sides(RIG, leg(), SKIN, leg_bones, voxel=5, keep=.30),
@@ -227,10 +251,10 @@ def parts():
         Part(shaft(), SHAFT, "Staff", voxel=4, keep=.28),
         Part(collar(), CLAW, "Staff", voxel=3.4, keep=.22),
         Part(blade(), BLADE, "Staff", voxel=3.4, keep=.16),
-        *kit.gore((0, 672, -22), 1, GORE),
-        Part(ellipsoid((52, 52, 52), SPARK_AT), SPARK, kit.twins("Shock"), voxel=9, keep=.5, scene=False),
-        Part(ellipsoid((118, 118, 118), SPARK_AT), HAZE, kit.twins("Shock"), voxel=14, keep=.5, scene=False),
-        *[Part(ellipsoid((48, 112, 48), SPARK_AT), SMOKE, kit.twins(name), voxel=8, keep=.3, scene=False) for name in TRAIL],
+        *kit.gore((0, 672, -22), 1, GORE, pool=(kit.stains(1), STAIN)),
+        Part(needles(), SPARK, kit.twins("Shock"), voxel=3, keep=.5, scene=False),
+        Part(ellipsoid((68, 68, 68), SPARK_AT), HAZE, kit.twins("Shock"), voxel=9, keep=.5, scene=False),
+        *[Part(wisp(i), SMOKE, kit.twins(name), voxel=4, keep=.16, scene=False) for i, name in enumerate(TRAIL)],
     ]
 
 
@@ -383,7 +407,7 @@ RED = ramp("270000", "620000", "9d0000", "d80000", "ff1a10", "ff5a40", "ffc0b0",
 WOOD = ramp("0a0606", "211113", "321c1f", "432322", "65393a", "815450", "a36f67", "cfa093")
 YELLOW = ramp("282700", "4f4f00", "767500", "9d9d00", "c5c400", "eceb00", "ffff60", "ffffd0")
 # Warm enough for the shader to burn it like fire, not smoke.
-FLARE = ramp("000000", "6a6030", "b8a85a", "f0e098", "fff0a8")
+FLARE = ramp("000000", "6a6448", "b4aa80", "dcd2a4", "f6ecc4")
 CHARGE = ramp("000000", "5a5a50", "a5a290", "dcd8b0", "fff8d8")
 
 
@@ -411,9 +435,10 @@ MATERIALS = [
     Material([v[1] for v in VARIANTS], kit.level(kit.crystal, 0, .72), glow=lambda v: .15 * v, gloss=.7),
     Material([v[0] for v in VARIANTS], kit.horn, gloss=lambda v: .30 + .30 * v),
     Material([YELLOW] * 5, kit.wet, gloss=.6),
-    Material([CHARGE] * 5, kit.level(kit.bright, .85, .95), glow=1, gloss=kit.GLASS, relief=0),
+    Material([CHARGE] * 5, kit.level(crackle, .2, .72), glow=.45, gloss=.1, relief=0),
     Material([FLARE] * 5, kit.level(crackle, .6, .95), glow=kit.LASTING, gloss=kit.CLOUD, relief=0),
     Material([FLARE] * 5, kit.level(crackle, .5, .9), glow=kit.LASTING, gloss=kit.CLOUD, relief=0),
+    Material([YELLOW] * 5, kit.level(kit.wet, .12, .55), gloss=.5),
 ]
 
 if __name__ == "__main__":

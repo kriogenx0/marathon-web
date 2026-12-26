@@ -126,7 +126,10 @@ void main(void) {
 
 	vec3 halfway = normalize(mix(key, v, ml / max(light + ml, 0.001)) + v);
 	float gloss = surface.g;
-	if (effect < 0.5 && (gloss > 0.97) != (tint.r > 0.5)) discard;
+	// Glass, light and gas are drawn last. Where the skin of a thin wisp runs out,
+	// its edge is mixed with what lies beside it, and is still light.
+	bool gas = surface.r > 0.5 && (gloss > 0.94 || (tint.a > 0.5 && gloss > 0.4 && surface.b > 0.78));
+	if (effect < 0.5 && (gas || gloss > 0.97) != (tint.r > 0.5)) discard;
 	float shine = mirrored(max(dot(n, halfway), 0.0), 0.85 - 0.6 * gloss) * (0.05 + 0.25 * gloss);
 	float rim = pow(1.0 - facing, 3.0) * above * (0.12 + 0.5 * gloss);
 	vec3 color = skin * amount * shape + (skin * 0.7 + 0.3) * amount * (shine + rim);
@@ -142,7 +145,7 @@ void main(void) {
 		color += flashColor.rgb * (bright * 2.4 + 0.3 * glint) * strength;
 	}
 	float alpha = 1.0;
-	if (gloss > 0.97 && surface.r > 0.9 && effect < 0.5) {
+	if (gas && effect < 0.5) {
 		// A soft ball of light or gas: bright inside, fading to nothing at its edge
 		// and where its skin is black.
 		if (dot(eyeNormal, eyePos) > 0.0) discard;
