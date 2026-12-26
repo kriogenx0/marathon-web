@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="16" type="dim3" file="models/bolt.dim3" file1="models/bolt-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1214" glass="true">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1227" glass="true">
       <seq_map seq="4" model_seq="0"/>  <!-- bolt -->
       <seq_map seq="5" model_seq="1"/>  <!-- its trail -->
       <seq_map seq="6" model_seq="2"/>  <!-- its burst -->
