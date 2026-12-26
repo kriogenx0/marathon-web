@@ -605,7 +605,7 @@ def m1_rifle():
         Piece(both(rear, pale), M1_GREY, 2.4, .25),
         Piece(cone((0, *at(83, 24)[::-1]), (0, *at(81, 29)[::-1]), 8, 6), BLACK, 2),  # trigger (Alex)
     ] + held((.1, -.6, 1), size=1.55, seed=4, at=(0, *at(92, 33)[::-1]), rx=-16, radius=34) \
-        + held((-.35, -1, .5), size=1.55, seed=3, at=(0, drum - 60, 60), rx=90, radius=165)     # the other hand, under the drum
+        + held((-1, -.1, 1), size=1.6, seed=3, at=(-30, drum, -100), rx=-90, radius=230, mirror=True)     # left hand, palm up under the grenade cylinders (Alex)
     return {"body": body, "flash": flash(380, (0, 0, -590))}
 
 
