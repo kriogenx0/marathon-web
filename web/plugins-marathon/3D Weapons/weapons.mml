@@ -1,8 +1,8 @@
 <!--
   Marathon 1's 3D guns (models from tools/weapons3d/models.py). Same format
   as web/plugins/3D Weapons/weapons.mml; the sequence numbers are Marathon 1's
-  own (its Physics file's weapon table). Sequences not listed, such as the
-  assault rifle's reload, still show the original sprite.
+  own (its Physics file's weapon table). Sequences not listed still show
+  the original sprite.
 -->
 <marathon>
   <opengl>
@@ -39,7 +39,7 @@
       <key sequence="16" part="all" frame="3" pitch="27" y="-14"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11" x="0" y="-334" z="0" pitch="42" scale="2.0">
+    <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11,8" x="0" y="-268" z="0" pitch="30" scale="2.0">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
       <key sequence="11" part="flash" frame="0" glow="1"/>
@@ -50,6 +50,11 @@
       <key sequence="11" part="all" frame="1"/>
       <key sequence="11" part="all" frame="1.5" z="24"/>
       <key sequence="11" part="all" frame="2"/>
+      <!-- reload: from the idle pose (drawn 427 lower than this sequence is), swung up on its side as in the original, and back -->
+      <key sequence="8" part="all" frame="0" y="-185" z="107"/>
+      <key sequence="8" part="all" frame="0.9" pitch="40" yaw="-10" roll="-55" x="165" y="-372" z="-268"/>
+      <key sequence="8" part="all" frame="1.9" pitch="40" yaw="-10" roll="-55" x="165" y="-362" z="-269"/>
+      <key sequence="8" part="all" frame="2.9" y="-185" z="107"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/m1_launcher.a1w" sequences="7,2,9" x="105.5" y="125.5" z="0" scale="2.439">

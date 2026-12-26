@@ -88,12 +88,12 @@ void main(void) {
 		for (int i = 0; i < 3; i++) {
 			float fi = float(i);
 			vec3 dir = normalize(vec3(cos(fi * 2.1 + 0.4), sin(fi * 1.7 + 1.1), cos(fi * 0.9 + 2.0)));
-			float along = dot(grain, dir) * 0.16 + noise(grain * 0.02 + fi * 7.0) * 3.0;
+			float along = dot(grain, dir) * 0.16 + noise(grain * 0.02 + fi * 7.0) * 1.0;
 			float line = 1.0 - smoothstep(0.0, 0.14, abs(fract(along) - 0.5));
 			scratch = max(scratch, line * smoothstep(0.55, 0.8, noise(grain * 0.045 + fi * 13.0)));
 		}
 		float smudge = smoothstep(0.45, 0.85, noise(grain * 0.018 + 3.0));
-		base = mix(base, base * 1.6 + 0.05, scratch * 0.3);
+		base = mix(base, base * 1.6 + 0.05, scratch * 0.22);
 		gloss = clamp(gloss * (1.0 - 0.35 * smudge) + scratch * 0.15, 0.0, 1.0);
 	} else if (kind < 1.5) {
 		fine = noise(grain * 0.33);
