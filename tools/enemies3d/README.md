@@ -20,6 +20,11 @@ python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 
   because reading that as XML made levels start seconds later.
 - `kit.py`: what the enemies share: walking, falling, lying, torn limbs, blood,
   flashes, the MML file and the commands above. `shapes.py`: shared solids.
+- `human.py`: a real human body for the characters that are people, from
+  [MakeHuman](http://www.makehumancommunity.org) (base mesh, shape targets, skeleton
+  weights and skin, all CC0; `ref/human` holds the parts used). It is brought into the
+  rest pose and turned into a solid, so clothes are shapes a little larger than the body.
+  `people.py` dresses it (`Figure`) and has the poses that people share.
 - One file for each enemy: its bones, shapes, poses and colours. There is one pose
   for each frame of each of the sprite's sequences, in the same order, so the game's
   timing (when a blow lands, how long a death takes) is unchanged; the engine

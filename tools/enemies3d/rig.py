@@ -103,7 +103,8 @@ class Part:
     pieces share one surface, so nothing shows while they are together; material and
     bones are then lists, one for each piece."""
 
-    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True, split=None):
+    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True, split=None, fine=1.0):
+        self.fine = fine  # its share of the skin's texels, for what is looked at most
         self.split = split
         self.shape, self.material, self.bones = shape, material, bones
         self.voxel, self.keep, self.scene = voxel, keep, scene
@@ -151,12 +152,13 @@ class Mesh:
                 bs += [(p.bones, None, 0.0)] * len(v)
             base += len(v)
         self.v, self.n = np.concatenate(vs).astype(float), np.concatenate(ns).astype(float)
+        self.fine = np.concatenate([np.full(len(v), float(p.fine)) for p, v in zip(parts, vs)])
         self.t, self.m, self.bones = np.concatenate(ts), np.concatenate(ms), bs
         self.unwrap()
 
     def unwrap(self):
         atlas = xatlas.Atlas()
-        atlas.add_mesh(self.v.astype(np.float32), self.t.astype(np.uint32), self.n.astype(np.float32))
+        atlas.add_mesh((self.v * self.fine[:, None]).astype(np.float32), self.t.astype(np.uint32), self.n.astype(np.float32))
         pack = xatlas.PackOptions()
         pack.resolution, pack.padding, pack.bilinear = 1024, 3, True
         atlas.generate(pack_options=pack)

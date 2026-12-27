@@ -434,6 +434,7 @@ class Biped:
 
     def __init__(self, pelvis, chest, head, hip, thigh, shin, shoulder, upper, fore, fist, arm, prop=None, more=None, palm=0):
         self.thigh, self.shin, self.upper, self.fore, self.fist, self.palm = thigh, shin, upper, fore, fist, palm
+        self.grips = {}  # for hands that differ: fist, palm, and how far the grip lies towards the thumb
         self.arm = unit(arm)
         self.prop = prop[0] if prop else None
         self.bones = {"Pelvis": (None, pelvis), "Chest": ("Pelvis", chest), "Head": ("Chest", head)}
@@ -486,13 +487,14 @@ class Biped:
             shoulder = w["Chest"][1] + chest @ (joint["UArm" + s] - joint["Chest"])
             target = np.asarray(free, float) if free is not None else np.asarray(prop, float) + way * grip
             if hold and free is None:
+                fist, palm, off = self.grips.get(s, (self.fist, self.palm, 0))
                 way = unit(prop_way)
                 if len(hold) > 2:
                     r = w[self.prop][0]
                     target, way = np.asarray(prop, float) + r @ A(hold[2], float), unit(r @ A(hold[3], float))
                 d = unit(A(hold[0], float) - way * (A(hold[0], float) @ way))
                 along = way * (np.sign(k * np.cross(d, way) @ A(hold[1], float)) or 1)
-                bend, end = rig.bend(shoulder, target - d * self.fist - k * np.cross(d, along) * self.palm, self.upper, self.fore, elbow)
+                bend, end = rig.bend(shoulder, target - d * fist - k * np.cross(d, along) * palm - along * off, self.upper, self.fore, elbow)
                 w["UArm" + s] = (aim(hang, [k, 0, 0], bend - shoulder, elbow), shoulder)
                 w["LArm" + s] = (aim(hang, [k, 0, 0], end - bend, elbow), bend)
                 w["Hand" + s] = (aim(hang, [0, 0, 1], d, along), end)
