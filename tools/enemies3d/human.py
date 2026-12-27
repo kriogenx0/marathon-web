@@ -229,7 +229,6 @@ def field(tris, low, high, voxel, soft=0.0):
     spots = np.einsum("nk,nkj->nj", w, tris[ix])
     tree = cKDTree(spots)
     n = np.ceil((high - low) / voxel).astype(int) + 1
-    axes = [low[i] + voxel * np.arange(n[i]) for i in range(3)]
     # Only close to the surface is it worked out; further away it is counted in voxels.
     mark = np.zeros(n, bool)
     cell = np.round((spots - low) / voxel).astype(int)
