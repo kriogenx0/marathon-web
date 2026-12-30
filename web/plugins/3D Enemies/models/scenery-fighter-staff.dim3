@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="425.4,783.6,70.2" offset="30.9,410.5,21.6"/>
+<Bound_Box size="429.8,815.6,69.7" offset="28.9,440.9,21.6"/>
 <Bones>
 <Bone tag="Item" c3="0,0,0"/>
 </Bones><Packed file="scenery-fighter-staff.a1m"/></Model>

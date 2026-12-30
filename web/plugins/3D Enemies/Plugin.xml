@@ -58,6 +58,12 @@
   <mml file="scenery-spiked-block.mml"/>
   <mml file="scenery-horned-stones.mml"/>
   <mml file="scenery-thorn-blob.mml"/>
+  <mml file="scenery-light-dirt.mml"/>
+  <mml file="scenery-dark-dirt.mml"/>
+  <mml file="scenery-bone-heap.mml"/>
+  <mml file="scenery-leg-bone.mml"/>
+  <mml file="scenery-ribcage.mml"/>
+  <mml file="scenery-alien-skull.mml"/>
   <mml file="item-fusion.mml"/>
   <mml file="item-magnum.mml"/>
   <mml file="item-rounds.mml"/>

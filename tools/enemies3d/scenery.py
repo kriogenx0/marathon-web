@@ -44,7 +44,7 @@ VERDIGRIS = ramp((0, 8, 10), (0, 28, 32), (0, 50, 54), (10, 78, 80), (40, 110, 1
 
 WATER = ramp((0, 34, 42), (0, 78, 92), (0, 116, 134), (0, 146, 168), (30, 178, 200))
 BLOOD = ramp((14, 0, 0), (40, 0, 1), (74, 1, 2), (108, 3, 3), (150, 8, 6))
-ICHOR = ramp((16, 15, 0), (58, 56, 0), (102, 100, 0), (142, 140, 0), (184, 182, 8))
+ICHOR = ramp((18, 14, 0), (56, 48, 0), (104, 94, 0), (150, 140, 2), (196, 188, 14))
 VEINS = ramp((12, 0, 8), (34, 2, 24), (58, 4, 38), (84, 14, 58))
 OLDBONE = ramp((30, 24, 18), (84, 74, 58), (140, 128, 104), (190, 180, 150), (226, 220, 196))
 PALLID = ramp((18, 6, 6), (70, 38, 34), (120, 82, 74), (160, 122, 108), (200, 166, 146))
@@ -524,7 +524,6 @@ def moved(piece, at, k=1.0, r=np.eye(3), pivot=(0, 0, 0)):
     return (g, colours, lambda p, n, ao, edge: surface(back(p), n @ r, ao, edge), how, *bone)
 
 
-GORY = dict(gloss=.75, relief=.1, grain=.04)
 FRESH = dict(gloss=.9, relief=0, grain=0)
 WETNESS = dict(gloss=.85, relief=.05, grain=0)
 reddish = lambda r, g, b: (r > 50) & (g < 40) & (b < 40)
@@ -603,7 +602,8 @@ def fighter_staff():
     hand = union(*[strand(20, line, w, h) for line, w, h in (([(46.6, 21), (49, 18), (53, 17.4)], 7, 14), ([(50.6, 25), (50.8, 21.4), (54, 19)], 7, 16), ([(57, 24.4), (56, 21), (54, 19)], 7, 16),
                                                               ([(54, 18.6), (57, 16), (60, 17.4)], 9, 18), ([(60, 17.4), (60.6, 20.6)], 6, 14))], k=5)
     meat = bump(union(*[ellipsoid((a, 16, b), tuple(ground(20, x, y) + [0, 4, 0])) for x, y, a, b in ((50, 21.6, 34, 30), (57, 18, 30, 28), (30, 17.6, 30, 24))], k=12), lambda p: 7 * (noise(p * .05, 59) - .5))
-    return None, [(spill(20, 0, yellowish, fill=5), ICHOR, pooled, GORY), *tip,
+    pool = spill(20, 0, yellowish, high=3, fill=5, splashes=40)
+    return None, [(pool, ICHOR, bloody(pool), FRESH), *tip,
                   (shafts, wood, kit.level(kit.grain, 0, .6), dict(gloss=.25)),
                   (hand, OLDBONE, kit.level(kit.wet, .0, .75), dict(gloss=.35, relief=.3, grain=.2)), (meat, IRON, kit.level(kit.wet, .0, .5), dict(gloss=.6, relief=.3, grain=.1))]
 
@@ -838,6 +838,144 @@ def thorn_blob():
                (union(spikes(s, thorns, 1.3, .7), spikes(s, big, 2.4, 1.2)), THORN, kit.level(kit.horn, .15, 1.0), dict(gloss=.4, relief=.2, grain=.12))]
 
 
+CLAY = ramp((22, 8, 4), (74, 32, 16), (122, 58, 32), (166, 86, 50), (206, 124, 82))
+SCORCH = ramp((2, 2, 2), (12, 8, 6), (30, 18, 12), (78, 38, 20), (136, 70, 40))
+DRYBONE = ramp((14, 13, 12), (62, 60, 55), (118, 114, 106), (170, 165, 154), (218, 213, 200))
+
+
+def clods(s, seed, *stones):
+    """Lumps of earth: (column, front row, depth, half width, height) each."""
+    out = []
+    for k, (x, z, wide, high) in enumerate(stones):
+        for part in range(3):
+            dice = np.random.default_rng(100 * (seed + k) + part)
+            q = dice.normal(size=(11, 3)); q /= np.linalg.norm(q, axis=1)[:, None]
+            share = (1, .72, .6)[part]
+            low = 0 if part == 0 else dice.uniform(0, .25) * high
+            middle = A([x + (part > 0) * dice.uniform(-.4, .4) * wide, z + (part > 0) * dice.uniform(-.5, .7) * wide])
+            out.append(hull([s.at(middle[0] + a * wide * share, s.floor - low - (b + 1) / 2 * high * share, middle[1] + c * wide * share * .85) for a, b, c in q]))
+    return rough(union(*out), 11, .035, seed)
+
+
+def crumbs(s, seed, count, reach, deep=8, x=0):
+    """Small bits of earth strewn around."""
+    dice = np.random.default_rng(seed)
+    return union(*[ellipsoid(tuple(dice.uniform(5, 13, 3)), (x + dice.uniform(-reach, reach) * 8, 3, dice.uniform(-deep, deep) * 8)) for _ in range(count)])
+
+
+def light_dirt():
+    """A heap of clods of red clay."""
+    s = Side(8, 27, 10)
+    heap = clods(s, 30, (6, 1, 4, 3), (15, -1, 5.2, 6), (26, -5, 6.4, 8.6), (21, 2, 5, 5.6), (33, -1, 5.6, 6.4), (29, 8, 7, 4.6), (36, 6, 4.6, 4.4), (42, 0, 5.4, 6.2), (51, -2, 3.4, 3.4))
+    return s, [(heap, CLAY, lambda *a: 1.15 * weather(*a, .5) - .22, dict(gloss=.08, relief=.8, grain=.35)),
+               (crumbs(s, 31, 12, 26, 11), CLAY, weather, dict(gloss=.08, relief=.5, grain=.3))]
+
+
+def burnt_earth(p, n, ao, edge):
+    """Charred black, with rusty edges where it broke."""
+    v = weather(p, n, ao, edge, .3)
+    rust = smooth(.56, .72, noise(p * .15, 74) + .7 * np.clip(edge - .5, 0, 1))
+    return .40 * v + rust * (.10 + .55 * v)
+
+
+def dark_dirt():
+    """Two heaps of charred earth; the level picks one for each spot."""
+    a, b = Side(8, 31, 14), Side(8, 18, 8)
+    how = dict(gloss=.18, relief=.9, grain=.35)
+    big = clods(a, 50, (5, 6, 4.4, 2.6), (14, 0, 6.4, 7), (24, -4, 7, 14), (21, 3, 6, 6.4), (32, -3, 6.4, 8), (39, 3, 6.4, 5.8), (47, 5, 5.6, 5), (53, -1, 5.4, 7.6), (14, 8, 5, 3), (56, 7, 4, 3))
+    small = clods(b, 70, (6, 0, 4.2, 4), (12, -2, 4.4, 8), (18, 2, 5, 4.4), (24, -2, 4.6, 7.6), (30, 2, 4.4, 3.4))
+    glint = union(*[chain([b.at(x, y, z), b.at(x + 1.6 * d, y + 2.6, z + 1.6)], [6, 2.5], 3) for x, y, z, d in ((10, .6, 0, -1), (13.5, 1.4, 1.4, 1), (17, 3.6, 3.6, -1), (23, 1, 0, 1), (26, 2.4, 1.6, 1), (29, 4.6, 3, -1))])
+    return a, [(big, SCORCH, burnt_earth, how, "DirtA"), (crumbs(a, 51, 14, 30, 12), SCORCH, burnt_earth, how, "DirtA"),
+               (small, SCORCH, burnt_earth, how, "DirtB"), (crumbs(b, 71, 8, 17, 8), SCORCH, burnt_earth, how, "DirtB"),
+               (glint, SLATE, lambda *a: .15 + weather(*a), how, "DirtB")]
+
+
+def bleached(p, n, ao, edge):
+    """Old dry bone: pale, stained and pitted."""
+    v = .62 + .26 * (noise(p * .02, 92) - .5) + .22 * (noise(p * .09, 93) - .5) + .10 * n[:, 1]
+    return (v - .10 * noise(p * .05, 94) - .06 * noise(p * .3, 97)) * (.06 + .94 * ao ** 1.6)
+
+
+DRY = dict(gloss=.16, relief=.4, grain=.12)
+
+
+def long_bone(a, b, wide, k=5, seed=1):
+    """A shaft, slimmest in the middle and a little bent, with two knuckles at each end."""
+    a, b = A(a, float), A(b, float)
+    way = (b - a) / np.linalg.norm(b - a)
+    side = np.cross(way, [0, 1, 0]); side /= max(np.linalg.norm(side), 1e-6)
+    bow = np.cross(side, way) * wide * (.7 if seed % 2 else -.4)
+    u = np.linspace(0, 1, 7)
+    shaft = chain([tuple(a + (b - a) * t + bow * np.sin(np.pi * t)) for t in u], [wide * (.62 + .36 * abs(2 * t - 1) ** 2.4) for t in u], 3)
+    knobs = [ellipsoid((wide * 1.05, wide * .95, wide * 1.05), tuple(end + side * wide * .72 * w)) for end in (a, b) for w in (-1, 1)]
+    return union(shaft, *knobs, k=k)
+
+
+def bone_heap():
+    """Three heaps of loose bones; the level picks one for each spot."""
+    heaps = (((9, 2, 29, 10, 14), (12, 6, 21, 14, 10), (24, 6, 17, 16, 10), (3, 15, 12, 8, 11), (20, 2, 15, 13, 9), (29, 3, 31, 12, 10), (13, 11, 31, 15, 10), (3, 10, 22, 13, 10), (21, 15, 29, 12, 8)),
+             ((17, 2, 36, 6, 13), (5, 8, 20, 14, 14), (20, 14, 37, 14, 14), (24, 4, 30, 16, 10), (12, 13, 27, 9, 9), (16, 9, 34, 9, 9), (2, 13, 11, 15, 8), (21, 18, 31, 17, 8), (36, 8, 35, 15, 9)),
+             ((8, 6, 29, 2, 14), (12, 11, 32, 7, 13), (2, 12, 30, 12, 13), (10, 3, 24, 11, 9), (22, 15, 27, 4, 9), (24, 16, 7, 16, 9), (31, 3, 33, 13, 9), (14, 5, 12, 14, 9), (18, 14, 33, 14, 8)))
+    out = []
+    for h, (lines, middle, floor) in enumerate(zip(heaps, (18, 21, 19), (11, 12, 12))):
+        def at(x, row, lift):
+            return ((x - middle) * 8, max((floor + 5 - row) * 8 * .5, 0) + lift, (row - floor + 1) * 8 * 1.25)
+        bones = [long_bone(at(x0, y0, w * (1 + .5 * (k % 3))), at(x1, y1, w * (1 + .5 * ((k + 1) % 3))), w, seed=k) for k, (x0, y0, x1, y1, w) in enumerate(lines)]
+        out.append((union(*bones, k=1), DRYBONE, bleached, DRY, f"Bones{h}"))
+    return None, out
+
+
+def leg_bone():
+    """A single thigh bone, with its ball."""
+    a, b = (-92, 15, 22), (78, 17, -34)
+    shaft = long_bone(a, b, 15, 8)
+    ball = union(chain([(78, 18, -34), (76, 26, -52), (66, 32, -66)], [12, 10, 9], 6), ellipsoid((17, 16, 17), (62, 33, -72)), k=6)
+    return None, [(union(shaft, ball, k=8), DRYBONE, bleached, DRY)]
+
+
+def ribcage():
+    """Ribs standing up from a spine on the floor, some of them broken, with the breastbone hanging on."""
+    yaw, ribs, spine = turn(yaw=24), [], []
+    for k in range(5):
+        z, big = (k - 2) * 38, 1 - .035 * (k - 1.6) ** 2
+        spine.append(ellipsoid((15, 12, 12), tuple(yaw @ A([10, 12, z]))))
+        for side in (-1, 1):
+            most = {(1, -1): .6, (3, 1): .5, (4, -1): .42, (4, 1): .85, (0, 1): .8}.get((k, side), 1.0)
+            angles = np.linspace(-1.42, -1.42 + 2.72 * most, 11)
+            line = [(10 + side * 84 * big * np.cos(a), 78 + 68 * big * np.sin(a), z + 20 * (a + 1.4) / 2.7) for a in angles]
+            ribs.append(chain([tuple(yaw @ A(q)) for q in line], [7.4 + 2.6 * np.sin(np.pi * i / 10) for i in range(11)], 2))
+    breast = place(box((22, 8, 78), r=7), at=tuple(yaw @ A([12, 146, 12])), ry=24)
+    shards = [long_bone((-118, 6, 30), (-124, 58, 6), 6, 2), long_bone((-120, 5, 62), (-96, 5, 66), 5, 2), long_bone((-10, 6, 96), (14, 6, 84), 6, 2)]
+    return None, [(union(*ribs, *spine, breast, k=4), DRYBONE, bleached, DRY), (union(*shards), DRYBONE, bleached, DRY)]
+
+
+def alien_skull():
+    """The skull of one of the aliens: a rough dome with three points on top, and a mask of a face with slanting eyes that run into the nose."""
+    s = Side(8, 11, 21.5)
+    at = lambda *q: tuple(s.at(*q))
+    dome = union(s.ball(11.4, 9.6, 8.8, 7.4, 8.6, -2.4), s.ball(11, 14.6, 7.6, 6, 6.4, 1), k=20)
+    points = union(*[chain([at(x, 7, z), at(x + lean * .6, 3.6, z + .3), at(x + lean, top, z)], [21, 14, 4.5], 6) for x, lean, top, z in ((5.6, -.6, 1.8, 2), (9.8, .2, -.2, 3), (15.4, .9, .8, 1.6))])
+    dome = bump(union(dome, points, k=12), lambda p: 5 * (noise(p * .06, 95) - .5) + 3 * (noise(p * .15, 96) - .5))
+    brows = union(*[chain([at(*q) for q in line], [7, 11, 11, 9], 6) for line in (((2.6, 11.4, 2.6), (5.4, 12.6, 5.6), (8.0, 13.8, 7), (10, 14.8, 7.4)), ((19, 10.6, 2.2), (16, 11.8, 5.4), (13, 13.2, 7), (10.8, 14.8, 7.4)))])
+    cheeks = hull([s.at(*q) for q in (
+        (2.6, 12.6, 3.4), (2.6, 16, 5), (3.4, 20, 5), (6, 21, 6.4), (8, 20.8, 7.6), (9.6, 14, 7.6), (18.8, 12, 3), (18.6, 15.6, 4.8), (17.8, 20, 4.6), (15, 21, 6.2), (12.4, 20.8, 7.6),
+        (2.8, 13, -4), (4, 20, -4), (18.6, 12.4, -4), (17.4, 20, -4))])
+    nose = chain([at(10.4, 14.6, 7.6), at(10.2, 16.6, 8.6), at(9.8, 18, 8.4)], [7, 6, 4], 3)
+    skull = union(dome, brows, cheeks, k=7)
+    eyes = union(*[hull([s.at(x, y, z) for x, y in ring for z in (2.6, 15)]) for ring in (((3.0, 13.0), (3.8, 15.4), (8.6, 18.4), (9.7, 17.6), (8.6, 15.8)), ((17.8, 12.4), (17.0, 14.8), (12.0, 18.0), (10.8, 17.4), (12, 15.4)))])
+    pit = hull([s.at(x, y, z) for x, y in ((8.6, 17.4), (11.6, 17.4), (10.6, 21), (8.2, 21)) for z in (4.4, 15)])
+    skull = union(cut(skull, eyes, pit, k=3), nose, k=3)
+    teeth = union(*[chain([at(x, 19.6, z), at(x + d, 21.9, z + .3)], [7.5, 2.4], 2) for x, z, d in ((5.2, 5.4, .2), (7.2, 6.6, .1), (12.2, 6.8, 0), (14.2, 6, -.2), (16.2, 5, -.3))])
+    whole = union(skull, teeth, k=4)
+    flat = lambda p: np.maximum(whole(p), -p[:, 1] - 2)
+    flat.bounds = _bounds(whole)
+
+    def face(p, n, ao, edge):
+        """Bleached, and black inside its eyes and nose."""
+        return bleached(p, n, ao, edge) * (1 - .92 * smooth(5, -1, np.minimum(eyes(p), pit(p))) * (nose(p) > 3))
+    return s, [(flat, DRYBONE, face, DRY)]
+
+
 def one_of(bones, frames):
     """Poses that show one of the bones each, and put the others away."""
     return [{"Item": STILL} | {b: STILL if b == shown else kit.AWAY for b in bones} for shown in frames]
@@ -871,6 +1009,12 @@ SCENERY = {
     "tube-lamp-broken": (23, 20, "Broken second hanging light, lava levels", tube_lamp_broken, 2.4, .3, 512),
     "large-pillar": (23, 12, "Large cylinder", lambda: pillar(1.0, 22.5, 93), 6.5, .25, 1024),
     "small-pillar": (23, 13, "Small cylinder", lambda: pillar(.6, 22.5, 93), 4.0, .25, 1024),
+    "light-dirt": (23, 3, "Heap of clay", light_dirt, 3.8, .3, 1024),
+    "dark-dirt": (23, 4, "Heap of charred earth", dark_dirt, 3.8, .25, 1024),
+    "bone-heap": (23, 5, "Loose bones", bone_heap, 3.0, .25, 1024),
+    "leg-bone": (23, 6, "Thigh bone", leg_bone, 2.6, .3, 512),
+    "ribcage": (23, 7, "Ribcage", ribcage, 2.6, .25, 1024),
+    "alien-skull": (23, 8, "Alien skull", alien_skull, 2.6, .25, 1024),
     "spiked-block": (23, 14, "Spiked block", spiked_block, 5.5, .25, 1024),
     "horned-stones": (23, 15, "Horned stones", horned_stones, 5.5, .25, 1024),
     "thorn-blob": (23, 16, "Thorned lump", thorn_blob, 5.5, .25, 1024),
@@ -881,7 +1025,8 @@ SCENERY = {
 # those with parts that move, or with several looks: the poses for the picture's frames
 POOLS = [f"Pool{k}" for k in range(4)]
 MOVES = {"filtration": turning(), "machine": rocking(), "rocks": one_of(("RocksA", "RocksB"), ("RocksA", "RocksA", "RocksB", "RocksB")),
-         "puddles": one_of(POOLS, [POOLS[k // 2] for k in range(8)]), "blood-drops": one_of(POOLS[:2], [POOLS[k // 2] for k in range(4)])}
+         "puddles": one_of(POOLS, [POOLS[k // 2] for k in range(8)]), "dark-dirt": one_of(("DirtA", "DirtB"), ("DirtA", "DirtB", "DirtA", "DirtB")),
+         "bone-heap": one_of([f"Bones{k}" for k in range(3)], [f"Bones{k // 2}" for k in range(6)]), "blood-drops": one_of(POOLS[:2], [POOLS[k // 2] for k in range(4)])}
 
 
 def make(name):

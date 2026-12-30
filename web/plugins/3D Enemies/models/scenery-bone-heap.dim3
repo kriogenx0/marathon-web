@@ -1,0 +1,8 @@
+<Model>
+<Bound_Box size="192.4,295,85.8" offset="-14.3,157.7,46.1"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="Bones0" c3="0,0,0"/>
+<Bone tag="Bones1" c3="0,0,0"/>
+<Bone tag="Bones2" c3="0,0,0"/>
+</Bones><Packed file="scenery-bone-heap.a1m"/></Model>
