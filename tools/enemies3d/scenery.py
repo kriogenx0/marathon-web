@@ -14,10 +14,10 @@ from scipy.ndimage import binary_closing, distance_transform_edt, gaussian_filte
 
 import fighter
 import kit
-from kit import A, Creature, Material, chain, noise, smooth
+from kit import A, Creature, Material, chain, noise, smooth, tube
 from items import (BRASS, CERAMIC, IRON, SILVER, Side, _inside, inks, lying, magnum, paint, ramp)
 from rig import Part, Skeleton, turn
-from sdf import _bounds, both, box, bump, cut, ellipsoid, place, torus, union
+from sdf import cone, _bounds, both, box, bump, cut, ellipsoid, place, torus, union
 
 LAVENDER = ramp((20, 22, 34), (62, 65, 92), (98, 102, 146), (130, 136, 186), (164, 172, 238))
 PITCH = ramp((2, 3, 2), (12, 16, 11), (24, 32, 22), (40, 58, 40), (62, 88, 62))
@@ -447,7 +447,7 @@ def ground(sequence, x, row, collection=22, frame=0):
     return A([left + x * 8, 0, (row * 8 - top) * SLANT], float)
 
 
-def spill(sequence, frame=0, colour=None, collection=22, high=7, fill=0, splashes=0):
+def spill(sequence, frame=0, colour=None, collection=22, high=7, fill=0, splashes=0, below=0):
     """A puddle with the outline its picture has. colour: which of its pixels belong to it.
     splashes: how many drops lie around it; its edge then runs in tongues, as blood does."""
     c = kit.Collection(collection)
@@ -455,6 +455,7 @@ def spill(sequence, frame=0, colour=None, collection=22, high=7, fill=0, splashe
     mask = picture[..., 3] > 0
     if colour:
         mask &= colour(*np.moveaxis(picture[..., :3], 2, 0))
+    mask[:below] = False  # what stands above the floor
     mask = np.pad(mask, 4)
     if fill:
         mask = binary_closing(mask, np.ones((fill, fill)))
@@ -937,13 +938,13 @@ def leg_bone():
     return None, [(union(shaft, ball, k=8), DRYBONE, bleached, DRY)]
 
 
-def ribcage():
-    """A chest lying on its spine: nine pairs of flat ribs, small at the neck, that slant down to the breastbone. Some are broken."""
-    yaw = turn(yaw=30)
+def chest(yaw, whole, breastbone=True):
+    """A chest lying on its spine: nine pairs of flat ribs, small at the neck, that slant down to the breastbone.
+    whole: how much is left of the broken ones, by (pair, side)."""
+    yaw = turn(yaw=yaw)
     at = lambda x, y, z: tuple(yaw @ A([x, y, z]))
     #       half width, height, how far along the front ends lie
     pairs = ((40, 66, 26), (56, 84, 30), (68, 99, 34), (76, 110, 38), (81, 118, 42), (83, 122, 44), (82, 118, 40), (76, 104, 26), (66, 84, 14))
-    whole = {(2, 1): .62, (4, -1): .8, (5, 1): .5, (6, -1): .9, (7, -1): .62, (7, 1): .7, (8, -1): .46, (8, 1): .5}
     ribs, front = [], []
     for k, (wide, high, lower) in enumerate(pairs):
         z = (k - 4) * 25
@@ -963,9 +964,16 @@ def ribcage():
     for k in range(-1, 11):
         z = (k - 4) * 25 - 2
         spine += [ellipsoid((13, 11, 12), at(0, 17, z)), chain([at(0, 12, z), at(0, 3, z + 9)], [6, 3.6], 2), chain([at(-20, 15, z + 3), at(0, 18, z), at(20, 15, z + 3)], [4, 6.4, 4], 2)]
-    cage = union(ribs, union(*blade, k=3), union(*spine, k=3), k=4)
+    cage = union(ribs, *([union(*blade, k=3)] if breastbone else []), union(*spine, k=3), k=4)
+    cage.haste = 2
+    return cage
+
+
+def ribcage():
+    """A chest with some of its ribs broken off."""
+    cage = chest(30, {(2, 1): .62, (4, -1): .8, (5, 1): .5, (6, -1): .9, (7, -1): .62, (7, 1): .7, (8, -1): .46, (8, 1): .5})
     shards = union(long_bone((-128, 6, 46), (-96, 5, 74), 6, 2), chain([(-60, 5, 118), (-34, 8, 126), (-12, 5, 122)], [5, 5, 3.4], 2), chain([(108, 5, 78), (128, 9, 60), (132, 5, 40)], [5, 5, 3.4], 2))
-    cage.haste = shards.haste = 2
+    shards.haste = 2
     return None, [moved((f, DRYBONE, bleached, DRY), (0, 0, 0), .86) for f in (cage, shards)]
 
 
@@ -1163,6 +1171,226 @@ def junk():
     return None, [(crawler, CARAPACE, ringed, how, "JunkA"), (hand, CARAPACE, lambda *a: chitin(*a) - .06, how, "JunkB")]
 
 
+GRUBBY = ramp((14, 8, 5), (62, 54, 38), (112, 104, 76), (160, 150, 114), (206, 198, 164))
+HUSK = ramp((10, 10, 8), (44, 43, 34), (84, 82, 64), (124, 120, 94), (168, 162, 132))
+SLIME = ramp((16, 18, 0), (44, 54, 0), (82, 104, 0), (124, 150, 4), (190, 200, 60))
+MEAT = ramp((16, 0, 0), (66, 4, 4), (122, 16, 12), (170, 52, 40), (214, 128, 108))
+LEATHER = ramp((3, 3, 3), (12, 12, 12), (26, 26, 26), (48, 48, 48), (90, 90, 88))
+
+
+def grubby(p, n, ao, edge):
+    """Old bone with dirt in its hollows and on its underside."""
+    dirt = smooth(.48, .72, noise(p * .035, 121)) * .22 + .16 * np.clip(-n[:, 1], 0, 1)
+    return (.13 + bleached(p, n, ao, edge) - dirt) * (.3 + .7 * ao)
+
+
+def human_skull(jaw=False):
+    """A skull that looks along +z, about 105 long, with its middle at 0."""
+    dome = union(ellipsoid((38, 39, 48), (0, 15, -12)), ellipsoid((33, 30, 30), (0, 14, 14)), k=14)
+    brow = chain([(-29, 2, 24), (-14, 6, 37), (0, 3, 38), (14, 6, 37), (29, 2, 24)], [6, 6.5, 5, 6.5, 6], 5)
+    cheeks = [chain([(k * 12, -22, 33), (k * 27, -17, 27), (k * 35, -10, 12), (k * 36, -6, -8)], [8, 7.5, 5, 4], 4) for k in (-1, 1)]
+    face = union(ellipsoid((18, 24, 19), (0, -14, 20)), ellipsoid((17, 11, 16), (0, -33, 21)), k=10)
+    head = union(dome, brow, *cheeks, face, k=6)
+    sockets = [ellipsoid((11.5, 10, 17), (k * 15, -5, 37)) for k in (-1, 1)]
+    nose = union(ellipsoid((3.6, 6, 14), (-3.2, -20, 40)), ellipsoid((3.6, 6, 14), (3.2, -20, 40)), ellipsoid((3, 7, 14), (0, -14, 42)), k=2)
+    temples = [ellipsoid((7, 17, 17), (k * 40, 0, 10)) for k in (-1, 1)]
+    head = cut(head, *sockets, nose, *temples, k=3)
+    arc = lambda a, wide, deep: (wide * np.sin(a), 5 + deep * np.cos(a))
+    teeth = [ellipsoid((3.5, 6.4, 3.5), (arc(a, 16, 31)[0], -44, arc(a, 16, 31)[1])) for a in np.linspace(-1.25, 1.25, 10)]
+    head = union(head, *teeth, k=1.5)
+    if jaw:
+        head = union(head, place(jawbone(), at=(0, -48, 6)), k=1)
+    black = union(*sockets, nose, k=1)
+    black = lambda p, f=black: f(p)
+
+    def surface(p, n, ao, edge):
+        return grubby(p, n, ao, edge) * (1 - .93 * smooth(3.5, .5, black(p)))
+    return head, surface
+
+
+def jawbone():
+    """A lower jaw: a bow with the chin at +z, a branch up at each end, and most of its teeth."""
+    bow = chain([(-30, 0, -34), (-28, -6, -10), (-18, -9, 14), (-7, -9, 25), (7, -9, 25), (18, -9, 14), (28, -6, -10), (30, 0, -34)], [6, 7, 7, 7.5, 7.5, 7, 7, 6], 4)
+    arms = [union(place(ellipsoid((5, 23, 12)), at=(k * 31, 10, -37), rx=-24), chain([(k * 31, 22, -46), (k * 31, 31, -50)], [5.4, 6], 2), k=4) for k in (-1, 1)]
+    hooks = [chain([(k * 31, 16, -32), (k * 31, 29, -31)], [5, 2.6], 3) for k in (-1, 1)]
+    teeth = [ellipsoid((4.3, 8.5, 4.3), (18 * np.sin(a), 1, 1 + 24 * np.cos(a))) for a in np.linspace(-1.35, 1.35, 9) if abs(a - .34) > .1]
+    return union(bow, *arms, *hooks, *teeth, k=1.6)
+
+
+def sewage_bones():
+    """A skull with scattered bones, four bones of arms and legs, or a jaw. The level picks one for each spot."""
+    on = lambda frame, x, y, up=10.0: tuple(ground(13, x, y, 24, frame) * [1, 1, .8] + [0, up, 0])
+    skull, painted = human_skull()
+    skull.haste = 2
+    out = [moved((skull, GRUBBY, painted, DRY, "BonesA"), on(0, 33, 8, 47), 1.12, turn(yaw=26) @ turn(roll=-26) @ turn(pitch=-22))]
+    knuckle = lambda x, y, k: union(ellipsoid((13 * k, 11 * k, 12 * k), on(0, x, y, 11)), chain([on(0, x - 2.2, y - 1, 9), on(0, x, y, 12), on(0, x + 2.2, y + .4, 9)], [4 * k, 6 * k, 4 * k], 2), k=3)
+    loose = union(knuckle(3.4, 7.4, 1.1), knuckle(9.8, 7.6, 1.2), knuckle(17.6, 13.4, 1), long_bone(on(0, 1.6, 14), on(0, 11, 11.6), 8, 2), long_bone(on(0, 15, 6), on(0, 20.6, 5.4), 7, 2),
+                  long_bone(on(0, 14, 10.4), on(0, 22, 10), 6, 2), long_bone(on(0, 23.4, 13), on(0, 27.6, 12.4), 5, 2), long_bone(on(0, 30, 17), on(0, 34.4, 16.4), 5, 2))
+    limbs = union(*[long_bone(on(2, *a), on(2, *b), w, 3, k) for k, (a, b, w) in enumerate((((8.4, 2.6), (20.4, 6), 10), ((3.6, 9.6), (14.4, 7.6), 11), ((14.6, 12), (27, 10.6), 9), ((26.6, 5.4), (36.6, 8.8), 11)))])
+    loose.haste = limbs.haste = 2
+    jaw = jawbone()
+    jaw.haste = 2
+    return None, [*out, (loose, GRUBBY, grubby, DRY, "BonesA"), (limbs, GRUBBY, grubby, DRY, "BonesB"),
+                  moved((jaw, GRUBBY, grubby, DRY, "BonesC"), on(4, 9.5, 5, 17), 1.3, turn(yaw=62) @ turn(roll=6))]
+
+
+def big_bones():
+    """A chest torn open, or a whole skeleton on its back. The level picks one for each spot."""
+    left = {(k, side): v for k, (a, b) in enumerate(((.5, .56), (.7, .62), (.80, .86), (.92, .66), (.66, .94), (.95, .84), (.60, .9), (.84, .5), (.46, .66))) for side, v in ((-1, a), (1, b))}
+    cage = chest(0, left, breastbone=False)
+    torn = lambda p: .8 * cage(p * np.stack([1 / (1 + .0042 * np.clip(p[:, 1] - 20, 0, 200)), np.ones(len(p)), np.ones(len(p))], 1).astype(np.float32))  # the ribs spread as they rise
+    low, high = _bounds(cage)
+    torn.bounds, torn.haste = (low * A([1.6, 1, 1]), high * A([1.6, 1, 1])), 2
+    mud = rough(union(*[ellipsoid(size, spot) for size, spot in (((62, 22, 40), (0, 6, -46)), ((70, 24, 48), (4, 6, 10)), ((52, 18, 40), (-6, 5, 62)))], k=20), 14, .04, 122)
+    lie = turn(yaw=24)
+    whole = chest(-78, {(3, 1): .7, (6, -1): .6, (7, -1): .62, (7, 1): .7, (8, -1): .46, (8, 1): .5})
+    skull, painted = human_skull(jaw=True)
+    skull.haste = 2
+    hips = union(*[chain([(118, 14, -6), (134, 24, k * 30 - 6), (146, 30, k * 44 - 4), (160, 14, k * 34), (168, 8, k * 12)], [10, 11, 10, 9, 7], 5) for k in (-1, 1)], ellipsoid((22, 13, 17), (128, 13, -4)), k=5)
+    limbs = union(long_bone((84, 40, 58), (164, 9, 96), 8, 3, 1), long_bone((168, 9, 98), (128, 8, 142), 6, 3, 2), long_bone((-70, 12, 78), (-4, 9, 118), 8, 3, 2),
+                  chain([(122, 6, 146), (112, 6, 156), (104, 4, 158)], [5, 4, 3], 2), chain([(124, 6, 148), (118, 6, 162), (112, 4, 170)], [5, 4, 3], 2))
+    hips.haste = limbs.haste = 2
+    corpse = [moved((whole, GRUBBY, grubby, DRY), (-8, 0, 0), .74),
+              moved((skull, GRUBBY, painted, DRY), (-148, 42, 14), .86, turn(yaw=24) @ turn(pitch=-42) @ turn(roll=16)),
+              (hips, GRUBBY, grubby, DRY), (limbs, GRUBBY, grubby, DRY)]
+    return None, [(*moved((torn, GRUBBY, grubby, DRY), (0, 0, 0), 1.12, lie), "ChestA"),
+                  (*moved((mud, CHAR, lambda *a: .8 * weather(*a), dict(gloss=.2, relief=.7, grain=.3)), (0, 0, 0), 1, lie), "ChestA"),
+                  *[(*moved(p, (4, 0, 0), .86), "ChestB") for p in corpse]]
+
+
+def sewage_blood():
+    pools = [spill(15, 2 * k, collection=24, high=2.6, splashes=n) for k, n in enumerate((9, 8, 5))]
+    return None, [(pool, BLOOD, bloody(pool), FRESH, f"Pool{k}") for k, pool in enumerate(pools)]
+
+
+def crew_pieces():
+    """What is left of a crewman: a boot, slit open, with the stump still in it, or a helmet in a smear of blood. The level picks one."""
+    from people import Figure
+    who = Figure()
+    ankle = A(who.human.joint["FootL"], float)
+    thin = who.boots()
+    low, high = _bounds(thin)
+    whole = lambda p: thin(p) - 7 * smooth(20, 90, p[:, 1])
+    x, z = ankle[0], ankle[2]
+    slit = tube([(x - 36, 46, z - 8), (x - 36, 100, z - 14), (x - 42, 150, z - 10), (x - 44, 220, z - 8)], [8, 13, 15, 22], 4)
+    slit = bump(slit, lambda p: 5 * (noise(p * .08, 133) - .5))
+    boot = cut(both(whole, lambda p: 1 - p[:, 0]), slit, lambda p: 170 + 26 * (noise(p * .06, 134) - .5) - p[:, 1], k=2)
+    boot.bounds = (A([0, low[1], low[2] - 8]), high + 8)
+    boot.haste = 2
+    pivot = (x, 0, z)
+    drips = lambda p: smooth(.50, .60, noise(p * [.06, .012, .06], 135)) * smooth(60, 170, p[:, 1])
+    hide, lay, lies = inks(LEATHER, MEAT)
+
+    def black(p, n, ao, edge):
+        plain = (.34 + .3 * (noise(p * .03, 123) - .5) + .5 * np.clip(edge - .5, 0, 1) + .18 * n[:, 1]) * (.2 + .8 * ao)
+        near = np.maximum(smooth(9, 2, slit(p)), drips(p))
+        return np.where(near > .5, lay(1, .42 + .2 * n[:, 1]), lay(0, plain))
+    shoe = dict(gloss=.45, relief=.3, grain=.15, inks=lies)
+    stump = rough(union(chain([(x + 8, 90, z - 6), (x + 4, 140, z - 6), (x + 2, 182, z - 6)], [22, 25, 25], 4), ellipsoid((15, 16, 17), (x + 2, 198, z - 6)), k=10), 10, .06, 124)
+    stump.haste = 2
+    bones = union(long_bone((x - 5, 160, z - 2), (x - 9, 232, z - 2), 9, 2), chain([(x + 12, 160, z - 12), (x + 15, 214, z - 12)], [6, 4], 2))
+    bones.haste = 2
+    flesh = lambda p, n, ao, edge: (.44 + .7 * (noise(p * .05, 125) - .5) + .2 * n[:, 1]) * (.3 + .7 * ao)
+    raw = dict(gloss=.75, relief=.5, grain=.1)
+    leg = [(boot, hide, black, shoe), (stump, MEAT, flesh, raw), (bones, GRUBBY, lambda *a: .15 + bleached(*a), DRY)]
+    out = [(*moved(p, (-2, 0, -8), .80, turn(yaw=64), pivot), "CrewA") for p in leg]
+
+    # the helmet, open side down to the left
+    round_ = cut(ellipsoid((58, 54, 66), (0, 44, 0)), lambda p: p[:, 1] - 10, k=3)
+    visor = place(box((44, 20, 30), r=10), at=(0, 36, 60), rx=-8)
+    ridge = tube([(0, 40, 66), (0, 92, 34), (0, 101, 0), (0, 90, -40), (0, 50, -68)], [4, 6, 7, 6, 4], 4)
+    rim = tube([(58 * np.cos(a), 14 + 5 * np.sin(a) ** 2, 65 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 13)], [6] * 13, 3)
+    ears = [ellipsoid((9, 20, 20), (k * 57, 36, -4)) for k in (-1, 1)]
+    helmet = cut(union(round_, ridge, rim, *ears, k=4), cut(visor, ellipsoid((49, 46, 57), (0, 44, 0))), ellipsoid((50, 47, 58), (0, 40, 0)), k=2)
+    helmet.haste = 2
+    glass = both(ellipsoid((52, 48, 60), (0, 43, 0)), box((46, 24, 60), (0, 36, 50)))
+    straps = union(chain([(-54, 14, 10), (-66, 6, 22), (-76, 4, 40)], [5, 4.5, 4], 3), chain([(54, 14, 6), (62, 5, 24), (56, 4, 46)], [5, 4.5, 4], 3))
+    tilt = turn(yaw=28) @ turn(roll=9)
+    dull = lambda *a: lay(0, .9 * (.30 + .3 * (noise(a[0] * .03, 136) - .5) + .6 * np.clip(a[3] - .5, 0, 1) + .2 * a[1][:, 1]) * (.2 + .8 * a[2]))
+    out += [(*moved(p, (-4, 2, -8), .84, tilt), "CrewB") for p in ((helmet, hide, dull, shoe), (straps, hide, dull, shoe), (glass, PITCH, lambda p, n, ao, edge: np.full(len(p), .05), dict(gloss=.8, relief=0, grain=0)))]
+    a = spill(14, 0, reddish, collection=24, high=3, fill=7, splashes=30, below=18)
+    b = spill(14, 2, None, collection=24, high=3, fill=5, splashes=26)
+    return None, [(a, BLOOD, bloody(a), FRESH, "CrewA"), (b, BLOOD, bloody(b), FRESH, "CrewB"), *out]
+
+
+CHITIN = ramp((4, 12, 8), (18, 42, 26), (38, 78, 48), (72, 118, 80), (130, 168, 132))
+
+
+def pfhor_pieces():
+    """What is left of a fighter: a torn breastplate with the flesh still in it, or a head with one arm up in the air and a leg."""
+    wet = dict(gloss=.6, relief=.4, grain=.12)
+    plate = dict(gloss=.5, relief=.3, grain=.12)
+    skin = lambda p, n, ao, edge: (.48 + .5 * (noise(p * .03, 126) - .5) + .2 * n[:, 1]) * (.2 + .8 * ao)
+    shell = lambda p, n, ao, edge: (.42 + .4 * (noise(p * .025, 127) - .5) + .6 * np.clip(edge - .5, 0, 1) + .16 * n[:, 1]) * (.2 + .8 * ao)
+    gore = lambda p, n, ao, edge: (.42 + 1.1 * (noise(p * .045, 128) - .5) + .24 * n[:, 1]) * (.2 + .8 * ao)
+
+    def at(x, y, z=0.0):
+        """Where a pixel of the second picture is, this far in front of its middle."""
+        near = 1 - z / 760  # nearer things look bigger
+        return A([(x - 47) * 8 * near, max((33 - y) * 8 * near + z / 1.9, 4), z], float)
+    limb = lambda spots, radii, k=4: tube([at(*q) for q in spots], radii, k)
+    out = []
+
+    # the head: a black hood torn open over a bony face with three eyes, tilted onto its jaw
+    face = union(ellipsoid((62, 58, 52), (0, 16, 0)), ellipsoid((44, 40, 40), (0, -36, 14)), chain([(-54, 14, 24), (-26, 34, 48), (0, 27, 53), (26, 34, 48), (54, 14, 24)], [10, 11, 9, 11, 10], 6),
+                 *[chain([(k * 54, 2, 20), (k * 42, -20, 34), (k * 24, -32, 42)], [11, 11, 8], 6) for k in (-1, 1)], k=12)
+    holes = [ellipsoid((19, 17, 26), (k * 25, 5, 52)) for k in (-1, 1)] + [ellipsoid((11, 10, 22), (0, 45, 52)), ellipsoid((7, 12, 20), (0, -20, 56))]
+    mouth = ellipsoid((30, 8, 30), (0, -52, 46))
+    face = cut(face, *holes, mouth, k=4)
+    fangs = [cone((x, -43, 48 - .016 * x * x), (x * .96, -58, 51 - .016 * x * x), 5, 2.6) for x in np.linspace(-26, 26, 7)] + [cone((x, -63, 44 - .016 * x * x), (x, -51, 48 - .016 * x * x), 5, 2.4) for x in np.linspace(-21, 21, 6)]
+    face = union(face, *fangs, k=2)
+    face.haste = 2
+    dark = union(*holes, mouth, k=1)
+    bony = lambda p, n, ao, edge: (.12 + skin(p, n, ao, edge)) * (1 - .9 * smooth(5, .5, dark(p)))
+    hood = cut(ellipsoid((80, 78, 82), (0, 40, -22)), ellipsoid((68, 66, 74), (0, 34, -16)), k=3)
+    open_ = lambda p: -(p[:, 2] * .8 - p[:, 1] * .62 + 20 + 26 * (noise(p * .045, 137) - .5))
+    hood = cut(hood, open_, k=3)
+    hood.haste = 2
+    nod = turn(yaw=-8) @ turn(roll=-20) @ turn(pitch=8)
+    head_at = tuple(at(50.6, 34.4, 74))
+    out += [(*moved(p, head_at, .84, nod), "PartB") for p in ((face, HUSK, bony, wet), (hood, PITCH, lambda *a: .62 * shell(*a), plate))]
+
+    # what the head lies against: shoulders, chest and the torn back
+    trunk = rough(union(ellipsoid((92, 62, 70), at(47, 27, -30)), ellipsoid((60, 44, 50), at(40, 31, -6)), ellipsoid((58, 54, 46), at(55, 23, -44)), k=26), 12, .03, 138)
+    ribs = union(limb([(41.6, 23, 10), (42.6, 19.6, 2), (45.6, 16, -16)], [5, 7, 4], 3), limb([(38.4, 20, 0), (41, 17, -8), (44.6, 15.4, -22)], [4, 6, 4], 3), limb([(45, 23, 4), (46.4, 19.4, -4), (48.4, 17, -18)], [4, 6, 4], 3))
+    ribs.haste = 2
+    out += [(trunk, PITCH, shell, plate, "PartB"), (ribs, GRUBBY, bleached, DRY, "PartB")]
+
+    # the arm on the left, in its bracer, bent up over the floor
+    green = union(limb([(41, 19.6, -10), (35, 20.4, -4), (28.6, 23, 6), (22, 27.4, 24)], [13, 19, 21, 13]), limb([(29.6, 22.4, 4), (30, 27, 22), (31, 31.6, 34), (36.6, 34.6, 34)], [17, 14, 13, 9]),
+                  limb([(26, 23.4, 8), (22.4, 24.2, 6)], [12, 3], 2), k=8)
+    green.haste = 2
+    claw = lambda spots, wide: limb(spots, [wide, wide * .8, 1.6], 3)
+    grip = union(claw([(22.6, 27, 24), (20.6, 29.4, 34), (20.4, 32, 42)], 8), claw([(22.2, 27.4, 24), (18.6, 28.8, 30), (17, 31, 40)], 8), claw([(23.4, 27.6, 26), (23, 30.6, 40), (23.8, 32.6, 48)], 8), k=4)
+    grip.haste = 2
+    out += [(green, CHITIN, shell, plate, "PartB"), (grip, HUSK, skin, wet, "PartB")]
+
+    # the arm on the right, straight up with its claws spread, and a leg along the floor
+    raised = union(limb([(59, 21, -40), (57.4, 16.4, -40), (54.6, 11.6, -34), (52.4, 8.4, -30)], [26, 21, 15, 17]),
+                   claw([(52, 8.4, -30), (50.4, 4.4, -26), (48.6, -.4, -22)], 12), claw([(53, 8, -30), (54, 5, -32), (55.6, 2.6, -34)], 11), claw([(51.6, 9, -28), (48.6, 8.2, -20), (45.2, 6.8, -16)], 11), k=5)
+    raised.haste = 2
+    laid = union(limb([(67, 31.4, -20), (73, 31.6, -10), (78, 31.4, -6), (84, 32, -4), (89, 31.4, -8)], [20, 20, 15, 18, 11]), claw([(88, 31.4, -8), (91, 30.6, -10), (94.6, 31.6, -4)], 10), claw([(88, 31.8, -6), (90.6, 32.4, 2), (93, 33.6, 10)], 9),
+                 limb([(73, 32, -6), (74.4, 35, 8), (76, 37.6, 22), (81, 37.8, 24)], [17, 14, 11, 8]), claw([(80.6, 37.8, 24), (83, 38, 26), (85.4, 38.6, 28)], 7), k=8)
+    laid.haste = 2
+    heap = rough(union(*[ellipsoid(size, at(*q)) for size, q in (((30, 42, 30), (61, 17, -48)), ((34, 46, 36), (65, 22, -40)), ((42, 46, 44), (64.6, 29, -20)), ((44, 34, 46), (66.4, 35, 4)), ((13, 26, 14), (67.4, 16.4, -46)), ((12, 24, 12), (62.6, 12.6, -52)))], k=14), 15, .05, 131)
+    heap.haste = 2
+    pool = spill(12, 2, yellowish, collection=24, high=3, fill=2, splashes=56, below=26)
+    out += [(raised, HUSK, skin, wet, "PartB"), (laid, HUSK, skin, wet, "PartB"), (heap, SLIME, gore, wet, "PartB"), (pool, ICHOR, bloody(pool, 0), FRESH, "PartB")]
+
+    # the breastplate on its side, open at the neck
+    cuirass, cap = fighter.cuirass(), fighter.pauldron()
+    cuirass.haste = cap.haste = 2
+    middle, shoulder = (0, 676, -8), tuple(A(fighter.J["UArmL"], float))
+    flat = turn(yaw=-12) @ turn(roll=84) @ turn(yaw=26)
+    meat = rough(union(ellipsoid((50, 60, 40), (0, 716, -6)), ellipsoid((36, 38, 30), (8, 768, 0)), ellipsoid((34, 40, 26), (0, 612, 2)), k=16), 22, .07, 132)
+    stubs = union(chain([(-34, 740, 20), (-40, 792, 34)], [9, 6], 2), chain([(20, 744, -20), (34, 800, -22)], [9, 5], 2), chain([(4, 750, 26), (0, 786, 44)], [7, 5], 2))
+    meat.haste = stubs.haste = 2
+    out += [(*moved(p, (-26, 64, 0), .80, flat, middle), "PartA") for p in ((cuirass, CHITIN, shell, plate), (meat, MEAT, gore, wet), (stubs, GRUBBY, lambda *a: .1 + bleached(*a), DRY))]
+    out += [(*moved((cap, PITCH, shell, plate), (56, 34, 26), .9, turn(yaw=30) @ turn(roll=-30), shoulder), "PartA")]
+    pool = spill(12, 0, yellowish, collection=24, high=3, fill=7, splashes=34)
+    return None, [*out, (pool, ICHOR, bloody(pool, 0), FRESH, "PartA")]
+
+
 def one_of(bones, frames):
     """Poses that show one of the bones each, and put the others away."""
     return [{"Item": STILL} | {b: STILL if b == shown else kit.AWAY for b in bones} for shown in frames]
@@ -1212,6 +1440,11 @@ SCENERY = {
     "junk": (24, 4, "Junk", junk, 2.4, .3, 1024),
     "antenna": (24, 9, "Big antenna", lambda: antenna(1.0), 7.0, .3, 1024),
     "small-antenna": (24, 10, "Small antenna", lambda: antenna(.5), 3.5, .3, 1024),
+    "pfhor-pieces": (24, 12, "Remains of a fighter", pfhor_pieces, 3.8, .3, 2048),
+    "sewage-bones": (24, 13, "Bones, sewage levels", sewage_bones, 2.6, .42, 1024),
+    "crew-pieces": (24, 14, "Remains of a crewman, sewage levels", crew_pieces, 2.8, .25, 1024),
+    "sewage-blood": (24, 15, "Blood, sewage levels", sewage_blood, 2.6, .16, 1024),
+    "big-bones": (24, 17, "Skeletons, sewage levels", big_bones, 3.2, .4, 2048),
     "supply-can-sewage": (24, 11, "Alien supply can, sewage levels", lambda: supply_can(RUST), 6.5, .25, 1024),
 }
 
@@ -1219,7 +1452,10 @@ SCENERY = {
 # those with parts that move, or with several looks: the poses for the picture's frames
 POOLS = [f"Pool{k}" for k in range(4)]
 MOVES = {"filtration": turning(), "machine": rocking(), "rocks": one_of(("RocksA", "RocksB"), ("RocksA", "RocksA", "RocksB", "RocksB")),
-         "puddles": one_of(POOLS, [POOLS[k // 2] for k in range(8)]), "junk": one_of(("JunkA", "JunkB"), ("JunkA", "JunkA", "JunkB", "JunkB")), "dark-dirt": one_of(("DirtA", "DirtB"), ("DirtA", "DirtB", "DirtA", "DirtB")),
+         "puddles": one_of(POOLS, [POOLS[k // 2] for k in range(8)]), "pfhor-pieces": one_of(("PartA", "PartB"), ("PartA", "PartA", "PartB", "PartB")),
+         "sewage-bones": one_of(("BonesA", "BonesB", "BonesC"), [f"Bones{k}" for k in "AABBCC"]), "crew-pieces": one_of(("CrewA", "CrewB"), ("CrewA", "CrewA", "CrewB", "CrewB")),
+         "sewage-blood": one_of(POOLS[:3], [POOLS[k // 2] for k in range(6)]), "big-bones": one_of(("ChestA", "ChestB"), ("ChestA", "ChestA", "ChestB", "ChestB")),
+         "junk": one_of(("JunkA", "JunkB"), ("JunkA", "JunkA", "JunkB", "JunkB")), "dark-dirt": one_of(("DirtA", "DirtB"), ("DirtA", "DirtB", "DirtA", "DirtB")),
          "bone-heap": one_of([f"Bones{k}" for k in range(3)], [f"Bones{k // 2}" for k in range(6)]), "blood-drops": one_of(POOLS[:2], [POOLS[k // 2] for k in range(4)])}
 
 

@@ -1,0 +1,7 @@
+<Model>
+<Bound_Box size="222.4,1400.4,194.2" offset="-0.6,137.6,93.1"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="CrewA" c3="0,0,0"/>
+<Bone tag="CrewB" c3="0,0,0"/>
+</Bones><Packed file="scenery-crew-pieces.a1m"/></Model>

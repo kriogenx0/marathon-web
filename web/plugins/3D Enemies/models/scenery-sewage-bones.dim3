@@ -1,0 +1,8 @@
+<Model>
+<Bound_Box size="183.7,308.6,106.9" offset="0.8,164.2,48.1"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="BonesA" c3="0,0,0"/>
+<Bone tag="BonesB" c3="0,0,0"/>
+<Bone tag="BonesC" c3="0,0,0"/>
+</Bones><Packed file="scenery-sewage-bones.a1m"/></Model>

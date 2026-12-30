@@ -56,6 +56,11 @@
   <mml file="scenery-junk.mml"/>
   <mml file="scenery-antenna.mml"/>
   <mml file="scenery-small-antenna.mml"/>
+  <mml file="scenery-pfhor-pieces.mml"/>
+  <mml file="scenery-sewage-bones.mml"/>
+  <mml file="scenery-crew-pieces.mml"/>
+  <mml file="scenery-sewage-blood.mml"/>
+  <mml file="scenery-big-bones.mml"/>
   <mml file="scenery-lantern.mml"/>
   <mml file="scenery-lantern-broken.mml"/>
   <mml file="scenery-tube-lamp.mml"/>

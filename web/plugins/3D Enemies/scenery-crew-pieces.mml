@@ -1,0 +1,13 @@
+<!--
+  Remains of a crewman, sewage levels as a 3D model in place of its sprites, collection 24.
+  Written by tools/enemies3d/scenery.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="24" type="dim3" file="models/scenery-crew-pieces.dim3" file1="models/scenery-crew-pieces-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="0">
+      <seq_map seq="14" model_seq="0"/>  <!-- Remains of a crewman, sewage levels -->
+      <skin clut="0" normal_image="models/scenery-crew-pieces0.jpg" glow_image="models/scenery-crew-pieces-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

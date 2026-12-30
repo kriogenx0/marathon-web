@@ -1,0 +1,7 @@
+<Model>
+<Bound_Box size="380.5,1590.3,267.4" offset="61.1,1229.9,100.9"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="PartA" c3="0,0,0"/>
+<Bone tag="PartB" c3="0,0,0"/>
+</Bones><Packed file="scenery-pfhor-pieces.a1m"/></Model>
