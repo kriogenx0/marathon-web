@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="418,514.8,644.6" offset="1.9,245.4,302.9"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-horned-stones.a1m"/></Model>

@@ -49,6 +49,15 @@
   <mml file="scenery-fighter-staff.mml"/>
   <mml file="scenery-supply-can.mml"/>
   <mml file="scenery-supply-can-sewage.mml"/>
+  <mml file="scenery-lantern.mml"/>
+  <mml file="scenery-lantern-broken.mml"/>
+  <mml file="scenery-tube-lamp.mml"/>
+  <mml file="scenery-tube-lamp-broken.mml"/>
+  <mml file="scenery-large-pillar.mml"/>
+  <mml file="scenery-small-pillar.mml"/>
+  <mml file="scenery-spiked-block.mml"/>
+  <mml file="scenery-horned-stones.mml"/>
+  <mml file="scenery-thorn-blob.mml"/>
   <mml file="item-fusion.mml"/>
   <mml file="item-magnum.mml"/>
   <mml file="item-rounds.mml"/>

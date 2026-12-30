@@ -9,6 +9,7 @@ python3 scenery.py water-lamp siren   only these; --out, --look and --close as f
 import sys
 
 import numpy as np
+from scipy.spatial import ConvexHull
 from scipy.ndimage import binary_closing, distance_transform_edt, gaussian_filter, map_coordinates, zoom
 
 import fighter
@@ -16,7 +17,7 @@ import kit
 from kit import A, Creature, Material, chain, noise, smooth
 from items import (BRASS, CERAMIC, IRON, SILVER, Side, _inside, inks, lying, magnum, paint, ramp)
 from rig import Part, Skeleton, turn
-from sdf import _bounds, both, box, bump, cut, ellipsoid, place, union
+from sdf import _bounds, both, box, bump, cut, ellipsoid, place, torus, union
 
 LAVENDER = ramp((20, 22, 34), (62, 65, 92), (98, 102, 146), (130, 136, 186), (164, 172, 238))
 PITCH = ramp((2, 3, 2), (12, 16, 11), (24, 32, 22), (40, 58, 40), (62, 88, 62))
@@ -573,6 +574,236 @@ def fighter_staff():
                   (hand, OLDBONE, kit.level(kit.wet, .0, .75), dict(gloss=.35, relief=.3, grain=.2)), (meat, IRON, kit.level(kit.wet, .0, .5), dict(gloss=.6, relief=.3, grain=.1))]
 
 
+# ---- the lava levels ----
+
+ROSE = ramp((24, 12, 12), (76, 46, 44), (128, 82, 78), (180, 124, 116), (206, 148, 136))
+ROSE_ROCK = ramp((26, 12, 12), (78, 44, 42), (122, 74, 68), (164, 108, 98), (208, 152, 130))
+MOSS = ramp((14, 14, 8), (48, 46, 30), (86, 82, 54), (134, 128, 88), (196, 188, 132))
+LICHEN = ramp((34, 32, 18), (92, 88, 56), (146, 138, 96), (196, 188, 142), (232, 228, 200))
+GRANITE = ramp((14, 14, 16), (52, 52, 56), (94, 92, 102), (142, 140, 154), (190, 188, 202))
+THORN = ramp((6, 18, 10), (24, 52, 32), (50, 92, 60), (86, 136, 94))
+TUSK = ramp((22, 9, 10), (64, 34, 35), (106, 62, 61), (142, 92, 88))
+OLIVE = ramp((6, 8, 2), (26, 32, 6), (50, 58, 8), (78, 86, 16), (112, 118, 44))
+CAGE_GREEN = ramp((0, 14, 4), (0, 44, 8), (0, 80, 12), (20, 116, 24))
+COPPER = ramp((26, 9, 2), (104, 42, 18), (172, 76, 36), (212, 112, 66), (236, 156, 112))
+CHAR = ramp((2, 2, 2), (12, 13, 9), (24, 25, 17), (42, 40, 30))
+SOOT = ramp((1, 2, 1), (4, 9, 4), (10, 22, 10), (24, 42, 24), (66, 76, 64))
+SCREEN = ramp((0, 4, 0), (0, 40, 0), (0, 130, 0), (20, 250, 20))
+GLARE = ramp((70, 70, 72), (140, 140, 142), (204, 204, 206), (248, 248, 250))
+
+
+def hull(points):
+    """A block with these corners and flat sides."""
+    points = A(points, float)
+    sides_ = ConvexHull(points).equations
+    f = lambda p: (p @ sides_[:, :3].T + sides_[:, 3]).max(1)
+    f.bounds = (points.min(0) - 14, points.max(0) + 14)
+    return f
+
+
+def rough(f, deep=14, size=.02, seed=1):
+    """Its flat sides weathered."""
+    g = lambda p: f(p) - deep * (noise(p * size, seed) - .5) - .45 * deep * (noise(p * size * 4, seed + 1) - .5)
+    low, high = _bounds(f)
+    g.bounds = (low - deep, high + deep)
+    return g
+
+
+def around(f, x, count, s, start=0.0):
+    """The same part several times about the upright line at column x."""
+    middle = s.at(x, 0)[0]
+    return union(*[spun(f, middle, start + 360 / count * k) for k in range(count)])
+
+
+def spun(f, middle, degrees):
+    """f turned about the upright line at middle."""
+    r, c = turn(yaw=degrees), A([middle, 0, 0], float)
+    g = lambda p: f((p - c) @ r + c)
+    low, high = _bounds(f)
+    corners = (A([[(low, high)[i][0], (low, high)[j][1], (low, high)[l][2]] for i in (0, 1) for j in (0, 1) for l in (0, 1)], float) - c) @ r.T + c
+    g.bounds = (corners.min(0), corners.max(0))
+    return g
+
+
+BULB = [(1.8, 13), (4.4, 13.8), (6.2, 16), (7.0, 19), (7.1, 21.6), (6.6, 24.4), (5.2, 27), (3.2, 28.4)]
+
+
+def lantern():
+    """A white bulb in green bars, on a stem under an olive cap."""
+    s = Side(8, 7.5, 5)
+    cap = lathe(s, 7.5, curve([(6.0, -.4), (6.3, 1), (6.2, 4), (5.0, 6), (3.6, 7.2), (2.2, 9)]))
+    stem = lathe(s, 7.5, [(1.9, 7), (1.5, 9), (1.5, 12), (2.3, 13.6)])
+    bulb = lathe(s, 7.5, curve(BULB) + [(3.0, 29.4), (2.6, 30)])
+    bar = chain([tuple(s.at(7.5 + r - .1, y)) for r, y in BULB], [9.0] * len(BULB), 1)
+    bars = union(around(bar, 7.5, 8, s, 22.5), lathe(s, 7.5, [(4.2, 13), (4.8, 13.6), (4.8, 14.6)]), lathe(s, 7.5, [(4.6, 26.8), (4.6, 28), (3.6, 28.4)]), k=1)
+    light = lambda p, n, ao, edge: .80 + .16 * n[:, 2] ** 2 + .05 * (noise(p * .04, 2) - .5)
+    return s, [(cap, OLIVE, kit.level(paint, .1, .85), dict(gloss=.35, relief=.3, grain=.15)),
+               (stem, SILVER, kit.level(kit.metal, .2, .8), dict(gloss=.5, relief=0, grain=.08)),
+               (bulb, GLARE, light, dict(gloss=.5, glow=.75, relief=0, grain=0)),
+               (bars, CAGE_GREEN, kit.level(paint, .2, .95), dict(gloss=.4, relief=.1, grain=.08))]
+
+
+def sooty(p, n, ao, edge):
+    """Burnt black, with streaks of what it was."""
+    return (.16 + .9 * np.clip(noise(p * [.05, .012, .05], 48) - .52, 0, 1) * 2 + .1 * (noise(p * .08, 49) - .5)) * (.3 + .7 * ao)
+
+
+def lantern_broken():
+    s = Side(8, 11, 8)
+    cap = lathe(s, 11, curve([(1.4, 0), (1.5, 2.6), (5.6, 3.4), (6.1, 6), (6.0, 8), (4.8, 10.4), (2.6, 12.4)]))
+    stem = lathe(s, 11, [(1.8, 11), (1.4, 13), (1.4, 16), (2.3, 17.6)])
+    shell = cut(lathe(s, 11, curve([(1.8, 15.6), (4.0, 17), (6.0, 19.4), (7.8, 23), (8.4, 28.5)])), lathe(s, 11, curve([(.4, 17.4), (3.0, 18.6), (5.0, 20.4), (6.8, 23.6), (7.6, 30)])))
+    shell = cut(shell, ragged(s, 26, 5.0, .03, 9), k=.4)
+    return s, [(cap, OLIVE, lambda *a: .34 * kit.level(paint, .05, .7)(*a), dict(gloss=.2, relief=.4, grain=.25)),
+               (stem, CHAR, kit.level(paint, .1, .6), dict(gloss=.3, relief=0, grain=.1)),
+               (shell, SOOT, sooty, dict(gloss=.35, relief=.4, grain=.3))]
+
+
+def cage_frame(s, x, y, spine=31.0):
+    """Two hoops on uprights and one long arm down the side; y: the row its hoops start from."""
+    hoop = lambda row: torus(5.9 * 8, .95 * 8, tuple(s.at(x, row)), axis=1)
+    post = s.post(x - 5.9, y - 4, y + 6, .95)
+    posts = around(post, x, 4, s)
+    spoke = union(s.rod(x - 5.6, x + 5.6, y + .5, .8), place(s.rod(x - 5.6, x + 5.6, y + .5, .8), ry=90))
+    arm = s.bar([(x - 5.9, y + 5), (x - 5.6, spine - 4), (x - 5.0, spine), (x - 3, spine + 1.4), (x, spine + 1.5)], 1.5)
+    return union(hoop(y + .5), hoop(y + 6), posts, spoke, arm, s.post(x, y - 7, y + 1, 1.2), k=2)
+
+
+def tube_lamp():
+    """A white tube hung in a copper frame."""
+    s = Side(8, 7, 2)
+    tube_ = lathe(s, 7, [(3.6, 13.4), (4.2, 14.2), (4.2, 30.4), (3.6, 31.4)])
+    cap = lathe(s, 7, [(2.4, 10.6), (4.4, 12), (4.4, 14)])
+
+    def light(p, n, ao, edge):
+        y = s.pixels(p)[1]
+        rings = np.maximum(smooth(1.3, .7, np.abs(y - 19.6)), smooth(1.3, .7, np.abs(y - 25.6)))
+        return .97 - .66 * rings - .05 * noise(p * .05, 3)
+    return s, [(union(cage_frame(s, 7, 6), cap), COPPER, kit.level(kit.metal, .15, .95), dict(gloss=.5, relief=.1, grain=.12)),
+               (tube_, GLARE, light, dict(gloss=.5, glow=lambda v: .75 * smooth(.45, .85, v), relief=0, grain=0))]
+
+
+def tube_lamp_broken():
+    s = Side(8, 7, 5)
+    frame = cut(cage_frame(s, 7, 7, 32), ragged(s, 24.5, 4, .06, 6))
+    shard = cut(lathe(s, 7, [(4.4, 13), (4.4, 27)]), lathe(s, 7, [(3.6, 14.5), (3.6, 29)]), ragged(s, 20.5, 8, .035, 14), k=.3)
+    burnt = lambda *a: .24 * kit.level(kit.metal, .1, .9)(*a)
+    return s, [(union(frame, lathe(s, 7, [(2.4, 11.6), (4.4, 13), (4.4, 14.6)])), COPPER, burnt, dict(gloss=.25, relief=.4, grain=.3)),
+               (shard, SOOT, lambda *a: .06 + sooty(*a), dict(gloss=.5, relief=.2, grain=.2))]
+
+
+def pillar(k, x0, floor):
+    """A rose stone drum with a black band of green signs. k: its size beside the large one."""
+    s = Side(8 * k, 22.5, floor)
+    x = 22.5
+    outline = [(20.6, -3), (22, -2.2), (22.2, 1), (21.6, 6), (19.8, 11), (18.4, 13.6), (18.4, 27.4), (19.6, 28), (21, 29), (21.4, 31), (21.4, 35), (20.8, 36.8),
+               (19.4, 37.6), (19.4, 39.4), (20.4, 40.2), (20.6, 42), (20.6, 72.6), (20.0, 73.6), (19.6, 74), (19.6, 75), (20.6, 76), (20.8, 84), (21.4, 86), (22.2, 88), (22.2, floor)]
+    body = lathe(s, x, outline)
+    panel = place(box((3.0 * s.px, 12.5 * s.px, 3 * s.px), r=2), at=(0, s.at(0, 57.5)[1], 21.4 * s.px))
+    body = cut(body, around(panel, x, 4, s), k=1)
+    body.haste = 2
+    band = lathe(s, x, [(18.7, 13.8), (18.8, 14.2), (18.8, 26.8), (18.7, 27.2)])
+
+    def rosy(p, n, ao, edge):
+        y = s.pixels(p)[1]
+        pits = smooth(.60, .72, noise(p * .10 / k, 61)) * (y > 75) * .12
+        return (.58 + .22 * (noise(p * .012 / k, 62) - .5) + .16 * (noise(p * .07 / k, 63) - .5) - pits + .10 * n[:, 1] + .3 * np.clip(edge - .55, 0, 1)) * (.2 + .8 * ao)
+
+    def signs(p, n, ao, edge):
+        """Dashes of light in rows, as on a screen."""
+        a = np.degrees(np.arctan2(p[:, 0], p[:, 2])) / 360 * 118
+        row, column = np.floor(s.pixels(p)[1] / 1.3).astype(int), np.floor(a).astype(int)
+        dice = np.random.default_rng(8).random((64, 160))
+        run = np.floor(a / 4).astype(int)
+        lit = (dice[row % 64, run % 160] > .76) & (dice[(row * 7 + 3) % 64, column % 160] > .3)
+        inside = (s.pixels(p)[1] > 15.4) & (s.pixels(p)[1] < 25.6)
+        return np.where(lit & inside, .45 + .5 * dice[(row * 3 + 11) % 64, run % 160], .04)
+    return s, [(body, ROSE, rosy, dict(gloss=.3, relief=.35, grain=.12)),
+               (band, SCREEN, signs, dict(gloss=.6, glow=lambda v: .9 * smooth(.3, .6, v), relief=0, grain=0))]
+
+
+def spikes(s, rods, radius=1.0, tip=.45, bent=0.0):
+    """Rods, each from (column, row, depth) to its point; bent: how crooked, in pixels."""
+    dice, out = np.random.default_rng(4), []
+    for a, b in rods:
+        a, b, u = A(a, float), A(b, float), np.linspace(0, 1, 6 if bent else 2)[:, None]
+        line = a + (b - a) * u + bent * dice.uniform(-1, 1, (len(u), 3)) * np.sin(np.pi * np.minimum(u * 1.3, 1))
+        out.append(chain([tuple(s.at(*q)) for q in line], list((radius + (tip - radius) * u[:, 0]) * s.px), 1))
+    return union(*out)
+
+
+def weather(p, n, ao, edge, speck=.24):
+    """Old stone: broad stains, faint speckles, pale edges."""
+    v = .50 + .34 * (noise(p * .012, 45) - .5) + .28 * (noise(p * .035, 46) - .5) + speck * (noise(p * .10, 47) - .5) + .16 * n[:, 1]
+    return (v + .4 * np.clip(edge - .5, 0, 1)) * (.14 + .86 * ao)
+
+
+def spiked_block():
+    """A weathered corner block, rose on one side and mossy on the other, stuck full of iron spikes."""
+    s = Side(8, 55, 82)
+    lower = hull([s.at(*q) for q in ((54, 83, 32), (11, 83, 3), (62, 83, 24), (46, 83, -30), (24, 37, 2), (55, 41, 26), (58, 38, 6), (44, 34, -14))])
+    upper = hull([s.at(*q) for q in ((54, 83, 31), (32, 83, 0), (89, 83, 4), (46, 83, -30), (42, 20, 0), (57, 18, 15), (78, 21, 2), (57, 14, -14), (82, 30, 3))])
+    block_ = rough(union(lower, upper, k=6), 16, .018, 71)
+    colours, lay, lies = inks(ROSE_ROCK, MOSS, LICHEN)
+
+    def weathered(p, n, ao, edge):
+        x, y, z = s.pixels(p)
+        v = weather(p, n, ao, edge, .34)
+        mossy = x + 9 * (noise(p * .02, 72) - .5) > 55 + .5 * (z < 0) * z
+        top = (n[:, 1] + .4 * (noise(p * .03, 73) - .5) > .62)
+        return np.where(top, lay(2, .35 + .6 * v), np.where(mossy, lay(1, .72 * v), lay(0, 1.05 * v)))
+    face = lambda x: 3 + (x - 11) * 29 / 43
+    left = [((33, 47, face(33) - 4), (13, 30, 22)), ((32, 52, face(32) - 3), (8, 38, 24)), ((33, 57, face(33) - 3), (2, 47, 24)), ((33, 62, face(33) - 3), (1, 57, 24)),
+            ((33, 67, face(33) - 3), (8, 66, 26)), ((33, 73, face(33) - 3), (13, 74, 26)), ((33, 79, face(33) - 3), (17, 80, 28))]
+    top = [((48, 26, 6), (42, 6, 8)), ((53, 26, 9), (51, 0, 9)), ((59, 24, 4), (58, 2, 4)), ((64, 24, 2), (69, 7, 3))]
+    return s, [(block_, colours, weathered, dict(inks=lies, gloss=.12, relief=.8, grain=.3)),
+               (spikes(s, left + top, 1.25, .7, .8), SILVER, kit.level(kit.metal, .15, .85), dict(gloss=.5, relief=.1, grain=.12))]
+
+
+def horned_stones():
+    """Two mossy stones on top of each other, tied with rods and tusks."""
+    s = Side(8, 34, 77)
+    below = hull([s.at(*q) for q in ((24, 50, 10), (28, 49, -12), (9, 52, 2), (5, 66, 4), (13, 78, 10), (30, 78, 27), (62, 78, 10), (67, 74, 2), (52, 56, 13), (54, 54, -12), (44, 78, -26), (12, 78, -12))])
+    above = hull([s.at(*q) for q in ((40, 14, 3), (30, 20, 12), (47, 16, -12), (61, 22, 5), (62, 38, 6), (50, 47, 13), (48, 46, -13), (23, 44, 8), (18, 31, 3), (24, 26, -10), (44, 32, 21))])
+    neck = hull([s.at(*q) for q in ((20, 34, 6), (32, 34, 19), (41, 40, 8), (30, 36, -10), (18, 60, 10), (30, 64, 22), (40, 56, 10), (30, 58, -12))])
+    rock = rough(union(below, above, neck, k=14), 26, .016, 85)
+    colours, lay, lies = inks(MOSS, LICHEN, COPPER)
+
+    def overgrown(p, n, ao, edge):
+        v = weather(p, n, ao, edge, .5)
+        x, y, z = s.pixels(p)
+        fine = .30 * (noise(p * .11, 83) - .5)
+        pale = noise(p * .016, 81) + .30 * smooth(38, 24, x) * smooth(30, 42, y) * smooth(-4, 6, z) + fine
+        rusty = noise(p * .02 + 9, 82) + fine
+        return np.where(pale > .79, lay(1, .1 + .9 * v), np.where(rusty > .76, lay(2, .55 * v), lay(0, v)))
+    poles = spikes(s, [((28, 40, 17), (26.5, 0, 18)), ((38, 36, 18), (37, 0, 18)), ((28, 54, 18), (11, 45, 20))], 1.6, 1.5)
+    tusks = [chain([tuple(s.at(*q)) for q in line], [w * 8 for w in wide], 4) for line, wide in (
+        (((9, 9, 19), (29, 6.4, 21), (49, 3, 19)), (1.8, 1.7, 1.0)), (((10, 21, 19), (30, 13.4, 21), (49, 7, 19)), (1.8, 1.7, 1.0)),
+        (((14, 40, 14), (8, 46, 16), (4.4, 57, 17), (4.6, 69, 17), (8.6, 84 - 7, 16)), (.9, 1.7, 2.1, 1.9, .9)))]
+    vine = chain([tuple(s.at(*q)) for q in ((38, 40, 18), (37, 47, 16), (34, 56, 20), (28, 66, 25), (20, 74, 24))], [7, 11, 14, 11, 6], 6)
+    return s, [(rock, colours, overgrown, dict(inks=lies, gloss=.14, relief=.8, grain=.3)),
+               (poles, SILVER, kit.level(kit.metal, .3, .9), dict(gloss=.5, relief=.1, grain=.1)),
+               (union(*tusks), TUSK, kit.level(kit.horn, .1, .95), dict(gloss=.4, relief=.2, grain=.12)),
+               (vine, THORN, kit.level(paint, .2, .95), dict(gloss=.3, relief=.4, grain=.2))]
+
+
+def thorn_blob():
+    """A grey lump bent over like a beast's head, with green thorns."""
+    s = Side(8, 35, 75)
+    trunk = chain([tuple(s.at(*q)) for q in ((36, 72, 0), (32, 56, 0), (33, 38, 0), (36, 22, 0), (38, 15, 0))], [180, 108, 74, 72, 52], 44)
+    head = chain([tuple(s.at(*q)) for q in ((38, 20, 0), (47, 24, 0), (55, 29, 0))], [70, 74, 42], 30)
+    base = union(s.ball(17, 72, 17, 9, 13), s.ball(52, 70, 17, 13, 13), s.ball(66, 74, 11, 9, 9), s.ball(40, 70, 26, 12, 17), k=40)
+    lump = union(trunk, head, k=30)
+    whole = union(lump, base, k=46)
+    flat = lambda p: np.maximum(whole(p), -20 - p[:, 1])
+    flat.bounds = whole.bounds = _bounds(union(lump, base, k=46))
+    thorns = [((37, 14, 3), (37, 0, 3)), ((41, 16, 4), (45, 2, 4)), ((47, 20, 4), (51.5, 6, 4)), ((52, 23, 3), (57, 11, 3)), ((56, 26, 2), (60, 17, 2)),
+              ((57, 66, 6), (58, 45, 7)), ((62, 69, 5), (65, 48, 6)), ((67, 72, 4), (72, 57, 5))]
+    big = [((29, 52, 5), (10, 42, 10)), ((24, 68, 8), (0, 53, 13))]
+    return s, [(rough(flat, 18, .017, 91), GRANITE, lambda *a: weather(*a) - .04, dict(gloss=.15, relief=.8, grain=.3)),
+               (union(spikes(s, thorns, 1.3, .7), spikes(s, big, 2.4, 1.2)), THORN, kit.level(kit.horn, .15, 1.0), dict(gloss=.4, relief=.2, grain=.12))]
+
+
 def one_of(bones, frames):
     """Poses that show one of the bones each, and put the others away."""
     return [{"Item": STILL} | {b: STILL if b == shown else kit.AWAY for b in bones} for shown in frames]
@@ -600,6 +831,15 @@ SCENERY = {
     "pistol-clip": (22, 4, "Pistol clip", pistol_clip, 2.4, .25, 512),
     "crew-remains": (22, 13, "Remains of a crewman", crew_remains, 2.8, .3, 1024),
     "fighter-staff": (22, 20, "A fighter's staff", fighter_staff, 3.8, .28, 1024),
+    "lantern": (23, 9, "Hanging light, lava levels", lantern, 2.4, .4, 512),
+    "lantern-broken": (23, 19, "Broken hanging light, lava levels", lantern_broken, 2.4, .3, 512),
+    "tube-lamp": (23, 10, "Second hanging light, lava levels", tube_lamp, 2.4, .35, 512),
+    "tube-lamp-broken": (23, 20, "Broken second hanging light, lava levels", tube_lamp_broken, 2.4, .3, 512),
+    "large-pillar": (23, 12, "Large cylinder", lambda: pillar(1.0, 22.5, 93), 6.5, .25, 1024),
+    "small-pillar": (23, 13, "Small cylinder", lambda: pillar(.6, 22.5, 93), 4.0, .25, 1024),
+    "spiked-block": (23, 14, "Spiked block", spiked_block, 5.5, .25, 1024),
+    "horned-stones": (23, 15, "Horned stones", horned_stones, 5.5, .25, 1024),
+    "thorn-blob": (23, 16, "Thorned lump", thorn_blob, 5.5, .25, 1024),
     "supply-can-sewage": (24, 11, "Alien supply can, sewage levels", lambda: supply_can(RUST), 6.5, .25, 1024),
 }
 

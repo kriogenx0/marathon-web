@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="358.7,621.5,630.8" offset="3,288.3,288"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-thorn-blob.a1m"/></Model>

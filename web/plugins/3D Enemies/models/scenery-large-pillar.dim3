@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="353.3,353.5,768" offset="0.8,176.3,384"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-large-pillar.a1m"/></Model>
