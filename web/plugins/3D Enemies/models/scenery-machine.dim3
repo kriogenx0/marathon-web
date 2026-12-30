@@ -1,0 +1,6 @@
+<Model>
+<Bound_Box size="210.7,728,795.2" offset="-0.3,360,360.7"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="Rod" c3="0,0,0"/>
+</Bones><Packed file="scenery-machine.a1m"/></Model>

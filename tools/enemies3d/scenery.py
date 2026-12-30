@@ -12,9 +12,9 @@ import numpy as np
 
 import kit
 from kit import A, Creature, Material, noise, smooth
-from items import (BRASS, CERAMIC, IRON, RIG, SILVER, Side, _inside, inks, lying, paint, ramp)
-from rig import Part
-from sdf import both, bump, cut, ellipsoid, union
+from items import (BRASS, CERAMIC, IRON, SILVER, Side, _inside, inks, lying, paint, ramp)
+from rig import Part, Skeleton, turn
+from sdf import both, box, bump, cut, ellipsoid, place, union
 
 LAVENDER = ramp((20, 22, 34), (62, 65, 92), (98, 102, 146), (130, 136, 186), (164, 172, 238))
 PITCH = ramp((2, 3, 2), (12, 16, 11), (24, 32, 22), (40, 58, 40), (62, 88, 62))
@@ -28,6 +28,16 @@ SALMON = ramp((60, 26, 26), (120, 66, 62), (170, 106, 98), (216, 148, 118), (240
 MAROON = ramp((16, 10, 9), (38, 26, 22), (66, 46, 38), (96, 72, 58))
 TARNISH = [[[tuple((a * k + b * (4 - k)) // 4 for a, b in zip(u, v)) for u, v in zip(SALMON[0], OLIVE_STEEL[0])]] for k in (3, 2, 1)]
 LENS = ramp((3, 5, 4), (16, 24, 18), (34, 54, 38), (120, 150, 126))
+
+FLANGE = ramp((22, 10, 10), (74, 36, 36), (126, 74, 72), (184, 124, 112), (232, 224, 186))
+IRON_OXIDE = ramp((14, 5, 0), (42, 18, 2), (74, 30, 4), (112, 48, 8), (156, 76, 24))
+GIRDER = ramp((8, 4, 1), (26, 13, 4), (44, 20, 6), (62, 28, 9), (92, 46, 18))
+GUNBLUE = ramp((2, 4, 12), (10, 18, 30), (24, 38, 52), (52, 64, 88), (104, 108, 146))
+STEELBLUE = ramp((14, 18, 26), (44, 48, 66), (76, 78, 108), (112, 112, 152), (166, 166, 206))
+SANDSTONE = ramp((20, 8, 6), (76, 34, 14), (128, 62, 32), (172, 92, 52), (206, 128, 84))
+MUDSTONE = ramp((12, 4, 2), (40, 16, 4), (72, 30, 10), (108, 50, 24), (140, 78, 50))
+SLATE = ramp((2, 3, 8), (6, 10, 20), (8, 20, 38), (14, 32, 58), (34, 54, 82))
+VERDIGRIS = ramp((0, 8, 10), (0, 28, 32), (0, 50, 54), (10, 78, 80), (40, 110, 110))
 
 
 def lathe(s, x, outline, r=.4):
@@ -298,6 +308,126 @@ def supply_can(skin):
                (inside, VEIN, throat, dict(gloss=.5, relief=0, grain=0))]
 
 
+def oxide(p, n, ao, edge):
+    """Rusty iron: blotches, runs and worn edges."""
+    v = .46 + .5 * (noise(p * .02, 31) - .5) + .3 * (noise(p * .08, 32) - .5) + .10 * n[:, 1]
+    return (v - .10 * (1 - n[:, 1]) + .5 * np.clip(edge - .55, 0, 1)) * (.2 + .8 * ao)
+
+
+def filtration():
+    """The water filtration device: a bladed iron drum turning over a copper dish."""
+    s = Side(8, 27, 45)
+    drum = cut(lathe(s, 27, [(12, 3.0), (17, 3.4), (18.6, 4.6), (19, 7), (18.6, 20), (17, 28), (15.4, 31.4), (13, 32)]),
+               lathe(s, 27, [(12.6, 0), (12.2, 5), (11, 12)]), k=2)
+    blades = []
+    for k in range(BLADES):
+        blade = place(box((1.15 * 8, 10.6 * 8, 4.4 * 8), r=5), at=(0, (45 - 17) * 8, 18.6 * 8), rz=15)
+        blades.append(place(blade, ry=360 / BLADES * k))
+    wheel = union(drum, *blades, k=8)
+    hub = lathe(s, 27, [(3.2, 1.8), (4.0, 2.6), (4.0, 14)])
+    floor = lathe(s, 27, [(11.6, 11), (11.6, 13)])
+    neck = lathe(s, 27, curve([(8.6, 30.5), (7.4, 33), (7.8, 36), (10.4, 39.6), (13.6, 42), (13.6, 43.6)]))
+    dish = cut(lathe(s, 27, curve([(12, 41), (17, 41.2), (21, 40.6), (23.6, 40.4), (26, 41.2), (27, 43), (26.4, 45)])),
+               lathe(s, 27, curve([(22.4, 38), (20.6, 41.2), (16, 42.6), (4, 42.8)])), k=4)
+
+    def polished(p, n, ao, edge):
+        x, y, z = s.pixels(p)
+        rim = smooth(20, 24, np.hypot(x - 27, z))
+        patina = smooth(.45, .62, noise(p * .008 + 3, 35)) * .10
+        return (.14 + .24 * rim - patina + .24 * (noise(p * .015, 33) - .5) + .12 * (noise(p * .07, 34) - .5)) * (.25 + .75 * ao)
+    return s, [(wheel, IRON_OXIDE, oxide, dict(gloss=.35, relief=.35, grain=.2), "Wheel"),
+               (union(hub, floor), STEELBLUE, kit.level(kit.metal, .3, 1.0), dict(gloss=.65, relief=0, grain=.06), "Wheel"),
+               (neck, MAROON, kit.level(oxide, .0, .5), dict(gloss=.4, relief=.2, grain=.15)),
+               (dish, FLANGE, polished, dict(gloss=.75, relief=.05, grain=.08))]
+
+
+BLADES = 9
+
+
+def turning(ticks=6):
+    """The wheel moves on by one blade while the picture's three frames pass."""
+    return [{"Item": STILL, "Wheel": (turn(yaw=360 / BLADES * k / ticks), np.zeros(3))} for k in range(ticks + 1)]
+
+
+def machine():
+    """A block of machinery: posts, a cylinder in its housing, and a rod that rocks between two bearings."""
+    s = Side(8, 45, 95)
+    deep = 11
+    frame = union(s.block(0, 0, 11, 99, deep, r=.7), s.block(80, 0, 91, 99, deep, r=.7), s.block(74.6, 32, 81, 99, 7, r=.5), s.block(74.6, 8, 81, 26, 7, r=.5))
+    housing = s.block(9, 0, 39, 23, deep + 2.5, r=.8)
+    plug = lambda y0, y1, wide: s.block(59.5 - wide, y0, 59.5 + wide, y1, deep - 1, r=.8)
+    upper = union(both(s.pin(59.5, 18, 15.4, deep - 2, r=1), s.block(40, 1.4, 80, 21, deep)), s.block(45, 12, 80, 21, deep - 1, r=.7))
+    lower = union(both(s.pin(59.5, 97, 13.8, deep - 2, r=1), s.block(40, 80, 80, 99, deep)), plug(96.5, 99, 15))
+
+    def brace(a, b, wide, z, half=2.4):
+        a, b = A(a, float), A(b, float)
+        side = A([-(b - a)[1], (b - a)[0]]) / np.linalg.norm(b - a) * wide / 2
+        bar = s.slab([a + side, b + side, b - side, a - side], half, r=.5)
+        return place(bar, at=(0, 0, z * 8))
+    braces = [brace((24, 101), (79, 47), 9.4, z) for z in (deep - 1, 1 - deep)] + [brace((35, 63), (50, 78), 8, z, 1.8) for z in (deep - 2.4, 2.4 - deep)]
+    braces = both(union(*braces), s.block(8, 0, 83, 99, 20))
+    ribs = lambda p: 5 * np.cos(np.arctan2(p[:, 0] - s.at(23.5, 0)[0], p[:, 2]) * 14)
+    drum = bump(s.post(23.5, 20, 99, 12.6), ribs)
+    straps = [both(cut(s.pin(59.5, y, 17.4, deep - 4, r=.8), s.pin(59.5, y, 13.0, deep + 4)), s.block(40, top, 80, low, deep)) for y, top, low in ((18, .4, 12.4), (97, 77, 98.6))]
+    rod = union(s.post(59.5, 11, 88, 2.1), s.ball(56.6, 41, 2.6, 4.4, 2.4), k=6)
+    flare = union(s.ball(59.5, 77, 3.4, 9, 3.2), k=1)
+    ground = s.block(0, 97.6, 91, 99, deep - 1.5, r=.4)
+    return s, [(union(frame, housing), GIRDER, oxide, dict(gloss=.25, relief=.4, grain=.25)),
+               (braces, GIRDER, lambda *a: oxide(*a) - .08, dict(gloss=.25, relief=.4, grain=.25)),
+               (union(upper, lower), GIRDER, lambda *a: .1 + oxide(*a), dict(gloss=.3, relief=.4, grain=.25)),
+               (drum, GUNBLUE, kit.level(kit.metal, .05, .85), dict(gloss=.55, relief=0, grain=.1)),
+               (union(*straps), STEELBLUE, kit.level(kit.metal, .1, .8), dict(gloss=.55, relief=.1, grain=.1)),
+               (union(rod, flare, k=8), STEELBLUE, kit.level(kit.metal, .15, .95), dict(gloss=.65, relief=0, grain=.08), "Rod"),
+               (ground, IRON, kit.level(paint, .1, .6), dict(gloss=.2, relief=.2, grain=.1))]
+
+
+def rocking(ticks=20):
+    """The rod swings from side to side and slides up and down, once in the picture's four frames."""
+    middle, out = A([14.5 * 8, 45.0 * 8, 0]), []
+    for k in range(ticks + 1):
+        a = 2 * np.pi * k / ticks
+        r = turn(roll=11.5 * np.cos(a))
+        out.append({"Item": STILL, "Rod": (r, middle - r @ middle + A([0, 9 * 8 * np.sin(a), 0]))})
+    return out
+
+
+def boulder(s, x, z, wide, high, deep, seed, base=10):
+    """A worn stone standing on the floor: an egg with flats knocked off and a rough skin."""
+    c = s.at(x, base - high * .36, z)
+    egg = ellipsoid((wide * 8, high * .66 * 8, deep * 8), tuple(c))
+    dice = np.random.default_rng(seed)
+    flats = dice.normal(size=(11, 3)); flats /= np.linalg.norm(flats, axis=1)[:, None]
+    reach = np.linalg.norm(flats * A([wide, high * .66, deep]) * 8, axis=1) * dice.uniform(.84, .99, 11)
+
+    def f(p):
+        d = np.maximum(egg(p), ((p - c) @ flats.T - reach).max(1) * .8)
+        d = d - 14 * (noise(p * .022 + seed, 41) - .5) - 7 * (noise(p * .10, 42) - .5)
+        return np.maximum(d, -20 - p[:, 1])
+    f.bounds = (c - A([wide, high * .66, deep]) * 8 - 14, c + A([wide, high * .66, deep]) * 8 + 14)
+    return f
+
+
+def stone(p, n, ao, edge):
+    v = .46 + .40 * (noise(p * .018, 43) - .5) + .5 * (noise(p * .09, 44) - .5) + .16 * n[:, 1]
+    return (v + .4 * np.clip(edge - .5, 0, 1)) * (.12 + .88 * ao)
+
+
+def rocks():
+    """Two heaps of rubble; the level picks one for each spot."""
+    s = Side(8, 20, 10)
+    rough = dict(gloss=.12, relief=.8, grain=.35)
+    heap = lambda bone, *stones: [(f, colours, stone, rough, bone) for colours, f in stones]
+    return s, [*heap("RocksA", (SANDSTONE, boulder(s, 21, -1, 14.5, 10.4, 10, 3)),
+                    (SANDSTONE, union(boulder(s, 33.5, 9, 8.2, 5.6, 6, 5), boulder(s, 5.6, 7.5, 5.4, 4, 4, 6))),
+                    (VERDIGRIS, boulder(s, 5.4, -5, 4.2, 6.4, 4, 7)), (SLATE, boulder(s, 15, 7, 8, 3.4, 5, 8))),
+               *heap("RocksB", (SLATE, boulder(s, 14, -1, 14.5, 9.4, 9, 11)),
+                    (MUDSTONE, union(boulder(s, 34.5, -4, 6.4, 9.6, 5.6, 12), boulder(s, 29, 8, 7, 5.4, 5, 13))),
+                    (MUDSTONE, union(boulder(s, 6, 7, 6.4, 3.8, 4, 14), boulder(s, 20, 8.4, 5, 3.2, 4, 15))))]
+
+
+STILL = (np.eye(3), np.zeros(3))
+FIRST, SECOND = {"Item": STILL, "RocksA": STILL, "RocksB": kit.AWAY}, {"Item": STILL, "RocksA": kit.AWAY, "RocksB": STILL}
+
 SCENERY = {
     # collection, sequence, title, shape, voxel, share of triangles kept, size of the skin
     "water-lamp": (22, 5, "Ceiling light, water levels", water_lamp, 3.6, .4, 512),
@@ -308,16 +438,25 @@ SCENERY = {
     "siren-broken": (22, 23, "Broken siren", siren_broken, 5.5, .25, 1024),
     "monitor": (22, 16, "Security monitor", monitor, 6.0, .25, 1024),
     "supply-can": (22, 17, "Alien supply can, water levels", lambda: supply_can(HIDE), 6.5, .25, 1024),
+    "filtration": (22, 11, "Water filtration device", filtration, 5.0, .16, 1024),
+    "machine": (22, 18, "Machine block", machine, 8.0, .22, 1024),
+    "rocks": (22, 10, "Rocks", rocks, 3.6, .5, 1024),
     "supply-can-sewage": (24, 11, "Alien supply can, sewage levels", lambda: supply_can(RUST), 6.5, .25, 1024),
 }
+
+
+# those with parts that move, or with several looks: the poses for the picture's frames
+MOVES = {"filtration": turning(), "machine": rocking(), "rocks": [FIRST, FIRST, SECOND, SECOND]}
 
 
 def make(name):
     collection, sequence, title, shape, voxel, keep, size = SCENERY[name]
     pieces = shape()[1]
-    parts = lambda: [Part(f, k, "Item", voxel=voxel, keep=keep, hard=38) for k, (f, *_) in enumerate(pieces)]
-    materials = [Material(colours, surface, **how) for _, colours, surface, how in pieces]
-    return Creature("scenery-" + name, title, collection, RIG, parts, {sequence: (title, lying())}, materials, size=size, fineness=0)
+    bones = ["Item"] + sorted({bone for _, _, _, _, *own in pieces for bone in own})
+    rig = Skeleton({b: (None, (0, 0, 0)) for b in bones})
+    parts = lambda: [Part(f, k, *bone or ["Item"], voxel=voxel, keep=keep, hard=38) for k, (f, _, _, _, *bone) in enumerate(pieces)]
+    materials = [Material(colours, surface, **how) for _, colours, surface, how, *_ in pieces]
+    return Creature("scenery-" + name, title, collection, rig, parts, {sequence: (title, MOVES.get(name) or lying())}, materials, size=size, fineness=0)
 
 
 if __name__ == "__main__":

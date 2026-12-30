@@ -37,6 +37,9 @@
   <mml file="scenery-siren.mml"/>
   <mml file="scenery-siren-broken.mml"/>
   <mml file="scenery-monitor.mml"/>
+  <mml file="scenery-filtration.mml"/>
+  <mml file="scenery-machine.mml"/>
+  <mml file="scenery-rocks.mml"/>
   <mml file="scenery-supply-can.mml"/>
   <mml file="scenery-supply-can-sewage.mml"/>
   <mml file="item-fusion.mml"/>

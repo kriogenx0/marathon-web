@@ -1,0 +1,6 @@
+<Model>
+<Bound_Box size="420,420,339.5" offset="0,210,169.8"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="Wheel" c3="0,0,0"/>
+</Bones><Packed file="scenery-filtration.a1m"/></Model>

@@ -1,0 +1,7 @@
+<Model>
+<Bound_Box size="205,331.4,104" offset="16.2,158.7,32"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="RocksA" c3="0,0,0"/>
+<Bone tag="RocksB" c3="0,0,0"/>
+</Bones><Packed file="scenery-rocks.a1m"/></Model>
