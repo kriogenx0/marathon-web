@@ -1,0 +1,59 @@
+<Model>
+<Bound_Box size="558.2,313.2,377.6" offset="179.5,148.2,645.8"/>
+<Bones>
+<Bone tag="Pelvis" c3="-26.5,0,436.7"/>
+<Bone tag="Chest" c3="-5.3,0,509" parent="Pelvis"/>
+<Bone tag="Head" c3="14.7,0,726.6" parent="Chest"/>
+<Bone tag="Gun" c3="0,-560,420"/>
+<Bone tag="ThighL" c3="0,-46.7,437.1" parent="Pelvis"/>
+<Bone tag="ShinL" c3="0,-46.7,247.2" parent="ThighL"/>
+<Bone tag="FootL" c3="0,-46.7,31" parent="ShinL"/>
+<Bone tag="UArmL" c3="11.4,-88.5,648.8" parent="Chest"/>
+<Bone tag="LArmL" c3="11.4,-161.4,563.5" parent="UArmL"/>
+<Bone tag="HandL" c3="11.4,-243.2,467.8" parent="LArmL"/>
+<Bone tag="ThighR" c3="0,46.7,437.1" parent="Pelvis"/>
+<Bone tag="ShinR" c3="0,46.7,247.2" parent="ThighR"/>
+<Bone tag="FootR" c3="0,46.7,31" parent="ShinR"/>
+<Bone tag="UArmR" c3="11.4,88.5,648.8" parent="Chest"/>
+<Bone tag="LArmR" c3="11.4,161.4,563.5" parent="UArmR"/>
+<Bone tag="HandR" c3="11.4,243.2,467.8" parent="LArmR"/>
+<Bone tag="Magnum" c3="0,-440,-760"/>
+<Bone tag="Magnum2" c3="0,-700,-760"/>
+<Bone tag="Fusion" c3="0,-960,-760"/>
+<Bone tag="Rifle" c3="0,-440,-200"/>
+<Bone tag="Rocket" c3="0,-700,-200"/>
+<Bone tag="Flamer" c3="0,-960,-200"/>
+<Bone tag="Alien" c3="0,-440,360"/>
+<Bone tag="Shotgn" c3="0,-700,360"/>
+<Bone tag="Shotgn2" c3="0,-960,360"/>
+<Bone tag="Smg" c3="0,-440,920"/>
+<Bone tag="Skull" c3="0,-700,920"/>
+<Bone tag="Muzzle" c3="0,800,400"/>
+<Bone tag="Flash0" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash1" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash2" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash3" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash4" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash5" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash6" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash7" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash8" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash9" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash10" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Flash11" c3="0,800,400" parent="Muzzle"/>
+<Bone tag="Tank" c3="-70,0,590" parent="Chest"/>
+<Bone tag="Breast" c3="-5,0,509" parent="Chest"/>
+<Bone tag="Spray0" c3="0,0,0"/>
+<Bone tag="Spray1" c3="0,0,0"/>
+<Bone tag="Spray2" c3="0,0,0"/>
+<Bone tag="Ribs" c3="0,0,0"/>
+<Bone tag="Gore0" c3="10,0,590"/>
+<Bone tag="Gore1" c3="10,0,590"/>
+<Bone tag="Gore2" c3="10,0,590"/>
+<Bone tag="Gore3" c3="10,0,590"/>
+<Bone tag="Gore4" c3="10,0,590"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
+<Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
+</Bones><Packed file="player-torso.a1m"/></Model>

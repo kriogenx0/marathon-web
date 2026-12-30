@@ -117,17 +117,17 @@ class Figure:
         out += 1.8 * np.exp(-((q[:, 1] - 330) / 46) ** 2) * ridge(q[:, 1] * .05 + .10 * q[:, 0] + warp) * (x < 120)
         return out + 1.6 * (noise(q * [.03, .016, .03], 13) - .5)
 
-    def boots(self):
-        """To the knee, close around the calf, with straps, a heel and a sole."""
+    def boots(self, knee=46, top=214):
+        """To the knee, close around the calf, with straps, a heel and a sole. knee: how far the front rises."""
         foot = A([self.human.joint["FootL"][0] * 1.12, 19, 54])
         toes = lambda p: ellipsoid((29, 21, 38), (0, 0, 0))(np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1).astype(np.float32) - foot.astype(np.float32))
         leg = lambda p: self.loose(p) - 6.0 - 2.4 * smooth(70, 0, p[:, 1])
         shape = union(leg, toes, k=10)
-        top = lambda p: p[:, 1] - 214 - 46 * smooth(4, 34, p[:, 2])
-        shaft = bump(both(shape, top, lambda p: 7 - p[:, 1]), lambda p: 2.2 * np.exp(-((p[:, 1] - 52) / 20) ** 2)
+        edge = lambda p: p[:, 1] - top - knee * smooth(4, 34, p[:, 2])
+        shaft = bump(both(shape, edge, lambda p: 7 - p[:, 1]), lambda p: 2.2 * np.exp(-((p[:, 1] - 52) / 20) ** 2)
                      * ((1 - np.abs(np.sin(p[:, 1] * .16 + p[:, 2] * .05 + 2 * noise(p * .04, 14)))) ** 1.6 - .4))
         straps = [both(lambda p, y=y: np.abs(p[:, 1] - y - .10 * p[:, 2]) - 4, lambda p: shape(p) - 2.2) for y in (66, 98, 130, 162, 190)]
-        rim = both(lambda p: np.abs(top(p) + 3) - 3.2, lambda p: shape(p) - 1.8)
+        rim = both(lambda p: np.abs(edge(p) + 3) - 3.2, lambda p: shape(p) - 1.8)
         flat = lambda p: shape(np.stack([p[:, 0], np.full(len(p), 18.0), p[:, 2]], 1)) - 2.6
         heel = lambda p: np.where(p[:, 2] < -4, 0, 4.0)
         sole = both(flat, lambda p: np.abs(p[:, 1] - 5) - 7 + heel(p) * (p[:, 1] < 4))

@@ -11,6 +11,8 @@
   <mml file="hummer.mml"/>
   <mml file="hunter.mml"/>
   <mml file="juggernaut.mml"/>
+  <mml file="player-torso.mml"/>
+  <mml file="player.mml"/>
   <mml file="smoke.mml"/>
   <mml file="tick.mml"/>
   <mml file="trooper.mml"/>

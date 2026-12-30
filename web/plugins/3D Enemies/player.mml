@@ -1,0 +1,28 @@
+<!--
+  The player's legs, and the player dying, as a 3D model in place of its sprites, collection 6.
+  Written by tools/enemies3d/player.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="6" type="dim3" file="models/player.dim3" file1="models/player-poses.dim3"
+           lit="true" scale="1.06" side="0" force_sprite_depth="true" skin_span="1774">
+      <seq_map seq="7" model_seq="0"/>  <!-- standing -->
+      <seq_map seq="0" model_seq="1"/>  <!-- running -->
+      <seq_map seq="25" model_seq="2"/>  <!-- walking -->
+      <seq_map seq="23" model_seq="3"/>  <!-- in the air -->
+      <seq_map seq="24" model_seq="4"/>  <!-- sliding -->
+      <seq_map seq="8" model_seq="5"/>  <!-- dying -->
+      <seq_map seq="9" model_seq="6"/>  <!-- dying (hard) -->
+      <seq_map seq="10" model_seq="7"/>  <!-- dead -->
+      <seq_map seq="11" model_seq="8"/>  <!-- dead (hard) -->
+      <skin clut="0" normal_image="models/player0.jpg" glow_image="models/player-surface.jpg"/>
+      <skin clut="1" normal_image="models/player1.jpg" glow_image="models/player-surface.jpg"/>
+      <skin clut="2" normal_image="models/player2.jpg" glow_image="models/player-surface.jpg"/>
+      <skin clut="3" normal_image="models/player3.jpg" glow_image="models/player-surface.jpg"/>
+      <skin clut="4" normal_image="models/player4.jpg" glow_image="models/player-surface.jpg"/>
+      <skin clut="5" normal_image="models/player5.jpg" glow_image="models/player-surface.jpg"/>
+      <skin clut="6" normal_image="models/player6.jpg" glow_image="models/player-surface.jpg"/>
+      <skin clut="7" normal_image="models/player7.jpg" glow_image="models/player-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

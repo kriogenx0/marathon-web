@@ -1,0 +1,82 @@
+<!--
+  The player from the belt up, with every gun, as a 3D model in place of its sprites, collection 6.
+  Written by tools/enemies3d/player-torso.py; see the README there for how it works.
+  The ball by itself (29) and the hand that holds it (30) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="6" type="dim3" file="models/player-torso.dim3" file1="models/player-torso-poses.dim3"
+           lit="true" scale="1.06" side="0" force_sprite_depth="true" skin_span="1743">
+      <seq_map seq="3" model_seq="0"/>  <!-- pistol idle -->
+      <seq_map seq="4" model_seq="1"/>  <!-- pistol firing -->
+      <seq_map seq="1" model_seq="2"/>  <!-- fist idle -->
+      <seq_map seq="2" model_seq="3"/>  <!-- fist firing -->
+      <seq_map seq="5" model_seq="4"/>  <!-- two pistols idle -->
+      <seq_map seq="6" model_seq="5"/>  <!-- two pistols firing -->
+      <seq_map seq="20" model_seq="6"/>  <!-- fusion idle -->
+      <seq_map seq="21" model_seq="7"/>  <!-- fusion charged -->
+      <seq_map seq="22" model_seq="8"/>  <!-- fusion firing -->
+      <seq_map seq="26" model_seq="9"/>  <!-- rifle idle -->
+      <seq_map seq="27" model_seq="10"/>  <!-- rifle firing -->
+      <seq_map seq="14" model_seq="11"/>  <!-- rockets idle -->
+      <seq_map seq="15" model_seq="12"/>  <!-- rockets firing -->
+      <seq_map seq="12" model_seq="13"/>  <!-- flamethrower idle -->
+      <seq_map seq="13" model_seq="14"/>  <!-- flamethrower firing -->
+      <seq_map seq="31" model_seq="15"/>  <!-- alien weapon idle -->
+      <seq_map seq="32" model_seq="16"/>  <!-- alien weapon firing -->
+      <seq_map seq="16" model_seq="17"/>  <!-- shotgun idle -->
+      <seq_map seq="17" model_seq="18"/>  <!-- shotgun firing -->
+      <seq_map seq="18" model_seq="19"/>  <!-- two shotguns -->
+      <seq_map seq="19" model_seq="20"/>  <!-- two shotguns firing -->
+      <seq_map seq="33" model_seq="21"/>  <!-- submachine gun idle -->
+      <seq_map seq="34" model_seq="22"/>  <!-- submachine gun firing -->
+      <seq_map seq="28" model_seq="23"/>  <!-- carrying the ball -->
+      <flash model_seq="1" frame="0" x="399" y="62" z="626" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="1" frame="1" x="366" y="62" z="667" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="5" frame="0" x="374" y="-84" z="592" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="5" frame="1" x="345" y="-84" z="630" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="5" frame="8" x="374" y="-84" z="592" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="5" frame="9" x="345" y="-84" z="630" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="8" frame="0" x="335" y="88" z="604" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="8" frame="1" x="305" y="88" z="636" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="10" frame="0" x="344" y="-51" z="590" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="10" frame="1" x="333" y="-51" z="613" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="12" frame="0" x="407" y="-109" z="776" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="12" frame="1" x="372" y="-109" z="834" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="0" x="304" y="-53" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="1" x="296" y="-53" z="560" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="2" x="304" y="-53" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="3" x="296" y="-53" z="560" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="4" x="304" y="-53" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="5" x="296" y="-53" z="560" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="6" x="304" y="-53" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="7" x="296" y="-53" z="560" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="8" x="304" y="-53" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="14" frame="9" x="296" y="-53" z="560" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="16" frame="0" x="400" y="-52" z="587" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="16" frame="1" x="389" y="-52" z="614" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="18" frame="0" x="477" y="62" z="647" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="18" frame="1" x="418" y="62" z="729" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="20" frame="0" x="452" y="-84" z="613" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="20" frame="1" x="398" y="-84" z="690" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="20" frame="12" x="452" y="-84" z="613" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="20" frame="13" x="398" y="-84" z="690" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="22" frame="0" x="310" y="-53" z="598" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="22" frame="1" x="299" y="-54" z="618" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="22" frame="5" x="310" y="-53" z="598" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="22" frame="6" x="299" y="-54" z="618" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="22" frame="10" x="310" y="-53" z="598" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="22" frame="11" x="299" y="-54" z="618" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="22" frame="15" x="310" y="-53" z="598" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="22" frame="16" x="299" y="-54" z="618" reach="230" red="1.4" green="1" blue="0.35"/>
+      <skin clut="0" normal_image="models/player-torso0.jpg" glow_image="models/player-torso-surface.jpg"/>
+      <skin clut="1" normal_image="models/player-torso1.jpg" glow_image="models/player-torso-surface.jpg"/>
+      <skin clut="2" normal_image="models/player-torso2.jpg" glow_image="models/player-torso-surface.jpg"/>
+      <skin clut="3" normal_image="models/player-torso3.jpg" glow_image="models/player-torso-surface.jpg"/>
+      <skin clut="4" normal_image="models/player-torso4.jpg" glow_image="models/player-torso-surface.jpg"/>
+      <skin clut="5" normal_image="models/player-torso5.jpg" glow_image="models/player-torso-surface.jpg"/>
+      <skin clut="6" normal_image="models/player-torso6.jpg" glow_image="models/player-torso-surface.jpg"/>
+      <skin clut="7" normal_image="models/player-torso7.jpg" glow_image="models/player-torso-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>
