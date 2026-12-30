@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="160,160.5,1035.2" offset="0.3,75.9,482.4"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-whip.a1m"/></Model>

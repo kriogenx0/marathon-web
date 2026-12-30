@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="317,327.9,1000" offset="0,160.8,500"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-glass-column.a1m"/></Model>

@@ -1758,6 +1758,132 @@ def alien_sludge():
     return None, [(pool, SLUDGE, mottled, FRESH, f"Pool{k}") for k, pool in enumerate(pools)]
 
 
+# ---- the Jjaro levels ----
+
+NIGHT = ramp((3, 4, 4), (15, 17, 19), (38, 41, 42), (92, 96, 94), (226, 228, 226))
+MIDNIGHT = ramp((3, 3, 6), (18, 19, 34), (62, 66, 112), (128, 138, 220), (242, 245, 255))
+
+
+def dark_steel(p, n, ao, edge):
+    """Nearly black metal, worn bright along its edges."""
+    a = p * [.03, .006, .03]
+    return (.20 + .22 * (noise(a, 190) - .5) + .08 * (noise(p * .07, 191) - .5) + .12 * n[:, 1] + .55 * np.clip(edge - .52, 0, 1)) * (.25 + .75 * ao)
+
+
+NIGHT_STEEL = dict(gloss=.8, relief=.08, grain=.05)
+
+
+def ribs(s, x, ways, points, radius, k=6):
+    """The same rod on several sides of the upright line at column x: points are (how far out, row)."""
+    return union(*[chain([s.at(x + far * np.cos(a), row, far * np.sin(a)) for far, row in points], [q * s.px for q in radius], k) for a in np.radians(ways)])
+
+
+def cluster_lamp():
+    """A black funnel held to the ceiling by four struts, with a round white light in its mouth. The game never breaks it."""
+    s, x = Side(6, 28, 18), 28.4
+    bowl = cut(lathe(s, x, [(21, 3), (22, 5), (21.4, 9), (18.6, 15), (16.4, 17.4), (16.8, 18.6), (13.6, 24), (12.2, 28.6), (12.6, 29.6)]), lathe(s, x, [(9.6, 22), (10.8, 27), (11.4, 32)]), k=1)
+    struts = ribs(s, x, (39, 129, 219, 309), [(32, 3), (26.6, 11), (18.6, 20), (13, 29)], (3.4, 2.3, 2.0, 1.7), 8)
+    pads = union(*[place(box((26, 13, 15), r=5), ry=-a, at=tuple(A(s.at(x + 33 * np.cos(np.radians(a)), 3, 33 * np.sin(np.radians(a)))))) for a in (39, 129, 219, 309)])
+    frame = union(bowl, struts, pads, k=5)
+    ring = lathe(s, x, curve([(11.4, 29.4), (12.6, 31), (12.4, 34), (11, 36.6), (9, 37)]))
+    globe = ellipsoid((9 * 6, 9 * 6, 9 * 6), tuple(s.at(x, 38.4)))
+
+    def seamed(p, n, ao, edge):
+        """White, with thin grey seams that run down it."""
+        a = np.degrees(np.arctan2(n[:, 0], n[:, 2])) % 90
+        return .95 - .5 * smooth(5, 2.5, np.abs(a - 38) * np.hypot(n[:, 0], n[:, 2]))
+    return s, [(frame, NIGHT, dark_steel, NIGHT_STEEL), (ring, PITCH, kit.level(paint, .1, .85), dict(gloss=.5, relief=0, grain=.05)),
+               (globe, GLARE, seamed, dict(gloss=.6, glow=lambda v: .7 * smooth(.4, .9, v), relief=0, grain=0))]
+
+
+def column_lamp():
+    """A white tube of light from floor to ceiling, between two black feet, behind three rods with a pair of hoops."""
+    s, x = Side(8, 11, 126), 11.4
+    foot = lathe(s, x, [(7.4, 114.6), (8, 116), (10.6, 117), (12, 119), (12.2, 123), (11.4, 125.8), (11, 126)])
+    head = lathe(s, x, [(11, 0), (12, 1), (12.2, 5), (10.8, 7.6), (9, 9), (8.2, 10), (8.2, 13.6), (6, 15.4)])
+    bars = ribs(s, x, (30, 150, 270), [(7.9, 9), (7.9, 118)], (1.25, 1.25))
+    hoops = union(*[cut(lathe(s, x, [(9.9, y - .8), (10.2, y - .4), (10.2, y + .4), (9.9, y + .8)]), lathe(s, x, [(7.6, y - 2), (7.6, y + 2)])) for y in (58, 70)])
+    frame = union(foot, head, bars, hoops, k=3)
+    frame.haste = 2
+    return s, [(frame, NIGHT, dark_steel, NIGHT_STEEL), (lathe(s, x, [(4.4, 13), (4.4, 118)]), GLARE, lambda p, n, ao, edge: .88 + .1 * n[:, 2], dict(gloss=.6, glow=.8, relief=0, grain=0))]
+
+
+def jjaro_rod():
+    """A dark post with bands around it and a thin pipe up its side."""
+    s = Side(4, 10, 118)
+    post = lathe(s, 11.6, [(5.2, 0), (5.8, .8), (5.8, 38), (6.4, 39), (6.4, 53.4), (7.4, 54), (7.4, 55.4), (6.6, 56), (6.6, 65.6), (7.4, 66), (7.4, 67.6), (6.8, 68), (6.8, 115), (5, 116), (4.6, 121)])
+    pipe = lathe(s, 3.4, [(1.8, 5), (2.3, 6), (2.3, 115.4), (1.8, 116)])
+    clamps = union(*[place(box((5.4 * 4, 1.4 * 4, 2.6 * 4), r=2), at=tuple(s.at(5.4, y))) for y in (54.6, 66.8)])
+
+    def shade(p, n, ao, edge):
+        """Bare grey metal at the top, black further down."""
+        y = s.pixels(p)[1]
+        return dark_steel(p, n, ao, edge) * (.9 + .5 * smooth(39, 36, y)) + .34 * smooth(20, 17, y) + .10 * smooth(39, 36, y)
+    return s, [(union(post, pipe, clamps, k=1.5), NIGHT, shade, NIGHT_STEEL)]
+
+
+def glass_column():
+    """A tall drum of dark glass between two black caps, with blue-white tubes of light in it."""
+    s, x = Side(8, 20, 125), 20.4
+    drum = lathe(s, x, [(18.8, 9), (18.8, 114)])
+    caps = union(lathe(s, x, curve([(8, 0), (14, 1), (18, 4), (19.8, 9), (20, 11.6)])), lathe(s, x, curve([(20, 112), (20, 116), (18.4, 120.4), (14, 124), (9, 125)])))
+    posts = ribs(s, x, (0, 180), [(19.4, 11), (19.4, 114)], (1.1, 1.1))
+
+    def lit(p, n, ao, edge):
+        """Each side shows two lights: a long low one and a shorter high one, in a blue haze."""
+        px, y, z = s.pixels(p)
+        a = np.degrees(np.arctan2(px - x, z)) % 90
+        off = lambda middle: (a - middle + 45) % 90 - 45
+        v = np.full(len(p), .05) + .06 * (noise(p * [.02, .005, .02], 195) - .5)
+        for middle, top, low in ((-12, 26, 92), (26, 12, 78)):
+            q = np.abs(off(middle)) / 90
+            tall = smooth(top - 14, top + 12, y) * smooth(low + 16, low - 10, y)
+            v = np.maximum(v, .98 * smooth(.10, .035, q) * smooth(.25, .75, tall))
+            v = np.maximum(v, .70 * np.exp(-(q / .15) ** 2) * tall ** .4)
+        return v
+    return s, [(drum, MIDNIGHT, lit, dict(gloss=.85, glow=lambda v: .06 + .5 * smooth(.15, .95, v), relief=0, grain=0)), (union(caps, posts, k=2), NIGHT, dark_steel, dict(gloss=.6, relief=.1, grain=.08))]
+
+
+def nub():
+    """A black, polished knob: narrow above and below, wide in the middle, with a crooked glint of light on it."""
+    s = Side(8, 10, 15)
+    ring = lambda row, far, more=0.0: [s.at(10.8 + far * np.cos(a), row, .9 * far * np.sin(a)) for a in np.arange(8) * np.pi / 4 + more]
+    knob = hull(ring(-.4, 4.6) + ring(2.6, 7) + ring(8.6, 11) + ring(11.6, 11) + ring(14.4, 7.6) + ring(16, 4.4))
+
+    def glint(p, n, ao, edge):
+        v = dark_steel(p, n, ao, edge)
+        x, y, z = s.pixels(p)
+        for turned_ in (0, 120, 240):
+            a = np.radians(turned_)
+            u, w = (x - 10.8) * np.cos(a) - z * np.sin(a), (x - 10.8) * np.sin(a) + z * np.cos(a)
+            u = u / np.maximum(np.hypot(u, w), 1) * 11
+            line = np.interp(y, [5, 9.4, 12, 14.6], [-3.2, -3.2, -4.4, -5.4])
+            near = smooth(1.25, .5, np.abs(u - line)) * smooth(5.4, 6.4, y) * smooth(15.4, 14.4, y) * (w > 0)
+            side = smooth(-4, -6, u) * smooth(-11.6, -8, u) * smooth(3, 7, y) * (w > 0)
+            v = np.maximum(v + .22 * side, .97 * near)
+        return v
+    return s, [(knob, NIGHT, glint, dict(gloss=.85, relief=0, grain=.03))]
+
+
+def whip():
+    """A thin mast on a flat round foot, with a steel sleeve and a button on its end."""
+    s, x = Side(8, 10, 125), 10.6
+    mast = lathe(s, x, [(2.4, 0), (3.2, .7), (3.2, 1.9), (1.5, 3.2), (1.5, 72), (2.3, 73.4), (2.3, 104), (3.2, 105.4), (3.2, 119.6), (6, 121.2), (9.4, 123), (10.2, 125.4), (9.6, 128), (7.6, 129.4)])
+    mast.haste = 2
+
+    def shade(p, n, ao, edge):
+        """A bright steel band on the sleeve, and a shine up the middle of the mast."""
+        y = s.pixels(p)[1]
+        band = smooth(110, 111, y) * smooth(117.6, 116.6, y)
+        return dark_steel(p, n, ao, edge) + band * (.5 - .3 * smooth(114, 115, y) * smooth(116, 115.4, y)) + .5 * smooth(40, 80, y) * smooth(110, 95, y) * smooth(.75, .95, np.cos(3 * np.arctan2(p[:, 0], p[:, 2]) + .6))
+    return s, [(mast, NIGHT, shade, NIGHT_STEEL)]
+
+
+def hung(build):
+    """The same thing upside down, hanging from the ceiling."""
+    return lambda: (None, [moved(piece, (0, 0, 0), 1.0, turn(roll=180)) for piece in build()[1]])
+
+
 def one_of(bones, frames):
     """Poses that show one of the bones each, and put the others away."""
     return [{"Item": STILL} | {b: STILL if b == shown else kit.AWAY for b in bones} for shown in frames]
@@ -1820,6 +1946,14 @@ SCENERY = {
     "rod-lamp-broken": (26, 17, "Broken ceiling rod, Pfhor ship", lambda: rod_lamp(True), 2.2, .4, 512),
     "yellow-sac": (26, 6, "Yellow sac", yellow_sac, 4.0, .3, 1024),
     "grey-wreck": (26, 7, "Grey wreck", grey_wreck, 4.0, .3, 1024),
+    "cluster-lamp": (25, 5, "Short light, Jjaro", cluster_lamp, 3.0, .35, 1024),
+    "column-lamp": (25, 7, "Long light, Jjaro", column_lamp, 4.0, .3, 1024),
+    "jjaro-rod": (25, 4, "Post with a pipe, Jjaro", jjaro_rod, 2.6, .3, 1024),
+    "glass-column": (25, 11, "Glass drum, Jjaro", glass_column, 5.0, .3, 1024),
+    "nub": (25, 13, "Knob on the floor, Jjaro", nub, 2.4, .3, 512),
+    "nub-hung": (25, 17, "Knob on the ceiling, Jjaro", hung(nub), 2.4, .3, 512),
+    "whip": (25, 14, "Mast on the floor, Jjaro", whip, 4.0, .4, 512),
+    "whip-hung": (25, 15, "Mast on the ceiling, Jjaro", hung(whip), 4.0, .4, 512),
     "pfhor-skeleton": (26, 9, "Skeleton of an alien", pfhor_skeleton, 3.4, .4, 1024),
     "pfhor-mask": (26, 10, "A fighter's mask", pfhor_mask, 2.8, .3, 1024),
     "green-stuff": (26, 11, "Green slime", green_stuff, 3.2, .16, 512),

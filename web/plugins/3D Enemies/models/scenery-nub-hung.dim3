@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="157.2,175.2,131.2" offset="0,93.6,-57.6"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-nub-hung.a1m"/></Model>

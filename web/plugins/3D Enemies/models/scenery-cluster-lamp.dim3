@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="357.5,358.2,283.6" offset="0.2,176.7,-32.3"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-cluster-lamp.a1m"/></Model>

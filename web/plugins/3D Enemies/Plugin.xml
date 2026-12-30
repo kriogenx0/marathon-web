@@ -75,6 +75,14 @@
   <mml file="scenery-hunter-remains.mml"/>
   <mml file="scenery-ship-bones.mml"/>
   <mml file="scenery-alien-sludge.mml"/>
+  <mml file="scenery-cluster-lamp.mml"/>
+  <mml file="scenery-column-lamp.mml"/>
+  <mml file="scenery-jjaro-rod.mml"/>
+  <mml file="scenery-glass-column.mml"/>
+  <mml file="scenery-nub.mml"/>
+  <mml file="scenery-nub-hung.mml"/>
+  <mml file="scenery-whip.mml"/>
+  <mml file="scenery-whip-hung.mml"/>
   <mml file="scenery-lantern.mml"/>
   <mml file="scenery-lantern-broken.mml"/>
   <mml file="scenery-tube-lamp.mml"/>

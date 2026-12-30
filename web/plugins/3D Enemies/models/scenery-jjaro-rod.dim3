@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="58.9,75.6,484" offset="0.1,40,230"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-jjaro-rod.a1m"/></Model>
