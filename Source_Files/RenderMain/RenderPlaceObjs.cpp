@@ -147,8 +147,13 @@ void RenderPlaceObjsClass::build_render_object_list()
 		
 		while (object_index!=NONE)
 		{
-			float Opacity = (object_index == self_index) ? GetChaseCamData().Opacity : 1;
-			add_object_to_sorted_nodes(get_object_data(object_index), floor_intensity, ceiling_intensity, Opacity);
+			// Through the player's own eyes the body isn't seen. A sprite there was too close
+			// to draw, but a 3D model reaches out in front of the eyes and would be drawn.
+			if (object_index != self_index || !view->show_weapons_in_hand)
+			{
+				float Opacity = (object_index == self_index) ? GetChaseCamData().Opacity : 1;
+				add_object_to_sorted_nodes(get_object_data(object_index), floor_intensity, ceiling_intensity, Opacity);
+			}
 			object_index= get_object_data(object_index)->next_object;
 		}
 
