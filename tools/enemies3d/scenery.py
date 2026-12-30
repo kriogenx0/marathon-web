@@ -13,6 +13,7 @@ from scipy.spatial import ConvexHull
 from scipy.ndimage import binary_closing, distance_transform_edt, gaussian_filter, map_coordinates, zoom
 
 import fighter
+import hunter
 import kit
 from kit import A, Creature, Material, chain, noise, smooth, tube
 from items import (BRASS, CERAMIC, IRON, SILVER, Side, _inside, inks, lying, magnum, paint, ramp)
@@ -1580,6 +1581,183 @@ def grey_wreck():
                   (cables, GRISTLE, gristle, SINEWY), laid((yellow, TALLOW, glow_ball, shiny | dict(glow=lambda v: .2 * smooth(.3, .7, v)))), laid((red, BLOOD, lambda *a: .2 + glow_ball(*a), shiny))]
 
 
+IVORY = ramp((20, 19, 17), (88, 85, 77), (156, 153, 141), (210, 207, 195), (248, 246, 236))
+VERDURE = ramp((0, 10, 0), (0, 36, 2), (0, 74, 4), (0, 118, 8), (20, 160, 26))
+MOSS = ramp((4, 6, 0), (26, 34, 0), (56, 72, 0), (90, 112, 0), (130, 150, 20))
+VERMILION = ramp((12, 0, 0), (48, 0, 0), (96, 0, 0), (140, 6, 4), (190, 40, 34))
+FLESHY = ramp((40, 16, 14), (96, 48, 44), (150, 88, 82), (196, 132, 126), (232, 190, 184))
+MUCUS = ramp((0, 44, 0), (0, 92, 0), (0, 134, 0), (0, 176, 0), (60, 222, 60))
+SLUDGE = ramp((14, 0, 8), (48, 0, 20), (84, 0, 12), (118, 0, 0), (176, 14, 8))
+greenish = lambda r, g, b: g > 50
+
+
+def ivory(p, n, ao, edge):
+    """Clean bone, dark where parts meet."""
+    return (.12 + bleached(p, n, ao, edge) - .18 * np.clip(-n[:, 1], 0, 1)) * (.25 + .75 * ao)
+
+
+def pfhor_skeleton():
+    """An alien's big square skull, the bones of a neck and an arm, three hoops of ribs and a long bone in front of them."""
+    at = board(40, 18)
+    line = lambda spots, radii, k=3: tube([tuple(at(*q)) for q in spots], radii, k)
+    bone = lambda a, b, wide, seed=0: long_bone(tuple(at(*a)), tuple(at(*b)), wide, 3, seed)
+
+    # the skull stands on its jaw and looks a little to its right
+    brain = union(ellipsoid((74, 56, 76), (0, 32, -14)), ellipsoid((70, 48, 52), (0, 22, 22)), k=24)
+    face = union(box((64, 50, 46), (0, -26, 14), r=24), chain([(-60, 22, 34), (-30, 30, 58), (0, 24, 62), (30, 30, 58), (60, 22, 34)], [12, 12, 10, 12, 12], 6), *[chain([(k * 58, -6, 26), (k * 54, -32, 38), (k * 44, -56, 42)], [15, 14, 12], 6) for k in (-1, 1)], k=14)
+    sockets = [place(box((17, 17, 30), r=8), at=(k * 30, 2, 60), rz=k * -8) for k in (-1, 1)]
+    mouth = union(ellipsoid((15, 15, 30), (-6, -47, 60)), ellipsoid((9, 8, 20), (8, -26, 62)), k=5)
+    dents = [ellipsoid((14, 26, 26), (k * 76, 0, 10)) for k in (-1, 1)]
+    skull = cut(union(brain, face, k=16), *sockets, mouth, *dents, k=5)
+    fangs = union(*[cone((x, -62, 56 - .008 * x * x), (x, -80, 58 - .008 * x * x), 7, 3) for x in (-40, -27, -14, 0, 13, 26, 39)])
+    skull = bump(union(skull, fangs, k=3), lambda p: 3 * (noise(p * .05, 170) - .5))
+    skull.haste = 2
+    dark = union(*sockets, mouth, k=1)
+    hollow = lambda p, n, ao, edge: ivory(p, n, ao, edge) * (1 - .94 * smooth(6, .5, dark(p)))
+    head = moved((skull, IVORY, hollow, DRY), (-200, 80, 56), .94, turn(yaw=-12) @ turn(roll=2))
+
+    knobs = [(21.4, 19, 40), (24, 17.6, 30), (27.4, 17.4, 22), (30.4, 15.8, 14), (33.4, 15.2, 6), (36.4, 14.6, 0), (39.6, 14.2, -4), (43, 14.4, -8), (46.6, 15.4, -12), (50.6, 16, -16), (54.6, 16.6, -20), (58.6, 17, -26)]
+    spine = [union(ellipsoid((15, 13, 13), tuple(at(*q))), chain([tuple(at(q[0], q[1], q[2]) + d) for d in ((-3, 4, 12), (0, 15, -4))], [5, 3.4], 2), k=3) for q in knobs]
+    spine.append(line(knobs, [8] * len(knobs), 4))
+    hoops = []
+    for k, wide, high, right in ((6, 58, 136, -58), (8, 62, 152, -24), (11, 62, 156, 4)):
+        t = np.radians(np.linspace(212, right, 11))
+        across = turn(yaw=-34) @ A([1.0, 0, 0])
+        root = at(*knobs[k]) * [1, 0, 1]
+        way = [tuple(root + across * wide * (np.cos(a) - np.cos(t[0])) + A([0, high * (.47 + .53 * np.sin(a)), 0])) for a in t]
+        hoops.append(tube(way, [6, 7.5, 8.5, 9, 9.5, 9.5, 9, 8.5, 8, 7, 4.5], 3))
+    loose = [line([(39.6, 20, 20), (41, 23, 44), (44.6, 24.8, 58), (48, 23.6, 50)], [4, 6.5, 6.5, 4]), line([(56.6, 24.6, 54), (62, 23, 44), (68, 20.6, 28), (73.4, 17.8, 10)], [5, 6.5, 6.5, 8]),
+             ellipsoid((12, 9, 11), tuple(at(72.6, 13.6, -40))), ellipsoid((9, 8, 9), tuple(at(78.6, 13.4, -44)))]
+    arm = [bone((22, 20, 40), (24.4, 25.4, 72), 8, 1), bone((22.6, 17.4, 30), (30, 17.6, 18), 9, 2)]
+    long_ = bone((34, 30.4, 112), (64, 30.4, 112), 10, 3)
+    rest = union(*spine, *hoops, *loose, *arm, long_, k=3)
+    rest.haste = 2
+    return None, [(*head,), (rest, IVORY, ivory, DRY)]
+
+
+def hose(way, radius, step=17.0):
+    """A ringed hose, and its paint: white rings over black."""
+    q = A(curve(way, 8), float)
+    far = np.append(0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1)))
+
+    def along(p):
+        best, t = np.full(len(p), 1e9), np.zeros(len(p))
+        for a, b, start in zip(q, q[1:], far):
+            k = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+            d = np.linalg.norm(p - a - k[:, None] * (b - a), axis=1)
+            near = d < best
+            best[near], t[near] = d[near], (start + k * np.linalg.norm(b - a))[near]
+        return best, t
+
+    def f(p):
+        d, t = along(p)
+        return (d - radius - 1.6 * np.cos(t * 2 * np.pi / step)) * .8
+    f.bounds = (q.min(0) - radius - 4, q.max(0) + radius + 4)
+    return f, lambda p: np.cos(along(p)[1] * 2 * np.pi / step)
+
+
+def pfhor_mask():
+    """A fighter's green mask, torn off: a hood with a dark slit and a snout, a swollen filter behind it, and its ringed hoses."""
+    at = board(21, 12)
+    ball = lambda x, y, z, *size: ellipsoid(size, tuple(at(x, y, z)))
+    line = lambda spots, radii, k=6: chain([tuple(at(*q)) for q in spots], radii, k)
+    hood = union(ball(16.4, 7.4, 2, 70, 48, 62), line([(10, 9.4, 20), (5, 10.6, 30), (1.6, 11.6, 32)], [32, 24, 13]), ball(14, 11, 16, 74, 24, 56), k=18)
+    brow = line([(8.6, 6.6, 34), (12, 3.6, 40), (17, 2.8, 42), (21.6, 4.2, 34)], [8, 11, 12, 9])
+    slit = line([(9.6, 7.0, 56), (14.6, 6.4, 64), (20, 7.2, 54)], [9, 17, 11])
+    filter_ = union(ball(30.6, 13.2, 4, 58, 44, 52), ball(24.6, 12.8, 14, 34, 40, 40), k=12)
+    ridges = [line([(25.4, 7.4, 28), (24.6, 11, 50), (25, 15, 56)], [11, 14, 10]), line([(32.6, 9.6, 26), (31.8, 12.8, 52), (30.4, 16.4, 56)], [9, 12, 9])]
+    groove = [line([(28.6, 8.6, 32), (28.4, 12, 58), (28, 16.6, 60)], [5, 7, 5]), line([(35.6, 11, 24), (35.4, 14, 42), (34.6, 17.4, 44)], [4, 6, 4])]
+    shell = cut(union(union(hood, brow, k=8), union(filter_, *ridges, k=7), k=10), slit, *groove, k=5)
+    shell = bump(both(shell, lambda p: -p[:, 1]), lambda p: 3 * (noise(p * .04, 171) - .5))
+    low, high = _bounds(union(hood, filter_, brow))
+    shell.bounds = (low * [1, 0, 1], high)
+    shell.haste = 2
+    leather = lambda p, n, ao, edge: (.30 + .7 * (noise(p * .022, 172) - .5) + .24 * n[:, 1] + .7 * np.clip(edge - .5, 0, 1)) * (.1 + .9 * ao ** 1.3) * (1 - .92 * smooth(7, 1, slit(p)))
+    glint = line([(14, 6.6, 44), (17, 6.8, 43)], [6, 5])
+    out = [(shell, VERDURE, leather, dict(gloss=.4, relief=.45, grain=.15)), (glint, FLESHY, lambda p, n, ao, edge: .4 + .3 * n[:, 1], dict(gloss=.8, relief=0, grain=0))]
+    colours, lay, lies = inks(IVORY, PITCH)
+    for way in (((24, 3, -20), (28.6, 1.6, -26), (33.4, 2.2, -26), (36, 5, -20)), ((36.6, 10, 8), (40.4, 7.8, 8), (44.4, 8.8, 14), (45.8, 12.6, 24), (48, 15.4, 42)),
+                ((10, 11.4, 56), (6.6, 14, 76), (5.6, 18.6, 92), (8, 21.4, 104), (13, 20, 98), (18, 17.8, 84), (22, 19.6, 92), (26, 20.2, 96), (29, 17.4, 70))):
+        f, rings = hose([tuple(at(*q)) for q in way], 7.5)
+        f.haste = 2
+        out.append((f, colours, lambda p, n, ao, edge, rings=rings: np.where(rings(p) > -.15, lay(0, (.62 + .3 * n[:, 1]) * (.4 + .6 * ao)), lay(1, .2)), dict(inks=lies, gloss=.5, relief=0, grain=.05)))
+    return None, out
+
+
+BLADE = lambda p: hunter.BLADE(p)
+BLADE.bounds = (hunter.MIDDLE - 290, hunter.MIDDLE + 290)
+
+
+def hunter_remains():
+    """What is left of a hunter: its red shield leaning on two lumps of mossy flesh, a torn plate and a shoulder with a pale horn behind it."""
+    flat = board(37, 18)
+    at = lambda x, y, z=0.0: flat(x, y, z + 36)
+    ball = lambda x, y, z, *size: ellipsoid(size, tuple(at(x, y, z)))
+    line = lambda spots, radii, k=8: chain([tuple(at(*q)) for q in spots], radii, k)
+    lumpy = lambda f, deep, seed: rough(f, deep, .03, seed)
+    olive = lumpy(union(ball(35.6, 15.6, -6, 78, 82, 66), ball(31, 12, -14, 48, 62, 50), ball(42, 20, 12, 50, 50, 50), line([(26.6, 18, 34), (26.4, 23, 60), (27, 27, 80)], [12, 10, 9]), line([(44.8, 17, 40), (45, 23, 62), (44, 28, 86)], [14, 13, 16]), k=18), 14, 173)
+    dark = lumpy(union(ball(17, 16.6, -8, 88, 60, 66), ball(9.6, 20, 8, 58, 44, 58), ball(22, 12.6, -20, 46, 44, 44), line([(12, 14, -4), (6, 13.8, -2), (1, 14, 4)], [24, 18, 12]), k=20), 16, 174)
+    torn = moved((BLADE, None, None, None), tuple(at(55, 10.4, -58)), .40, hunter_turn((-.62, .74, -.2), (.1, .3, 1)), hunter.MIDDLE)[0]
+    # the shield, point down to the right
+    lean = hunter_turn((.80, -.58, .16), (-.02, .22, 1))
+    where, k = tuple(at(53.4, 15.6, 52)), .72
+    wells = union(*[ellipsoid((1.0 * size, 1.0 * size, 1.0 * size), hunter.MIDDLE + hunter.ARM * u) for u, size in hunter.SPOTS])
+    blade = cut(BLADE, *[ellipsoid((size * .9, size * .9, size * .9), hunter.MIDDLE + hunter.ARM * u + hunter.OUT * 14) for u, size in hunter.SPOTS], k=3)
+    blade.bounds = _bounds(BLADE)
+
+    def lacquer(p, n, ao, edge):
+        """Red, with a black rim, black behind and in its round wells."""
+        q = p - hunter.MIDDLE
+        u, v = q @ hunter.ARM, np.abs(q[:, 2])
+        rim = smooth(.52, .62, v / np.maximum(84 * (1 - np.abs(u / 272) ** 1.7), 1))
+        seam = smooth(4, 1.5, np.abs((u + 40) % 96 - 48)) * .6
+        v = (.48 + .5 * (noise(p * .02, 175) - .5) + .16 * n[:, 1]) * (.3 + .7 * ao)
+        return v * (1 - .92 * rim) * (1 - seam) * (1 - .92 * smooth(4, 0, wells(p))) * np.where(n @ hunter.OUT < 0, .15, 1)
+    shoulder = lumpy(union(ball(65, 10.4, -30, 62, 48, 50), ball(71, 10, -34, 38, 40, 40), k=14), 8, 176)
+    horn = line([(56.6, 9.6, 8), (59, 6.6, 16), (63, 5.4, 18), (66.4, 8, 16), (67.6, 12.4, 14)], [7, 12, 13, 11, 6], 5)
+    for f in (olive, dark, blade, torn, shoulder, horn):
+        f.haste = 2
+    moss = lambda deep: lambda p, n, ao, edge: (deep + .7 * (noise(p * .025, 177) - .5) + .35 * (noise(p * .07, 178) - .5) + .24 * n[:, 1]) * (.12 + .88 * ao)
+    ooze = spill(12, 0, lambda r, g, b: (g > 60) & (r > 40), collection=26, high=4, fill=6, splashes=18, below=24)
+    plate = dict(gloss=.55, relief=.25, grain=.1)
+    return None, [(olive, MOSS, moss(.38), WET), (dark, MOSS, moss(.12), WET), moved((blade, VERMILION, lacquer, plate), where, k, lean, hunter.MIDDLE),
+                  (torn, MOSS, moss(.12), plate), (shoulder, VERMILION, lambda *a: .7 * carrion(*a), WET), (horn, FLESHY, lambda p, n, ao, edge: (.56 + .3 * n[:, 1]) * (.4 + .6 * ao), SINEWY),
+                  (ooze, MOSS, lambda p, n, ao, edge: .44 + .3 * (noise(p * .04, 179) - .5), FRESH)]
+
+
+def hunter_turn(along, face):
+    """Turns the hunter's shield: its length on `along`, its outside to `face`."""
+    unit_ = lambda v: v / np.linalg.norm(v)
+    along = unit_(A(along, float))
+    face = unit_(A(face, float) - A(face, float) @ along * along)
+    ours = np.stack([hunter.ARM, hunter.OUT, np.cross(hunter.ARM, hunter.OUT)], 1).astype(float)
+    return np.stack([along, face, np.cross(along, face)], 1) @ ours.T
+
+
+def ship_bones():
+    """Four bones thrown across each other."""
+    on = lambda x, y, up=10.0: tuple(ground(13, x, y, 26, 0) * [1, 1, .8] + [0, up, 0])
+    bones = union(long_bone(on(2.8, 4.2), on(8, 9.6, 18), 9, 3, 1), long_bone(on(4, 10.4), on(14.4, 6.2, 22), 9, 3, 2), long_bone(on(13, 5.6, 26), on(20.4, 9.8), 9, 3, 3),
+                  long_bone(on(17, 5.8, 24), on(24.4, 2.4), 10, 3, 4), long_bone(on(23.6, 8.4), on(33.8, 7), 9, 3, 5))
+    bones.haste = 2
+    return None, [(bones, IVORY, ivory, DRY)]
+
+
+def green_stuff():
+    pools = [spill(11, 2 * k, greenish, collection=26, high=4, fill=2, splashes=9) for k in range(2)]
+    shade = lambda p, n, ao, edge: .42 + .6 * (noise(p * .025, 180) - .5)
+    return None, [(pool, MUCUS, shade, FRESH, f"Pool{k}") for k, pool in enumerate(pools)]
+
+
+def alien_sludge():
+    pools = [spill(18, 2 * k, None, collection=26, high=5, fill=3, splashes=n) for k, n in enumerate((14, 9, 6))]
+
+    def mottled(p, n, ao, edge):
+        """Thick red slime with purple in it, dark at its edges."""
+        return .50 + .8 * (noise(p * .022, 181) - .5) - .16 * smooth(.5, .72, noise(p * .06, 182))
+    return None, [(pool, SLUDGE, mottled, FRESH, f"Pool{k}") for k, pool in enumerate(pools)]
+
+
 def one_of(bones, frames):
     """Poses that show one of the bones each, and put the others away."""
     return [{"Item": STILL} | {b: STILL if b == shown else kit.AWAY for b in bones} for shown in frames]
@@ -1642,13 +1820,20 @@ SCENERY = {
     "rod-lamp-broken": (26, 17, "Broken ceiling rod, Pfhor ship", lambda: rod_lamp(True), 2.2, .4, 512),
     "yellow-sac": (26, 6, "Yellow sac", yellow_sac, 4.0, .3, 1024),
     "grey-wreck": (26, 7, "Grey wreck", grey_wreck, 4.0, .3, 1024),
+    "pfhor-skeleton": (26, 9, "Skeleton of an alien", pfhor_skeleton, 3.4, .4, 1024),
+    "pfhor-mask": (26, 10, "A fighter's mask", pfhor_mask, 2.8, .3, 1024),
+    "green-stuff": (26, 11, "Green slime", green_stuff, 3.2, .16, 512),
+    "hunter-remains": (26, 12, "Remains of a hunter", hunter_remains, 4.4, .3, 1024),
+    "ship-bones": (26, 13, "Bones, Pfhor ship", ship_bones, 2.6, .35, 512),
+    "alien-sludge": (26, 18, "Red slime", alien_sludge, 3.8, .16, 1024),
     "supply-can-sewage": (24, 11, "Alien supply can, sewage levels", lambda: supply_can(RUST), 6.5, .25, 1024),
 }
 
 
 # those with parts that move, or with several looks: the poses for the picture's frames
 POOLS = [f"Pool{k}" for k in range(4)]
-MOVES = {"filtration": turning(), "machine": rocking(), "rocks": one_of(("RocksA", "RocksB"), ("RocksA", "RocksA", "RocksB", "RocksB")),
+MOVES = {"green-stuff": one_of(POOLS[:2], [POOLS[k // 2] for k in range(4)]), "alien-sludge": one_of(POOLS[:3], [POOLS[k // 2] for k in range(6)]),
+         "filtration": turning(), "machine": rocking(), "rocks": one_of(("RocksA", "RocksB"), ("RocksA", "RocksA", "RocksB", "RocksB")),
          "puddles": one_of(POOLS, [POOLS[k // 2] for k in range(8)]), "pfhor-pieces": one_of(("PartA", "PartB"), ("PartA", "PartA", "PartB", "PartB")),
          "sewage-bones": one_of(("BonesA", "BonesB", "BonesC"), [f"Bones{k}" for k in "AABBCC"]), "crew-pieces": one_of(("CrewA", "CrewB"), ("CrewA", "CrewA", "CrewB", "CrewB")),
          "sewage-blood": one_of(POOLS[:3], [POOLS[k // 2] for k in range(6)]), "big-bones": one_of(("ChestA", "ChestB"), ("ChestA", "ChestA", "ChestB", "ChestB")),

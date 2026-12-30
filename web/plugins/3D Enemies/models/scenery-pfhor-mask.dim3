@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="171,371.4,109.1" offset="26.7,160.4,48.5"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-pfhor-mask.a1m"/></Model>
