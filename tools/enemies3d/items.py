@@ -117,6 +117,11 @@ WAX = ramp((34, 0, 0), (92, 0, 0), (146, 2, 2), (190, 8, 6), (232, 50, 40))
 BRASS = ramp((34, 32, 22), (84, 80, 58), (124, 120, 86), (168, 162, 118), (226, 220, 178))
 RED = ramp((44, 0, 0), (98, 0, 0), (136, 2, 2), (164, 14, 10), (206, 60, 50))
 BLUE = ramp((8, 24, 48), (20, 58, 104), (30, 84, 146), (44, 104, 176), (96, 150, 210))
+COPPER = ramp((34, 14, 8), (88, 44, 28), (134, 68, 42), (176, 92, 58), (226, 150, 110))
+MOSS = ramp((3, 6, 4), (14, 26, 18), (28, 48, 32), (44, 74, 48), (84, 118, 86))
+MAGENTA = ramp((8, 0, 6), (46, 0, 26), (84, 2, 46), (134, 0, 66), (190, 0, 94), (244, 90, 164))
+AMBER = ramp((40, 38, 0), (104, 100, 0), (164, 160, 0), (196, 194, 4), (232, 230, 70))
+OLIVE = ramp((10, 9, 0), (36, 32, 0), (58, 52, 2), (92, 86, 20))
 YELLOW = ramp((44, 42, 0), (108, 106, 0), (170, 168, 4), (206, 202, 10), (232, 228, 60))
 SLATE = ramp((14, 15, 26), (36, 38, 58), (62, 65, 94), (90, 94, 134), (134, 140, 186))
 CREAM = ramp((70, 66, 50), (150, 144, 112), (208, 202, 170), (240, 236, 214))
@@ -500,6 +505,183 @@ def shells():
                (union(*heads), BRASS, kit.level(kit.metal, .1, .8), dict(gloss=.6, relief=0, grain=.12))]
 
 
+def grenades():
+    """Five rifle grenades in a bunch: dark green cases with round copper heads."""
+    s = Side(6, 15.5, 22)
+    cases, heads = [], []
+    for x, z in ((10, 3.4), (21.2, 3.4), (3.9, -1.8), (27.4, -1.8), (15.3, -4.6)):
+        cases.append(union(s.post(x, 21.9, 9.6, 3.35, r=.3, z=z), s.post(x, 22, 20.6, 3.75, r=.35, z=z), k=.3))
+        heads.append(union(both(s.ball(x, 9.6, 3.7, 5.2, 3.7, z=z), s.block(x - 5, 0, x + 5, 9.8, 5, r=.1, z=z)), s.post(x, 10.9, 9.2, 3.85, r=.4, z=z), k=.3))
+    return s, [(union(*cases), MOSS, kit.level(paint, .1, .85), dict(gloss=.45, relief=0, grain=.08)),
+               (union(*heads), COPPER, kit.level(kit.metal, .15, .85), dict(gloss=.6, relief=0, grain=.12))]
+
+
+def rockets():
+    """Two rockets on their tails: a red nose, a silver body with a red band, red fins."""
+    s = Side(6, 15.5, 58)
+    noses, bodies, dark, fins = [], [], [], []
+    for x, z, yaw in ((8.2, -3.4, 25), (23.2, 3.4, -15)):
+        noses.append(both(s.ball(x, 14, 4.75, 13.6, 4.75, z=z), s.block(x - 6, -2, x + 6, 13.4, 6, r=.1, z=z)))
+        bodies.append(union(cut(s.post(x, 51.4, 15.6, 4.7, r=.5, z=z), s.post(x, 50.2, 49.7, 9, r=.05, z=z)), s.post(x, 56.4, 51, 2.9, r=.4, z=z)))
+        dark.append(union(s.post(x, 16.2, 12.8, 4.35, r=.2, z=z), s.post(x, 52.6, 48, 3.9, r=.2, z=z)))
+        fin = s.slab([(4.2, 41.4), (5.6, 40.6), (7.4, 44), (8.6, 49), (8.7, 57), (7.6, 58), (5.4, 55.2), (4.2, 53)], .55, r=.3)
+        shift = s.at(0, 0)[0]
+
+        def around(p, a, fin=fin, x=x, z=z):
+            q = p - A([(x - s.x0) * 6, 0, z * 6])
+            c, d = np.cos(a), np.sin(a)
+            return fin(np.stack([q[:, 0] * c + q[:, 2] * d + shift, q[:, 1], q[:, 2] * c - q[:, 0] * d], 1))
+        for k in range(4):
+            f = lambda p, a=np.radians(yaw + 90 * k), around=around: around(p, a)
+            m = A([(x - s.x0) * 6, 0, z * 6])
+            f.bounds = m + A([-56, -2, -56]), m + A([56, 110, 56])
+            fins.append(f)
+    bands = [cut(s.post(x, 24.8, 21.2, 4.95, r=.25, z=z), s.block(x - 1.4, 18, x - .1, 28, 6, r=.05, z=z + 6)) for x, z in ((8.2, -3.4), (23.2, 3.4))]
+    return s, [(union(*noses), WAX, kit.level(paint, .05, .8), dict(gloss=.6, relief=0, grain=.02)),
+               (union(*bodies), SILVER, kit.level(paint, .30, .98), dict(gloss=.6, relief=0, grain=.02)),
+               (union(*bands), WAX, kit.level(paint, .05, .8), dict(gloss=.5, relief=0, grain=.02)),
+               (union(*dark), IRON, kit.metal, dict(gloss=.5, relief=0)),
+               (union(*fins), WAX, kit.level(paint, .05, .8), dict(gloss=.5, relief=0, grain=.02))]
+
+
+def launcher():
+    """The SPNKR: one long black tube with two collars, a wooden grip in front and a shoulder rest behind."""
+    s = Side(6, 70, 49)
+    tube = cut(s.rod(1, 144.4, 10.2, 8.9, r=.5), s.rod(-2, 26, 10.2, 7.4, r=.2), s.rod(130, 148, 10.2, 7.4, r=.2))
+    rims = union(s.rod(1, 3.4, 10.2, 9.2, r=.4), s.rod(142.8, 145, 10.2, 9.4, r=.4))
+    rims = cut(rims, s.rod(-2, 150, 10.2, 7.4, r=.1))
+    collars = cut(union(s.rod(53.4, 63, 10.2, 10.1, r=1.3), s.rod(133, 142.6, 10.2, 10.1, r=1.3)),
+                  s.rod(40, 150, 10.2, 8.0, r=.1))
+    warheads = union(*[both(s.ball(24, y, 13, 3.5, 3.5, z=z), s.block(8, 0, 24, 20, 9, r=.1)) for y, z in ((7.6, -2.6), (12.8, 2.6))])
+    side = union(*[s.rod(79, 139.6, 17.2, 2.9, r=1.2, z=k * 6.2) for k in (-1, 1)])
+    under = s.slab([(29, 17), (80, 17), (80, 23.8), (29, 23.8)], 4.6, r=.9)
+    under = cut(under, *[s.block(x, 19.4, x + 8, 22, .7, r=.4, z=k * 4.6) for x in (62, 71) for k in (-1, 1)], k=.3)
+    pod = s.slab(bent([(34, 16.6), (57, 16.6), (58, 19.6), (57, 23.6), (36, 23.6)], ()), 6.2, r=1.4)
+    trigger = union(s.slab(bent([(38.6, 22.8), (53.4, 22.8), (52, 25.2), (47, 25.4), (46.2, 27.6), (44.2, 27), (42, 25.4)], (0, 1)), 2.6, r=.6),
+                    s.bar([(49.4, 24.4), (49.8, 26.8)], .55), k=.3)
+    grip = s.slab(bent([(51, 23.4), (60.4, 23.4), (60, 29), (60.6, 30), (59.6, 32), (57, 34.8), (55, 35), (54.2, 30.6), (52.6, 27)], (0, 1)), 3.5, r=1.4)
+    rest = s.slab(bent([(80, 19), (139, 19), (138.6, 24.4), (134, 28), (128, 31.4), (124, 35), (120.4, 38.6), (117.6, 36.4), (114.4, 30.6), (110, 27), (105, 26), (100, 28), (97, 32), (95.4, 36.6),
+                        (92.4, 38.2), (87, 36), (83.6, 31.6), (81, 26)], (0, 1)), 5.2, r=1.2,
+                  holes=[[(86, 26), (89.8, 26), (89.8, 30.2), (88, 30)]])
+    pad = s.slab(bent([(94.4, 37.4), (96, 31), (99.4, 26.8), (105, 24.8), (110.4, 25.8), (115.2, 29.8), (118.6, 37.4), (116.6, 36.8), (113.4, 31), (109.6, 28), (105, 27), (101, 28.6), (98.4, 32.6), (97, 37)], (0, 6, 7, 13)),
+                 5.7, r=.6)
+    black = kit.level(kit.metal, .10, .62)
+    return s, [(tube, IRON, black, dict(gloss=.55, relief=0, grain=.06)),
+               (rims, IRON, kit.level(kit.metal, .1, .7), dict(gloss=.55, relief=0)),
+               (collars, SILVER, kit.level(kit.metal, .0, .27), dict(gloss=.65, relief=0, grain=.06)),
+               (warheads, WAX, kit.level(paint, .05, .7), dict(gloss=.55, relief=0)),
+               (side, IRON, kit.level(kit.metal, .2, .75), dict(gloss=.5, relief=0, grain=.08)),
+               (under, IRON, kit.level(paint, .05, .5), dict(gloss=.4, relief=0, grain=.08)),
+               (pod, SILVER, kit.level(kit.metal, .05, .44), dict(gloss=.5, relief=0, grain=.1)),
+               (trigger, SILVER, kit.level(kit.metal, .4, 1), dict(gloss=.7, relief=0)),
+               (grip, MAHOGANY, kit.level(wood, 0, .6), dict(gloss=.4, relief=.3, grain=.12)),
+               (rest, SILVER, kit.level(paint, .0, .18), dict(gloss=.35, relief=0, grain=.08)),
+               (pad, MAHOGANY, kit.level(paint, .0, .3), dict(gloss=.2, relief=0, grain=.04))]
+
+
+def tanks(s, columns, stripes):
+    """Black fuel tanks side by side, each (x, z, radius, top row, bottom row), with rows of yellow dashes round them."""
+    shape = union(*[s.post(x, y1, y0, r, r=r * .55, z=z) for x, z, r, y0, y1 in columns])
+    colours, lay, lies = inks(IRON, AMBER)
+    coat = kit.level(kit.metal, .08, .56)
+
+    def taped(p, n, ao, edge):
+        x, y, z = s.pixels(p)
+        on = np.zeros(len(p), bool)
+        d = [np.hypot(x - cx, z - cz) - r for cx, cz, r, _, _ in columns]
+        own = np.argmin(np.abs(d), 0)
+        for k, (cx, cz, r, _, _) in enumerate(columns):
+            a = np.arctan2(z - cz, x - cx) * r
+            dash = np.sin((a + .5 * y) * 2 * np.pi / 3.1) > -.05
+            for y0, y1 in stripes:
+                on |= (own == k) & dash & (y > y0) & (y < y1)
+        return np.where(on, lay(1, kit.level(paint, .1, .8)(p, n, ao, edge)), lay(0, coat(p, n, ao, edge)))
+    return shape, colours, taped, dict(gloss=.5, relief=0, grain=.05, inks=lies)
+
+
+def flamethrower():
+    """The TOZT: a round black gun with a white nozzle and two wooden handles, on a hose to its two tanks."""
+    s = Side(6, 35, 59)
+    body = s.slab(bent([(10.4, 38), (10.4, 26), (12, 20), (15.4, 16), (20, 15), (29, 15), (35, 16.8), (39, 20), (42.4, 23), (43.8, 26), (43.4, 31), (30.4, 31), (30, 36), (25, 40), (12, 40.4)], (0,)),
+                  round_(27, 15, 7.2, .3), r=1.5)
+    body = cut(body, *[s.block(x, 20, x + .8, 27, .8, r=.3, z=k * 6.7) for x in (33, 35, 37) for k in (-1, 1)], *[s.block(17, 17.6, 17.7, 36, 1.0, r=.2, z=k * 6.6) for k in (-1, 1)], k=.3)
+    nozzle = cut(s.rod(3.4, 15, 22.4, 3.3, r=.5), s.rod(0, 9, 22.4, 2.3, r=.2))
+    ring = cut(s.rod(2, 4, 22.4, 3.6, r=.4), s.rod(0, 9, 22.4, 2.3, r=.2))
+    pilot = union(s.ball(2.2, 27.6, 2, 1.9, 1.9), s.bar([(2.8, 28.6), (9.4, 34.6), (12.4, 35.6)], 1.0), s.bar([(12.6, 30.8), (11.2, 33.4), (12.4, 36.4)], 1.1), k=.8)
+    dial = union(*[cyl(2.9 * s.px, k * 6.4 * s.px if k > 0 else -8.2 * s.px, 8.2 * s.px if k > 0 else -6.4 * s.px, center=tuple(s.at(25.2, 33.4)[:2]), r=4, axis=2) for k in (-1, 1)])
+    front = s.slab(bent([(24.4, 34), (29.6, 34), (30.6, 40), (33, 46.4), (28.6, 47.4), (26.6, 43), (25, 39)], (0, 1)), 3.2, r=1.4)
+    back = s.slab(bent([(35.6, 28), (43, 28), (46, 33), (46, 39.6), (47, 41.4), (45, 44.4), (42, 45.8), (39.2, 45.8), (39, 40.2), (37, 39.8), (37, 33)], (0, 1)), 3.6, r=1.5)
+    cap = union(s.ball(31.4, 48, 3.0, 2.7, 3.0), s.ball(33, 51.4, 2.2, 2.3, 2.2), s.ball(56.6, 46.4, 2.7, 2.7, 2.7), s.bar([(53, 48.4), (56, 46.6)], 1.3), k=.8)
+    column = s.bar([(14.4, 38), (15, 44), (15, 50)], 2.0)
+    smooth_ = [(15, 48), (15.4, 51), (17.4, 53.6), (20.6, 55.2), (25, 55.8), (30, 55.4), (33.6, 54.4), (37, 55.2), (41, 56.6), (45.4, 57.2), (48.4, 55.8), (50.4, 52.4), (52.4, 49.4), (54.6, 47.8)]
+    hose = s.bar(smooth_, 1.5)
+    ribs = lambda p: .8 * np.sin((p[:, 0] + .6 * p[:, 1]) * .9)
+    pair = tanks(s, [(53.4, -1.4, 5.7, .2, 37.4), (65, 1.4, 6.0, .4, 40)], [(9.4, 13), (28.6, 32.8)])
+    collar = union(s.slab(bent([(53.4, 36), (65, 38), (64.6, 42), (60, 43), (57.6, 45), (55.6, 43.4)], ()), 3.0, r=1.0), s.bar([(59, 24), (59, 26)], 1), k=.5)
+    straps = union(*[s.block(55, y, 63, y + 2, 3.0, r=.5) for y in (6, 24)])
+    return s, [(body, IRON, kit.level(kit.metal, .08, .60), dict(gloss=.5, relief=0, grain=.06)),
+               (nozzle, SILVER, kit.level(paint, .5, 1.1), dict(gloss=.6, relief=0)),
+               (union(ring, column, k=.2), IRON, kit.level(paint, .03, .45), dict(gloss=.4, relief=0)),
+               (union(pilot, dial, cap), SILVER, kit.level(kit.metal, .4, 1.05), dict(gloss=.75, relief=0, grain=.04)),
+               (union(front, back), MAHOGANY, kit.level(wood, 0, .55), dict(gloss=.4, relief=.3, grain=.12)),
+               (bump(hose, ribs), IRON, kit.level(paint, .05, .5), dict(gloss=.35, relief=0)),
+               pair,
+               (union(collar, straps), IRON, kit.level(kit.metal, .15, .8), dict(gloss=.5, relief=0, grain=.1))]
+
+
+def fuel():
+    """Two of the flamethrower's tanks, strapped together under a white valve with a ring."""
+    s = Side(6, 12.5, 49)
+    pair = tanks(s, [(6.6, 1.4, 5.9, 11, 49), (18.2, -1.4, 5.7, 11, 49)], [(20.6, 24.4), (39, 43)])
+    valve = union(torus(2.3 * 6, 1.05 * 6, tuple(s.at(15.4, 3.4)), axis=2), s.bar([(12.6, 5.8), (9.6, 7.6), (7.4, 10), (6.8, 13)], 1.2), k=1.2)
+    neck = union(s.post(15.8, 11.6, 5.4, 2.5, r=.6), s.block(12.6, 7, 19, 10, 2.8, r=.8), k=.6)
+    straps = union(*[s.block(7, y, 18, y + 2, 3.4, r=.5) for y in (16, 31)])
+    return s, [pair,
+               (valve, SILVER, kit.level(kit.metal, .5, 1.05), dict(gloss=.75, relief=0, grain=.04)),
+               (union(neck, straps), IRON, kit.level(kit.metal, .1, .7), dict(gloss=.5, relief=0, grain=.1))]
+
+
+def chitin(p, n, ao, edge):
+    """Grown, not made: blotches and veins, lighter where it bulges."""
+    q = p * A([.05, .08, .08]) + 1.1 * np.stack([noise(p * .03, k) for k in (1, 2, 3)], 1)
+    veins = np.clip(1 - np.abs(noise(q * 1.7, 6) - .5) * 9, 0, 1)
+    v = .30 + .30 * (noise(q, 5) - .5) + .24 * veins * noise(p * .05, 9) + .22 * np.clip(n[:, 1], 0, 1)
+    return (v + .35 * np.clip(edge - .5, 0, 1)) * (.15 + .85 * ao ** 1.3) * (1 - .45 * np.clip(-n[:, 1] + .1, 0, 1))
+
+
+def alien():
+    """The alien weapon: a grown magenta body with humps along its back and a golden spine."""
+    s = Side(6, 60, 39)
+    body = s.slab(bent([(0, 17), (0, 9.6), (2.4, 5.2), (6, 3.4), (12, 3), (74, 3), (81, 5), (90, 7), (92, 13), (83, 16), (79, 18), (60, 18), (30, 17.6), (14, 19), (10, 21.8), (5, 21.8), (2, 20)], ()),
+                  lambda x, y: (6.4 + 1.8 * smooth(14, 4, x)) * np.sqrt(np.clip(1 - ((y - 11.4) / 11) ** 2, .15, 1)), r=1.8)
+    humps = [s.ball((a + b) / 2, 4.6, (b - a) / 2 + .4, 3.6, 4.4) for a, b in ((12, 19), (25, 32), (38, 45), (51, 57), (64, 70))]
+    spike = s.bar([(8.6, 5), (8.4, 1.2)], 1.0)
+    stock = s.slab(bent([(82, 5), (100, 5), (113, 7.4), (120, 9), (124, 9.4), (124, 19), (123, 23), (120.6, 24), (115, 21), (108, 17), (101, 14), (92, 13.4), (82, 14)], (0, 12)),
+                   lambda x, y: 4.0 + .8 * smooth(100, 120, x), r=1.8)
+    clip = s.slab(bent([(60.4, 13), (75, 13), (75, 35), (73, 37), (69.8, 39), (65, 39), (62, 37), (60.4, 35.4)], (0, 1)), round_(24, 40, 5.4, .1), r=1.8)
+    clip = cut(clip, *[s.bar([(x, 17), (x + b, 25), (x, 33)], .7, z=k * 5.0) for x, b in ((64.8, .6), (71, -.6)) for k in (-1, 1)], k=1.2)
+    grip = s.slab(bent([(79, 12), (90, 12), (92, 16.6), (95, 20), (96, 25), (94, 29), (91, 30), (88, 30), (86, 27), (85, 23), (82, 18)], (0, 1)), 4.0, r=1.8)
+    spine = s.slab(bent([(17, 3.6), (18, 2), (79, 2.2), (100, 2.8), (112, 3.6), (120, 5), (120.4, 11), (116, 10.4), (105, 7.6), (96, 6.2), (80, 5.4), (74, 3.8)], (5, 6)),
+                   lambda x, y: 1.6 + 2.6 * smooth(72, 100, x), r=.8)
+    keel = s.slab(bent([(11, 16), (60.6, 14.6), (60.6, 18.8), (49, 19), (39, 20), (28, 21), (20, 21.8), (11, 22)], (0, 1, 2)), 3.6, r=1.0)
+    tip = s.slab([(119.6, 4.6), (124.8, 4.8), (125, 10), (119.8, 10.4)], 4.6, r=.9)
+    muzzle = cut(s.ball(1.6, 12.4, 2.4, 5, 5), s.ball(-1.6, 12.4, 3, 3.2, 3.2), k=.8)
+    scales = lambda p: 1.4 * (noise(p * .09, 11) - .5) * 2 + .8 * np.sin(p[:, 0] * .16 + 2 * noise(p * .04, 4))
+
+    def shaded(p, n, ao, edge):
+        """Bright along the back, dark along the belly and at the foot of the clip."""
+        x, y, z = s.pixels(p)
+        belly = smooth(9.5, 13, y) * smooth(62, 58, x)
+        foot = smooth(25, 34, y)
+        back = smooth(8, 3.5, y)
+        return .74 * chitin(p, n, ao, edge) * (1 + .8 * back) * (1 - .7 * belly) * (1 - .75 * foot)
+    return s, [(bump(union(body, *humps, spike, stock, grip, muzzle, k=2.2), scales), MAGENTA, shaded, dict(gloss=.55, relief=.5, grain=.2)),
+               (bump(clip, scales), MAGENTA, shaded, dict(gloss=.55, relief=.5, grain=.2)),
+               (spine, AMBER, kit.level(chitin, .3, 1.15), dict(gloss=.55, relief=.4, grain=.2)),
+               (keel, OLIVE, kit.level(chitin, .2, 1), dict(gloss=.4, relief=.4, grain=.2)),
+               (tip, MAGENTA, kit.level(chitin, .55, 1), dict(gloss=.65, relief=.3))]
+
+
 ITEMS = {
     # sequence, title, shape, voxel, share of triangles kept, size of the skin, turned by, how large a
     # pixel of its picture is in the world (6 on the drawing board), how fine its scratches are (0: none)
@@ -512,6 +694,12 @@ ITEMS = {
     "shells": (19, "Shotgun shells", shells, 1.4, .4, 512, 0, 6, 0),
     "smg": (25, "The submachine gun", smg, 2.0, .28, 1024, 0, 6, 0),
     "needles": (24, "Submachine gun flechettes", needles, 3.0, .15, 512, 45, 6, 0),
+    "grenades": (6, "Rifle grenades", grenades, 1.5, .35, 512, 0, 6, 0),
+    "rockets": (7, "Rockets", rockets, 1.8, .3, 1024, 0, 6, 0),
+    "launcher": (12, "The rocket launcher", launcher, 2.6, .3, 1024, 0, 6, 0),
+    "flamethrower": (10, "The flamethrower", flamethrower, 1.8, .3, 1024, 0, 6, 0),
+    "fuel": (11, "The flamethrower's tanks", fuel, 1.8, .3, 1024, 0, 6, 0),
+    "alien": (13, "The alien weapon", alien, 2.4, .2, 1024, 0, 6, 0),
     "battery": (4, "The fusion pistol's battery", battery, 1.4, .15, 512, 0, 6, 0),
 }
 

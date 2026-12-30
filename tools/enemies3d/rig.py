@@ -138,11 +138,25 @@ def creased(v, t, angle):
     for i, corners in enumerate(t):
         for c in corners:
             around[c].append(i)
+    # Around a corner, triangles belong together when a chain of small turns joins them.
+    # (Each triangle picking its own neighbours would tear round surfaces, and their skin, to strips.)
+    groups = []
+    for faces in around:
+        left, found = list(faces), {}
+        while left:
+            group = [left.pop()]
+            for j in group:
+                close = [q for q in left if way[q] @ way[j] > near]
+                group += close
+                left = [q for q in left if q not in close]
+            group.sort()
+            found.update(dict.fromkeys(group, group))
+        groups.append(found)
     where, new_v, new_n, new_t = {}, [], [], np.empty_like(t)
     for i, corners in enumerate(t):
         for k, c in enumerate(corners):
-            same = [j for j in around[c] if way[j] @ way[i] > near]
-            key = (c, *same)
+            same = groups[c][i]
+            key = (c, same[0])
             if key not in where:
                 where[key] = len(new_v)
                 new_v.append(v[c])
@@ -182,11 +196,18 @@ class Mesh:
         self.unwrap()
 
     def unwrap(self):
-        atlas = xatlas.Atlas()
-        atlas.add_mesh((self.v * self.fine[:, None]).astype(np.float32), self.t.astype(np.uint32), self.n.astype(np.float32))
-        pack = xatlas.PackOptions()
-        pack.resolution, pack.padding, pack.bilinear = 1024, 3, True
-        atlas.generate(pack_options=pack)
+        texels = 0  # to a unit; 0: xatlas chooses
+        while True:
+            atlas = xatlas.Atlas()
+            atlas.add_mesh((self.v * self.fine[:, None]).astype(np.float32), self.t.astype(np.uint32), self.n.astype(np.float32))
+            pack = xatlas.PackOptions()
+            pack.resolution, pack.padding, pack.bilinear, pack.texels_per_unit = 1024, 3, True, texels
+            atlas.generate(pack_options=pack)
+            if atlas.atlas_count == 1 and max(atlas.width, atlas.height) < 1.5 * min(atlas.width, atlas.height):
+                break
+            # Now and then a sheet comes out hundreds of times wider than high, with nearly
+            # all of it empty, or in two: another scale sorts that out.
+            texels = atlas.texels_per_unit * .93
         self.source, tris, self.uv = atlas[0]
         self.uv_tris = tris.astype(int)
 

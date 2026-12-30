@@ -17,6 +17,12 @@
   <mml file="item-shells.mml"/>
   <mml file="item-smg.mml"/>
   <mml file="item-needles.mml"/>
+  <mml file="item-grenades.mml"/>
+  <mml file="item-rockets.mml"/>
+  <mml file="item-launcher.mml"/>
+  <mml file="item-flamethrower.mml"/>
+  <mml file="item-fuel.mml"/>
+  <mml file="item-alien.mml"/>
   <mml file="item-fusion.mml"/>
   <mml file="item-magnum.mml"/>
   <mml file="item-rounds.mml"/>

@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="93.9,418.4,348.4" offset="0.1,202.8,177.8"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="item-flamethrower.a1m"/></Model>
