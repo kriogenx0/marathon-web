@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="61.1,383.8,308.1" offset="0.2,191.8,153.8"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="item-magnum.a1m"/></Model>

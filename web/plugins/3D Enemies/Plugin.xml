@@ -10,6 +10,10 @@
   <mml file="fighter.mml"/>
   <mml file="hummer.mml"/>
   <mml file="hunter.mml"/>
+  <mml file="item-battery.mml"/>
+  <mml file="item-fusion.mml"/>
+  <mml file="item-magnum.mml"/>
+  <mml file="item-rounds.mml"/>
   <mml file="juggernaut.mml"/>
   <mml file="player-torso.mml"/>
   <mml file="player.mml"/>

@@ -11,6 +11,7 @@ and prints how wide both are at several heights.
 """
 import argparse
 import os
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 
@@ -675,12 +676,14 @@ class Material:
     relief: how much the surface's details stand out, 0 to 1. GLASS as gloss makes it
     see-through, and with a glow of 1 a soft ball of light or gas; parts of glass come
     last, with scene=False. CLOUD is a ball of smoke or fire that billows and thins
-    out in the course of its sequence. grain: how worn, creased and scuffed it is."""
+    out in the course of its sequence. grain: how worn, creased and scuffed it is.
+    inks: for a ramp that joins several, where each begins and ends (0 to 1)."""
 
-    def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0, grain=1.0):
+    def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0, grain=1.0, inks=None):
         steady = lambda x: float(np.mean(x(np.array([.3, .6])))) if callable(x) else x
         self.polish = float(smooth(.25, .5, steady(gloss))) if gloss not in (GLASS, CLOUD) else 0
         # Glass, gas, light and eyes are clean.
+        self.inks = inks
         self.grain = 0 if gloss in (GLASS, CLOUD) or relief == 0 else grain * max(1 - 1.5 * steady(glow), 0)
         self.ramp, self.surface, self.glow, self.gloss, self.relief = ramp, surface, glow, gloss, relief
 
@@ -714,7 +717,8 @@ class Creature:
     last the end."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
-                 stays="", variants=None, detail=1.0, flash=None, linger=None):
+                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1):
+        self.fineness = fineness  # how many times smaller than on a creature its scratches and pores are
         self.linger = linger
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
         self.parts, self.sequences, self.materials = parts, sequences, materials
@@ -767,7 +771,12 @@ class Creature:
             dent, stain = worn(p, m.polish)
             if height:  # relief is for the pattern alone, so undo it here
                 return v + m.grain * (.21 - .13 * m.polish) * dent / max(m.relief, .1)
-            return v * (1 + m.grain * (.30 * dent + .26 * stain))
+            wear = 1 + m.grain * (.30 * dent + .26 * stain)
+            if m.inks is None:
+                return v * wear
+            # Wear only moves a colour along its own ramp.
+            low, high = A(m.inks)[np.argmin([np.abs(v - np.clip(v, *q)) for q in m.inks], axis=0)].T
+            return low + np.clip((v - low) / (high - low) * wear, 0, 1) * (high - low)
         value, material, height = bake(mesh, self.size, paint)
         skins = []
         for i in range(self.variants):
@@ -787,14 +796,14 @@ class Creature:
             os.path.join(models, f"{self.name}-surface.jpg"), quality=88, subsampling=0)
 
         lines = ["<!--", f"  {self.title} as a 3D model in place of its sprites, collection {self.collection}.",
-                 f"  Written by tools/enemies3d/{self.name}.py; see the README there for how it works."]
+                 f"  Written by tools/enemies3d/{os.path.basename(sys.argv[0])}; see the README there for how it works."]
         lines += [f"  {self.stays}"] if self.stays else []
         glass = ' glass="true"' if any(m.gloss in (GLASS, CLOUD) for m in self.materials) else ""
         linger = f' linger_seq="{len(own)}" linger="{self.linger[0]}"' if self.linger else ""
         lines += ["-->", "<marathon>", "  <opengl>",
                   f'    <model coll="{self.collection}" type="dim3" file="models/{self.name}.dim3"'
                   f' file1="models/{self.name}-poses.dim3"',
-                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{mesh.span():.0f}"{glass}{linger}>']
+                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{mesh.span() * self.fineness:.0f}"{glass}{linger}>']
         for k, (what, poses) in self.sequences.items():
             lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
         if self.flash:

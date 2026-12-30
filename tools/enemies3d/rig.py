@@ -103,9 +103,10 @@ class Part:
     pieces share one surface, so nothing shows while they are together; material and
     bones are then lists, one for each piece."""
 
-    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True, split=None, fine=1.0):
+    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True, split=None, fine=1.0, hard=0):
         self.fine = fine  # its share of the skin's texels, for what is looked at most
         self.split = split
+        self.hard = hard  # degrees: edges sharper than this stay crisp, for what is made of plates
         self.shape, self.material, self.bones = shape, material, bones
         self.voxel, self.keep, self.scene = voxel, keep, scene
 
@@ -120,10 +121,34 @@ def _mesh(i):
     others = [q.shape for q in _parts if q is not p and q.scene and q.bones == p.bones]
     if others:
         buried = np.min([g(v) for g in others], axis=0) < -4
-        t = t[~buried[t].all(axis=1)]
+        t = t[~(buried[t].all(axis=1) & (np.min([g(v[t].mean(axis=1).astype(np.float32)) for g in others], axis=0) < -4))]
         used, t = np.unique(t, return_inverse=True)
         v, n, t = v[used], n[used], t.reshape(-1, 3)
-    return v, n, t
+    return creased(v, t, p.hard) if p.hard else (v, n, t)
+
+
+def creased(v, t, angle):
+    """Flat faces with crisp edges: each corner takes the direction of the triangles
+    around it that face about the same way."""
+    face = np.cross(v[t[:, 2]] - v[t[:, 0]], v[t[:, 1]] - v[t[:, 0]]).astype(float)  # as long as twice its area
+    size = np.linalg.norm(face, axis=1)
+    t, face, size = t[size > 1e-6], face[size > 1e-6], size[size > 1e-6]
+    way, near = face / size[:, None], np.cos(np.radians(angle))
+    around = [[] for _ in v]
+    for i, corners in enumerate(t):
+        for c in corners:
+            around[c].append(i)
+    where, new_v, new_n, new_t = {}, [], [], np.empty_like(t)
+    for i, corners in enumerate(t):
+        for k, c in enumerate(corners):
+            same = [j for j in around[c] if way[j] @ way[i] > near]
+            key = (c, *same)
+            if key not in where:
+                where[key] = len(new_v)
+                new_v.append(v[c])
+                new_n.append(unit(face[same].sum(axis=0)))
+            new_t[i, k] = where[key]
+    return np.array(new_v, np.float32), np.array(new_n, np.float32), new_t
 
 
 class Mesh:

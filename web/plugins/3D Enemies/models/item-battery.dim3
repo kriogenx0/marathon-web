@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="79.8,182.4,144.7" offset="-0.9,90.6,72.4"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="item-battery.a1m"/></Model>

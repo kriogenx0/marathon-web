@@ -1,0 +1,13 @@
+<!--
+  The magnum pistol as a 3D model in place of its sprites, collection 7.
+  Written by tools/enemies3d/items.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="7" type="dim3" file="models/item-magnum.dim3" file1="models/item-magnum-poses.dim3"
+           lit="true" scale="0.666667" side="0" force_sprite_depth="true" skin_span="0">
+      <seq_map seq="0" model_seq="0"/>  <!-- The magnum pistol -->
+      <skin clut="0" normal_image="models/item-magnum0.jpg" glow_image="models/item-magnum-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>
