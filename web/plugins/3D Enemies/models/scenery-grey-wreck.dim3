@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="391.1,371.3,217.2" offset="36.3,223.9,103.6"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-grey-wreck.a1m"/></Model>

@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="149.9,391.9,189" offset="5.1,180.3,61.8"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-yellow-sac.a1m"/></Model>

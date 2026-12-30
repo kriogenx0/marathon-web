@@ -1391,6 +1391,195 @@ def pfhor_pieces():
     return None, [*out, (pool, ICHOR, bloody(pool, 0), FRESH, "PartA")]
 
 
+# ---- the Pfhor's ship ----
+
+ACID = ramp((0, 16, 0), (0, 74, 0), (0, 134, 0), (0, 190, 0), (40, 255, 30))
+FROST = ramp((0, 26, 34), (0, 78, 94), (0, 128, 150), (0, 172, 200), (150, 226, 236))
+MALACHITE = ramp((2, 18, 10), (4, 48, 26), (12, 84, 48), (24, 122, 72), (60, 170, 110))
+TALLOW = ramp((18, 18, 0), (74, 72, 0), (132, 130, 0), (198, 194, 0), (246, 238, 130))
+CARRION = ramp((4, 4, 5), (18, 17, 18), (38, 36, 36), (66, 62, 58), (110, 104, 96))
+SCAB = ramp((5, 3, 3), (22, 14, 12), (46, 30, 26), (78, 50, 44), (120, 84, 74))
+GRISTLE = ramp((26, 25, 25), (72, 70, 68), (116, 114, 110), (158, 156, 150), (212, 210, 204))
+
+
+def glowing(p, seed, low, high, size=.02):
+    """Light behind cloudy glass."""
+    q = p + 22 * np.stack([noise(p * .02, seed + k) - .5 for k in (1, 2, 3)], 1)
+    return low + (high - low) * (.65 * noise(q * size, seed) + .35 * noise(q * size * 2.6, seed + 4))
+
+
+def pfhor_lamp(broken=False):
+    """A wide, shallow bowl of cloudy green light under the ceiling, in a lavender rim."""
+    s = Side(8, 27, 10)
+    rim = lathe(s, 27, curve([(26.8, 10), (27.2, 10.8), (26.6, 11.8), (25, 12.4), (24.2, 11.8), (24, 10)]))
+    outline = [(25, 11), (24.6, 12.4), (22.4, 14.6), (18.4, 16.8), (12.8, 18.4), (6.4, 19.3), (.4, 19.6)]
+    bowl = lathe(s, 27, curve(outline))
+    metal = (rim, LAVENDER, glazed, dict(gloss=.55, relief=0, grain=.04))
+    if not broken:
+        light = lambda p, n, ao, edge: glowing(p, 140, .46, 1.05) * (1 - .25 * smooth(18, 25, np.hypot(p[:, 0], p[:, 2]) / 8))
+        return s, [metal, (bowl, ACID, light, dict(gloss=.65, glow=lambda v: .10 + .55 * smooth(.3, .8, v), relief=0, grain=0))]
+    inner = lathe(s, 27, [(q - 1.3 if q > 2 else q, y - 1.1) for q, y in curve(outline)])
+    shell = cut(bowl, inner, ragged(s, 16.4, 3.4, .016, 141), k=.4)
+    shell.haste = 2
+    back = lathe(s, 27, [(24.4, 10), (24.2, 10.9)])
+
+    def dead(p, n, ao, edge):
+        """Green outside, burnt black within and along the break."""
+        return np.where(inner(p) < 3.5, .03, glowing(p, 140, .16, .66) * (.35 + .65 * smooth(18.6, 14, s.pixels(p)[1])))
+    return s, [metal, (shell, ACID, dead, dict(gloss=.6, relief=0, grain=0)), (back, PITCH, lambda p, n, ao, edge: np.full(len(p), .1), dict(gloss=.1, relief=0, grain=0))]
+
+
+def gemmed(s, x, outline, sides=6, seed=0):
+    """Like lathe, but cut in flat faces."""
+    turns = np.linspace(0, 2 * np.pi, sides, endpoint=False) + seed
+    ring = A([(0, outline[0][1]), *outline, (0, outline[-1][1])], float)
+    ring = np.concatenate([ring, (ring * A([-1, 1]))[::-1]])
+
+    def f(p):
+        px, py, pz = s.pixels(p)
+        out = np.max([(px - x) * np.cos(t) + pz * np.sin(t) for t in turns], axis=0)
+        return _inside(ring, np.stack([out, py], 1)) * s.px
+    wide = max(q for q, _ in outline) * 1.2 + 1
+    f.bounds = (s.at(x - wide, outline[-1][1] + 1, -wide), s.at(x + wide, outline[0][1] - 1, wide))
+    return f
+
+
+def crystal_lamp(broken=False):
+    """A long blue crystal that hangs, point down, from a flat green cap."""
+    s = Side(8, 11, 1)
+    cap = lathe(s, 11, curve([(10, 1), (10.6, 1.9), (10, 2.9), (6.6, 3.5), (4.8, 4.6), (3.2, 5.2), (2.2, 5.4)]))
+    core = gemmed(s, 11, [(1.8, 4), (2.0, 7), (2.7, 11), (3.2, 16), (3.0, 21), (2.3, 25), (1.5, 29.4), (.2, 33.2)], 6)
+    blades = [(1.9, 6.4), (3.3, 10), (4.9, 14), (5.1, 20.6), (3.7, 24), (2.2, 28.6), (.6, 32)]
+    fins = []
+    for k in range(4):
+        slab = s.slab([(11, 6), *[(11 + a, y) for a, y in blades], (11, 32)], lambda x, y: .95 - .14 * np.clip(x - 11, 0, 5), r=.1)
+        fins.append(place(slab, ry=90 * k + 24))
+    gem = union(core, *fins, k=1.5)
+    facets = lambda p, n: .46 + .30 * n[:, 0] * np.sign(n[:, 2] + .01) + .16 * n[:, 1] + .30 * (noise(p * .045, 142) - .5)
+    top = (cap, MALACHITE, kit.level(paint, .1, .95), dict(gloss=.55, relief=0, grain=.05))
+    if not broken:
+        def icy(p, n, ao, edge):
+            sparks = smooth(.86, .89, noise(p * .11, 143))
+            return np.clip(facets(p, n) - .22 * smooth(12, 5, s.pixels(p)[1]), .05, .78) + .5 * sparks
+        return s, [top, (gem, FROST, icy, dict(gloss=.85, glow=lambda v: .12 + .34 * smooth(.35, .8, v), relief=0, grain=0))]
+    hollow = gemmed(s, 11, [(1.6, 12), (2.2, 16), (2.2, 26)], 6)
+    stub = cut(gem, hollow, ragged(s, 17.6, 3.6, .07, 144), k=.4)
+    stub.haste = 2
+    return s, [top, (stub, FROST, lambda p, n, ao, edge: np.clip(.62 * facets(p, n) - .1, .02, .6), dict(gloss=.75, relief=0, grain=0))]
+
+
+def rod_lamp(broken=False):
+    """A glass rod of green light that hangs from a trumpet and ends in a bulb."""
+    s = Side(8, 7, 0)
+    outline = curve([(7, 0), (6.8, 1.4), (4.8, 2.8), (3.4, 4.6), (2.5, 7), (1.95, 10), (1.9, 16), (1.95, 21), (2.6, 23.6), (3.8, 25.8), (4.1, 28.4), (3.5, 31), (1.9, 32.8), (.3, 33.2)])
+    rod = lathe(s, 7, outline)
+
+    def light(p, n, ao, edge):
+        """Brightest along its outline, a dark core within."""
+        u, y = turned(s, 7, p, 3)
+        core = egg(u, y, ((4, .2), (8, .7), (22, .8), (26, 1.7), (29, 2.0), (31.6, .4)), 1.1)
+        return .96 - core * (.52 + .25 * smooth(22, 28, y)) * (.7 + .6 * noise(p * [.03, .014, .03], 145))
+    if not broken:
+        return s, [(rod, ACID, light, dict(gloss=.7, glow=lambda v: .62 * smooth(.35, .9, v), relief=0, grain=0))]
+    stub = cut(rod, lathe(s, 7, [(1.25, 8), (1.25, 30)]), ragged(s, 17, 2.4, .12, 146), k=.3)
+    stub.haste = 2
+    return s, [(stub, ACID, lambda p, n, ao, edge: (.92 - .7 * smooth(3, 13, s.pixels(p)[1])) * (.4 + .6 * ao), dict(gloss=.65, glow=lambda v: .3 * smooth(.6, .95, v), relief=0, grain=0))]
+
+
+def board(x0, floor, px=8):
+    """Where a pixel of a picture is in the world, z in front of the object's middle: nearer things look bigger."""
+    def at(x, y, z=0.0):
+        near = 1 - z / 760
+        return A([(x - x0) * px * near, max((floor - y) * px * near + z / 1.9, 3), z], float)
+    return at
+
+
+def carrion(p, n, ao, edge):
+    """Dark, wet meat with paler sinews on its ridges."""
+    q = p * .02 + .7 * np.stack([noise(p * .012, k) for k in (147, 148, 149)], 1)
+    return (.22 + .5 * np.abs(noise(q * 1.6, 150) - .5) * 2 + .18 * n[:, 1] + .6 * np.clip(edge - .5, 0, 1)) * (.15 + .85 * ao)
+
+
+def gristle(p, n, ao, edge):
+    return (.44 + .5 * (noise(p * .03, 151) - .5) + .22 * n[:, 1] - .25 * smooth(.62, .7, noise(p * .05, 152))) * (.25 + .75 * ao)
+
+
+WET = dict(gloss=.6, relief=.45, grain=.12)
+SINEWY = dict(gloss=.4, relief=.4, grain=.15)
+
+
+def yellow_sac():
+    """A swollen yellow sac growing out of a black carcass with grey claws at both ends."""
+    at = board(24, 19)
+    limb = lambda spots, radii: tube([at(*q) for q in spots], radii, 3)
+    ribs = lambda p: 5 * np.sin(p[:, 2] * .10 + p[:, 1] * .07 + 3 * noise(p * .015, 153)) * smooth(-10, 50, p[:, 0])
+    body = rough(union(ellipsoid((78, 60, 66), at(19.4, 14.6, -4)), ellipsoid((66, 48, 54), at(29, 16.4, -6)), ellipsoid((46, 34, 44), at(36, 18, 2)), ellipsoid((64, 26, 58), at(17, 19.6, 22)),
+                       limb([(17.6, 4, -26), (22, 6.4, -26), (27, 10.6, -20), (32, 13.6, -8)], [26, 28, 28, 20]), k=26), 9, .025, 154)
+    body = bump(body, ribs)
+    middle, size = at(14.4, 9.4, 12), A([58, 76, 60], float)
+    sac = ellipsoid(tuple(size), middle)
+
+    def strap(*angles):
+        """Over the dome, by (around, up) in degrees."""
+        around, up = np.radians(A(angles, float)).T
+        way = middle + size * 1.0 * np.stack([np.sin(around) * np.cos(up), np.sin(up), np.cos(around) * np.cos(up)], 1)
+        return tube([tuple(q) for q in way], [5] * len(way), 3)
+    straps = union(strap((-80, -10), (-50, 20), (-22, 38), (8, 48), (60, 62), (150, 50)), strap((62, -24), (42, 6), (18, 32), (-22, 52), (-90, 62), (-160, 40)), strap((-62, -34), (-34, -8), (-6, 10), (24, 14), (66, 26)), k=5)
+    claws = union(limb([(16, 21.6, 40), (9.6, 21.6, 52), (4.6, 18.6, 40), (.6, 16.6, 28)], [17, 14, 9, 2]), limb([(14, 23, 56), (8.4, 22.4, 60), (4, 19.6, 50)], [12, 10, 3]),
+                  limb([(20.6, 22, 44), (21.4, 25.4, 60), (21.8, 28.4, 78)], [17, 12, 3]),
+                  limb([(34, 14, -8), (40, 12, -18), (45.6, 10.8, -24), (49, 10.8, -26)], [15, 10, 6, 2]), limb([(35, 15.6, 6), (41, 13.8, 6), (46.6, 12.9, 4), (51, 12.4, 2)], [15, 10, 6, 2]),
+                  limb([(36, 18.6, 18), (41, 18.8, 24), (45, 17.8, 26), (48.4, 17.4, 26)], [14, 9, 5, 2]), limb([(35, 21.8, 34), (37.6, 26, 58), (42, 27.6, 68), (48, 28, 70)], [15, 9, 6, 2]), k=6)
+    claws.haste = sac.haste = straps.haste = body.haste = 2
+    lit = lambda p, n, ao, edge: (.70 + .14 * n[:, 1] + .3 * (noise(p * .03, 155) - .5) - .52 * smooth(130, 60, p[:, 1]) - .42 * smooth(-90, -40, p[:, 0])) * (.3 + .7 * ao)
+    return None, [(body, CARRION, carrion, WET), (sac, TALLOW, lit, dict(gloss=.7, relief=.15, grain=.05)), (straps, CARRION, lambda *a: .5 * carrion(*a), WET), (claws, GRISTLE, gristle, SINEWY)]
+
+
+def grey_wreck():
+    """A torn-off piece of the ship: a swollen grey hull with two yellow portholes in front, three red lamps
+    down its side, a thick roll over the top beside an open hatch with two flaps, and its cables on the floor."""
+    lie, k = turn(yaw=-28), 1.08
+    swell = lambda p: 5 * (noise(p * .014, 159) - .5) + 3 * (noise(p * .04, 160) - .5)
+    hull = union(box((100, 52, 115), (0, 56, 0), r=26), ellipsoid((96, 40, 96), (20, 84, -10)), ellipsoid((60, 34, 40), (20, 36, 100)), k=24)
+    hatch = box((56, 70, 74), (-40, 126, -18), r=14)
+    front = (-4, 44, 122)
+    nose = union(cone((-74, 54, 70), (-74, 54, 146), 46, 40), k=1)
+    hull = cut(union(hull, nose, k=14), hatch, ellipsoid((27, 31, 26), front), cone((-74, 54, 132), (-74, 54, 190), 30, 31), k=5)
+    dents = [ellipsoid((30, 26, 16), spot) for spot in ((104, 70, 40), (106, 62, -50), (50, 60, 134))]
+    hull = bump(cut(hull, *dents, k=16), swell)
+    roll = bump(tube([(34, 90, 124), (32, 120, 92), (34, 128, 30), (40, 126, -40), (46, 110, -100)], [15, 24, 27, 25, 17], 4), lambda p: 2.6 * np.sin(p[:, 2] * .13 + 2 * noise(p * .03, 161)))
+    rims = union(place(torus(30, 6, (0, 0, 0), axis=2), at=(-4, 45, 121)), place(torus(38, 7.5, (0, 0, 0), axis=2), at=(-74, 54, 145)), k=2)
+    flap = lambda x, wide, tall, z, tilt, turned_: place(cut(box((wide, tall / 2, 6), (0, tall / 2, 0), r=5), box((wide - 9, tall / 2 - 9, 6), (0, tall / 2, 7), r=3), k=2), at=(x, 92, z), rx=tilt, rz=turned_)
+    flaps = bump(union(flap(-66, 34, 84, -84, -16, 7), flap(8, 42, 110, -88, -20, -6), k=2), swell)
+    hull.haste = rims.haste = flaps.haste = 2
+    laid = lambda piece: moved(piece, (4, 0, -6), k, lie)
+
+    def plating(p, n, ao, edge):
+        """Smooth grey, stained dark in clouds and where it is hollow; black in the hatch."""
+        clouds = smooth(.42, .58, noise(p * .017, 162)) * .30 + .5 * (noise(p * .05, 163) - .5) + .2 * smooth(.5, .62, noise(p * .035, 166))
+        inside = smooth(8, -4, hatch(p) - 3) * smooth(52, 60, p[:, 1])
+        return (.60 - 1.1 * clouds + .22 * n[:, 1] + .5 * np.clip(edge - .5, 0, 1)) * (.12 + .88 * ao ** 1.3) * (1 - .9 * inside)
+
+    def lining(p, n, ao, edge):
+        """The flaps: a pale rim around dark, brownish leather."""
+        across = lambda x, wide: np.clip((wide - 8 - np.abs(p[:, 0] - x)) / 4, 0, 1)
+        dark = np.maximum(across(-66, 34), across(8, 42)) * smooth(-.1, .2, n[:, 2])
+        return np.where(dark > .5, lay(1, .22 + .5 * (noise(p * [.05, .012, .05], 164) - .5)), lay(0, .74 + .3 * (noise(p * .05, 165) - .5)))
+    colours, lay, lies = inks(GRISTLE, SCAB)
+    glow_ball = lambda p, n, ao, edge: (.50 + .5 * (noise(p * .07, 158) - .5) + .2 * n[:, 1]) * (.4 + .6 * ao)
+    yellow = union(ellipsoid((27, 30, 16), (-4, 44, 113)), ellipsoid((31, 31, 15), (-74, 54, 137)))
+    red = union(*[ellipsoid((13, 14, 14), (99, 27, z)) for z in (78, 8, -62)])
+    limb = lambda spots, radii: tube([at(*q) for q in spots], radii, 4)
+    at = board(31, 25)
+    cables = union(limb([(13, 24, 50), (6.4, 22.4, 56), (1.6, 25.6, 66), (.6, 31, 84), (4, 34.4, 116), (11, 35.4, 124)], [10, 10, 10, 11, 10, 7]), limb([(4.4, 34, 112), (8.2, 37, 146), (7.4, 41, 192), (10, 43.6, 222), (13.6, 44.4, 230)], [8, 8, 7.5, 7, 4]),
+                   limb([(11, 35.4, 124), (16, 34.8, 118), (18.8, 37.4, 150), (20.4, 40.4, 184)], [8, 8, 7, 4]), k=4)
+    cables.haste = 2
+    red.haste = yellow.haste = 2
+    shiny = dict(gloss=.85, relief=0, grain=.03)
+    return None, [laid((hull, GRISTLE, plating, dict(gloss=.42, relief=.3, grain=.12))), laid((roll, GRISTLE, lambda *a: .74 * plating(*a), dict(gloss=.4, relief=.4, grain=.12))),
+                  laid((rims, GRISTLE, lambda *a: .2 + gristle(*a), SINEWY)), laid((flaps, colours, lining, dict(inks=lies, gloss=.3, relief=.3, grain=.12))),
+                  (cables, GRISTLE, gristle, SINEWY), laid((yellow, TALLOW, glow_ball, shiny | dict(glow=lambda v: .2 * smooth(.3, .7, v)))), laid((red, BLOOD, lambda *a: .2 + glow_ball(*a), shiny))]
+
+
 def one_of(bones, frames):
     """Poses that show one of the bones each, and put the others away."""
     return [{"Item": STILL} | {b: STILL if b == shown else kit.AWAY for b in bones} for shown in frames]
@@ -1445,6 +1634,14 @@ SCENERY = {
     "crew-pieces": (24, 14, "Remains of a crewman, sewage levels", crew_pieces, 2.8, .25, 1024),
     "sewage-blood": (24, 15, "Blood, sewage levels", sewage_blood, 2.6, .16, 1024),
     "big-bones": (24, 17, "Skeletons, sewage levels", big_bones, 3.2, .4, 2048),
+    "pfhor-lamp": (26, 4, "Ceiling light, Pfhor ship", pfhor_lamp, 4.4, .35, 1024),
+    "pfhor-lamp-broken": (26, 5, "Broken ceiling light, Pfhor ship", lambda: pfhor_lamp(True), 4.0, .3, 1024),
+    "crystal-lamp": (26, 14, "Hanging crystal, Pfhor ship", crystal_lamp, 2.8, .5, 512),
+    "crystal-lamp-broken": (26, 15, "Broken hanging crystal, Pfhor ship", lambda: crystal_lamp(True), 2.6, .4, 512),
+    "rod-lamp": (26, 16, "Ceiling rod, Pfhor ship", rod_lamp, 2.6, .4, 512),
+    "rod-lamp-broken": (26, 17, "Broken ceiling rod, Pfhor ship", lambda: rod_lamp(True), 2.2, .4, 512),
+    "yellow-sac": (26, 6, "Yellow sac", yellow_sac, 4.0, .3, 1024),
+    "grey-wreck": (26, 7, "Grey wreck", grey_wreck, 4.0, .3, 1024),
     "supply-can-sewage": (24, 11, "Alien supply can, sewage levels", lambda: supply_can(RUST), 6.5, .25, 1024),
 }
 

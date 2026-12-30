@@ -61,6 +61,14 @@
   <mml file="scenery-crew-pieces.mml"/>
   <mml file="scenery-sewage-blood.mml"/>
   <mml file="scenery-big-bones.mml"/>
+  <mml file="scenery-pfhor-lamp.mml"/>
+  <mml file="scenery-pfhor-lamp-broken.mml"/>
+  <mml file="scenery-crystal-lamp.mml"/>
+  <mml file="scenery-crystal-lamp-broken.mml"/>
+  <mml file="scenery-rod-lamp.mml"/>
+  <mml file="scenery-rod-lamp-broken.mml"/>
+  <mml file="scenery-yellow-sac.mml"/>
+  <mml file="scenery-grey-wreck.mml"/>
   <mml file="scenery-lantern.mml"/>
   <mml file="scenery-lantern-broken.mml"/>
   <mml file="scenery-tube-lamp.mml"/>

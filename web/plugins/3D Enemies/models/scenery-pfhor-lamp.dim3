@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="428.4,428.1,75.8" offset="-0.6,214.2,-37.9"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-pfhor-lamp.a1m"/></Model>

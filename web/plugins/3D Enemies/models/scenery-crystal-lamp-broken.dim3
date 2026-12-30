@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="168.3,168.1,157.5" offset="0.1,84,-78.7"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-crystal-lamp-broken.a1m"/></Model>
