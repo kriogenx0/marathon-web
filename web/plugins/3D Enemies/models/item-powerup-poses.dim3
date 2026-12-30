@@ -1,0 +1,19 @@
+<Model><Poses>
+<Pose name="0.0"><Bones>
+<Bone tag="Item" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="1.0"><Bones>
+<Bone tag="Item" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,-12,30"/>
+</Bones></Pose>
+<Pose name="2.0"><Bones>
+<Bone tag="Item" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,-12,-18"/>
+</Bones></Pose>
+<Pose name="3.0"><Bones>
+<Bone tag="Item" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,-12,0"/>
+</Bones></Pose>
+</Poses><Animations>
+<Animation name="0"><Poses><Pose name="0.0"/></Poses></Animation>
+<Animation name="1"><Poses><Pose name="1.0"/></Poses></Animation>
+<Animation name="2"><Poses><Pose name="2.0"/></Poses></Animation>
+<Animation name="3"><Poses><Pose name="3.0"/></Poses></Animation>
+</Animations></Model>

@@ -23,6 +23,13 @@
   <mml file="item-flamethrower.mml"/>
   <mml file="item-fuel.mml"/>
   <mml file="item-alien.mml"/>
+  <mml file="item-powerup.mml"/>
+  <mml file="item-health-red.mml"/>
+  <mml file="item-health-yellow.mml"/>
+  <mml file="item-health-purple.mml"/>
+  <mml file="item-oxygen.mml"/>
+  <mml file="item-key.mml"/>
+  <mml file="item-uplink.mml"/>
   <mml file="item-fusion.mml"/>
   <mml file="item-magnum.mml"/>
   <mml file="item-rounds.mml"/>

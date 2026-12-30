@@ -20,8 +20,8 @@ RIG = Skeleton({"Item": (None, (0, 0, 0))})
 
 
 
-def lying(yaw=0):
-    return [{"Item": (turn(yaw=yaw), A([0.0, 0, 0]))}]
+def lying(yaw=0, across=0, up=0):
+    return [{"Item": (turn(yaw=yaw), A([float(across), up, 0]))}]
 
 
 class Side:
@@ -126,6 +126,12 @@ YELLOW = ramp((44, 42, 0), (108, 106, 0), (170, 168, 4), (206, 202, 10), (232, 2
 SLATE = ramp((14, 15, 26), (36, 38, 58), (62, 65, 94), (90, 94, 134), (134, 140, 186))
 CREAM = ramp((70, 66, 50), (150, 144, 112), (208, 202, 170), (240, 236, 214))
 HAZARD = ramp((8, 8, 6), (22, 20, 4), (190, 180, 6), (240, 230, 20))
+
+
+LAMP = ramp((60, 0, 0), (130, 0, 0), (200, 2, 0), (252, 8, 4), (255, 90, 70))
+FOREST = ramp((8, 22, 12), (24, 50, 30), (48, 88, 54), (92, 138, 94))
+SKIN_ = ramp((96, 60, 44), (190, 140, 112), (226, 184, 156))
+BOARD = ramp((2, 3, 6), (12, 14, 24), (24, 28, 44), (46, 52, 74))
 
 
 def paint(p, n, ao, edge):
@@ -682,6 +688,182 @@ def alien():
                (tip, MAGENTA, kit.level(chitin, .55, 1), dict(gloss=.65, relief=.3))]
 
 
+def powerup():
+    """What makes you invisible, invincible or sharp-eyed: a steel ball, split around its middle, with a red eye
+    in a black socket on either side."""
+    s = Side(6, 15, 49)
+    c, r = tuple(s.at(15, 14.8)), 15 * s.px
+    shell = cut(ellipsoid((r, r * .97, r), c), s.block(-2, 14.2, 32, 15.1, 20, r=.1),
+                *[s.block(a, 16.2, a + 4.2, 17.0, 20, r=.15) for a in (2, 24)],
+                *[cyl(7.7 * s.px, k * r * .72, k * r * 1.2, center=c[:2], r=3, axis=2) for k in (-1, 1)], k=3)
+    core = ellipsoid((r * .955, r * .92, r * .955), c)
+    core = cut(core, *[cyl(6.6 * s.px, k * r * .80, k * r * 1.2, center=c[:2], r=1, axis=2) for k in (-1, 1)], k=1)
+    eyes = union(*[ellipsoid((6.8 * s.px, 6.3 * s.px, 4.2 * s.px), (c[0], c[1], k * r * .735)) for k in (-1, 1)])
+    slits = union(*[s.block(a, 16.1, a + 4.2, 17.1, 20, r=.2) for a in (2, 24)])
+    slits = both(slits, ellipsoid((r * .985, r * .955, r * .985), c))
+
+    def brushed(p, n, ao, edge):
+        return (.29 + .26 * n[:, 1] + .10 * (noise(p * .04, 2) - .5) + .05 * (noise(p * A([.03, .5, .03]), 3) - .5)) * (.25 + .75 * ao)
+
+    def glass(p, n, ao, edge):
+        return .50 + .30 * n[:, 1] + .1 * np.abs(n[:, 2])
+    return s, [(shell, STEEL, brushed, dict(gloss=.55, relief=0, grain=.06)),
+               (core, IRON, kit.level(kit.metal, .0, .3), dict(gloss=.4, relief=0, grain=0)),
+               (slits, SILVER, kit.level(kit.metal, .5, 1), dict(gloss=.5, relief=0, grain=0)),
+               (eyes, LAMP, glass, dict(gloss=.85, glow=.3, relief=0, grain=0))]
+
+
+def health(colour, bands):
+    """A white canister with coloured bands, a button on a stalk at its shoulder, and a coloured ball in a cup."""
+    s = Side(6, 10, 44.4)
+    rows = np.linspace(11, 44.4, 90)
+    widths = 9.9 * np.minimum(np.clip(1 - np.clip((17.5 - rows) / 6.5, 0, 1) ** 2.6, 0, 1) ** (1 / 2.6), np.clip(1 - np.clip((rows - 37.4) / 7, 0, 1) ** 2.6, 0, 1) ** (1 / 2.6))
+
+    def turned(p):
+        x, y, z = s.pixels(p)
+        wide = np.interp(y, rows, widths, left=0, right=0)
+        away = np.maximum(np.hypot(x - 10.2, z) - wide, np.maximum(rows[0] - y, y - rows[-1]))
+        return away * .6 * s.px
+    turned.bounds = (s.at(-1, 46, -11), s.at(21.4, 9.5, 11))
+    grooves = [torus(10.0 * s.px, .38 * s.px, tuple(s.at(10.2, y)), axis=1) for y in (21.6, *[y for b in bands for y in b])]
+    can = cut(turned, *grooves, k=.6)
+    hoops = union(*[cyl(10.35 * s.px, s.at(0, b)[1], s.at(0, a)[1], center=(s.at(10.2, 0)[0], 0), r=2.0, axis=1) for a, b in bands])
+    stalk = union(s.post(2.8, 10.4, 20.6, 1.8, r=.5, z=5.4), s.block(1.0, 18.6, 4.8, 20.8, 2.3, r=.6, z=5.0), k=1)
+    button = s.post(2.8, 8.9, 10.9, 2.0, r=.5, z=5.4)
+    c = tuple(s.at(18.6, 7.4))
+    cup = cut(ellipsoid((7.0 * s.px,) * 3, c), ellipsoid((6.0 * s.px,) * 3, c), s.block(8, -3, 30, 18, 6, r=.1, z=6.6), k=1.2)
+    neck = s.bar([(12.4, 13), (15.6, 11.2), (17.4, 9.6)], 1.9, z=-3.4)
+    ball = ellipsoid((5.75 * s.px,) * 3, c)
+    enamelled = kit.level(paint, .02, .92)
+    return s, [(can, CERAMIC, enamelled, dict(gloss=.5, relief=0, grain=.04)),
+               (union(hoops, button), colour, kit.level(paint, .1, 1.0), dict(gloss=.5, relief=0, grain=.04)),
+               (ball, colour, kit.level(paint, .1, 1.0), dict(gloss=.72, relief=0, grain=0)),
+               (union(stalk, cup, neck), SILVER, kit.level(kit.metal, .12, .78), dict(gloss=.65, relief=0, grain=.06))]
+
+
+def oxygen():
+    """Two slate tanks in black straps, under a white valve whose pipe runs to the second."""
+    s = Side(6, 11.5, 43.8)
+    tank = lambda x, z, y0, y1: union(s.post(x, y0, y1, 5.4, r=3.0, z=z), k=1)
+    left, right = tank(6.1, .8, 11, 41.2), tank(17.0, -.6, 12, 43.8)
+    seams = [torus(5.4 * s.px, .22 * s.px, tuple(s.at(x, y, z)), axis=1) for x, z, y in ((6.1, .8, 14.8), (17, -.6, 15.8))]
+    pair = cut(union(left, right), *seams, k=.4)
+    straps = union(*[union(s.post(6.1, a, b, 5.75, r=.4, z=.8), s.post(17.0, a, b, 5.75, r=.4, z=-.6), s.block(6, a + .3, 17, b - .3, 4.6, r=.4), k=.5)
+                     for a, b in ((19, 22.4), (36, 38.8))])
+    buckles = union(*[s.block(10.2, a, 13.0, b, 5.4, r=.3) for a, b in ((19.4, 22), (36.3, 38.5))])
+    neck = union(s.post(7.6, 5.6, 11.6, 2.3, r=.6), s.block(5.0, 5.6, 11.2, 8.4, 2.6, r=.8), s.post(17, 10.6, 12.6, 2.2, r=.5, z=-.6), k=.6)
+    valve = union(torus(1.75 * s.px, 1.15 * s.px, tuple(s.at(9.2, 2.7)), axis=2), s.post(9.2, 4.2, 6, 1.2, r=.3),
+                  s.bar([(10.6, 5.2), (13.4, 5.9), (15.7, 7.6), (16.8, 9.6), (17, 11.4)], .95), k=1)
+    return s, [(pair, SLATE, kit.level(paint, .12, 1.0), dict(gloss=.5, relief=0, grain=.08)),
+               (union(straps, neck, buckles, k=.3), IRON, kit.level(paint, .05, .55), dict(gloss=.3, relief=.2, grain=.1)),
+               (valve, SILVER, kit.level(kit.metal, .5, 1.05), dict(gloss=.7, relief=0, grain=.04))]
+
+
+def drawing(wide, high, draw, scale=20):
+    """Something flat, drawn in the picture's pixels: draw(rect, pen) paints with numbers 0 to 255.
+    Gives a function from (x, y) to those numbers."""
+    im = Image.new("L", (wide * scale, high * scale), 0)
+    pen = ImageDraw.Draw(im)
+    draw(lambda x0, y0, x1, y1, ink, r=0: pen.rounded_rectangle([v * scale for v in (x0, y0, x1, y1)], r * scale, fill=ink), pen, scale)
+    ink = np.asarray(im)
+    return lambda x, y: ink[np.clip(y * scale, 0, ink.shape[0] - 1).astype(int), np.clip(x * scale, 0, ink.shape[1] - 1).astype(int)]
+
+
+def key():
+    """The door key: a pass with a cut corner, its bearer's picture, a red seal, print and a bar code."""
+    s = Side(6, 18, 20.4)
+    card = s.slab([(.3, 0), (27, 0), (35.6, 7.4), (35.6, 20.4), (.3, 20.4)], .75, r=.35, holes=[[(31.4, 9.0), (33, 9.0), (33, 10.8), (31.4, 10.8)]])
+    # white, grey print, dark bars, green, dark green, skin, red
+    WHITE, PRINT, BARS, GREEN, DARK, SKIN, SEAL = 10, 20, 30, 40, 50, 60, 70
+
+    def draw(rect, pen, k):
+        at = lambda *v: [q * k for q in v]
+        rect(1.8, 1.8, 8.4, 11.0, WHITE)
+        rect(2.2, 2.2, 8.0, 10.6, GREEN)
+        pen.ellipse(at(3.7, 3.0, 6.7, 7.4), fill=SKIN)
+        pen.pieslice(at(3.4, 2.4, 7.0, 6.4), 180, 360, fill=DARK)
+        pen.pieslice(at(2.4, 7.6, 7.9, 14.6), 180, 360, fill=DARK)
+        rect(2.2, 10.6, 8.0, 15, 0)
+        pen.ellipse(at(11.4, 2.0, 20.2, 10.8), fill=SEAL)
+        rect(15.2, 1.6, 16.0, 7.2, 0)
+        rect(15.2, 7.0, 20.6, 7.9, 0)
+        for y, x1 in ((2.3, 26.2), (4.0, 28.6), (5.7, 30.0), (7.8, 28.4), (9.5, 29.6)):
+            x = 21.4
+            for w in (1.9, 1.2, 2.6, 1.5, 2.1, 1.7, 2.4):
+                if x + w > x1:
+                    break
+                rect(x, y, x + w, y + .75, PRINT)
+                x += w + .45
+        x, widths = 2.0, (.9, .4, .5, 1.1, .4, .8, .4, 1.2, .6, .4, .9)
+        i = 0
+        while x < 32.4:
+            w = widths[i % 11]
+            rect(x, 13.0, x + w, 18.9, BARS)
+            x += w + widths[(i * 3 + 4) % 11] * .8
+            i += 1
+    art = drawing(36, 21, draw)
+
+    def reverse(rect, pen, k):
+        """The back: a magnetic stripe, the seal and more print."""
+        rect(-1, 2.2, 37, 5.8, BARS)
+        pen.ellipse([q * k for q in (4, 8, 13, 17)], fill=SEAL)
+        rect(7.9, 7.6, 8.7, 13.2, 0)
+        rect(7.9, 13, 13.4, 13.9, 0)
+        for y in np.arange(8.6, 17, 1.8):
+            rect(16, y, 29 - (y * 7) % 5, y + .75, PRINT)
+    back = drawing(36, 21, reverse)
+    colours, lay, lies = inks(CARD, STEEL, FOREST, RED, SKIN_)
+
+    def printed(p, n, ao, edge):
+        x, y, z = s.pixels(p)
+        flat = np.abs(n[:, 2]) > .8
+        ink = np.where(flat, np.where(z > 0, art(x, y), back(36 - x, y)), 0)
+        v = .60 + .10 * (noise(p * .05, 1) - .5) + .05 * (noise(p * .5, 2) - .5)
+        out = lay(0, v * (.4 + .6 * ao))
+        for code, k, shade in ((WHITE, 0, .98), (PRINT, 1, .45), (BARS, 1, .33), (GREEN, 2, .72), (DARK, 2, .22), (SKIN, 4, .6), (SEAL, 3, .6)):
+            out = np.where(ink == code, lay(k, shade * v / .6), out)
+        return out
+    return s, [(card, colours, printed, dict(inks=lies, gloss=.5, relief=0, grain=.03))]
+
+
+def uplink():
+    """The uplink chip: a dark circuit board on edge, with black chips on silver legs, a dial, a heat sink and a big slate cover."""
+    s = Side(7, 17, 28)
+    board = s.block(.2, .2, 33.8, 28, .8, r=.3)
+    z = 1.6
+    black = [s.block(a, 5, b, 8.6, 1.3, r=.25, z=z) for a, b in ((1.0, 5.0), (6.0, 8.2), (15.0, 19.4), (22, 24), (25, 29))]
+    black += [s.block(1.0, 11, 11, 18, 1.7, r=.3, z=z), s.block(23, 11, 31.4, 18, 1.7, r=.3, z=z)]
+    legs = []
+    for a, b, y0, y1 in ((1, 5, 5, 8.6), (15, 19.4, 5, 8.6), (25, 29, 5, 8.6)):
+        for x in np.arange(a + .5, b - .2, 1.0):
+            legs += [s.block(x, y0 - .75, x + .45, y0 + .3, .35, r=.08, z=1.3), s.block(x, y1 - .3, x + .45, y1 + .75, .35, r=.08, z=1.3)]
+    cover = cut(union(s.block(13, 19.4, 31, 26.4, 1.9, r=.5, z=1.8), s.block(14.4, 20.6, 29.6, 25.2, 2.4, r=.5, z=1.8), k=.3),
+                *[s.pin(x, y, .4, 9) for x, y in ((13.7, 20.1), (30.3, 20.1), (13.7, 25.7), (30.3, 25.7))], k=.2)
+    fins = union(s.block(4.6, 19.8, 12.2, 26.4, .7, r=.2, z=1.2), *[s.block(x, 19.8, x + .75, 26.4, 2.0, r=.15, z=1.8) for x in (4.7, 6.55, 8.4, 10.25, 11.5)])
+    rails = union(*[s.block(a, y, b, y + 1.0, .9, r=.2, z=1.2) for a, b, y in ((3, 14.6, 9.6), (20.6, 31, 9.6), (3, 13, 18.4), (22, 31, 18.4))],
+                  *[s.block(x, a, x + .9, b, .9, r=.2, z=1.2) for x, a, b in ((11.6, 9.6, 26.4), (22.0, 10, 18.6), (10.6, 4.6, 9.8), (20.9, 4.6, 9.8), (30.4, 4.6, 9.8))])
+    c = tuple(s.at(17.4, 14.2)[:2])
+    dial = cut(cyl(4.6 * 7, 0, 2.6 * 7, center=c, r=3, axis=2), cyl(2.7 * 7, 0, 4 * 7, center=c, r=1, axis=2), k=1.5)
+    black.append(cyl(2.9 * 7, 0, 1.4 * 7, center=c, r=1, axis=2))
+    frame = union(s.block(-.1, -.1, 34, .9, 1.2, r=.25), s.block(-.1, -.1, .9, 28, 1.2, r=.25))
+    traces = drawing(34, 29, lambda rect, pen, k: [
+        *[rect(x, 1.8, x + .28, 4.6, 200) for x in np.arange(1.6, 32.6, 1.1)],
+        *[rect(1.4, y, 32.6, y + .3, 200) for y in (2.0, 27.2)], *[rect(x, 9.9, x + .3, 27.2, 200) for x in (32.0, 32.7)],
+        *[pen.ellipse([q * k for q in (x - .4, 3.0, x + .4, 3.8)], fill=200) for x in (2, 9.6, 13, 20.6, 30.8)]])
+    colours, lay, lies = inks(BOARD, SLATE)
+
+    def etched(p, n, ao, edge):
+        x, y, z = s.pixels(p)
+        line = (np.abs(n[:, 2]) > .8) & (traces(x, y) > 99)
+        v = .5 + .3 * (noise(p * .04, 3) - .5)
+        return np.where(line, lay(1, .72 * (.4 + .6 * ao)), lay(0, v * (.4 + .6 * ao)))
+    return s, [(board, colours, etched, dict(inks=lies, gloss=.45, relief=0, grain=.03)),
+               (union(*black), IRON, kit.level(paint, .05, .45), dict(gloss=.45, relief=0, grain=.04)),
+               (union(cover, fins, rails), SLATE, kit.level(kit.metal, .3, 1.02), dict(gloss=.5, relief=0, grain=.12)),
+               (dial, SLATE, kit.level(kit.metal, .35, 1.1), dict(gloss=.5, relief=0, grain=.1)),
+               (union(frame, *legs), SILVER, kit.level(kit.metal, .5, 1.1), dict(gloss=.6, relief=0, grain=.04))]
+
+
 ITEMS = {
     # sequence, title, shape, voxel, share of triangles kept, size of the skin, turned by, how large a
     # pixel of its picture is in the world (6 on the drawing board), how fine its scratches are (0: none)
@@ -700,6 +882,13 @@ ITEMS = {
     "flamethrower": (10, "The flamethrower", flamethrower, 1.8, .3, 1024, 0, 6, 0),
     "fuel": (11, "The flamethrower's tanks", fuel, 1.8, .3, 1024, 0, 6, 0),
     "alien": (13, "The alien weapon", alien, 2.4, .2, 1024, 0, 6, 0),
+    "powerup": ({8: (0, 0), 9: (12, 30), 14: (12, -18), 15: (12, 0)}, "The power-ups", powerup, 2.2, .25, 1024, 0, 6, 0),
+    "health-red": (20, "Health, one charge", lambda: health(RED, [(26.4, 34.4)]), 2.1, .3, 1024, 0, 6, 0),
+    "health-yellow": (21, "Health, two charges", lambda: health(YELLOW, [(24.6, 28.2), (33.4, 37.0)]), 2.1, .3, 1024, 0, 6, 0),
+    "health-purple": (22, "Health, three charges", lambda: health(MAGENTA, [(24.2, 26.8), (29.8, 32.4), (35.2, 37.8)]), 2.1, .3, 1024, 0, 6, 0),
+    "oxygen": (23, "Oxygen", oxygen, 2.0, .3, 1024, 0, 6, 0),
+    "key": (17, "The door key", key, 1.5, .1, 1024, 0, 6, 0),
+    "uplink": (16, "The uplink chip", uplink, 1.6, .2, 1024, 0, 6, 0),
     "battery": (4, "The fusion pistol's battery", battery, 1.4, .15, 512, 0, 6, 0),
 }
 
@@ -709,7 +898,9 @@ def make(name):
     pieces = shape()[1]
     parts = lambda: [Part(f, k, "Item", voxel=voxel, keep=keep, hard=38) for k, (f, *_) in enumerate(pieces)]
     materials = [Material(colours, surface, **how) for _, colours, surface, how in pieces]
-    return Creature("item-" + name, title, 7, RIG, parts, {sequence: (title, lying(yaw))}, materials, scale=px / 6, size=size, fineness=fine)
+    # One shape can serve several items, each with its own place: {sequence: (across, up)}
+    places = sequence if isinstance(sequence, dict) else {sequence: (0, 0)}
+    return Creature("item-" + name, title, 7, RIG, parts, {k: (title, lying(yaw, *at)) for k, at in places.items()}, materials, scale=px / 6, size=size, fineness=fine)
 
 
 if __name__ == "__main__":

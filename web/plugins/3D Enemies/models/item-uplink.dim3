@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="36.9,237.6,196.7" offset="10.1,119.5,98.3"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="item-uplink.a1m"/></Model>
