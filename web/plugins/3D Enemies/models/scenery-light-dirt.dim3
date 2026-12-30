@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="194.3,425.8,75.3" offset="10.6,204.6,28.7"/>
+<Bound_Box size="163.4,357.7,63" offset="7.7,171,24"/>
 <Bones>
 <Bone tag="Item" c3="0,0,0"/>
 </Bones><Packed file="scenery-light-dirt.a1m"/></Model>

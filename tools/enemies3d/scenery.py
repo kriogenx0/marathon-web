@@ -869,8 +869,9 @@ def light_dirt():
     """A heap of clods of red clay."""
     s = Side(8, 27, 10)
     heap = clods(s, 30, (6, 1, 4, 3), (15, -1, 5.2, 6), (26, -5, 6.4, 8.6), (21, 2, 5, 5.6), (33, -1, 5.6, 6.4), (29, 8, 7, 4.6), (36, 6, 4.6, 4.4), (42, 0, 5.4, 6.2), (51, -2, 3.4, 3.4))
-    return s, [(heap, CLAY, lambda *a: 1.15 * weather(*a, .5) - .22, dict(gloss=.08, relief=.8, grain=.35)),
-               (crumbs(s, 31, 12, 26, 11), CLAY, weather, dict(gloss=.08, relief=.5, grain=.3))]
+    return s, [moved(piece, (0, 0, 0), .84) for piece in (
+        (heap, CLAY, lambda *a: 1.15 * weather(*a, .5) - .22, dict(gloss=.08, relief=.8, grain=.35)),
+        (crumbs(s, 31, 12, 26, 11), CLAY, weather, dict(gloss=.08, relief=.5, grain=.3)))]
 
 
 def burnt_earth(p, n, ao, edge):
@@ -884,12 +885,13 @@ def dark_dirt():
     """Two heaps of charred earth; the level picks one for each spot."""
     a, b = Side(8, 31, 14), Side(8, 18, 8)
     how = dict(gloss=.18, relief=.9, grain=.35)
-    big = clods(a, 50, (5, 6, 4.4, 2.6), (14, 0, 6.4, 7), (24, -4, 7, 14), (21, 3, 6, 6.4), (32, -3, 6.4, 8), (39, 3, 6.4, 5.8), (47, 5, 5.6, 5), (53, -1, 5.4, 7.6), (14, 8, 5, 3), (56, 7, 4, 3))
+    big = clods(a, 50, (5, 6, 4.4, 2.6), (14, 0, 6.4, 7), (24, -4, 7, 14), (21, 3, 6, 6.4), (32, -3, 6.4, 8), (39, 3, 6.4, 5.8), (47, 5, 5.6, 5), (53, -1, 5.4, 9), (14, 8, 5, 3), (56, 7, 4, 3), (18, -4, 7, 9.6), (31, -5, 7, 10), (39, -3, 7, 9), (46, -3, 6.6, 9))
     small = clods(b, 70, (6, 0, 4.2, 4), (12, -2, 4.4, 8), (18, 2, 5, 4.4), (24, -2, 4.6, 7.6), (30, 2, 4.4, 3.4))
     glint = union(*[chain([b.at(x, y, z), b.at(x + 1.6 * d, y + 2.6, z + 1.6)], [6, 2.5], 3) for x, y, z, d in ((10, .6, 0, -1), (13.5, 1.4, 1.4, 1), (17, 3.6, 3.6, -1), (23, 1, 0, 1), (26, 2.4, 1.6, 1), (29, 4.6, 3, -1))])
-    return a, [(big, SCORCH, burnt_earth, how, "DirtA"), (crumbs(a, 51, 14, 30, 12), SCORCH, burnt_earth, how, "DirtA"),
+    return a, [moved(piece, (0, 0, 0), .84) for piece in (
+               (big, SCORCH, burnt_earth, how, "DirtA"), (crumbs(a, 51, 14, 30, 12), SCORCH, burnt_earth, how, "DirtA"),
                (small, SCORCH, burnt_earth, how, "DirtB"), (crumbs(b, 71, 8, 17, 8), SCORCH, burnt_earth, how, "DirtB"),
-               (glint, SLATE, lambda *a: .15 + weather(*a), how, "DirtB")]
+               (glint, SLATE, lambda *a: .15 + weather(*a), how, "DirtB"))]
 
 
 def bleached(p, n, ao, edge):
