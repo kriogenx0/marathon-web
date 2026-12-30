@@ -11,6 +11,12 @@
   <mml file="hummer.mml"/>
   <mml file="hunter.mml"/>
   <mml file="item-battery.mml"/>
+  <mml file="item-rifle.mml"/>
+  <mml file="item-clip-box.mml"/>
+  <mml file="item-shotgun.mml"/>
+  <mml file="item-shells.mml"/>
+  <mml file="item-smg.mml"/>
+  <mml file="item-needles.mml"/>
   <mml file="item-fusion.mml"/>
   <mml file="item-magnum.mml"/>
   <mml file="item-rounds.mml"/>
