@@ -395,7 +395,7 @@ def rifle():
                (union(muzzle, launcher), SILVER, kit.level(kit.metal, .05, .5), dict(gloss=.5, relief=0, grain=.2)),
                (union(rail, under, front, receiver, k=.4), IRON, kit.level(paint, .02, .42), dict(gloss=.4, relief=0, grain=.1)),
                (well, SILVER, kit.level(kit.metal, .1, .62), dict(gloss=.45, relief=0, grain=.1)),
-               (clip, SILVER, kit.level(paint, .1, .66), dict(gloss=.4, relief=0, grain=.08)),
+               (clip, SILVER, kit.level(paint, .08, .52), dict(gloss=.4, relief=0, grain=.08)),
                (screws, STEEL, kit.metal, dict(gloss=.6, relief=0)),
                (union(stock, pad, k=.3), IRON, kit.level(paint, .05, .48), dict(gloss=.3, relief=0, grain=.1)),
                (union(cheek, grip), MAHOGANY, kit.level(wood, .0, .55), dict(gloss=.4, relief=.3, grain=.15))]
