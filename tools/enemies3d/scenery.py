@@ -1008,14 +1008,14 @@ SPECKLED = ramp((20, 19, 20), (66, 62, 62), (116, 110, 108), (170, 158, 154), (2
 SHALE = ramp((8, 8, 9), (24, 22, 22), (42, 40, 36), (70, 66, 56), (128, 122, 108))
 CARAPACE = ramp((16, 6, 4), (72, 34, 22), (138, 74, 50), (206, 122, 90), (250, 200, 170))
 GREEN_LIGHT, LAY_GREEN, GREENS = inks(LIME, EMERALD)
-BIG_SHELL = [(16.8, 4.4), (17.8, 5.4), (17.6, 7), (16.6, 10), (15.2, 13), (14.4, 15.4)]
+BIG_SHELL = [(16.8, 4.4), (17.8, 5.4), (17.6, 7), (16.6, 10), (15.4, 12), (14.6, 13.6)]
 LONG_SHELL = [(16, 4.4), (16.9, 5.6), (16.4, 8), (14.6, 13), (12.6, 18), (11.0, 23), (10, 27.4), (9.6, 28.4)]
 
 
 def plaster(p, n, ao, edge):
     """Pale, pitted stone with streaks running down it."""
-    a = np.stack([p[:, 0], p[:, 1] * .25, p[:, 2]], 1)
-    return (.58 + .36 * (noise(a * .045, 101) - .5) + .26 * (noise(p * .11, 102) - .5) + .25 * np.clip(edge - .5, 0, 1)) * (.2 + .8 * ao)
+    a = np.stack([p[:, 0], p[:, 1] * .16, p[:, 2]], 1)
+    return (.68 + .60 * (noise(a * .055, 101) - .5) + .16 * (noise(p * .11, 102) - .5) + .25 * np.clip(edge - .5, 0, 1)) * (.2 + .8 * ao)
 
 
 def turned(s, x, p, count):
@@ -1036,18 +1036,18 @@ def green_lamp():
     s = Side(8, 18, 5)
     shell = rough(lathe(s, 18, curve(BIG_SHELL)), 5, .03, 103)
     foot = rough(lathe(s, 18, curve([(12.6, 31.8), (13, 33), (11.6, 35.4), (8.6, 37.6), (4, 38.8), (.5, 39)])), 4, .03, 104)
-    glass = lathe(s, 18, [(13.9, 13), (13.9, 31.6), (13.2, 32.6)])
+    glass = lathe(s, 18, [(14, 12), (14, 31.6), (13.2, 32.6)])
 
     def shine(p, n, ao, edge):
         u, y = turned(s, 18, p, 4)
-        light = egg(u, y, ((14.6, .8), (17, 2.6), (20, 4.4), (24, 6), (27, 6), (31.8, 5)))
-        core = egg(u, y, ((20.4, .6), (23.5, 2), (27, .6)))
+        light = egg(u, y, ((14.4, .6), (15.4, 1.9), (17, 3), (19, 4.1), (21, 5), (24, 5.9), (26, 6.1), (28.5, 5.8), (31.8, 5)))
+        core = egg(u, y, ((20.6, .4), (21.4, 1.2), (23.5, 1.9), (25.6, 1.4), (27, .4)))
         dark = np.where(np.abs(u) > 8.6, .02, .25)
-        ring = LAY_GREEN(1, .5 + .5 * smooth(5, 1.5, np.abs(u)))
-        return np.where((y < 17) & (light < .5), ring, LAY_GREEN(0, dark + (.74 - dark) * light + .24 * core))
+        ring = LAY_GREEN(1, .42 + .4 * smooth(5, 1.5, np.abs(u)))
+        return np.where((y < 17.4) & (light < .5), ring, LAY_GREEN(0, dark + (.74 - dark) * light + .24 * core))
     return s, [(shell, PLASTER, plaster, dict(gloss=.2, relief=.5, grain=.2)),
                (foot, PLASTER, lambda *a: plaster(*a) - .12, dict(gloss=.2, relief=.5, grain=.2)),
-               (glass, GREEN_LIGHT, shine, dict(inks=GREENS, gloss=.7, glow=lambda v: .75 * smooth(.12, .4, v), relief=0, grain=0))]
+               (glass, GREEN_LIGHT, shine, dict(inks=GREENS, gloss=.7, glow=lambda v: .34 * smooth(.12, .4, v), relief=0, grain=0))]
 
 
 def green_lamp_broken():
@@ -1055,10 +1055,9 @@ def green_lamp_broken():
     s = Side(8, 18, 5)
     shell = rough(lathe(s, 18, curve(BIG_SHELL)), 5, .03, 103)
     foot = rough(lathe(s, 18.6, curve([(11.6, 32), (11.8, 33.4), (10.4, 35.6), (8, 37.8), (4, 39.4), (.5, 39.8)])), 4, .03, 104)
-    ring = lambda top, low: cut(lathe(s, 18, [(13.9, top), (13.9, low)]), lathe(s, 18, [(12.6, top - 2), (12.6, low + 2)]))
-    above, below = cut(ring(12, 21), ragged(s, 17.4, 2.6, .03, 8), k=.3), ring(26, 33)
-    rim = ragged(s, 30.6, 3.6, .03, 12)
-    low = both(place(below, at=(.6 * 8, 0, 0)), lambda p: -rim(p))
+    ring = lambda x, wide, top, low: cut(lathe(s, x, [(wide, top), (wide, low)]), lathe(s, x, [(wide - 1.3, top - 2), (wide - 1.3, low + 2)]))
+    above, below = cut(ring(18, 13.9, 12, 21), ragged(s, 17.4, 2.6, .03, 8), k=.3), ring(18.6, 11.2, 25, 33.4)
+    low = both(below, ragged(s, 30.2, 4.4, .035, 12))
     above.haste = low.haste = 2
     rod = lathe(s, 18.4, [(1.3, 12), (1.2, 20), (1.6, 20.5), (1.6, 21.5), (1.1, 22), (1.1, 32.4)])
     return s, [(shell, PLASTER, lambda *a: plaster(*a) - .16, dict(gloss=.15, relief=.6, grain=.25)),
@@ -1081,8 +1080,8 @@ def long_green_lamp():
         stem = egg(u, y, ((38.6, 1.9), (43, 1.8), (47.6, 1.6)))
         v = LAY_GREEN(0, .22 + .52 * light + .24 * core)
         return np.where((stem > .5) & (light < .5) | (y < 28.4) & (np.abs(u) < 3.4), LAY_GREEN(1, .95), v)
-    return s, [(shell, PLASTER, lambda *a: .12 + plaster(*a), dict(gloss=.2, relief=.45, grain=.2)),
-               (glass, GREEN_LIGHT, shine, dict(inks=GREENS, gloss=.7, glow=lambda v: .75 * smooth(.12, .4, v), relief=0, grain=0))]
+    return s, [(shell, PLASTER, lambda *a: .16 + plaster(*a), dict(gloss=.2, relief=.45, grain=.2)),
+               (glass, GREEN_LIGHT, shine, dict(inks=GREENS, gloss=.7, glow=lambda v: .34 * smooth(.12, .4, v), relief=0, grain=0))]
 
 
 def long_green_lamp_broken():
@@ -1094,7 +1093,9 @@ def long_green_lamp_broken():
     shell.haste = 2
 
     def burnt(p, n, ao, edge):
-        return plaster(p, n, ao, edge) * (.10 + .90 * smooth(4, 60, hole(p)))
+        x, _, z = s.pixels(p)
+        inward = n[:, 0] * (x - 17) + n[:, 2] * z < 0
+        return np.where(inward, .03, plaster(p, n, ao, edge) * (.08 + .92 * smooth(6, 78, hole(p) + 60 * (noise(p * .03, 119) - .5))))
     wire = lambda *q: (lambda way: chain(way, [6] * len(way), 2))([tuple(s.at(*v)) for v in curve(q, 4)])
     red = union(wire((15.4, 12, 4), (15.4, 19, 7), (16.2, 24, 9), (16.8, 28, 8.6), (18.6, 31, 7.6)), wire((13.4, 19, 9.8), (15, 22, 10.6), (15.4, 27, 9), (13.6, 28, 7)))
     yellow = wire((20.4, 12, 3), (21.8, 18, 6), (21.6, 22, 7.4), (20, 25.6, 8))
@@ -1114,13 +1115,17 @@ def antenna(k):
         """A leaf that tilts down to its point, thick in the middle underneath."""
         (x0, y0), (x1, y1), (x2, x3, y2) = left, tip, low
         rim = [(x0, y0, 0), (x1, y1, 0)] + [(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u ** 1.3, side * deep * w) for u, w in ((.08, .62), (.22, 1), (.42, .66)) for side in (-1, 1)]
-        return hull([s.at(*q) for q in rim + [(x2, y2, 2), (x2, y2, -2), (x3, y2 - 1, 2), (x3, y2 - 1, -2)]])
+        return hull([s.at(*q) for q in rim + [(x2, y2 - 2, 4), (x2, y2 - 2, -4), (x3, y2 - 3, 4), (x3, y2 - 3, -4)]])
     blades = [blade((8, 1), (66, 14.4), (19, 27, 21), 11), blade((7, 17.4), (49, 29.8), (19, 26, 34), 9.5),
               blade((3.4, 36), (37.6, 42.4), (15, 25, 50), 8.6), blade((1, 54), (30, 57.6), (10, 22, 64), 8.6)]
     blades = rough(union(*blades), 5 * k, .03 / k, 113)
     blades.haste = 2
-    speckled = lambda p, n, ao, edge: weather(p / k, n, ao, edge, .75) + .02
-    slate = lambda p, n, ao, edge: (.30 + .34 * (noise(p * .12 / k, 114) - .5) + .30 * np.clip(n[:, 1], 0, 1) + .5 * np.clip(edge - .55, 0, 1)) * (.3 + .7 * ao)
+    def speckled(p, n, ao, edge):
+        q = p / k
+        q = np.stack([q[:, 0], q[:, 1] * .36, q[:, 2]], 1)
+        grain = noise(q * .085, 118) - .5
+        return (.46 + 1.5 * grain + .3 * (noise(p / k * .012, 45) - .5)) * (.2 + .8 * ao)
+    slate = lambda p, n, ao, edge: (.36 + .50 * (noise(p * .12 / k, 114) - .5) + .40 * np.clip(n[:, 1], 0, 1) + .7 * np.clip(edge - .55, 0, 1)) * (.3 + .7 * ao)
     return s, [(trunk, SPECKLED, speckled, dict(gloss=.15, relief=.7, grain=.35)), (blades, SHALE, slate, dict(gloss=.25, relief=.5, grain=.3))]
 
 
@@ -1129,8 +1134,8 @@ def junk():
     flat = 1.15
     at = lambda x, row, lift=0.0: ((x - 14) * 8, max(lift, 1), (row - 12) * 8 * flat)
     line = ((6, 11, 2.6), (10.4, 13.6, 3.6), (13.4, 10.4, 3.2), (15.6, 7.2, 3.0), (18.6, 5.2, 3.0), (21.6, 5.8, 2.7), (24.4, 7.6, 2.0))
-    dense = curve([(x, row, w) for x, row, w in line], 3)
-    body = union(*[ellipsoid((w * 8 * .62, w * 8 * .9, w * 8 * .9), at(x, row, w * 8 * .7)) for x, row, w in dense], k=5)
+    dense = curve([(x, row, w * .74) for x, row, w in line], 2)
+    body = union(*[ellipsoid((w * 8 * .7, w * 8 * .9, w * 8 * .9), at(x, row, w * 8 * .7)) for x, row, w in dense], k=1.5)
     thorns = []
     for (x, row, up), root in (((8, 3, 5), 3), ((3, 7.4, 4), 0), ((.6, 13.6, 2), 0), ((8.4, 21, 2), 1), ((12.6, 19, 2), 1), ((12.4, 0, 5), 3), ((17, 1, 6), 4), ((22.4, 0, 5), 5),
                                ((18.4, 12.4, 1), 4), ((21.4, 13, 1), 5), ((25.4, 13, 1), 6), ((28.8, 7, 2), 6), ((9, 9, 10), 1), ((15.6, 5, 10), 3), ((21, 4, 10), 5)):
@@ -1147,8 +1152,15 @@ def junk():
 
     def chitin(p, n, ao, edge):
         return (.40 + .44 * (noise(p * .035, 116) - .5) + .24 * (noise(p * .12, 117) - .5) + .26 * n[:, 1] + .3 * np.clip(edge - .5, 0, 1)) * (.1 + .9 * ao)
+
+
+    def ringed(p, n, ao, edge):
+        """Bright on the back of each ring, black between them; the spines are dark."""
+        out = smooth(0, 10, body(p) + 2)
+        v = (1.15 * chitin(p, n, ao, edge) + .55 * np.clip(n[:, 1], 0, 1) ** 2 - .34) * smooth(.25, .85, ao)
+        return v * (1 - .72 * out) + .04
     how = dict(gloss=.4, relief=.5, grain=.2)
-    return None, [(crawler, CARAPACE, chitin, how, "JunkA"), (hand, CARAPACE, lambda *a: chitin(*a) - .06, how, "JunkB")]
+    return None, [(crawler, CARAPACE, ringed, how, "JunkA"), (hand, CARAPACE, lambda *a: chitin(*a) - .06, how, "JunkB")]
 
 
 def one_of(bones, frames):

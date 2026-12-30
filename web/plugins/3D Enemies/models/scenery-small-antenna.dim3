@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="113.1,256.6,388" offset="-1.1,67.3,192.2"/>
+<Bound_Box size="113,250.7,388.1" offset="-1.2,67.9,192.3"/>
 <Bones>
 <Bone tag="Item" c3="0,0,0"/>
 </Bones><Packed file="scenery-small-antenna.a1m"/></Model>
