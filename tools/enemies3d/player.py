@@ -449,7 +449,7 @@ def sequences_torso():
     alien_out = dict(l=GRIP_L, r=below_r(122, -6), prop=(70, 552, 100), prop_way=(-.06, 0, 1), prop_side=(0, 1, 0))
     smg_up = across(118, -30, (-4, 614, 146), (-.86, .51, .06))
     smg_out = dict(l=GRIP_L, r=below_r(120, -30), prop=(66, 560, 104), prop_way=(-.06, 0, 1), prop_side=(0, 1, 0))
-    rocket_ = dict(l=GRIP_L, r=below_r(150, -30), prop=(118, 690, 108), prop_way=(-.03, .02, 1), prop_side=(0, 1, 0))
+    rocket_ = dict(l=GRIP_L, r=below_r(150, -30), prop=(124, 656, 98), prop_way=(-.03, .02, 1), prop_side=(0, 1, 0))
     flamer_ = dict(l=GRIP_L, r=below_r(52, -34), prop=(60, 520, 168), prop_way=(-.05, 0, 1), prop_side=(0, 1, 0))
     ball = dict(r=((-.2, .4, -.3), (0, 0, 1), (0, -4, -34), (1, 0, 0)), prop=(-96, 684, 150), prop_way=(0, 0, 1), prop_side=(0, 1, 0))
     guard = dict(elbow_l=(.6, -1, -.1), elbow_r=(-.7, -1, -.1), head=turn(0, -2))
@@ -480,7 +480,7 @@ def sequences_torso():
         26: ("rifle idle", one({"Rifle": rifle_up}, **chest(-8))),
         27: ("rifle firing", shots({"Rifle": rifle_out}, [0], 4, .35, **chest(-14))),
         14: ("rockets idle", one({"Rocket": rocket_}, **chest(-8))),
-        15: ("rockets firing", shots({"Rocket": rocket_}, [0], 10, .8, **chest(-8))),
+        15: ("rockets firing", shots({"Rocket": rocket_}, [0], 10, .28, **chest(-8))),
         12: ("flamethrower idle", one({"Flamer": flamer_}, tank=True, **chest(-6))),
         13: ("flamethrower firing", shots({"Flamer": flamer_}, [0, 2, 4, 6, 8], 10, .25, tank=True, **chest(-6))),
         31: ("alien weapon idle", one({"Alien": alien_up}, **chest(-8))),

@@ -41,8 +41,8 @@
       <flash model_seq="8" frame="1" x="305" y="88" z="636" reach="230" red="1.4" green="1" blue="0.35"/>
       <flash model_seq="10" frame="0" x="344" y="-51" z="590" reach="230" red="1.4" green="1" blue="0.35"/>
       <flash model_seq="10" frame="1" x="333" y="-51" z="613" reach="230" red="1.4" green="1" blue="0.35"/>
-      <flash model_seq="12" frame="0" x="407" y="-109" z="776" reach="230" red="1.4" green="1" blue="0.35"/>
-      <flash model_seq="12" frame="1" x="372" y="-109" z="834" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="12" frame="0" x="403" y="-115" z="729" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="12" frame="1" x="392" y="-115" z="750" reach="230" red="1.4" green="1" blue="0.35"/>
       <flash model_seq="14" frame="0" x="304" y="-53" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
       <flash model_seq="14" frame="1" x="296" y="-53" z="560" reach="230" red="1.4" green="1" blue="0.35"/>
       <flash model_seq="14" frame="2" x="304" y="-53" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
