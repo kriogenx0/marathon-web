@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="210,245.4,153.4" offset="0.7,131.8,77.1"/>
+<Bound_Box size="179.6,212.1,131.6" offset="0.1,114.2,66"/>
 <Bones>
 <Bone tag="Item" c3="0,0,0"/>
 </Bones><Packed file="scenery-ribcage.a1m"/></Model>

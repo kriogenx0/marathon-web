@@ -521,6 +521,8 @@ def moved(piece, at, k=1.0, r=np.eye(3), pivot=(0, 0, 0)):
     corners = A([[(low, high)[i][0], (low, high)[j][1], (low, high)[l][2]] for i in (0, 1) for j in (0, 1) for l in (0, 1)], float)
     corners = ((corners - pivot) * k) @ r.T + at
     g.bounds = (corners.min(0), corners.max(0))
+    if hasattr(f, 'haste'):
+        g.haste = f.haste
     return (g, colours, lambda p, n, ao, edge: surface(back(p), n @ r, ao, edge), how, *bone)
 
 
@@ -840,7 +842,7 @@ def thorn_blob():
 
 CLAY = ramp((22, 8, 4), (74, 32, 16), (122, 58, 32), (166, 86, 50), (206, 124, 82))
 SCORCH = ramp((2, 2, 2), (12, 8, 6), (30, 18, 12), (78, 38, 20), (136, 70, 40))
-DRYBONE = ramp((14, 13, 12), (62, 60, 55), (118, 114, 106), (170, 165, 154), (218, 213, 200))
+DRYBONE = ramp((3, 3, 2), (62, 60, 55), (118, 114, 106), (170, 165, 154), (218, 213, 200))
 
 
 def clods(s, seed, *stones):
@@ -921,7 +923,7 @@ def bone_heap():
         def at(x, row, lift):
             return ((x - middle) * 8, max((floor + 5 - row) * 8 * .5, 0) + lift, (row - floor + 1) * 8 * 1.25)
         bones = [long_bone(at(x0, y0, w * (1 + .5 * (k % 3))), at(x1, y1, w * (1 + .5 * ((k + 1) % 3))), w, seed=k) for k, (x0, y0, x1, y1, w) in enumerate(lines)]
-        out.append((union(*bones, k=1), DRYBONE, bleached, DRY, f"Bones{h}"))
+        out.append(moved((union(*bones, k=1), DRYBONE, bleached, DRY, f"Bones{h}"), (0, 0, 0), .84))
     return None, out
 
 
@@ -946,7 +948,9 @@ def ribcage():
             ribs.append(chain([tuple(yaw @ A(q)) for q in line], [7.4 + 2.6 * np.sin(np.pi * i / 10) for i in range(11)], 2))
     breast = place(box((22, 8, 78), r=7), at=tuple(yaw @ A([12, 146, 12])), ry=24)
     shards = [long_bone((-118, 6, 30), (-124, 58, 6), 6, 2), long_bone((-120, 5, 62), (-96, 5, 66), 5, 2), long_bone((-10, 6, 96), (14, 6, 84), 6, 2)]
-    return None, [(union(*ribs, *spine, breast, k=4), DRYBONE, bleached, DRY), (union(*shards), DRYBONE, bleached, DRY)]
+    shards = union(*shards)
+    shards.haste = 2
+    return None, [moved((f, DRYBONE, bleached, DRY), (0, 0, 0), .86) for f in (union(*ribs, *spine, breast, k=4), shards)]
 
 
 def alien_skull():
@@ -962,7 +966,7 @@ def alien_skull():
         (2.8, 13, -4), (4, 20, -4), (18.6, 12.4, -4), (17.4, 20, -4))])
     nose = chain([at(10.4, 14.6, 7.6), at(10.2, 16.6, 8.6), at(9.8, 18, 8.4)], [7, 6, 4], 3)
     skull = union(dome, brows, cheeks, k=7)
-    eyes = union(*[hull([s.at(x, y, z) for x, y in ring for z in (2.6, 15)]) for ring in (((3.0, 13.0), (3.8, 15.4), (8.6, 18.4), (9.7, 17.6), (8.6, 15.8)), ((17.8, 12.4), (17.0, 14.8), (12.0, 18.0), (10.8, 17.4), (12, 15.4)))])
+    eyes = union(*[hull([s.at(x, y, z) for x, y in ring for z in (2.6, 15)]) for ring in (((3.0, 13.0), (3.8, 16.6), (8.0, 19.4), (9.8, 17.8), (8.8, 15.4)), ((17.8, 12.4), (16.8, 16), (12.4, 19), (10.8, 17.6), (12, 15)))])
     pit = hull([s.at(x, y, z) for x, y in ((8.6, 17.4), (11.6, 17.4), (10.6, 21), (8.2, 21)) for z in (4.4, 15)])
     skull = union(cut(skull, eyes, pit, k=3), nose, k=3)
     teeth = union(*[chain([at(x, 19.6, z), at(x + d, 21.9, z + .3)], [7.5, 2.4], 2) for x, z, d in ((5.2, 5.4, .2), (7.2, 6.6, .1), (12.2, 6.8, 0), (14.2, 6, -.2), (16.2, 5, -.3))])
@@ -972,8 +976,11 @@ def alien_skull():
 
     def face(p, n, ao, edge):
         """Bleached, and black inside its eyes and nose."""
-        return bleached(p, n, ao, edge) * (1 - .92 * smooth(5, -1, np.minimum(eyes(p), pit(p))) * (nose(p) > 3))
-    return s, [(flat, DRYBONE, face, DRY)]
+        return bleached(p, n, ao, edge) * (1 - smooth(5, 1, np.minimum(eyes(p), pit(p))) * (nose(p) > 3))
+    squat = A([1, .84, 1])   # seen a little from above, so the back of the dome adds to its height
+    low = lambda p: flat(p / squat) * .84
+    low.bounds = tuple(b * squat for b in _bounds(flat))
+    return s, [(low, DRYBONE, lambda p, *a: face(p / squat, *a), DRY)]
 
 
 def one_of(bones, frames):
