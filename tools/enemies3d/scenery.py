@@ -43,9 +43,9 @@ SLATE = ramp((2, 3, 8), (6, 10, 20), (8, 20, 38), (14, 32, 58), (34, 54, 82))
 VERDIGRIS = ramp((0, 8, 10), (0, 28, 32), (0, 50, 54), (10, 78, 80), (40, 110, 110))
 
 WATER = ramp((0, 34, 42), (0, 78, 92), (0, 116, 134), (0, 146, 168), (30, 178, 200))
-BLOOD = ramp((18, 0, 0), (56, 0, 0), (96, 0, 0), (136, 2, 0), (180, 8, 4))
+BLOOD = ramp((14, 0, 0), (40, 0, 1), (74, 1, 2), (108, 3, 3), (150, 8, 6))
 ICHOR = ramp((16, 15, 0), (58, 56, 0), (102, 100, 0), (142, 140, 0), (184, 182, 8))
-VEINS = ramp((16, 0, 40), (50, 0, 80), (88, 0, 88), (40, 10, 150))
+VEINS = ramp((12, 0, 8), (34, 2, 24), (58, 4, 38), (84, 14, 58))
 OLDBONE = ramp((30, 24, 18), (84, 74, 58), (140, 128, 104), (190, 180, 150), (226, 220, 196))
 PALLID = ramp((18, 6, 6), (70, 38, 34), (120, 82, 74), (160, 122, 108), (200, 166, 146))
 
@@ -447,8 +447,9 @@ def ground(sequence, x, row, collection=22, frame=0):
     return A([left + x * 8, 0, (row * 8 - top) * SLANT], float)
 
 
-def spill(sequence, frame=0, colour=None, collection=22, high=7, fill=0):
-    """A puddle with the outline its picture has. colour: which of its pixels belong to it."""
+def spill(sequence, frame=0, colour=None, collection=22, high=7, fill=0, splashes=0):
+    """A puddle with the outline its picture has. colour: which of its pixels belong to it.
+    splashes: how many drops lie around it; its edge then runs in tongues, as blood does."""
     c = kit.Collection(collection)
     picture = np.asarray(c.picture(c.sequence(sequence)[0][frame])[0]).astype(int)
     mask = picture[..., 3] > 0
@@ -461,11 +462,32 @@ def spill(sequence, frame=0, colour=None, collection=22, high=7, fill=0):
     step = A([8 * SLANT / 6, 8 / 6])
     far = distance_transform_edt(fine < 0, sampling=step) - distance_transform_edt(fine >= 0, sampling=step)
     corner = ground(sequence, -4, -4, collection, frame)
+    if splashes:
+        rows, columns = np.indices(far.shape)
+        dice = np.random.default_rng(sequence * 10 + frame)
+        rim = np.argwhere((far > 4) & (far < 34))
+        for row, column in rim[dice.choice(len(rim), splashes)]:
+            wide = dice.uniform(2.5, 9) * (1 if dice.random() < .8 else 1.5)
+            drop = np.hypot((rows - row) * step[0], (columns - column) * step[1] / dice.uniform(1, 1.7)) - wide
+            far = np.minimum(far, drop)
 
-    def f(p):
+    def deep(p):
+        """How far inside its edge, below 0."""
+        at = [(p[:, 2] - corner[2]) / step[0] - .5, (p[:, 0] - corner[0]) / step[1] - .5]
+        q = p * [1, 0, 1]
+        return map_coordinates(far, at, order=1, mode="nearest") + 9 * (noise(q * .035, 64) - .5) + 5 * (noise(q * .09, 65) - .5)
+
+    def film(p):
+        """A film of liquid: flat, with a round edge."""
+        d = deep(p)
+        return np.maximum(np.maximum(d, p[:, 1] - high * np.sqrt(np.clip(-d / 5, 0, 1))), -p[:, 1] - 4) * .8
+
+    def swell(p):
         at = [(p[:, 2] - corner[2]) / step[0] - .5, (p[:, 0] - corner[0]) / step[1] - .5]
         d = map_coordinates(far, at, order=1, mode="nearest") + 5 * (noise(p * [.05, 0, .05], 51) - .5)
         return np.maximum(np.maximum(d, p[:, 1] - high * np.sqrt(np.clip(-d / 16, 0, 1))), -p[:, 1] - 4) * .8
+    f = film if splashes else swell
+    f.deep = deep
     f.haste = 2  # so flat that merging triangles faster tears it
     f.bounds = (corner + [0, -6, 0], corner + [fine.shape[1] * step[1], high + 4, fine.shape[0] * step[0]])
     return f
@@ -477,6 +499,16 @@ def pooled(p, n, ao, edge):
     q = q + .7 * np.stack([noise(q * 1.7, k) for k in (52, 53, 54)], 1)
     swirls = .85 * (noise(q * 1.6, 55) - .5) + .30 * (noise(q * 5, 60) - .5) + .10 * (noise(p * .05, 56) - .5)
     return np.maximum(.46 + swirls, .22 + .3 * swirls)
+
+
+def bloody(pool):
+    """Fresh blood: almost black where it is deep, red where it thins out, and a dried rim."""
+    def f(p, n, ao, edge):
+        d = pool.deep(p)
+        thick = smooth(0, -34, d + 16 * (noise(p * .02, 66) - .5))
+        rim = smooth(-5, -1, d)
+        return .66 - .36 * thick - .30 * rim + .08 * (noise(p * .012, 67) - .5)
+    return f
 
 
 def moved(piece, at, k=1.0, r=np.eye(3), pivot=(0, 0, 0)):
@@ -493,6 +525,7 @@ def moved(piece, at, k=1.0, r=np.eye(3), pivot=(0, 0, 0)):
 
 
 GORY = dict(gloss=.75, relief=.1, grain=.04)
+FRESH = dict(gloss=.9, relief=0, grain=0)
 WETNESS = dict(gloss=.85, relief=.05, grain=0)
 reddish = lambda r, g, b: (r > 50) & (g < 40) & (b < 40)
 yellowish = lambda r, g, b: (r > 60) & (g > 60) & (b < 40)
@@ -507,7 +540,8 @@ def big_puddles():
 
 
 def blood_drops():
-    return None, [(spill(21, 2 * k, high=5), BLOOD, pooled, GORY, f"Pool{k}") for k in range(2)]
+    pools = [spill(21, 2 * k, high=2.6, splashes=7) for k in range(2)]
+    return None, [(pool, BLOOD, bloody(pool), FRESH, f"Pool{k}") for k, pool in enumerate(pools)]
 
 
 def lost_gun():
@@ -516,7 +550,8 @@ def lost_gun():
     flat = turn(yaw=11) @ turn(pitch=-90)
     dull = lambda f: lambda *a: .38 * f(*a)
     gun = [moved((f, colours, dull(paint_), how), ground(12, 21, 7) + [0, 20, 0], .90, flat, s.at(28, 20)) for f, colours, paint_, how in pieces]
-    return None, [(spill(12, 0, reddish, high=6, fill=11), BLOOD, pooled, GORY), *gun]
+    pool = spill(12, 0, reddish, high=2.6, fill=11, splashes=26)
+    return None, [(pool, BLOOD, bloody(pool), FRESH), *gun]
 
 
 def pistol_clip():
@@ -547,12 +582,11 @@ def crew_remains():
             ((who.head(), PALLID, smeared(who.skin), dict(gloss=.45, relief=.2, grain=.1)),
              (who.eyes(), OLDBONE, who.iris, dict(gloss=.9, relief=0, grain=0)),
              (who.hair(), IRON, lambda p, n, ao, edge: .06 + .2 * noise(p * [.7, .25, .7], 6), dict(gloss=.4, relief=.4, grain=.2)))]
-    veins = union(strand(13, [(24, 8), (21, 11), (23, 13.4), (30, 13.2), (35, 11), (41, 11.2), (43, 14)], 3.6, 4),
-                  strand(13, [(17, 8), (12.4, 12), (12.6, 15), (18, 16.6), (26, 15.6), (34, 15), (39.6, 16.6)], 3.2, 4), k=2)
+    veins = union(strand(13, curve([(24, 8), (21, 11), (23, 13.4), (30, 13.2), (35, 11), (41, 11.2), (43, 14)], 4), 3.8, 1),
+                  strand(13, curve([(17, 8), (12.4, 12), (12.6, 15), (18, 16.6), (26, 15.6), (34, 15), (39.6, 16.6)], 4), 3.4, 1), k=2)
     bones = union(*[strand(13, line, wide, 12) for line, wide in (([(41, 15.6), (44, 14.4), (46.6, 13)], 4.4), ([(43, 16.4), (46, 16)], 3.6), ([(45, 14.6), (48.4, 12)], 3.4))], k=1)
-    lumps = union(*[ellipsoid((a, 12, b), tuple(ground(13, x, y) + [0, 4, 0])) for x, y, a, b in ((33, 9, 40, 26), (28, 17, 34, 22), (38, 14, 26, 18), (15, 13, 22, 18))], k=10)
-    lumps = bump(lumps, lambda p: 6 * (noise(p * .05, 58) - .5))
-    return None, [(union(spill(13, 0, reddish, fill=7), lumps, k=8), BLOOD, pooled, GORY), *head,
+    pool = spill(13, 0, reddish, high=3, fill=7, splashes=44)
+    return None, [(pool, BLOOD, bloody(pool), FRESH), *head,
                   (veins, VEINS, kit.level(kit.wet, 0, .7), dict(gloss=.7, relief=0, grain=0)), (bones, OLDBONE, kit.wet, dict(gloss=.4, relief=.3, grain=.2))]
 
 
@@ -826,7 +860,7 @@ SCENERY = {
     "rocks": (22, 10, "Rocks", rocks, 3.6, .5, 1024),
     "puddles": (22, 14, "Puddles", puddles, 4.0, .12, 1024),
     "big-puddles": (22, 15, "Big puddles", big_puddles, 4.0, .12, 1024),
-    "blood-drops": (22, 21, "Blood drops", blood_drops, 4.0, .16, 512),
+    "blood-drops": (22, 21, "Blood drops", blood_drops, 2.6, .16, 512),
     "lost-gun": (22, 12, "A lost pistol", lost_gun, 3.0, .12, 1024),
     "pistol-clip": (22, 4, "Pistol clip", pistol_clip, 2.4, .25, 512),
     "crew-remains": (22, 13, "Remains of a crewman", crew_remains, 2.8, .3, 1024),
