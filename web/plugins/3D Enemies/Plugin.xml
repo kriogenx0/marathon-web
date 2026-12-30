@@ -30,6 +30,15 @@
   <mml file="item-oxygen.mml"/>
   <mml file="item-key.mml"/>
   <mml file="item-uplink.mml"/>
+  <mml file="scenery-water-lamp.mml"/>
+  <mml file="scenery-water-lamp-broken.mml"/>
+  <mml file="scenery-tall-lamp.mml"/>
+  <mml file="scenery-tall-lamp-broken.mml"/>
+  <mml file="scenery-siren.mml"/>
+  <mml file="scenery-siren-broken.mml"/>
+  <mml file="scenery-monitor.mml"/>
+  <mml file="scenery-supply-can.mml"/>
+  <mml file="scenery-supply-can-sewage.mml"/>
   <mml file="item-fusion.mml"/>
   <mml file="item-magnum.mml"/>
   <mml file="item-rounds.mml"/>

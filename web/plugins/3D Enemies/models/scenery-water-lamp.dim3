@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="433.2,432.7,164.1" offset="0.1,216.4,-82"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-water-lamp.a1m"/></Model>

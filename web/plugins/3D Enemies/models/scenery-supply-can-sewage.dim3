@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="449.7,449.4,710.4" offset="-0.1,225.3,355.2"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-supply-can-sewage.a1m"/></Model>

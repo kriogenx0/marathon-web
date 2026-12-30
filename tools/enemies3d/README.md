@@ -27,6 +27,7 @@ python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 
   `people.py` dresses it (`Figure`) and has the poses that people share.
 - `player.py` writes two models, the player's legs and torso, because the game draws them apart.
 - `items.py` has everything that can be picked up, laid out in the pixels of its sprite (`Side`).
+- `scenery.py` has what stands and hangs around the levels, also in sprite pixels; ceiling lamps start at the ceiling.
 - One file for each enemy: its bones, shapes, poses and colours. There is one pose
   for each frame of each of the sprite's sequences, in the same order, so the game's
   timing (when a blow lands, how long a death takes) is unchanged; the engine

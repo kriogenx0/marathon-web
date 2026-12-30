@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="501.9,464.1,221.5" offset="-0.3,251.3,-108.3"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-siren-broken.a1m"/></Model>
