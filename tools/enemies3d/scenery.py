@@ -501,13 +501,13 @@ def pooled(p, n, ao, edge):
     return np.maximum(.46 + swirls, .22 + .3 * swirls)
 
 
-def bloody(pool):
-    """Fresh blood: almost black where it is deep, red where it thins out, and a dried rim."""
+def bloody(pool, dark=.36):
+    """Fresh blood: almost black where it is deep (dark: how much), red where it thins out, and a dried rim."""
     def f(p, n, ao, edge):
         d = pool.deep(p)
         thick = smooth(0, -34, d + 16 * (noise(p * .02, 66) - .5))
         rim = smooth(-5, -1, d)
-        return .66 - .36 * thick - .30 * rim + .08 * (noise(p * .012, 67) - .5)
+        return .66 - dark * thick - .30 * rim + .08 * (noise(p * .012, 67) - .5)
     return f
 
 
@@ -605,7 +605,7 @@ def fighter_staff():
                                                               ([(54, 18.6), (57, 16), (60, 17.4)], 9, 18), ([(60, 17.4), (60.6, 20.6)], 6, 14))], k=5)
     meat = bump(union(*[ellipsoid((a, 16, b), tuple(ground(20, x, y) + [0, 4, 0])) for x, y, a, b in ((50, 21.6, 34, 30), (57, 18, 30, 28), (30, 17.6, 30, 24))], k=12), lambda p: 7 * (noise(p * .05, 59) - .5))
     pool = spill(20, 0, yellowish, high=3, fill=5, splashes=40)
-    return None, [(pool, ICHOR, bloody(pool), FRESH), *tip,
+    return None, [(pool, ICHOR, bloody(pool, 0), FRESH), *tip,
                   (shafts, wood, kit.level(kit.grain, 0, .6), dict(gloss=.25)),
                   (hand, OLDBONE, kit.level(kit.wet, .0, .75), dict(gloss=.35, relief=.3, grain=.2)), (meat, IRON, kit.level(kit.wet, .0, .5), dict(gloss=.6, relief=.3, grain=.1))]
 
@@ -938,21 +938,35 @@ def leg_bone():
 
 
 def ribcage():
-    """Ribs standing up from a spine on the floor, some of them broken, with the breastbone hanging on."""
-    yaw, ribs, spine = turn(yaw=24), [], []
-    for k in range(5):
-        z, big = (k - 2) * 38, 1 - .035 * (k - 1.6) ** 2
-        spine.append(ellipsoid((15, 12, 12), tuple(yaw @ A([10, 12, z]))))
+    """A chest lying on its spine: nine pairs of flat ribs, small at the neck, that slant down to the breastbone. Some are broken."""
+    yaw = turn(yaw=30)
+    at = lambda x, y, z: tuple(yaw @ A([x, y, z]))
+    #       half width, height, how far along the front ends lie
+    pairs = ((40, 66, 26), (56, 84, 30), (68, 99, 34), (76, 110, 38), (81, 118, 42), (83, 122, 44), (82, 118, 40), (76, 104, 26), (66, 84, 14))
+    whole = {(2, 1): .62, (4, -1): .8, (5, 1): .5, (6, -1): .9, (7, -1): .62, (7, 1): .7, (8, -1): .46, (8, 1): .5}
+    ribs, front = [], []
+    for k, (wide, high, lower) in enumerate(pairs):
+        z = (k - 4) * 25
         for side in (-1, 1):
-            most = {(1, -1): .6, (3, 1): .5, (4, -1): .42, (4, 1): .85, (0, 1): .8}.get((k, side), 1.0)
-            angles = np.linspace(-1.42, -1.42 + 2.72 * most, 11)
-            line = [(10 + side * 84 * big * np.cos(a), 78 + 68 * big * np.sin(a), z + 20 * (a + 1.4) / 2.7) for a in angles]
-            ribs.append(chain([tuple(yaw @ A(q)) for q in line], [7.4 + 2.6 * np.sin(np.pi * i / 10) for i in range(11)], 2))
-    breast = place(box((22, 8, 78), r=7), at=tuple(yaw @ A([12, 146, 12])), ry=24)
-    shards = [long_bone((-118, 6, 30), (-124, 58, 6), 6, 2), long_bone((-120, 5, 62), (-96, 5, 66), 5, 2), long_bone((-10, 6, 96), (14, 6, 84), 6, 2)]
-    shards = union(*shards)
-    shards.haste = 2
-    return None, [moved((f, DRYBONE, bleached, DRY), (0, 0, 0), .86) for f in (union(*ribs, *spine, breast, k=4), shards)]
+            # out from the spine, down a little, around the flank and in to the breastbone
+            way = A([(7, 19, 0), (.42 * wide, 13, .10), (.80 * wide, 22, .22), (.99 * wide, .36 * high, .42), (.97 * wide, .60 * high, .62), (.74 * wide, .84 * high, .82), (.42 * wide, .97 * high, .95), (11, high, 1)], float)
+            u = np.linspace(0, whole.get((k, side), 1.0), 9) * 7
+            line = np.stack([np.interp(u, np.arange(8), way[:, c]) for c in range(3)], 1)
+            wave = 2 * np.sin(k * 2.3 + side)
+            for off in (-4.2, 4.2):
+                ribs.append(kit.tube([at(side * (x + wave * (x > 30)), y, z + lower * t + off) for x, y, t in line], [5, 4.6, 4.4, 4.4, 4.6, 4.8, 4.8, 4.6, 4.2], 2))
+        front.append((high, z + lower))
+    ribs = union(*ribs, k=3.5)
+    # the breastbone: broad at the neck, then a narrow blade that ends in a point
+    blade = [hull([at(x, y + dy, z) for (y, z), wide in ((front[a], w0), (front[b], w1)) for x in (-wide, wide) for dy in (-4, 5)]) for a, b, w0, w1 in ((0, 1, 24, 14), (1, 3, 13, 11), (3, 5, 11, 15), (5, 6, 14, 4))]
+    spine = []
+    for k in range(-1, 11):
+        z = (k - 4) * 25 - 2
+        spine += [ellipsoid((13, 11, 12), at(0, 17, z)), chain([at(0, 12, z), at(0, 3, z + 9)], [6, 3.6], 2), chain([at(-20, 15, z + 3), at(0, 18, z), at(20, 15, z + 3)], [4, 6.4, 4], 2)]
+    cage = union(ribs, union(*blade, k=3), union(*spine, k=3), k=4)
+    shards = union(long_bone((-128, 6, 46), (-96, 5, 74), 6, 2), chain([(-60, 5, 118), (-34, 8, 126), (-12, 5, 122)], [5, 5, 3.4], 2), chain([(108, 5, 78), (128, 9, 60), (132, 5, 40)], [5, 5, 3.4], 2))
+    cage.haste = shards.haste = 2
+    return None, [moved((f, DRYBONE, bleached, DRY), (0, 0, 0), .86) for f in (cage, shards)]
 
 
 def alien_skull():
@@ -983,6 +997,158 @@ def alien_skull():
     low = lambda p: flat(p / squat) * .84
     low.bounds = tuple(b * squat for b in _bounds(flat))
     return s, [(low, DRYBONE, lambda p, *a: face(p / squat, *a), DRY)]
+
+
+# ---- the sewage levels ----
+
+PLASTER = ramp((20, 19, 13), (74, 70, 52), (122, 117, 88), (178, 170, 130), (224, 218, 188))
+LIME = ramp((0, 26, 0), (28, 36, 0), (84, 98, 0), (152, 194, 0), (222, 216, 178))
+EMERALD = ramp((0, 10, 0), (0, 40, 0), (0, 92, 6), (0, 150, 10), (0, 222, 10))
+SPECKLED = ramp((20, 19, 20), (66, 62, 62), (116, 110, 108), (170, 158, 154), (222, 214, 208))
+SHALE = ramp((8, 8, 9), (24, 22, 22), (42, 40, 36), (70, 66, 56), (128, 122, 108))
+CARAPACE = ramp((16, 6, 4), (72, 34, 22), (138, 74, 50), (206, 122, 90), (250, 200, 170))
+GREEN_LIGHT, LAY_GREEN, GREENS = inks(LIME, EMERALD)
+BIG_SHELL = [(16.8, 4.4), (17.8, 5.4), (17.6, 7), (16.6, 10), (15.2, 13), (14.4, 15.4)]
+LONG_SHELL = [(16, 4.4), (16.9, 5.6), (16.4, 8), (14.6, 13), (12.6, 18), (11.0, 23), (10, 27.4), (9.6, 28.4)]
+
+
+def plaster(p, n, ao, edge):
+    """Pale, pitted stone with streaks running down it."""
+    a = np.stack([p[:, 0], p[:, 1] * .25, p[:, 2]], 1)
+    return (.58 + .36 * (noise(a * .045, 101) - .5) + .26 * (noise(p * .11, 102) - .5) + .25 * np.clip(edge - .5, 0, 1)) * (.2 + .8 * ao)
+
+
+def turned(s, x, p, count):
+    """Around the lamp in pixels, counted from the nearest of so many windows, and the row."""
+    column, row, deep = s.pixels(p)
+    a, share = np.arctan2(column - x, deep), 2 * np.pi / count
+    return ((a + share / 2) % share - share / 2) * np.hypot(column - x, deep), row
+
+
+def egg(u, y, outline, soft=.7):
+    """How far inside a light: outline is (row, half width)."""
+    wide = np.interp(y, [q[0] for q in outline], [q[1] for q in outline], left=0, right=0)
+    return smooth(soft, -soft, np.abs(u) - wide) * (wide > 0)
+
+
+def green_lamp():
+    """A stone cone under the ceiling with a drum of green glass in it; a light shaped like an egg shows on each side."""
+    s = Side(8, 18, 5)
+    shell = rough(lathe(s, 18, curve(BIG_SHELL)), 5, .03, 103)
+    foot = rough(lathe(s, 18, curve([(12.6, 31.8), (13, 33), (11.6, 35.4), (8.6, 37.6), (4, 38.8), (.5, 39)])), 4, .03, 104)
+    glass = lathe(s, 18, [(13.9, 13), (13.9, 31.6), (13.2, 32.6)])
+
+    def shine(p, n, ao, edge):
+        u, y = turned(s, 18, p, 4)
+        light = egg(u, y, ((14.6, .8), (17, 2.6), (20, 4.4), (24, 6), (27, 6), (31.8, 5)))
+        core = egg(u, y, ((20.4, .6), (23.5, 2), (27, .6)))
+        dark = np.where(np.abs(u) > 8.6, .02, .25)
+        ring = LAY_GREEN(1, .5 + .5 * smooth(5, 1.5, np.abs(u)))
+        return np.where((y < 17) & (light < .5), ring, LAY_GREEN(0, dark + (.74 - dark) * light + .24 * core))
+    return s, [(shell, PLASTER, plaster, dict(gloss=.2, relief=.5, grain=.2)),
+               (foot, PLASTER, lambda *a: plaster(*a) - .12, dict(gloss=.2, relief=.5, grain=.2)),
+               (glass, GREEN_LIGHT, shine, dict(inks=GREENS, gloss=.7, glow=lambda v: .75 * smooth(.12, .4, v), relief=0, grain=0))]
+
+
+def green_lamp_broken():
+    """The cone with splinters of glass left in it, and the foot hanging on its bare rod."""
+    s = Side(8, 18, 5)
+    shell = rough(lathe(s, 18, curve(BIG_SHELL)), 5, .03, 103)
+    foot = rough(lathe(s, 18.6, curve([(11.6, 32), (11.8, 33.4), (10.4, 35.6), (8, 37.8), (4, 39.4), (.5, 39.8)])), 4, .03, 104)
+    ring = lambda top, low: cut(lathe(s, 18, [(13.9, top), (13.9, low)]), lathe(s, 18, [(12.6, top - 2), (12.6, low + 2)]))
+    above, below = cut(ring(12, 21), ragged(s, 17.4, 2.6, .03, 8), k=.3), ring(26, 33)
+    rim = ragged(s, 30.6, 3.6, .03, 12)
+    low = both(place(below, at=(.6 * 8, 0, 0)), lambda p: -rim(p))
+    above.haste = low.haste = 2
+    rod = lathe(s, 18.4, [(1.3, 12), (1.2, 20), (1.6, 20.5), (1.6, 21.5), (1.1, 22), (1.1, 32.4)])
+    return s, [(shell, PLASTER, lambda *a: plaster(*a) - .16, dict(gloss=.15, relief=.6, grain=.25)),
+               (foot, PLASTER, lambda *a: plaster(*a) - .12, dict(gloss=.2, relief=.5, grain=.2)),
+               (above, EMERALD, lambda p, n, ao, edge: .30 + .5 * noise(p * .02, 105), dict(gloss=.7, relief=0, grain=0)),
+               (low, OLIVE, lambda p, n, ao, edge: .15 + .4 * noise(p * .02, 106), dict(gloss=.7, relief=0, grain=0)),
+               (rod, PLASTER, kit.level(kit.metal, .05, .8), dict(gloss=.5, relief=0, grain=.1))]
+
+
+def long_green_lamp():
+    """A tall stone cone that ends in a pointed bulb of green glass."""
+    s = Side(8, 16.8, 5)
+    shell = rough(lathe(s, 16.8, curve(LONG_SHELL)), 4, .03, 107)
+    glass = lathe(s, 16.8, curve([(8.9, 27.6), (9, 30), (8.8, 34), (7.8, 39), (6.2, 43.4), (4.2, 46.6), (2, 48.6), (.4, 49)]))
+
+    def shine(p, n, ao, edge):
+        u, y = turned(s, 16.8, p, 3)
+        light = egg(u, y, ((28.6, 5.6), (32.5, 5.4), (35.5, 4), (38.8, 1.8)))
+        core = egg(u, y, ((29.6, .9), (33, 1.2), (35.8, .5)))
+        stem = egg(u, y, ((38.6, 1.9), (43, 1.8), (47.6, 1.6)))
+        v = LAY_GREEN(0, .22 + .52 * light + .24 * core)
+        return np.where((stem > .5) & (light < .5) | (y < 28.4) & (np.abs(u) < 3.4), LAY_GREEN(1, .95), v)
+    return s, [(shell, PLASTER, lambda *a: .12 + plaster(*a), dict(gloss=.2, relief=.45, grain=.2)),
+               (glass, GREEN_LIGHT, shine, dict(inks=GREENS, gloss=.7, glow=lambda v: .75 * smooth(.12, .4, v), relief=0, grain=0))]
+
+
+def long_green_lamp_broken():
+    """The tall cone torn open and burnt, with its wires hanging out."""
+    s = Side(8, 17, 5)
+    hole = union(s.ball(20.4, 21, 6.4, 7.2, 9, 9), s.ball(24, 27, 7, 5, 9, 5), k=16)
+    shell = cut(lathe(s, 17, curve(LONG_SHELL)), lathe(s, 17, [(14, 8), (12.4, 13), (10.4, 18), (8.8, 23), (7.8, 30)]), k=1)
+    shell = rough(cut(shell, rough(hole, 18, .03, 108), ragged(s, 27.4, 2.4, .03, 109), k=1), 4, .03, 107)
+    shell.haste = 2
+
+    def burnt(p, n, ao, edge):
+        return plaster(p, n, ao, edge) * (.10 + .90 * smooth(4, 60, hole(p)))
+    wire = lambda *q: (lambda way: chain(way, [6] * len(way), 2))([tuple(s.at(*v)) for v in curve(q, 4)])
+    red = union(wire((15.4, 12, 4), (15.4, 19, 7), (16.2, 24, 9), (16.8, 28, 8.6), (18.6, 31, 7.6)), wire((13.4, 19, 9.8), (15, 22, 10.6), (15.4, 27, 9), (13.6, 28, 7)))
+    yellow = wire((20.4, 12, 3), (21.8, 18, 6), (21.6, 22, 7.4), (20, 25.6, 8))
+    return s, [(shell, PLASTER, burnt, dict(gloss=.12, relief=.6, grain=.3)),
+               (red, BLOOD, lambda p, n, ao, edge: .95 - .2 * noise(p * .05, 110), dict(gloss=.5, relief=0, grain=0)),
+               (yellow, ICHOR, lambda p, n, ao, edge: .62 - .2 * noise(p * .05, 111), dict(gloss=.5, relief=0, grain=0))]
+
+
+def antenna(k):
+    """A stump of speckled stone with four dark blades on it, each drawn out to a long point. k: its size beside the big one."""
+    s = Side(8 * k, 19, 98)
+    ring = lambda row, left, right, deep: [s.at((left + right) / 2 + (right - left) / 2 * np.cos(a), row, deep * np.sin(a)) for a in np.arange(8) * np.pi / 4 + .3]
+    rings = [ring(*q) for q in ((30, 15, 26, 5), (46, 12, 26, 6.4), (62, 8, 25, 8), (78, 5, 26.5, 10), (98, 1.6, 41, 15))]
+    trunk = rough(union(*[hull(a + b) for a, b in zip(rings, rings[1:])], k=10 * k), 12 * k, .02 / k, 112)
+
+    def blade(left, tip, low, deep):
+        """A leaf that tilts down to its point, thick in the middle underneath."""
+        (x0, y0), (x1, y1), (x2, x3, y2) = left, tip, low
+        rim = [(x0, y0, 0), (x1, y1, 0)] + [(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u ** 1.3, side * deep * w) for u, w in ((.08, .62), (.22, 1), (.42, .66)) for side in (-1, 1)]
+        return hull([s.at(*q) for q in rim + [(x2, y2, 2), (x2, y2, -2), (x3, y2 - 1, 2), (x3, y2 - 1, -2)]])
+    blades = [blade((8, 1), (66, 14.4), (19, 27, 21), 11), blade((7, 17.4), (49, 29.8), (19, 26, 34), 9.5),
+              blade((3.4, 36), (37.6, 42.4), (15, 25, 50), 8.6), blade((1, 54), (30, 57.6), (10, 22, 64), 8.6)]
+    blades = rough(union(*blades), 5 * k, .03 / k, 113)
+    blades.haste = 2
+    speckled = lambda p, n, ao, edge: weather(p / k, n, ao, edge, .75) + .02
+    slate = lambda p, n, ao, edge: (.30 + .34 * (noise(p * .12 / k, 114) - .5) + .30 * np.clip(n[:, 1], 0, 1) + .5 * np.clip(edge - .55, 0, 1)) * (.3 + .7 * ao)
+    return s, [(trunk, SPECKLED, speckled, dict(gloss=.15, relief=.7, grain=.35)), (blades, SHALE, slate, dict(gloss=.25, relief=.5, grain=.3))]
+
+
+def junk():
+    """What the sewage left behind: a dead crawler full of spines, or a torn-off claw. The level picks one for each spot."""
+    flat = 1.15
+    at = lambda x, row, lift=0.0: ((x - 14) * 8, max(lift, 1), (row - 12) * 8 * flat)
+    line = ((6, 11, 2.6), (10.4, 13.6, 3.6), (13.4, 10.4, 3.2), (15.6, 7.2, 3.0), (18.6, 5.2, 3.0), (21.6, 5.8, 2.7), (24.4, 7.6, 2.0))
+    dense = curve([(x, row, w) for x, row, w in line], 3)
+    body = union(*[ellipsoid((w * 8 * .62, w * 8 * .9, w * 8 * .9), at(x, row, w * 8 * .7)) for x, row, w in dense], k=5)
+    thorns = []
+    for (x, row, up), root in (((8, 3, 5), 3), ((3, 7.4, 4), 0), ((.6, 13.6, 2), 0), ((8.4, 21, 2), 1), ((12.6, 19, 2), 1), ((12.4, 0, 5), 3), ((17, 1, 6), 4), ((22.4, 0, 5), 5),
+                               ((18.4, 12.4, 1), 4), ((21.4, 13, 1), 5), ((25.4, 13, 1), 6), ((28.8, 7, 2), 6), ((9, 9, 10), 1), ((15.6, 5, 10), 3), ((21, 4, 10), 5)):
+        x0, row0, w = line[root]
+        thorns.append(chain([at(x0, row0, w * 6), at((x0 + x) / 2, (row0 + row) / 2, up * 4 + w * 4), at(x, row, up * 6)], [7, 4.4, 1.6], 2))
+    crawler = union(body, *thorns, k=3)
+    claw = lambda x, row, lift=0.0: ((x - 12) * 8, max(lift, 1), (row - 10) * 8 * flat)
+    palm = hull([claw(*q) for q in ((18.6, 9.4, 14), (17.6, 12.6, 8), (13, 6.4, 22), (10.6, 5.6, 14), (13.6, 15.4, 12), (9.6, 15, 14), (15.6, 9, 34), (12, 12.4, 32), (11, 8, 26), (18, 11, 2), (12, 15, 2), (12, 6, 2))])
+    fingers = [chain([claw(*q) for q in points], [10, 9, 7, 2.4], 3) for points in (
+        ((13.4, 7, 22), (11.4, 3.4, 26), (10, 1.4, 14), (8, .2, 3)), ((11.4, 7, 24), (7.6, 4.2, 36), (4.4, 2.4, 22), (1.2, 1, 3)),
+        ((11, 10.4, 26), (6.6, 10, 40), (3, 8.8, 24), (0, 7.4, 3)), ((11, 14.6, 20), (7.6, 16.4, 32), (4, 17.2, 18), (1, 17.8, 3)))]
+    hand = union(rough(palm, 6, .04, 115), *fingers, k=6)
+    crawler.haste = hand.haste = 2
+
+    def chitin(p, n, ao, edge):
+        return (.40 + .44 * (noise(p * .035, 116) - .5) + .24 * (noise(p * .12, 117) - .5) + .26 * n[:, 1] + .3 * np.clip(edge - .5, 0, 1)) * (.1 + .9 * ao)
+    how = dict(gloss=.4, relief=.5, grain=.2)
+    return None, [(crawler, CARAPACE, chitin, how, "JunkA"), (hand, CARAPACE, lambda *a: chitin(*a) - .06, how, "JunkB")]
 
 
 def one_of(bones, frames):
@@ -1022,11 +1188,18 @@ SCENERY = {
     "dark-dirt": (23, 4, "Heap of charred earth", dark_dirt, 3.8, .25, 1024),
     "bone-heap": (23, 5, "Loose bones", bone_heap, 3.0, .25, 1024),
     "leg-bone": (23, 6, "Thigh bone", leg_bone, 2.6, .3, 512),
-    "ribcage": (23, 7, "Ribcage", ribcage, 2.6, .25, 1024),
+    "ribcage": (23, 7, "Ribcage", ribcage, 2.4, .45, 1024),
     "alien-skull": (23, 8, "Alien skull", alien_skull, 2.6, .25, 1024),
     "spiked-block": (23, 14, "Spiked block", spiked_block, 5.5, .25, 1024),
     "horned-stones": (23, 15, "Horned stones", horned_stones, 5.5, .25, 1024),
     "thorn-blob": (23, 16, "Thorned lump", thorn_blob, 5.5, .25, 1024),
+    "green-lamp": (24, 5, "Ceiling light, sewage levels", green_lamp, 3.6, .3, 1024),
+    "green-lamp-broken": (24, 6, "Broken ceiling light, sewage levels", green_lamp_broken, 3.0, .25, 1024),
+    "long-green-lamp": (24, 7, "Long ceiling light, sewage levels", long_green_lamp, 3.6, .3, 1024),
+    "long-green-lamp-broken": (24, 8, "Broken long ceiling light, sewage levels", long_green_lamp_broken, 3.0, .25, 1024),
+    "junk": (24, 4, "Junk", junk, 2.4, .3, 1024),
+    "antenna": (24, 9, "Big antenna", lambda: antenna(1.0), 7.0, .3, 1024),
+    "small-antenna": (24, 10, "Small antenna", lambda: antenna(.5), 3.5, .3, 1024),
     "supply-can-sewage": (24, 11, "Alien supply can, sewage levels", lambda: supply_can(RUST), 6.5, .25, 1024),
 }
 
@@ -1034,7 +1207,7 @@ SCENERY = {
 # those with parts that move, or with several looks: the poses for the picture's frames
 POOLS = [f"Pool{k}" for k in range(4)]
 MOVES = {"filtration": turning(), "machine": rocking(), "rocks": one_of(("RocksA", "RocksB"), ("RocksA", "RocksA", "RocksB", "RocksB")),
-         "puddles": one_of(POOLS, [POOLS[k // 2] for k in range(8)]), "dark-dirt": one_of(("DirtA", "DirtB"), ("DirtA", "DirtB", "DirtA", "DirtB")),
+         "puddles": one_of(POOLS, [POOLS[k // 2] for k in range(8)]), "junk": one_of(("JunkA", "JunkB"), ("JunkA", "JunkA", "JunkB", "JunkB")), "dark-dirt": one_of(("DirtA", "DirtB"), ("DirtA", "DirtB", "DirtA", "DirtB")),
          "bone-heap": one_of([f"Bones{k}" for k in range(3)], [f"Bones{k // 2}" for k in range(6)]), "blood-drops": one_of(POOLS[:2], [POOLS[k // 2] for k in range(4)])}
 
 

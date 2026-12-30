@@ -1,0 +1,7 @@
+<Model>
+<Bound_Box size="195.2,226.1,66.7" offset="-14.2,107,28.2"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="JunkA" c3="0,0,0"/>
+<Bone tag="JunkB" c3="0,0,0"/>
+</Bones><Packed file="scenery-junk.a1m"/></Model>

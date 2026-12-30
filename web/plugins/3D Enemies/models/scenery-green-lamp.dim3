@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="282.2,281.9,279.2" offset="-0.7,141.1,-132.4"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-green-lamp.a1m"/></Model>

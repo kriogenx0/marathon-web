@@ -49,6 +49,13 @@
   <mml file="scenery-fighter-staff.mml"/>
   <mml file="scenery-supply-can.mml"/>
   <mml file="scenery-supply-can-sewage.mml"/>
+  <mml file="scenery-green-lamp.mml"/>
+  <mml file="scenery-green-lamp-broken.mml"/>
+  <mml file="scenery-long-green-lamp.mml"/>
+  <mml file="scenery-long-green-lamp-broken.mml"/>
+  <mml file="scenery-junk.mml"/>
+  <mml file="scenery-antenna.mml"/>
+  <mml file="scenery-small-antenna.mml"/>
   <mml file="scenery-lantern.mml"/>
   <mml file="scenery-lantern-broken.mml"/>
   <mml file="scenery-tube-lamp.mml"/>
