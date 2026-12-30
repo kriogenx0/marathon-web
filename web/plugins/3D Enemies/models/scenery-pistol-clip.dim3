@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="168.9,99.3,30.4" offset="0,45.1,14"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-pistol-clip.a1m"/></Model>

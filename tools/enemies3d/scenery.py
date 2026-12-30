@@ -9,12 +9,14 @@ python3 scenery.py water-lamp siren   only these; --out, --look and --close as f
 import sys
 
 import numpy as np
+from scipy.ndimage import binary_closing, distance_transform_edt, gaussian_filter, map_coordinates, zoom
 
+import fighter
 import kit
-from kit import A, Creature, Material, noise, smooth
-from items import (BRASS, CERAMIC, IRON, SILVER, Side, _inside, inks, lying, paint, ramp)
+from kit import A, Creature, Material, chain, noise, smooth
+from items import (BRASS, CERAMIC, IRON, SILVER, Side, _inside, inks, lying, magnum, paint, ramp)
 from rig import Part, Skeleton, turn
-from sdf import both, box, bump, cut, ellipsoid, place, union
+from sdf import _bounds, both, box, bump, cut, ellipsoid, place, union
 
 LAVENDER = ramp((20, 22, 34), (62, 65, 92), (98, 102, 146), (130, 136, 186), (164, 172, 238))
 PITCH = ramp((2, 3, 2), (12, 16, 11), (24, 32, 22), (40, 58, 40), (62, 88, 62))
@@ -38,6 +40,13 @@ SANDSTONE = ramp((20, 8, 6), (76, 34, 14), (128, 62, 32), (172, 92, 52), (206, 1
 MUDSTONE = ramp((12, 4, 2), (40, 16, 4), (72, 30, 10), (108, 50, 24), (140, 78, 50))
 SLATE = ramp((2, 3, 8), (6, 10, 20), (8, 20, 38), (14, 32, 58), (34, 54, 82))
 VERDIGRIS = ramp((0, 8, 10), (0, 28, 32), (0, 50, 54), (10, 78, 80), (40, 110, 110))
+
+WATER = ramp((0, 34, 42), (0, 78, 92), (0, 116, 134), (0, 146, 168), (30, 178, 200))
+BLOOD = ramp((18, 0, 0), (56, 0, 0), (96, 0, 0), (136, 2, 0), (180, 8, 4))
+ICHOR = ramp((16, 15, 0), (58, 56, 0), (102, 100, 0), (142, 140, 0), (184, 182, 8))
+VEINS = ramp((16, 0, 40), (50, 0, 80), (88, 0, 88), (40, 10, 150))
+OLDBONE = ramp((30, 24, 18), (84, 74, 58), (140, 128, 104), (190, 180, 150), (226, 220, 196))
+PALLID = ramp((18, 6, 6), (70, 38, 34), (120, 82, 74), (160, 122, 108), (200, 166, 146))
 
 
 def lathe(s, x, outline, r=.4):
@@ -425,8 +434,151 @@ def rocks():
                     (MUDSTONE, union(boulder(s, 6, 7, 6.4, 3.8, 4, 14), boulder(s, 20, 8.4, 5, 3.2, 4, 15))))]
 
 
+# ---- what lies flat on the floor: its picture is seen from above at a slant, so rows run away from the viewer ----
+
+SLANT = 1.9  # how much deeper it is than its picture is high
+
+
+def ground(sequence, x, row, collection=22, frame=0):
+    """Where a pixel of the picture lies on the floor."""
+    c = kit.Collection(collection)
+    _, _, _, left, _, top, _ = c.frames[c.sequence(sequence)[0][frame]]
+    return A([left + x * 8, 0, (row * 8 - top) * SLANT], float)
+
+
+def spill(sequence, frame=0, colour=None, collection=22, high=7, fill=0):
+    """A puddle with the outline its picture has. colour: which of its pixels belong to it."""
+    c = kit.Collection(collection)
+    picture = np.asarray(c.picture(c.sequence(sequence)[0][frame])[0]).astype(int)
+    mask = picture[..., 3] > 0
+    if colour:
+        mask &= colour(*np.moveaxis(picture[..., :3], 2, 0))
+    mask = np.pad(mask, 4)
+    if fill:
+        mask = binary_closing(mask, np.ones((fill, fill)))
+    fine = gaussian_filter(zoom(mask.astype(float), 6, order=1, grid_mode=True, mode="nearest"), (3.4, 6.5)) - .38
+    step = A([8 * SLANT / 6, 8 / 6])
+    far = distance_transform_edt(fine < 0, sampling=step) - distance_transform_edt(fine >= 0, sampling=step)
+    corner = ground(sequence, -4, -4, collection, frame)
+
+    def f(p):
+        at = [(p[:, 2] - corner[2]) / step[0] - .5, (p[:, 0] - corner[0]) / step[1] - .5]
+        d = map_coordinates(far, at, order=1, mode="nearest") + 5 * (noise(p * [.05, 0, .05], 51) - .5)
+        return np.maximum(np.maximum(d, p[:, 1] - high * np.sqrt(np.clip(-d / 16, 0, 1))), -p[:, 1] - 4) * .8
+    f.haste = 2  # so flat that merging triangles faster tears it
+    f.bounds = (corner + [0, -6, 0], corner + [fine.shape[1] * step[1], high + 4, fine.shape[0] * step[0]])
+    return f
+
+
+def pooled(p, n, ao, edge):
+    """Thin at its edge, with slow swirls."""
+    q = p * [.010, 0, .018]
+    q = q + .7 * np.stack([noise(q * 1.7, k) for k in (52, 53, 54)], 1)
+    swirls = .85 * (noise(q * 1.6, 55) - .5) + .30 * (noise(q * 5, 60) - .5) + .10 * (noise(p * .05, 56) - .5)
+    return np.maximum(.46 + swirls, .22 + .3 * swirls)
+
+
+def moved(piece, at, k=1.0, r=np.eye(3), pivot=(0, 0, 0)):
+    """A piece from somewhere else, turned about pivot, k times as large, with pivot put at `at`; its paint goes along."""
+    f, colours, surface, how, *bone = piece
+    at, pivot = A(at, float), A(pivot, float)
+    back = lambda p: ((p - at) @ r) / k + pivot
+    g = lambda p: f(back(p)) * k
+    low, high = _bounds(f)
+    corners = A([[(low, high)[i][0], (low, high)[j][1], (low, high)[l][2]] for i in (0, 1) for j in (0, 1) for l in (0, 1)], float)
+    corners = ((corners - pivot) * k) @ r.T + at
+    g.bounds = (corners.min(0), corners.max(0))
+    return (g, colours, lambda p, n, ao, edge: surface(back(p), n @ r, ao, edge), how, *bone)
+
+
+GORY = dict(gloss=.75, relief=.1, grain=.04)
+WETNESS = dict(gloss=.85, relief=.05, grain=0)
+reddish = lambda r, g, b: (r > 50) & (g < 40) & (b < 40)
+yellowish = lambda r, g, b: (r > 60) & (g > 60) & (b < 40)
+
+
+def puddles():
+    return None, [(spill(14, 2 * k), WATER, pooled, WETNESS, f"Pool{k}") for k in range(4)]
+
+
+def big_puddles():
+    return None, [(spill(15), WATER, pooled, WETNESS)]
+
+
+def blood_drops():
+    return None, [(spill(21, 2 * k, high=5), BLOOD, pooled, GORY, f"Pool{k}") for k in range(2)]
+
+
+def lost_gun():
+    """The crew's magnum in a smear of blood."""
+    s, pieces = magnum()
+    flat = turn(yaw=11) @ turn(pitch=-90)
+    dull = lambda f: lambda *a: .38 * f(*a)
+    gun = [moved((f, colours, dull(paint_), how), ground(12, 21, 7) + [0, 20, 0], .90, flat, s.at(28, 20)) for f, colours, paint_, how in pieces]
+    return None, [(spill(12, 0, reddish, high=6, fill=11), BLOOD, pooled, GORY), *gun]
+
+
+def pistol_clip():
+    """An empty magazine on its side."""
+    s = Side(8, 7, 7)
+    deep = lambda *points: [(x, 7 + (y - 7) * 1.6) for x, y in points]
+    body = s.slab(deep((1.2, .6), (6.0, .2), (7.4, 3), (8.6, 6), (9.8, 9), (10.6, 10.4), (3.2, 10.6), (3.0, 7), (1.6, 3.6)), 1.7, r=.6)
+    body = cut(body, s.slab(deep((1.8, -.6), (5.6, -.8), (5.9, 1.0), (2.2, 1.3)), 1.2, r=.2),
+               *[s.pin(x, 7 + (y - 7) * 1.6, .42, 3) for x, y in ((4.4, 3.4), (5.3, 5.6), (6.3, 7.8))], k=.3)
+    foot = s.slab(deep((2.4, 10.8), (11, 10.4), (13.6, 11.6), (13.8, 13.0), (12.6, 13.6), (2.6, 13.6)), 1.9, r=.6)
+    lay = lambda p: moved(p, (0, 14, 0), 1.0, turn(pitch=-90))
+    return None, [lay((body, GUNBLUE, lambda *a: .5 * kit.level(kit.metal, .1, .6)(*a), dict(gloss=.5, relief=0, grain=.12))),
+                  lay((foot, IRON, kit.level(kit.metal, .1, .7), dict(gloss=.4, relief=.1, grain=.15)))]
+
+
+def strand(sequence, points, thick, up):
+    return chain([ground(sequence, x, y) + [0, up, 0] for x, y in points], [thick] * len(points), 3)
+
+
+def crew_remains():
+    """What an explosion leaves of a crewman: a head in a pool of blood, with veins and a few bones."""
+    from people import Figure
+    who = Figure()
+    lay = turn(yaw=-28) @ turn(roll=80) @ turn(pitch=-14)
+    at, pivot = ground(13, 25, 6) + [0, 26, 0], (0, 760, 10)
+    smeared = lambda f: lambda p, n, ao, edge: f(p, n, ao, edge) * (1 - .75 * smooth(.40, .56, noise(p * .03, 57)))
+    head = [moved(p, at, .78, lay, pivot) for p in
+            ((who.head(), PALLID, smeared(who.skin), dict(gloss=.45, relief=.2, grain=.1)),
+             (who.eyes(), OLDBONE, who.iris, dict(gloss=.9, relief=0, grain=0)),
+             (who.hair(), IRON, lambda p, n, ao, edge: .06 + .2 * noise(p * [.7, .25, .7], 6), dict(gloss=.4, relief=.4, grain=.2)))]
+    veins = union(strand(13, [(24, 8), (21, 11), (23, 13.4), (30, 13.2), (35, 11), (41, 11.2), (43, 14)], 3.6, 4),
+                  strand(13, [(17, 8), (12.4, 12), (12.6, 15), (18, 16.6), (26, 15.6), (34, 15), (39.6, 16.6)], 3.2, 4), k=2)
+    bones = union(*[strand(13, line, wide, 12) for line, wide in (([(41, 15.6), (44, 14.4), (46.6, 13)], 4.4), ([(43, 16.4), (46, 16)], 3.6), ([(45, 14.6), (48.4, 12)], 3.4))], k=1)
+    lumps = union(*[ellipsoid((a, 12, b), tuple(ground(13, x, y) + [0, 4, 0])) for x, y, a, b in ((33, 9, 40, 26), (28, 17, 34, 22), (38, 14, 26, 18), (15, 13, 22, 18))], k=10)
+    lumps = bump(lumps, lambda p: 6 * (noise(p * .05, 58) - .5))
+    return None, [(union(spill(13, 0, reddish, fill=7), lumps, k=8), BLOOD, pooled, GORY), *head,
+                  (veins, VEINS, kit.level(kit.wet, 0, .7), dict(gloss=.7, relief=0, grain=0)), (bones, OLDBONE, kit.wet, dict(gloss=.4, relief=.3, grain=.2))]
+
+
+def fighter_staff():
+    """A fighter's broken staff and what is left of its hand, in a pool of yellow blood."""
+    horn, crystal, wood = VERDIGRIS, HIDE, PITCH
+    out = turn(yaw=6) @ turn(roll=-90)
+    tip = [moved(p, ground(20, 66, 21) + [0, 22, 0], 1.06, out, fighter.on_staff(560)) for p in
+           ((fighter.blade(), crystal, lambda *a: 1.15 * kit.crystal(*a) - .08, dict(glow=lambda v: .12 * v, gloss=.8)),
+            (fighter.collar(), horn, lambda *a: .15 + kit.horn(*a), dict(gloss=.6)))]
+    rod = lambda points, wide: strand(20, points, wide, 14)
+    shafts = union(rod([(39.6, 2.4), (50, 1.8), (60, 2.6), (70, 3.4), (79.4, 4.0)], 15), rod([(56, 24), (62, 22.6), (67, 21.2)], 13),
+                   rod([(18.6, 19.6), (24, 18), (29, 16.4), (34, 15.4)], 13), k=2)
+    hand = union(*[strand(20, line, w, h) for line, w, h in (([(46.6, 21), (49, 18), (53, 17.4)], 7, 14), ([(50.6, 25), (50.8, 21.4), (54, 19)], 7, 16), ([(57, 24.4), (56, 21), (54, 19)], 7, 16),
+                                                              ([(54, 18.6), (57, 16), (60, 17.4)], 9, 18), ([(60, 17.4), (60.6, 20.6)], 6, 14))], k=5)
+    meat = bump(union(*[ellipsoid((a, 16, b), tuple(ground(20, x, y) + [0, 4, 0])) for x, y, a, b in ((50, 21.6, 34, 30), (57, 18, 30, 28), (30, 17.6, 30, 24))], k=12), lambda p: 7 * (noise(p * .05, 59) - .5))
+    return None, [(spill(20, 0, yellowish, fill=5), ICHOR, pooled, GORY), *tip,
+                  (shafts, wood, kit.level(kit.grain, 0, .6), dict(gloss=.25)),
+                  (hand, OLDBONE, kit.level(kit.wet, .0, .75), dict(gloss=.35, relief=.3, grain=.2)), (meat, IRON, kit.level(kit.wet, .0, .5), dict(gloss=.6, relief=.3, grain=.1))]
+
+
+def one_of(bones, frames):
+    """Poses that show one of the bones each, and put the others away."""
+    return [{"Item": STILL} | {b: STILL if b == shown else kit.AWAY for b in bones} for shown in frames]
+
+
 STILL = (np.eye(3), np.zeros(3))
-FIRST, SECOND = {"Item": STILL, "RocksA": STILL, "RocksB": kit.AWAY}, {"Item": STILL, "RocksA": kit.AWAY, "RocksB": STILL}
 
 SCENERY = {
     # collection, sequence, title, shape, voxel, share of triangles kept, size of the skin
@@ -441,12 +593,21 @@ SCENERY = {
     "filtration": (22, 11, "Water filtration device", filtration, 5.0, .16, 1024),
     "machine": (22, 18, "Machine block", machine, 8.0, .22, 1024),
     "rocks": (22, 10, "Rocks", rocks, 3.6, .5, 1024),
+    "puddles": (22, 14, "Puddles", puddles, 4.0, .12, 1024),
+    "big-puddles": (22, 15, "Big puddles", big_puddles, 4.0, .12, 1024),
+    "blood-drops": (22, 21, "Blood drops", blood_drops, 4.0, .16, 512),
+    "lost-gun": (22, 12, "A lost pistol", lost_gun, 3.0, .12, 1024),
+    "pistol-clip": (22, 4, "Pistol clip", pistol_clip, 2.4, .25, 512),
+    "crew-remains": (22, 13, "Remains of a crewman", crew_remains, 2.8, .3, 1024),
+    "fighter-staff": (22, 20, "A fighter's staff", fighter_staff, 3.8, .28, 1024),
     "supply-can-sewage": (24, 11, "Alien supply can, sewage levels", lambda: supply_can(RUST), 6.5, .25, 1024),
 }
 
 
 # those with parts that move, or with several looks: the poses for the picture's frames
-MOVES = {"filtration": turning(), "machine": rocking(), "rocks": [FIRST, FIRST, SECOND, SECOND]}
+POOLS = [f"Pool{k}" for k in range(4)]
+MOVES = {"filtration": turning(), "machine": rocking(), "rocks": one_of(("RocksA", "RocksB"), ("RocksA", "RocksA", "RocksB", "RocksB")),
+         "puddles": one_of(POOLS, [POOLS[k // 2] for k in range(8)]), "blood-drops": one_of(POOLS[:2], [POOLS[k // 2] for k in range(4)])}
 
 
 def make(name):

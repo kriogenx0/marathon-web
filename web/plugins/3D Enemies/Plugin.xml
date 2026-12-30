@@ -40,6 +40,13 @@
   <mml file="scenery-filtration.mml"/>
   <mml file="scenery-machine.mml"/>
   <mml file="scenery-rocks.mml"/>
+  <mml file="scenery-puddles.mml"/>
+  <mml file="scenery-big-puddles.mml"/>
+  <mml file="scenery-blood-drops.mml"/>
+  <mml file="scenery-lost-gun.mml"/>
+  <mml file="scenery-pistol-clip.mml"/>
+  <mml file="scenery-crew-remains.mml"/>
+  <mml file="scenery-fighter-staff.mml"/>
   <mml file="scenery-supply-can.mml"/>
   <mml file="scenery-supply-can-sewage.mml"/>
   <mml file="item-fusion.mml"/>
