@@ -23,7 +23,7 @@ OUT = unit(np.cross([0, 0, 1], ARM))  # away from the body
 GUN_AT = A([-95, 792, 56.0])
 WOUND = (0, 650, -20)
 SHOT = Glow("Shot", GUN_AT + [0, 0, 34])
-BODY = Biped(pelvis=(0, 530, 0), chest=(0, 580, -6), head=(0, 790, 62), hip=(69, 496, 0), thigh=212, shin=214,
+BODY = Biped(pelvis=(0, 530, 0), chest=(0, 580, -6), head=(0, 790, 28), hip=(69, 496, 0), thigh=212, shin=214,
              shoulder=(135, 742, -14), upper=166, fore=150, fist=30, arm=ARM,
              more=SHOT.bones() | {"Shot2": (None, tuple(SHOT.at))} | kit.gore_bones(WOUND))
 SPRAY = kit.Spray(18, 1.25, seed=9)
@@ -62,37 +62,90 @@ def plate(rows, power=1.5):
     return f
 
 
+def outline(*points, round=5):
+    """How far outside a rounded shape with these corners a point of the plane is; the corners go round against the clock."""
+    q = np.array(points, np.float32)
+    way = np.roll(q, -1, 0) - q
+    way /= np.linalg.norm(way, axis=1, keepdims=True)
+    off = np.stack([way[:, 1], -way[:, 0]], 1)
+
+    def f(u, v):
+        d = np.stack([(u - a[0]) * n[0] + (v - a[1]) * n[1] for a, n in zip(q, off)])
+        return round * np.log(np.exp(np.clip(d / round, -60, 12)).sum(0))
+    return f
+
+
+def forged(form, edge, thick=8, lip=5, keel=None):
+    """A plate of a suit of armour, laid over a form. edge: how far outside its outline a point is; along it runs a rolled rim. keel: a ridge."""
+    def f(p):
+        e = edge(p)
+        out = form(p) - thick - lip * np.exp(-((e + 6.5) / 5.5) ** 2) + .3 * lip * np.exp(-((e + 18) / 6) ** 2)
+        if keel is not None:
+            out = out - keel(p)
+        return np.maximum(out, e).astype(np.float32)
+    return f
+
+
 # ---- shapes, for the creature's left; the right is mirrored ----
 
+THIGH = plate([(520, 78, -2, 40, 40), (490, 76, 0, 50, 50), (440, 72, 3, 59, 54), (396, 70, 6, 61, 54), (346, 71, 8, 54, 51), (304, 71, 9, 43, 43), (270, 71, 8, 34, 35)], 1.7)
+CUISSE = outline((82, 506), (6, 400), (13, 352), (30, 300), (112, 300), (128, 344), (136, 404), (124, 478), (106, 508))
+
+
+def flank():
+    """Bare flesh: hips, buttocks and the root of the thighs, under all the plates."""
+    hips = union(ellipsoid((82, 60, 50), (0, 508, -4)), *[ellipsoid((44, 48, 38), (k * 38, 470, -20)) for k in (1, -1)], *[ellipsoid((50, 74, 44), (k * 64, 440, 4)) for k in (1, -1)],
+                 ellipsoid((24, 46, 36), (0, 432, 2)), k=16)
+    cleft = lambda p: -7 * np.exp(-(p[:, 0] / 6) ** 2) * smooth(-20, -40, p[:, 2]) * (p[:, 1] < 500)
+    fold = lambda p: -4 * np.exp(-((p[:, 1] - 500 + 1.15 * np.abs(p[:, 0])) / 5) ** 2) - 3 * np.exp(-((p[:, 1] - 526 + 1.15 * np.abs(p[:, 0])) / 5) ** 2)
+    return bump(hips, lambda p: cleft(p) + fold(p) + 2.5 * (noise(p * .04, 7) - .5))
+
+
+def leg():
+    """The flesh of the thigh, seen at the knee and where the plates part."""
+    return tube([(74, 470, 0), (70, 400, 4), (70, 330, 6), K + [0, 6, -12]], [44, 44, 38, 27])
+
+
 def thigh():
-    """A long ridged plate. It comes out of the waist: its outer corner stands as high as the belt, its inner edge follows the groin."""
-    x, y, _ = H
-    return plate([(y + 24, x + 26, -2, 22, 34), (y + 4, x + 20, 0, 40, 47), (y - 40, x + 9, 3, 53, 55), (y - 100, x + 5, 6, 58, 56), (y - 150, x + 3, 8, 52, 53), (y - 192, x + 2, 9, 42, 45), (y - 214, x + 2, 8, 31, 36), (y - 228, x + 2, 4, 14, 20)], 1.32)
+    """The cuisse: round the whole thigh, its upper edge along the groin, a ridge down the front."""
+    ridge = lambda p: 7 * np.exp(-np.abs(p[:, 0] - 70) / 9) * (p[:, 2] > 0) * smooth(296, 330, p[:, 1])
+    seam = lambda p: -6 * np.exp(-((p[:, 2] + 12) / 4) ** 2)
+    return forged(THIGH, lambda p: CUISSE(p[:, 0], p[:, 1] + 10 * (p[:, 2] < -12)), thick=3, keel=lambda p: ridge(p) + seam(p))
 
 
 def thigh_guard():
     """A second plate that wraps round the outside, its edge raised over the first."""
-    x, y, _ = H
-    out = plate([(y + 30, x + 34, -8, 20, 32), (y, x + 27, -6, 38, 48), (y - 60, x + 18, -4, 52, 58), (y - 120, x + 12, 0, 54, 57), (y - 176, x + 8, 2, 40, 46), (y - 200, x + 6, 4, 22, 30)], 1.32)
-    return both(out, lambda p: (x + 26 - .10 * (y - p[:, 1])) - p[:, 0], lambda p: p[:, 2] - 34 - .1 * (y - p[:, 1]))
+    side = outline((-34, 476), (-46, 420), (-30, 352), (6, 326), (34, 362), (46, 424), (34, 480), (0, 496), round=8)
+    return forged(THIGH, lambda p: np.maximum(np.maximum(side(p[:, 2], p[:, 1]), 84 - p[:, 0]), CUISSE(p[:, 0] - 9, p[:, 1])), thick=9, lip=4)
 
 
 def knee():
-    return ringed(tube([K + [0, 6, -16], K + [0, -14, -14], K + [0, -48, -12]], [20, 27, 29]), (0, 1, 0), 0, 19, 7)
+    """Bare folds of skin behind the knee, and the calf."""
+    x, y, z = K
+    back = tube([K + [0, 14, -14], K + [0, -14, -12], K + [0, -48, -12], K + [0, -110, -16], K + [0, -168, -4]], [27, 27, 32, 30, 19])
+    return bump(back, lambda p: 4 * (np.abs(np.sin((p[:, 1] - y) * np.pi / 21)) - .5) * smooth(y - 60, y - 20, p[:, 1]))
+
+
+def poleyn():
+    """The knee cop: a ridged cap with a wing on the outside."""
+    x, y, z = K
+    cap = plate([(y + 44, x, z + 10, 24, 30), (y + 22, x, z + 14, 38, 46), (y, x, z + 18, 44, 55), (y - 22, x, z + 16, 38, 48), (y - 44, x, z + 12, 24, 32)], 1.45)
+    face = outline((-44, y + 4), (-28, y - 24), (0, y - 40), (28, y - 24), (48, y + 4), (28, y + 27), (0, y + 36), (-28, y + 27))
+    return forged(cap, lambda p: np.maximum(face(p[:, 0] - x, p[:, 1]), z - 4 - p[:, 2]), thick=2, lip=4)
 
 
 def shin():
-    """A great leaf-shaped guard with a ridge down the front, pointed over the knee; behind it lies green."""
+    """The greave: a great leaf-shaped plate, flared and pointed under the knee, with a sharp ridge down the front; open behind, over the calf."""
     x, y, _ = K
-    guard = plate([(y + 40, x + 2, 26, 5, 8), (y + 26, x + 2, 24, 26, 24), (y + 4, x + 2, 18, 43, 40), (y - 36, x + 3, 10, 53, 48), (y - 80, x + 3, 4, 51, 46), (y - 130, x + 1, 0, 39, 38), (y - 172, x, 0, 28, 30), (y - 186, x, 0, 24, 27)], 1.3)
-    return cut(guard, ellipsoid((27, 82, 34), K + [0, -72, -46]), k=3)
+    form = plate([(y + 24, x + 2, 22, 34, 34), (y + 4, x + 2, 18, 45, 42), (y - 36, x + 3, 10, 54, 49), (y - 80, x + 3, 4, 51, 46), (y - 130, x + 1, 0, 39, 38), (y - 172, x, 0, 29, 31), (y - 186, x, 0, 26, 29)], 1.35)
+    behind = ellipsoid((34, 92, 40), K + [0, -78, -48])
+    top = lambda p: p[:, 1] - (y - 10 + .12 * (p[:, 2] - 20))
+    return forged(form, lambda p: np.maximum(np.maximum(-behind(p), top(p)), y - 180 - p[:, 1]), thick=1, lip=4)
 
 
 def calf():
-    """What shows behind the guard, and the spur that sweeps down from it."""
-    inner = ellipsoid((24, 70, 32), K + [0, -76, -22])
-    spur = chain([K + [0, -104, -34], K + [0, -118, -62], K + [0, -142, -94], K + [0, -168, -116]], [13, 11, 7, 2], 6)
-    return union(inner, spur, k=8)
+    """The spur that sweeps back from the bare calf."""
+    return chain([K + [0, -92, -30], K + [0, -112, -62], K + [0, -140, -94], K + [0, -168, -116]], [15, 11, 7, 2], 6)
 
 
 def cuff():
@@ -104,41 +157,54 @@ def cuff():
 
 def foot():
     low = union(tube([F + [0, -20, -8], F + [0, -40, 26], F + [2, -54, 84]], [38, 36, 19]), ellipsoid((36, 24, 40), F + [2, -52, 40]), ellipsoid((30, 26, 26), F + [0, -48, -26]), k=12)
-    return cut(low, box((90, 40, 200), (F[0], -40, F[2]), r=2), k=3)
+    lame = lambda p: -4 * np.exp(-((np.sin((p[:, 2] - F[2] + .3 * p[:, 1]) * np.pi / 25)) / .28) ** 2) * smooth(F[2] + 6, F[2] + 22, p[:, 2]) * smooth(4, 10, p[:, 1])
+    return cut(bump(low, lame), box((90, 40, 200), (F[0], -40, F[2]), r=2), k=3)
 
 
-def groin():
-    """Ribbed olive cloth under the plates, tucked up between the legs."""
-    body = plate([(404, 0, 0, 12, 14), (424, 0, 0, 25, 28), (462, 0, 0, 43, 40), (506, 0, 0, 62, 46), (560, 0, -2, 72, 50)], 2.4)
-    return bump(body, lambda p: 4 * (np.abs(np.sin((p[:, 1] - .55 * np.abs(p[:, 0])) * np.pi / 19)) - .6))
+def tasset():
+    """The belly plate: broad under the breast, running down to a point that lies on the flesh between the thighs; a shorter one behind, and narrow bands round the waist."""
+    front = plate([(384, 0, 8, 16, 36), (430, 0, 8, 40, 46), (470, 0, 9, 60, 54), (520, 0, 9, 80, 60), (572, 0, 8, 90, 62)], 1.7)
+    back = plate([(404, 0, -8, 40, 50), (446, 0, -8, 58, 57), (490, 0, -6, 78, 58), (560, 0, -2, 86, 53)], 1.9)
+    fore = outline((-84, 566), (-70, 518), (-38, 456), (0, 394), (38, 456), (70, 518), (84, 566))
+    aft = outline((-78, 562), (-68, 510), (-36, 452), (0, 414), (36, 452), (68, 510), (78, 562))
+    ridge = lambda p: 5 * np.exp(-np.abs(p[:, 0]) / 8)
+    return union(forged(front, lambda p: np.maximum(fore(p[:, 0], p[:, 1]), 6 - p[:, 2]), thick=5, keel=ridge),
+                 forged(back, lambda p: np.maximum(aft(p[:, 0], p[:, 1]), p[:, 2] + 8), thick=5))
 
 
 def shoulder():
-    """A cap that slopes off the neck, over two broad lames."""
-    cap = union(cone(S + [-34, 24, -2], S + [-6, 2, 0], 36, 48), cone(S + ARM * 6, S + ARM * 74, 47, 59), k=14)
-    over = both(cap, lambda p: (p - A(S, np.float32)) @ A(ARM, np.float32) - 78)
-    seams = [28, 54]
-
-    def lames(p):
-        u = (p - A(S, np.float32)) @ A(ARM, np.float32)
-        return sum(-6 * np.exp(-((u - s) / 4) ** 2) + 4 * smooth(s, s - 3, u) * smooth(s - 24, s, u) for s in seams)
-    return bump(over, lames)
+    """The pauldron: a cap that slopes off the neck, over two broad lames, each with a rolled edge."""
+    out = []
+    for high, low, grow in ((-90, 34, 8), (16, 58, 3), (40, 80, -2)):
+        form = union(cone(S + [-34, 24, -2], S + [-6, 2, 0], 32, 44), cone(S + ARM * 6, S + ARM * 84, 43, 53), k=14)
+        along = lambda p: (p - A(S, np.float32)) @ A(ARM, np.float32)
+        ridge = lambda p: 5 * np.exp(-np.abs(p[:, 2] + 10) / 9) * smooth(-60, 0, along(p))
+        out.append(forged(form, lambda p, high=high, low=low: np.maximum(high - along(p) - 14, along(p) - low), thick=grow, lip=4, keel=ridge))
+    return union(*out)
 
 
 def arm():
-    return ringed(tube([S + ARM * 60, E, E + ARM * 60, W], [38, 35, 33, 26]), ARM, S @ ARM, 26, 7)
+    """A bare arm: biceps, triceps, the knob of the elbow and a strong forearm, the skin in soft folds over the sinews."""
+    ahead = A([0, 0, 1.0])
+    f = union(tube([S + ARM * 50, E, W], [27, 24, 18]), ellipsoid((30, 54, 25), S + ARM * 108 + ahead * 13), ellipsoid((29, 58, 25), S + ARM * 100 - ahead * 15), ellipsoid((23, 20, 24), E - ahead * 6),
+              ellipsoid((31, 58, 32), E + ARM * 50), k=12)
+    along = lambda p: (p - A(S, np.float32)) @ A(ARM, np.float32)
+    folds = lambda p: -4.5 * np.exp(-((np.sin((along(p) + 9 * np.sin(p[:, 2] * .05) + 7 * (noise(p * .03, 4) - .5)) * np.pi / 27)) / .3) ** 2)
+    sinews = lambda p: 1.2 * np.sin(np.arctan2(p[:, 2] + 14, p[:, 0] - S[0] - ARM[0] * along(p)) * 7 + 2 * noise(p * .02, 5))
+    return bump(f, lambda p: folds(p) + sinews(p))
 
 
 def fist():
-    c = W + ARM * 26
-    return union(ellipsoid((23, 28, 30), c), *[cone(c + [-12, -13, z], c + [16, -16, z], 10, 9) for z in (-20, -6, 8, 21)], k=6)
+    """A bare fist round the grip inside the shell."""
+    c = W + ARM * 20
+    return union(ellipsoid((21, 27, 27), c), *[tube([c + [12, -4, z], c + [6, -25, z], c + [-14, -22, z]], [9, 9, 7], 3) for z in (-20, -7, 6, 19)], tube([c + [-8, 4, 24], c + [-16, -16, 22]], [9, 7], 3), k=4)
 
 
-MIDDLE = E + ARM * 118 + OUT * 40
+MIDDLE = E + ARM * 128 + OUT * 14
 HALF = 224
 
 
-KEEL = unit(OUT * np.cos(.62) + A([0, 0, np.sin(.62)]) - ARM * ARM[2] * np.sin(.62))  # out and a little forward
+KEEL = OUT
 EDGE = np.cross(KEEL, ARM)
 
 
@@ -147,25 +213,31 @@ def on_leaf(p):
     return q @ A(ARM, np.float32), q @ A(EDGE, np.float32), q @ A(KEEL, np.float32)
 
 
-def leaf_shape(p):
-    """A long shell round the forearm, pointed at both ends, its keel outside."""
+def leaf_shape(p, inside=0):
+    """A long shell round the forearm, pointed at both ends, a sharp keel outside. inside: how much smaller, for the room in it."""
     u, v, w = on_leaf(p)
     t = np.clip(1 - np.abs(u / HALF) ** 1.75, 0, 1)
-    wide, high = 82 * t + 1, 52 * t + 1
-    return np.maximum((np.sqrt((v / wide) ** 2 + (w / high) ** 2 + 1e-6) - 1) * np.minimum(wide, high) * .8, np.abs(u) - HALF)
+    wide, high = np.maximum(82 * t + 1 - inside, 1), np.maximum(np.where(w > 0, 56, 50) * t + 1 - inside, 1)
+    power = np.where(w > 0, 1.6, 2.0)
+    return np.maximum((((np.abs(v) / wide) ** power + (np.abs(w) / high) ** power + 1e-6) ** (1 / power) - 1) * np.minimum(wide, high) * .8, np.abs(u) - HALF + 4 * inside)
 
 
 def leaf():
-    hollow = lambda p: (lambda u, v, w: (np.sqrt((v / 74) ** 2 + ((w + 24) / 52) ** 2 + (u / (HALF - 14)) ** 2) - 1) * 44)(*on_leaf(p))
+    """The vambrace: three plates that overlap towards the hand, open on the inside only, where the arm goes in."""
+    mouth = lambda u, v, w: (np.sqrt((v / 38) ** 2 + ((w + 62) / 60) ** 2 + ((u + 40) / 160) ** 2) - 1) * 36
+    hollow = lambda p: np.minimum(leaf_shape(p, 12), mouth(*on_leaf(p)))
 
-    def folds(p):
+    def lames(p):
         u, v, w = on_leaf(p)
-        lines = np.minimum(np.abs(u + 74 - .22 * np.abs(v)), np.abs(u + 20 - .3 * np.abs(v)))
+        out = 0
+        for s in (u + 74 - .22 * np.abs(v), u + 20 - .3 * np.abs(v)):
+            out = out - 5 * np.exp(-(s / 5) ** 2) + 6 * np.exp(-np.clip(s - 8, 0, None) / 18) * smooth(0, 9, s)
         rim = np.abs(np.sqrt(((u - 78) / 42) ** 2 + (v / 27) ** 2) - 1) * 27
-        return (-6 * np.exp(-(lines / 5) ** 2) + 5 * np.exp(-((lines - 11) / 7) ** 2) + 5 * np.exp(-(rim / 7) ** 2)) * (w > 0)
+        lip = mouth(u, v, w)
+        return (out + 5 * np.exp(-(rim / 6) ** 2)) * (w > 0) + 4 * np.exp(-((lip - 6) / 5) ** 2) * (w < -10)
     slot = ellipsoid((30, 15, 40), (0, 0, 0))
-    turned = lambda p: slot(np.stack([on_leaf(p)[0] - 78, on_leaf(p)[1], on_leaf(p)[2] - 50], 1))
-    return cut(bump(leaf_shape, folds), hollow, turned, k=4)
+    turned = lambda p: slot(np.stack([on_leaf(p)[0] - 78, on_leaf(p)[1], on_leaf(p)[2] - 54], 1))
+    return cut(bump(leaf_shape, lames), hollow, turned, k=3)
 
 
 def slot():
@@ -174,47 +246,59 @@ def slot():
 
 
 def trunk():
-    """Broad at the shoulders: two smooth ridged breastplates over a narrower waist with ribs at the sides."""
-    hull = loft_y([(506, 72, 48, 0), (530, 77, 52, 0), (560, 76, 52, 1), (610, 80, 52, -6), (670, 98, 55, -14), (724, 112, 58, -19), (768, 104, 58, -21), (806, 66, 52, -16)], power=2.4)
-    ribs = lambda p: -5 * np.exp(-((np.abs(np.sin((p[:, 1] - 512 + .2 * p[:, 2]) * np.pi / 28)) / .22) ** 2)) * smooth(40, 58, np.abs(p[:, 0])) * smooth(606, 590, p[:, 1])
-    back = union(ellipsoid((88, 124, 48), (0, 690, -48)), ellipsoid((70, 40, 46), (0, 800, -40)), k=20)
-    breast = [plate([(556, k * 34, 38, 20, 14), (590, k * 42, 42, 36, 30), (640, k * 50, 45, 47, 38), (700, k * 55, 41, 50, 37), (742, k * 52, 34, 40, 28), (772, k * 46, 28, 20, 14)], 1.75) for k in (1, -1)]
-    # The breastplates end in a slanting edge above the belly, and part in the middle.
-    under = lambda p: 574 + .34 * np.abs(p[:, 0]) - p[:, 1]
-    chest = both(union(*breast), under)
-    middle = lambda p: -7 * np.exp(-(p[:, 0] / 4) ** 2) * (p[:, 1] > 570) * (p[:, 2] > 0)
-    seam = lambda p: -8 * np.exp(-((p[:, 0] + 26 - 22 * np.cos((p[:, 1] - 690) / 60)) / 6) ** 2) * (p[:, 2] < -50) * (p[:, 1] > 600)
-    across = lambda p: -8 * np.exp(-((p[:, 1] - 604 + .12 * np.abs(p[:, 0])) / 6) ** 2) * (p[:, 2] < -20)
-    return bump(union(union(hull, back, k=5), chest), lambda p: middle(p) + seam(p) + across(p) + ribs(p))
+    """What lies under the breastplates: bands round the waist, and dark above."""
+    hull = loft_y([(506, 76, 46, 0), (530, 80, 50, 0), (560, 80, 50, 1), (610, 82, 50, -6), (670, 90, 50, -14), (724, 102, 52, -19), (768, 92, 52, -21), (806, 58, 46, -16)], power=2.4)
+    lame = lambda p: 5 * (1 - ((p[:, 1] - 520) / 22) % 1) * smooth(618, 606, p[:, 1]) - 4
+    return bump(hull, lame)
 
 
-def wedge():
-    """The belly plate: broad under the breast, running down to a point that tucks in between the thighs; a shorter one behind."""
-    front = plate([(392, 0, 6, 6, 20), (422, 0, 8, 21, 34), (470, 0, 10, 40, 50), (520, 0, 10, 60, 60), (572, 0, 8, 72, 63)], 1.8)
-    back = plate([(412, 0, -6, 8, 24), (446, 0, -8, 30, 42), (490, 0, -10, 54, 53), (552, 0, -10, 76, 60)], 1.8)
-    return union(both(front, lambda p: 4 - p[:, 2]), both(back, lambda p: p[:, 2] + 6))
+def studs():
+    """A row of pale studs on the collar, in a V over the breast."""
+    return union(*[ellipsoid((5.5, 5.5, 5.5), (k * x, y, z)) for k in (1, -1) for x, y, z in ((9, 764, 48), (24, 776, 50), (38, 792, 46), (50, 808, 38))])
+
+
+def cuirass():
+    """Two great ridged breastplates that meet in the middle and end in a slanting edge above the belly; behind, two broad plates along the spine."""
+    breast = union(*[plate([(540, k * 34, 30, 34, 20), (580, k * 44, 36, 46, 38), (630, k * 53, 36, 56, 52), (690, k * 60, 30, 63, 55), (740, k * 60, 20, 58, 46), (790, k * 46, 8, 38, 28)], 1.9) for k in (1, -1)])
+    back = union(ellipsoid((92, 130, 50), (0, 690, -46)), ellipsoid((74, 44, 48), (0, 796, -38)), loft_y([(552, 78, 54, -4), (620, 82, 54, -10), (660, 88, 54, -14)], power=2.3), k=16)
+    front = outline((2, 756), (2, 572), (30, 565), (68, 580), (98, 624), (120, 694), (114, 752), (74, 786), (26, 780), round=9)
+    wing = outline((4, 772), (4, 612), (60, 606), (90, 630), (110, 700), (96, 770), (50, 806))
+    out = [forged(breast, lambda p, k=k: np.maximum(front(k * p[:, 0], p[:, 1]), 4 - p[:, 2]), thick=5, lip=3.5) for k in (1, -1)]
+    out += [forged(back, lambda p, k=k: np.maximum(wing(k * p[:, 0], p[:, 1]), p[:, 2] + 6), thick=5, lip=4) for k in (1, -1)]
+    return union(*out)
 
 
 def collar():
     """Dark folds round the neck, open in front."""
-    neck = ringed(tube([(0, 742, 0), (0, 780, 30), (0, 812, 58)], [56, 48, 38]), unit([0, .8, .6]), 0, 20, 8)
-    return union(neck, *[ellipsoid((17, 46, 22), (k * 54, 778, 46)) for k in (1, -1)], k=6)
+    neck = ringed(tube([(0, 742, -6), (0, 780, 8), (0, 812, 26)], [58, 50, 40]), unit([0, .8, .6]), 0, 20, 8)
+    return union(neck, *[ellipsoid((17, 46, 22), (k * 54, 780, 28)) for k in (1, -1)], k=6)
+
+
+AHEAD = -34  # how far the helmet is set back
 
 
 def head():
-    """A smooth dome over a blunt jaw, set far forward."""
+    """A helmet: a smooth dome with a low comb, a ridged face plate over a blunt jaw, and a rolled edge at the neck."""
     dome = union(ellipsoid((38, 46, 50), (0, 858, 98)), ellipsoid((34, 36, 42), (0, 842, 72)), k=14)
-    jaw = loft_y([(784, 13, 14, 110), (800, 20, 20, 110), (826, 29, 32, 104), (850, 33, 38, 100)], power=2.3)
-    cheeks = [ellipsoid((10, 26, 26), (k * 30, 820, 94)) for k in (1, -1)]
-    brow = lambda p: -4 * np.exp(-((p[:, 1] - 840 - .3 * np.abs(p[:, 0])) / 4) ** 2) * (p[:, 2] > 90)
-    return cut(bump(union(dome, jaw, *cheeks, k=7), brow), *[ellipsoid((8, 7, 12), at) for at in EYES], k=2)
+    jaw = plate([(782, 0, 112, 9, 14), (800, 0, 111, 20, 26), (826, 0, 104, 31, 38), (850, 0, 100, 36, 44)], 1.5)
+    cheeks = [ellipsoid((10, 26, 26), (k * 30, 820, 92)) for k in (1, -1)]
+
+    def worked(p):
+        x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+        comb = 4 * np.exp(-x / 5) * smooth(846, 866, y)
+        brow = 3 * np.exp(-((y - 846 - .35 * x) / 4) ** 2) * (z > 86) - 4 * np.exp(-((y - 838 - .35 * x) / 3.4) ** 2) * (z > 90)
+        slit = -4 * np.exp(-((x - 13 - .1 * (y - 800)) / 2.6) ** 2) * (y < 828) * (z > 108)
+        hem = 4 * np.exp(-((y - 806 - .5 * (z - 70)) / 5) ** 2) * (z < 92)
+        return comb + brow + slit + hem
+    f = cut(bump(union(dome, jaw, *cheeks, k=6), worked), *[ellipsoid((8, 7, 12), at) for at in EYES], k=2)
+    return place(f, at=(0, 0, AHEAD))
 
 
 EYES = [(0, 852, 146), (-12, 834, 140), (12, 834, 140)]
 
 
 def eyes():
-    return union(*[ellipsoid((6.4, 5.8, 6), A(at) - [0, 0, 5]) for at in EYES])
+    return union(*[ellipsoid((6.4, 5.8, 6), A(at) + [0, 0, AHEAD - 5]) for at in EYES])
 
 
 def gun():
@@ -241,21 +325,25 @@ def pit():
 def parts():
     two = lambda f, m, b, **kw: sides(RIG, f, m, b, **kw)
     return [
-        *two(thigh(), SHELL, "Thigh", voxel=5, keep=.22),
-        *two(thigh_guard(), SHELL, "Thigh", voxel=4, keep=.18),
-        *two(knee(), BELLOWS, "Shin", voxel=4.6, keep=.3),
+        *two(thigh(), SHELL, "Thigh", voxel=4.4, keep=.18),
+        *two(thigh_guard(), SHELL, "Thigh", voxel=4, keep=.16),
+        *two(leg(), BELLOWS, "Thigh", voxel=5, keep=.1),
+        *two(knee(), BELLOWS, "Shin", voxel=4.6, keep=.2),
+        *two(poleyn(), SHELL, "Shin", voxel=3.4, keep=.2),
         *two(shin(), SHELL, "Shin", voxel=4.6, keep=.24),
         *two(calf(), CUFF, "Shin", voxel=4.4, keep=.24),
         *two(cuff(), CUFF, "Foot", voxel=4, keep=.22),
         *two(foot(), SHELL, "Foot", voxel=4.6, keep=.22),
-        Part(groin(), BELLOWS, "Pelvis", voxel=4.6, keep=.22),
+        Part(flank(), BELLOWS, "Pelvis", voxel=4.8, keep=.18),
         *two(shoulder(), SHELL, "UArm", voxel=4, keep=.2),
         *two(arm(), BELLOWS, arm_bones, voxel=4.2, keep=.3),
-        *two(fist(), DARK, "Hand", voxel=4, keep=.18),
-        *two(leaf(), SHELL, "LArm", voxel=4, keep=.2),
+        *two(fist(), BELLOWS, "Hand", voxel=3.2, keep=.2),
+        *two(leaf(), SHELL, "LArm", voxel=3.8, keep=.19),
         *two(slot(), EYE, "LArm", voxel=3.4, keep=.4),
-        Part(trunk(), SHELL, TRUNK, voxel=4.8, keep=.24),
-        Part(wedge(), SHELL, "Pelvis", voxel=4.8, keep=.24),
+        Part(trunk(), SHELL, TRUNK, voxel=5, keep=.16),
+        Part(cuirass(), SHELL, "Chest", voxel=4, keep=.18),
+        Part(studs(), CUFF, "Chest", voxel=2.6, keep=.2),
+        Part(tasset(), SHELL, "Pelvis", voxel=4, keep=.18),
         Part(collar(), DARK, "Chest", voxel=5, keep=.24),
         Part(head(), SHELL, "Head", voxel=3.2, keep=.24),
         Part(eyes(), EYE, "Head", voxel=2.2, keep=.4),
@@ -357,7 +445,7 @@ def pose(flash=0.0, gores=None, apart=(), **body):
 
 
 STAND = dict(pelvis=(0, 516, -16), chest=turn(10), head=turn(6), foot_l=(66, 0, -62), foot_r=(-66, 0, -62), toes_l=turn(0, 8), toes_r=turn(0, -8),
-             knee_l=(.12, 0, 1), knee_r=(-.12, 0, 1), hand_l=(180, 408, 40), hand_r=(-183, 408, 32), elbow_l=(1, 0, -.25), elbow_r=(-1, 0, -.25))
+             knee_l=(.12, 0, 1), knee_r=(-.12, 0, 1), hand_l=(200, 408, 34), hand_r=(-203, 408, 28), elbow_l=(1, 0, -.25), elbow_r=(-1, 0, -.25))
 
 
 def run():
@@ -419,7 +507,7 @@ def lying(yaw=0.0):
                  ThighR=laid((0, -1, 0), (-1, 0, 0), (-.5, -.12, .85), (-.4, 1, 0)), ShinR=laid((0, -1, 0), (-1, 0, 0), (-.1, 0, 1)),
                  UArmL=shell_up(1, (.8, -.2, .6)), LArmL=shell_up(1, (.1, 0, 1)), UArmR=shell_up(-1, (-.9, -.2, .2)), LArmR=shell_up(-1, (-.35, 0, .94)))
     turns |= {"FootL": turns["ShinL"], "FootR": turns["ShinR"], "HandL": turns["LArmL"], "HandR": turns["LArmR"]}
-    w["Pelvis"] = (q @ back, q @ A([0, 88, 60.0]))
+    w["Pelvis"] = (q @ back, q @ A([0, 98, 60.0]))
     for name in kit.family(RIG, "Pelvis")[1:]:
         if name in turns:
             kit.carry(RIG, w, name)
@@ -465,7 +553,7 @@ def remains(yaw=0.0):
     q = turn(yaw=yaw)
     down = (0, -1, 0)
     for name, r, at in (("Pelvis", laid((0, 1, 0), (0, 0, -1), (.6, 0, -.8)), (60, 78, 90)), ("Chest", laid((0, 1, 0), (0, 0, -1), (-.8, -.1, -.5)), (-60, 92, -60)),
-                        ("Head", turn(-20, 30, 15), (10, 40, 210)), ("UArmL", shell_up(1, (.5, 0, .87)), (170, 40, -150)), ("UArmR", shell_up(-1, (-.3, 0, .95)), (-230, 40, -110)),
+                        ("Head", turn(-20, 30, 15), (10, 40, 210)), ("UArmL", shell_up(1, (.5, 0, .87)), (170, 56, -150)), ("UArmR", shell_up(-1, (-.3, 0, .95)), (-230, 56, -110)),
                         ("ThighL", laid(down, (1, 0, 0), (.8, -.05, .5)), (110, 62, 40)), ("ThighR", laid(down, (-1, 0, 0), (-.3, 0, .95)), (-40, 62, 90))):
         w[name] = (q @ r, q @ A(at, float))
         for n in kit.family(RIG, name)[1:]:
@@ -503,15 +591,15 @@ FIRE = ramp("003c08", "00960c", "00dc14", "50ff50", "d8ffd0")
 
 
 def armour(p, n, ao, edge):
-    """Smooth hard shell: pale where it faces up and forward, nearly black in the seams."""
-    v = .60 + .18 * (noise(p * .012, 1) - .5) + .05 * (noise(p * .07, 2) - .5) + .18 * n[:, 1] + .10 * n[:, 2]
-    return np.clip(v + .75 * np.clip(edge - .5, 0, 1), 0, 1) * (.03 + .97 * ao ** 2.0)
+    """Polished metal: pale where it faces up and forward, with rubbed bright rims and ridges, and black in the seams."""
+    v = .54 + .10 * (noise(p * .012, 1) - .5) + .05 * (noise(p * A([.05, .012, .05], np.float32), 2) - .5) + .22 * n[:, 1] + .12 * n[:, 2]
+    return np.clip(v + .9 * np.clip(edge - .5, 0, 1), 0, 1) * (.03 + .97 * ao ** 1.9)
 
 
 def folded(p, n, ao, edge):
-    """Olive from the front and green from behind, as the light falls on it."""
-    v = np.clip(.70 + .30 * (noise(p * .05, 5) - .5) + .22 * n[:, 1] + .6 * (edge - .5), 0, 1) * (.08 + .92 * ao ** 1.6)
-    return .49 * v + .51 * (n[:, 2] > -.1)
+    """Bare skin: olive from the front and green from behind, as the light falls on it."""
+    v = np.clip(.64 + .34 * (noise(p * .035, 5) - .5) + .12 * (noise(p * .13, 6) - .5) + .16 * n[:, 1] + .5 * (edge - .5), 0, 1) * (.10 + .90 * ao ** 1.5)
+    return .49 * v + .51 * (n[:, 2] + .7 * (noise(p * .045, 8) - .5) > -.15)
 
 
 def cupped(p, n, ao, edge):
@@ -525,8 +613,8 @@ def sizzling(p, n, ao, edge):
 
 
 MATERIALS = [
-    Material([BROWN, MOSS], armour, gloss=lambda v: .40 + .26 * v, relief=.12, grain=.25),
-    Material([np.vstack([GREEN, OLIVE]), np.vstack([GOLD, OLIVE])], folded, gloss=.3, relief=.4, grain=0),
+    Material([BROWN, MOSS], armour, gloss=lambda v: .58 + .30 * v, relief=.05, grain=.08),
+    Material([np.vstack([GREEN, OLIVE]), np.vstack([GOLD, OLIVE])], folded, gloss=.34, relief=.5, grain=.35),
     Material([GREEN, GOLD], cupped, gloss=.45, relief=.4, grain=.5),
     Material([RED] * 2, kit.level(kit.eye, .25, .62), glow=.35, gloss=.8, relief=0),
     Material([BROWN, MOSS], kit.level(kit.plate, 0, .2), gloss=.3),
@@ -538,4 +626,4 @@ MATERIALS = [
 
 if __name__ == "__main__":
     Creature("hunter", "The first game's Pfhor hunter", 5, RIG, parts, sequences(), MATERIALS, first=True,
-             stays="The spark (5), the bolt (6) and its explosion (7) stay sprites.", detail=1.0, flash=(SHOT, (.12, 1.3, .14), 340)).main()
+             stays="The spark (5), the bolt (6) and its explosion (7) stay sprites.", detail=1.0, flash=(SHOT, (.10, 1.1, .12), 260)).main()
