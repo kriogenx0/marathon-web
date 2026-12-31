@@ -1,0 +1,17 @@
+<!--
+  The first game's cyborg leader as a 3D model in place of its sprites, collection 29.
+  Written by tools/enemies3d/leader.py; see the README there for how it works.
+  Its blood splash (4) stays a sprite.
+-->
+<marathon>
+  <opengl>
+    <model coll="29" type="dim3" file="models/leader.dim3" file1="models/leader-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="3662" glass="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- idle -->
+      <seq_map seq="1" model_seq="1"/>  <!-- jolted -->
+      <seq_map seq="2" model_seq="2"/>  <!-- dying -->
+      <seq_map seq="3" model_seq="3"/>  <!-- dead -->
+      <skin clut="0" normal_image="models/leader0.jpg" glow_image="models/leader-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

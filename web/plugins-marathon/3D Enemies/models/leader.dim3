@@ -1,0 +1,88 @@
+<Model>
+<Bound_Box size="652.9,870.2,1112.5" offset="114.2,432.4,551.8"/>
+<Bones>
+<Bone tag="Hips" c3="0,0,360"/>
+<Bone tag="Trunk" c3="0,0,430" parent="Hips"/>
+<Bone tag="Head" c3="0,0,760" parent="Trunk"/>
+<Bone tag="Scope" c3="0,0,1050" parent="Head"/>
+<Bone tag="Brain" c3="4,0,944" parent="Head"/>
+<Bone tag="Face" c3="40,0,820" parent="Head"/>
+<Bone tag="Sac" c3="78,0,330" parent="Hips"/>
+<Bone tag="HandL" c3="40,-295.7,484"/>
+<Bone tag="TipsL" c3="46,-295.7,560" parent="HandL"/>
+<Bone tag="KnobL" c3="0,-93,1010" parent="Head"/>
+<Bone tag="LeadL" c3="16,-152.5,796" parent="Head"/>
+<Bone tag="Foot0L" c3="165,-269.7,50"/>
+<Bone tag="Foot1L" c3="188,-247.4,130"/>
+<Bone tag="Foot2L" c3="224,-210.2,78"/>
+<Bone tag="Foot3L" c3="204,-135.8,76"/>
+<Bone tag="Foot4L" c3="252,48.4,66"/>
+<Bone tag="Foot5L" c3="30,-176.7,140"/>
+<Bone tag="Foot6L" c3="64,-78.1,180"/>
+<Bone tag="Foot7L" c3="-104,-247.4,190"/>
+<Bone tag="Foot8L" c3="-182,-178.6,150"/>
+<Bone tag="Foot9L" c3="-220,-46.5,130"/>
+<Bone tag="HandR" c3="40,295.7,484"/>
+<Bone tag="TipsR" c3="46,295.7,560" parent="HandR"/>
+<Bone tag="KnobR" c3="0,93,1010" parent="Head"/>
+<Bone tag="LeadR" c3="16,152.5,796" parent="Head"/>
+<Bone tag="Foot0R" c3="165,269.7,50"/>
+<Bone tag="Foot1R" c3="188,247.4,130"/>
+<Bone tag="Foot2R" c3="224,210.2,78"/>
+<Bone tag="Foot3R" c3="204,135.8,76"/>
+<Bone tag="Foot4R" c3="252,-48.4,66"/>
+<Bone tag="Foot5R" c3="30,176.7,140"/>
+<Bone tag="Foot6R" c3="64,78.1,180"/>
+<Bone tag="Foot7R" c3="-104,247.4,190"/>
+<Bone tag="Foot8R" c3="-182,178.6,150"/>
+<Bone tag="Foot9R" c3="-220,46.5,130"/>
+<Bone tag="Eye0" c3="98,-30.7,832" parent="Head"/>
+<Bone tag="Eye1" c3="98,30.7,832" parent="Head"/>
+<Bone tag="Eye2" c3="106,0,793" parent="Head"/>
+<Bone tag="Shard0" c3="66,-61.4,992" parent="Head"/>
+<Bone tag="Shard1" c3="66,61.4,992" parent="Head"/>
+<Bone tag="Shard2" c3="-54,-61.4,992" parent="Head"/>
+<Bone tag="Shard3" c3="-54,61.4,992" parent="Head"/>
+<Bone tag="Shard4" c3="6,-61.4,892" parent="Head"/>
+<Bone tag="Shard5" c3="6,61.4,892" parent="Head"/>
+<Bone tag="Bit0" c3="0,0,0"/>
+<Bone tag="Bit1" c3="0,0,0"/>
+<Bone tag="Bit2" c3="0,0,0"/>
+<Bone tag="Bit3" c3="0,0,0"/>
+<Bone tag="Bit4" c3="0,0,0"/>
+<Bone tag="Bit5" c3="0,0,0"/>
+<Bone tag="Bleed" c3="60,0,640" parent="Trunk"/>
+<Bone tag="Run" c3="60,0,560" parent="Trunk"/>
+<Bone tag="Drip" c3="90,0,230" parent="Sac"/>
+<Bone tag="Flood" c3="20,0,900" parent="Head"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
+<Bone tag="Wave" c3="0,0,0"/>
+<Bone tag="Wave2" c3="0,0,0"/>
+<Bone tag="Jet0" c3="0,0,0"/>
+<Bone tag="Jet1" c3="0,0,0"/>
+<Bone tag="Jet2" c3="0,0,0"/>
+<Bone tag="Jet3" c3="0,0,0"/>
+<Bone tag="Jet4" c3="0,0,0"/>
+<Bone tag="Jet5" c3="0,0,0"/>
+<Bone tag="Jet6" c3="0,0,0"/>
+<Bone tag="Jet7" c3="0,0,0"/>
+<Bone tag="Jet8" c3="0,0,0"/>
+<Bone tag="Jet9" c3="0,0,0"/>
+<Bone tag="Jet10" c3="0,0,0"/>
+<Bone tag="Jet11" c3="0,0,0"/>
+<Bone tag="Jet12" c3="0,0,0"/>
+<Bone tag="Jet13" c3="0,0,0"/>
+<Bone tag="Jet14" c3="0,0,0"/>
+<Bone tag="Jet15" c3="0,0,0"/>
+<Bone tag="Jet16" c3="0,0,0"/>
+<Bone tag="Jet17" c3="0,0,0"/>
+<Bone tag="Jet18" c3="0,0,0"/>
+<Bone tag="Jet19" c3="0,0,0"/>
+<Bone tag="Jet20" c3="0,0,0"/>
+<Bone tag="Jet21" c3="0,0,0"/>
+<Bone tag="Jet22" c3="0,0,0"/>
+<Bone tag="Jet23" c3="0,0,0"/>
+<Bone tag="Jet24" c3="0,0,0"/>
+<Bone tag="Jet25" c3="0,0,0"/>
+</Bones><Packed file="leader.a1m"/></Model>
