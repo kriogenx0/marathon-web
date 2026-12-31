@@ -7,7 +7,7 @@ from rig import Part, Skeleton, unit
 from sdf import ellipsoid, union
 
 SMOKE, FIRE, POP, CLOUDY = range(4)
-RIG = Skeleton({name: (None, (0, 0, 0)) for name in ("Puff", "Puff2", "Fire", "Fire2", "Pop", "Pop2", "Spark", "Spark2", "Big", "Big2", "Small", "Small2")})
+RIG = Skeleton({name: (None, (0, 0, 0)) for name in ("Puff", "Puff2", "Fire", "Fire2", "Pop", "Pop2", "Spark", "Spark2", "Big", "Big2", "Small", "Small2", "Wisp", "Wisp2", "Lick", "Lick2")})
 
 
 def billow(size, lumps, seed):
@@ -30,6 +30,8 @@ def parts():
         Part(billow(240, 6, 9), POP, halves("Spark"), voxel=10, keep=.3),
         Part(billow(500, 11, 12), CLOUDY, halves("Big"), voxel=22, keep=.3),
         Part(billow(330, 8, 15), CLOUDY, halves("Small"), voxel=16, keep=.3),
+        Part(billow(130, 6, 17), SMOKE, halves("Wisp"), voxel=8, keep=.25),
+        Part(billow(108, 6, 19), 4, halves("Lick"), voxel=5, keep=.25),
     ]
 
 
@@ -63,14 +65,15 @@ def left_behind():
     return out
 
 
-def trail(ticks=8, size=1.0):
-    """A lick of fire that turns to smoke at once. One pose for each tick."""
+def trail(ticks=8, smoke="Puff", fire="Fire", burns=3):
+    """A lick of fire that turns to smoke at once. One pose for each tick. Bones only
+    draw a ball in sideways, so a grenade has smaller balls of its own."""
     out = []
     for t in range(ticks + 1):
         w = nothing()
-        kit.swell(w, "Puff", "Puff2", A([0, 6 * t, 0], float), (0, 1, 0), size * (.5 + .5 * smooth(0, 3, t)))
-        if t < 3:
-            kit.swell(w, "Fire", "Fire2", A([0, 0, 0], float), (0, 1, 0), size * (1 - .3 * t))
+        kit.swell(w, smoke, smoke + "2", A([0, 6 * t, 0], float), (0, 1, 0), .7 + .3 * smooth(0, 3, t))
+        if t < burns:
+            kit.swell(w, fire, fire + "2", A([0, 0, 0], float), (0, 1, 0), 1 - .6 * t / burns)
         out.append(w)
     return out
 
@@ -84,8 +87,9 @@ MATERIALS = [
     Material(1, kit.level(streaks, .5, .9), glow=1, gloss=kit.CLOUD),
     Material([[(0, 0, 0), (0, 96, 8), (60, 255, 60)]], kit.level(streaks, .6, 1), glow=1, gloss=kit.CLOUD),
     Material([[(0, 0, 0), (62, 64, 62), (150, 154, 150)]], streaks, glow=1, gloss=kit.CLOUD),
+    Material([[(12, 0, 0), (90, 2, 0), (200, 20, 0), (255, 100, 6), (255, 190, 40)]], kit.level(streaks, .3, 1), glow=kit.LASTING, gloss=kit.CLOUD),  # the red fire behind a grenade
 ]
 
 if __name__ == "__main__":
-    Creature("smoke", "Smoke", 4, RIG, parts, {2: ("trail of a rocket", trail()), 4: ("trail of a grenade", trail(6, .45))}, MATERIALS, size=512, linger=(LINGER, left_behind()),
-             stays="The rockets (0, 3) and their explosion (1) stay sprites.").main()
+    Creature("smoke", "Smoke", 4, RIG, parts, {2: ("trail of a rocket", trail()), 4: ("trail of a grenade", trail(6, "Wisp", "Lick", 6))}, MATERIALS, size=512, linger=(LINGER, left_behind()),
+             stays="The rockets and explosions are shot-rocket.mml.").main()

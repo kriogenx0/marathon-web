@@ -1,0 +1,18 @@
+<!--
+  What a yeti throws as a 3D model in place of its sprites, collection 11.
+  Written by tools/enemies3d/shots.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="11" type="dim3" file="models/shot-yeti.dim3" file1="models/shot-yeti-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="805" glass="true">
+      <seq_map seq="6" model_seq="0"/>  <!-- lava -->
+      <seq_map seq="7" model_seq="1"/>  <!-- its burst -->
+      <seq_map seq="10" model_seq="2"/>  <!-- rock -->
+      <seq_map seq="11" model_seq="3"/>  <!-- its burst -->
+      <skin clut="0" normal_image="models/shot-yeti0.jpg" glow_image="models/shot-yeti-surface.jpg"/>
+      <skin clut="1" normal_image="models/shot-yeti1.jpg" glow_image="models/shot-yeti-surface.jpg"/>
+      <skin clut="2" normal_image="models/shot-yeti2.jpg" glow_image="models/shot-yeti-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

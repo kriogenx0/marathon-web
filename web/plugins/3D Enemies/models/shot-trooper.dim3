@@ -1,0 +1,9 @@
+<Model>
+<Bound_Box size="289.7,98.6,102.9" offset="1.1,50.5,-4"/>
+<Bones>
+<Bone tag="Body" c3="0,0,0"/>
+<Bone tag="Haze" c3="0,0,0"/>
+<Bone tag="Fire" c3="0,0,0"/>
+<Bone tag="RaysA" c3="0,0,0"/>
+<Bone tag="RaysB" c3="0,0,0"/>
+</Bones><Packed file="shot-trooper.a1m"/></Model>

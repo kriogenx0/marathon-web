@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="139.8,137.3,139.3" offset="1.1,65.9,0"/>
+<Bones>
+<Bone tag="Ball" c3="0,0,0"/>
+</Bones><Packed file="shot-cyborg.a1m"/></Model>

@@ -1,0 +1,15 @@
+<!--
+  A trooper's grenade as a 3D model in place of its sprites, collection 8.
+  Written by tools/enemies3d/shots.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="8" type="dim3" file="models/shot-trooper.dim3" file1="models/shot-trooper-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="404" glass="true">
+      <seq_map seq="5" model_seq="0"/>  <!-- grenade -->
+      <skin clut="0" normal_image="models/shot-trooper0.jpg" glow_image="models/shot-trooper-surface.jpg"/>
+      <skin clut="1" normal_image="models/shot-trooper1.jpg" glow_image="models/shot-trooper-surface.jpg"/>
+      <skin clut="2" normal_image="models/shot-trooper2.jpg" glow_image="models/shot-trooper-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

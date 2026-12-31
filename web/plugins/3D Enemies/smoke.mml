@@ -1,12 +1,12 @@
 <!--
   Smoke as a 3D model in place of its sprites, collection 4.
   Written by tools/enemies3d/smoke.py; see the README there for how it works.
-  The rockets (0, 3) and their explosion (1) stay sprites.
+  The rockets and explosions are shot-rocket.mml.
 -->
 <marathon>
   <opengl>
     <model coll="4" type="dim3" file="models/smoke.dim3" file1="models/smoke-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="3159" glass="true" linger_seq="2" linger="48">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="3169" glass="true" linger_seq="2" linger="48">
       <seq_map seq="2" model_seq="0"/>  <!-- trail of a rocket -->
       <seq_map seq="4" model_seq="1"/>  <!-- trail of a grenade -->
       <skin clut="0" normal_image="models/smoke0.jpg" glow_image="models/smoke-surface.jpg"/>

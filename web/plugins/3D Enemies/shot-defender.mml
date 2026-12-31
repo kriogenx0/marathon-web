@@ -1,0 +1,16 @@
+<!--
+  What a defender shoots as a 3D model in place of its sprites, collection 10.
+  Written by tools/enemies3d/shots.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="10" type="dim3" file="models/shot-defender.dim3" file1="models/shot-defender-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1438" glass="true">
+      <seq_map seq="4" model_seq="0"/>  <!-- shot -->
+      <seq_map seq="5" model_seq="1"/>  <!-- its burst -->
+      <skin clut="0" normal_image="models/shot-defender0.jpg" glow_image="models/shot-defender-surface.jpg"/>
+      <skin clut="1" normal_image="models/shot-defender1.jpg" glow_image="models/shot-defender-surface.jpg"/>
+      <skin clut="2" normal_image="models/shot-defender2.jpg" glow_image="models/shot-defender-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

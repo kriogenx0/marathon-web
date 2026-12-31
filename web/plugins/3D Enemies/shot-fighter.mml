@@ -1,0 +1,18 @@
+<!--
+  What a fighter's staff shoots as a 3D model in place of its sprites, collection 9.
+  Written by tools/enemies3d/shots.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="9" type="dim3" file="models/shot-fighter.dim3" file1="models/shot-fighter-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1170" glass="true">
+      <seq_map seq="9" model_seq="0"/>  <!-- shot -->
+      <seq_map seq="10" model_seq="1"/>  <!-- its burst -->
+      <skin clut="0" normal_image="models/shot-fighter0.jpg" glow_image="models/shot-fighter-surface.jpg"/>
+      <skin clut="1" normal_image="models/shot-fighter1.jpg" glow_image="models/shot-fighter-surface.jpg"/>
+      <skin clut="2" normal_image="models/shot-fighter2.jpg" glow_image="models/shot-fighter-surface.jpg"/>
+      <skin clut="3" normal_image="models/shot-fighter3.jpg" glow_image="models/shot-fighter-surface.jpg"/>
+      <skin clut="4" normal_image="models/shot-fighter4.jpg" glow_image="models/shot-fighter-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

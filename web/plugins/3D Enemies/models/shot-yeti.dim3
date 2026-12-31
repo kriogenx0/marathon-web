@@ -1,0 +1,46 @@
+<Model>
+<Bound_Box size="245.8,224.8,238.8" offset="-13,95.3,-39.2"/>
+<Bones>
+<Bone tag="Seed" c3="0,0,0"/>
+<Bone tag="Haze0" c3="0,0,0"/>
+<Bone tag="Haze1" c3="0,0,0"/>
+<Bone tag="Haze2" c3="0,0,0"/>
+<Bone tag="Core" c3="0,0,0"/>
+<Bone tag="Rock" c3="0,0,0"/>
+<Bone tag="Chip0" c3="0,0,0"/>
+<Bone tag="Chip1" c3="0,0,0"/>
+<Bone tag="Chip2" c3="0,0,0"/>
+<Bone tag="Chip3" c3="0,0,0"/>
+<Bone tag="Chip4" c3="0,0,0"/>
+<Bone tag="Chip5" c3="0,0,0"/>
+<Bone tag="Chip6" c3="0,0,0"/>
+<Bone tag="Chip7" c3="0,0,0"/>
+<Bone tag="Chip8" c3="0,0,0"/>
+<Bone tag="Chip9" c3="0,0,0"/>
+<Bone tag="Chip10" c3="0,0,0"/>
+<Bone tag="Chip11" c3="0,0,0"/>
+<Bone tag="Chip12" c3="0,0,0"/>
+<Bone tag="Chip13" c3="0,0,0"/>
+<Bone tag="Spark0" c3="0,0,0"/>
+<Bone tag="Spark1" c3="0,0,0"/>
+<Bone tag="Spark2" c3="0,0,0"/>
+<Bone tag="Spark3" c3="0,0,0"/>
+<Bone tag="Spark4" c3="0,0,0"/>
+<Bone tag="Spark5" c3="0,0,0"/>
+<Bone tag="Spark6" c3="0,0,0"/>
+<Bone tag="Spark7" c3="0,0,0"/>
+<Bone tag="Spark8" c3="0,0,0"/>
+<Bone tag="Spark9" c3="0,0,0"/>
+<Bone tag="Spark10" c3="0,0,0"/>
+<Bone tag="Spark11" c3="0,0,0"/>
+<Bone tag="Spark12" c3="0,0,0"/>
+<Bone tag="Spark13" c3="0,0,0"/>
+<Bone tag="Spark14" c3="0,0,0"/>
+<Bone tag="Spark15" c3="0,0,0"/>
+<Bone tag="Spark16" c3="0,0,0"/>
+<Bone tag="Spark17" c3="0,0,0"/>
+<Bone tag="Spark18" c3="0,0,0"/>
+<Bone tag="Spark19" c3="0,0,0"/>
+<Bone tag="Flash" c3="0,0,0"/>
+<Bone tag="Flash2" c3="0,0,0"/>
+</Bones><Packed file="shot-yeti.a1m"/></Model>

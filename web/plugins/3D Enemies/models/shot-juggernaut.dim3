@@ -1,0 +1,6 @@
+<Model>
+<Bound_Box size="877,300,300" offset="367.7,150,0"/>
+<Bones>
+<Bone tag="Body" c3="0,0,0"/>
+<Bone tag="Fire" c3="0,0,0"/>
+</Bones><Packed file="shot-juggernaut.a1m"/></Model>

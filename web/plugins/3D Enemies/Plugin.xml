@@ -107,6 +107,17 @@
   <mml file="juggernaut.mml"/>
   <mml file="player-torso.mml"/>
   <mml file="player.mml"/>
+  <mml file="shot-alien.mml"/>
+  <mml file="shot-cyborg.mml"/>
+  <mml file="shot-defender.mml"/>
+  <mml file="shot-fighter.mml"/>
+  <mml file="shot-fusion.mml"/>
+  <mml file="shot-hummer.mml"/>
+  <mml file="shot-hunter.mml"/>
+  <mml file="shot-juggernaut.mml"/>
+  <mml file="shot-rocket.mml"/>
+  <mml file="shot-trooper.mml"/>
+  <mml file="shot-yeti.mml"/>
   <mml file="smoke.mml"/>
   <mml file="tick.mml"/>
   <mml file="trooper.mml"/>

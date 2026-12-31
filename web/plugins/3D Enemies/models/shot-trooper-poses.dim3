@@ -1,0 +1,53 @@
+<Model><Poses>
+<Pose name="0.0"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Haze" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="RaysA" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="RaysB" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="0.1"><Bones>
+<Bone tag="Body" xrot="-15.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Haze" xrot="-15.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-15.00" yrot="-0.00" zrot="-0.00" move="5,0,0"/>
+<Bone tag="RaysA" xrot="-15.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="RaysB" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="0.2"><Bones>
+<Bone tag="Body" xrot="-30.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Haze" xrot="-30.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-30.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="RaysA" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="RaysB" xrot="-30.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="0.3"><Bones>
+<Bone tag="Body" xrot="-45.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Haze" xrot="-45.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-45.00" yrot="-0.00" zrot="-0.00" move="5,0,0"/>
+<Bone tag="RaysA" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="RaysB" xrot="-45.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="0.4"><Bones>
+<Bone tag="Body" xrot="-60.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Haze" xrot="-60.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-60.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="RaysA" xrot="-60.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="RaysB" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="0.5"><Bones>
+<Bone tag="Body" xrot="-75.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Haze" xrot="-75.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-75.00" yrot="-0.00" zrot="-0.00" move="5,0,0"/>
+<Bone tag="RaysA" xrot="-75.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="RaysB" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="0.6"><Bones>
+<Bone tag="Body" xrot="-90.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Haze" xrot="-90.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-90.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="RaysA" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="RaysB" xrot="-90.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+</Bones></Pose>
+</Poses><Animations>
+<Animation name="0"><Poses><Pose name="0.0"/><Pose name="0.1"/><Pose name="0.2"/><Pose name="0.3"/><Pose name="0.4"/><Pose name="0.5"/><Pose name="0.6"/></Poses></Animation>
+</Animations></Model>

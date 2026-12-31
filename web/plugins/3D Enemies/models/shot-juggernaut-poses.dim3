@@ -1,0 +1,48 @@
+<Model><Poses>
+<Pose name="0.0"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="0.1"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-45.00" yrot="-0.00" zrot="-0.00" move="14,0,0"/>
+</Bones></Pose>
+<Pose name="0.2"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-90.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="0.3"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-45.00" yrot="-180.00" zrot="-180.00" move="14,0,0"/>
+</Bones></Pose>
+<Pose name="0.4"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-0.00" yrot="-180.00" zrot="-180.00" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="0.5"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="45.00" yrot="-180.00" zrot="-180.00" move="14,0,0"/>
+</Bones></Pose>
+<Pose name="0.6"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="90.00" yrot="-180.00" zrot="-180.00" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="0.7"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="45.00" yrot="-0.00" zrot="-0.00" move="14,0,0"/>
+</Bones></Pose>
+<Pose name="0.8"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+</Bones></Pose>
+<Pose name="0.9"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-45.00" yrot="-0.00" zrot="-0.00" move="14,0,0"/>
+</Bones></Pose>
+<Pose name="0.10"><Bones>
+<Bone tag="Body" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="Fire" xrot="-90.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
+</Bones></Pose>
+</Poses><Animations>
+<Animation name="0"><Poses><Pose name="0.0"/><Pose name="0.1"/><Pose name="0.2"/><Pose name="0.3"/><Pose name="0.4"/><Pose name="0.5"/><Pose name="0.6"/><Pose name="0.7"/><Pose name="0.8"/><Pose name="0.9"/><Pose name="0.10"/></Poses></Animation>
+</Animations></Model>
