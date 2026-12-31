@@ -851,5 +851,8 @@
     <texture coll="2" bitmap="4" normal_image="textures/c02_b004.jpg"/>
     <texture coll="17" bitmap="24" normal_image="textures/c17_b024.jpg"/>
     <texture coll="18" bitmap="21" normal_image="textures/c18_b021.jpg"/>
+    <texture coll="17" bitmap="27" offset_image="textures/c17_b027_bump.jpg" normal_image="textures/c17_b027_albedo.jpg"/>
+    <texture coll="19" bitmap="6" offset_image="textures/c19_b006_bump.jpg" normal_image="textures/c19_b006_albedo.jpg"/>
+    <texture coll="19" bitmap="17" offset_image="textures/c19_b017_bump.jpg" normal_image="textures/c19_b017_albedo.jpg"/>
   </opengl>
 </marathon>
