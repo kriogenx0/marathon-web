@@ -48,7 +48,7 @@ def wide(f, size):
 # ---- shapes, for the creature's left; the right is mirrored ----
 
 def thigh():
-    return union(tube([H + [-4, 10, 0], H + [6, -50, 8], H + [4, -120, 10], K + [0, 34, 8]], [44, 57, 53, 38]), k=8)
+    return union(tube([H + [-4, 10, 0], H + [6, -50, 8], H + [4, -120, 10], K + [0, 34, 8]], [42, 53, 48, 35]), k=8)
 
 
 def thigh_guard():
@@ -63,7 +63,7 @@ def knee():
 
 def shin():
     """A great drop-shaped guard, highest over the knee, split down the front; behind it lies green."""
-    guard = tube([K + [0, 26, 22], K + [2, -24, 14], K + [2, -84, 6], K + [0, -140, 0], F + [0, 34, 0]], [28, 51, 55, 43, 28])
+    guard = tube([K + [0, 26, 22], K + [2, -24, 14], K + [2, -84, 6], K + [0, -140, 0], F + [0, 34, 0]], [27, 47, 50, 38, 25])
     groove = lambda p: -4.0 * np.exp(-((p[:, 0] - K[0]) / 5) ** 2) * (p[:, 2] > 10)
     return cut(bump(guard, groove), ellipsoid((27, 78, 34), K + [0, -72, -48]), k=5)
 
@@ -153,7 +153,7 @@ def slot():
 
 def trunk():
     """Broad at the shoulders: two smooth breastplates over a narrower waist."""
-    hull = loft_y([(520, 82, 54, 2), (560, 88, 58, 2), (610, 100, 68, -2), (670, 124, 74, -6), (724, 142, 76, -10), (768, 132, 70, -16), (806, 80, 54, -16)], power=2.6)
+    hull = loft_y([(520, 68, 50, 2), (560, 70, 52, 2), (610, 86, 62, -2), (670, 118, 72, -6), (724, 140, 76, -10), (768, 132, 70, -16), (806, 80, 54, -16)], power=2.6)
     back = union(ellipsoid((108, 124, 50), (0, 690, -50)), ellipsoid((84, 40, 46), (0, 800, -40)), k=20)
     breast = [place(loft_y([(556, 30, 24), (590, 50, 42), (650, 66, 54), (712, 70, 52), (756, 54, 36), (782, 28, 16)], power=2.5), at=(k * 66, 0, 48), rz=0) for k in (1, -1)]
     # The breastplates end in a slanting edge above the belly, and part in the middle.
@@ -166,8 +166,8 @@ def trunk():
 
 
 def wedge():
-    front = loft_y([(362, 7, 12, 34), (410, 30, 28, 34), (470, 62, 42, 26), (530, 88, 52, 14), (566, 90, 54, 10)], power=2.5)
-    back = loft_y([(372, 8, 12, -34), (424, 36, 28, -32), (490, 74, 40, -24), (556, 90, 46, -14)], power=2.5)
+    front = loft_y([(362, 7, 12, 34), (410, 30, 28, 34), (470, 56, 40, 26), (530, 74, 48, 14), (566, 75, 50, 10)], power=2.5)
+    back = loft_y([(372, 8, 12, -34), (424, 36, 28, -32), (490, 66, 38, -24), (556, 76, 44, -14)], power=2.5)
     return union(front, back, k=6)
 
 
@@ -300,7 +300,7 @@ def pose(flash=0.0, gores=None, apart=(), **body):
     return w
 
 
-STAND = dict(pelvis=(0, 510, -14), chest=turn(5), head=turn(3), foot_l=(80, 0, -34), foot_r=(-80, 0, -34), toes_l=turn(0, 8), toes_r=turn(0, -8),
+STAND = dict(pelvis=(0, 506, -22), chest=turn(14), head=turn(7), foot_l=(80, 0, -34), foot_r=(-80, 0, -34), toes_l=turn(0, 8), toes_r=turn(0, -8),
              knee_l=(.12, 0, 1), knee_r=(-.12, 0, 1), hand_l=(208, 402, 44), hand_r=(-212, 402, 34), elbow_l=(1, 0, -.25), elbow_r=(-1, 0, -.25))
 
 
@@ -314,7 +314,7 @@ def run():
         for u in (0, .5):
             step = {k: tuple(A(now[k]) * (1 - u) + A(after[k]) * u) if np.ndim(now[k]) == 1 else blended(now[k], after[k], u) for k in now}
             swing = np.sin((i + u) * np.pi / 2)  # an arm swings against the leg of its side
-            fine.append(pose(**{**step, "hips": turn(6, 7 * swing), "chest": turn(11, -9 * swing), "head": turn(3),
+            fine.append(pose(**{**step, "hips": turn(6, 7 * swing), "chest": turn(17, -9 * swing), "head": turn(6),
                                 "hand_l": reach(1, -swing), "hand_r": reach(-1, swing), "elbow_l": (.35, -.6, -1), "elbow_r": (-.35, -.6, -1)}))
     return fine
 
@@ -331,7 +331,7 @@ def blended(a, b, u):
 
 
 def fire(flash, back):
-    return pose(**{**STAND, "chest": turn(5 - 7 * back, 5 * back), "pelvis": (0, 506, -14 - 12 * back), "foot_l": (84, 0, 40), "flash": flash})
+    return pose(**{**STAND, "chest": turn(13 - 8 * back, 5 * back), "pelvis": (0, 506, -14 - 12 * back), "foot_l": (84, 0, 40), "flash": flash})
 
 
 REEL = dict(gores="bleed", pelvis=(0, 470, -50), hips=turn(-12), chest=turn(-26, -10), head=turn(-36), foot_l=(70, 110, 90), toes_l=turn(-20), foot_r=(-66, 20, -30),
@@ -361,7 +361,7 @@ def lying(yaw=0.0):
     turns = dict(Pelvis=back, Chest=back, Head=laid((0, 1, 0), (0, 0, 1), (.3, .1, -1), (.5, 1, 0)),
                  ThighL=laid((0, -1, 0), (0, 0, 1), (.35, .42, .8)), ShinL=laid((0, -1, 0), (0, 0, 1), (.2, -.62, .7)),
                  ThighR=laid((0, -1, 0), (-1, 0, 0), (-.5, -.12, .85), (-.4, 1, 0)), ShinR=laid((0, -1, 0), (-1, 0, 0), (-.1, 0, 1)),
-                 UArmL=shell_up(1, (1, -.2, .1)), LArmL=shell_up(1, (.75, 0, .66)), UArmR=shell_up(-1, (-1, -.2, -.35)), LArmR=shell_up(-1, (-1, 0, -.1)))
+                 UArmL=shell_up(1, (.8, -.2, .6)), LArmL=shell_up(1, (.1, 0, 1)), UArmR=shell_up(-1, (-.9, -.2, .2)), LArmR=shell_up(-1, (-.35, 0, .94)))
     turns |= {"FootL": turns["ShinL"], "FootR": turns["ShinR"], "HandL": turns["LArmL"], "HandR": turns["LArmR"]}
     w["Pelvis"] = (q @ back, q @ A([0, 88, 60.0]))
     for name in kit.family(RIG, "Pelvis")[1:]:
@@ -409,11 +409,14 @@ def remains(yaw=0.0):
     q = turn(yaw=yaw)
     down = (0, -1, 0)
     for name, r, at in (("Pelvis", laid((0, 1, 0), (0, 0, -1), (.6, 0, -.8)), (60, 78, 90)), ("Chest", laid((0, 1, 0), (0, 0, -1), (-.8, -.1, -.5)), (-60, 92, -60)),
-                        ("Head", turn(-20, 30, 15), (10, 40, 210)), ("UArmL", shell_up(1, (.9, 0, .4)), (190, 40, -120)), ("UArmR", shell_up(-1, (-.8, 0, .6)), (-240, 40, -30)),
-                        ("ThighL", laid(down, (1, 0, 0), (.9, -.05, .3)), (130, 62, 60)), ("ThighR", laid(down, (-1, 0, 0), (-.5, 0, .9)), (-60, 62, 130))):
+                        ("Head", turn(-20, 30, 15), (10, 40, 210)), ("UArmL", shell_up(1, (.5, 0, .87)), (170, 40, -150)), ("UArmR", shell_up(-1, (-.3, 0, .95)), (-230, 40, -110)),
+                        ("ThighL", laid(down, (1, 0, 0), (.8, -.05, .5)), (110, 62, 40)), ("ThighR", laid(down, (-1, 0, 0), (-.3, 0, .95)), (-40, 62, 90))):
         w[name] = (q @ r, q @ A(at, float))
         for n in kit.family(RIG, name)[1:]:
             kit.carry(RIG, w, n)
+    for name, r in (("ShinL", laid(down, (1, 0, 0), (-.2, 0, 1))), ("ShinR", laid(down, (-1, 0, 0), (-.95, 0, -.3)))):  # the knees are bent
+        w[name] = (q @ r, w[name][1])
+        kit.carry(RIG, w, name.replace("Shin", "Foot"))
     for i, at in enumerate(((0, 40, 0), (0, 40, 0), (30, 62, 70), (-60, 110, -70), (0, 40, 0))):
         w[f"Gore{i}"] = (turn(0, 70 * i), q @ A(at, float))
     return bled(w, q)
