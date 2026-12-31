@@ -1,0 +1,48 @@
+<Model>
+<Bound_Box size="695.6,681.7,451.5" offset="-12.3,341.9,242.8"/>
+<Bones>
+<Bone tag="Shot" c3="232,-178,323"/>
+<Bone tag="Shot2" c3="232,-178,323"/>
+<Bone tag="Ball" c3="0,0,113"/>
+<Bone tag="Base" c3="0,0,180"/>
+<Bone tag="Turret" c3="-11,-17,288" parent="Base"/>
+<Bone tag="Gun" c3="0,-178,322" parent="Turret"/>
+<Bone tag="Sensor" c3="0,155,265" parent="Base"/>
+<Bone tag="Wreck" c3="0,0,113"/>
+<Bone tag="Leg0" c3="150,0,182" parent="Base"/>
+<Bone tag="Shin0" c3="226,0,236" parent="Leg0"/>
+<Bone tag="Leg1" c3="0,-150,182" parent="Base"/>
+<Bone tag="Shin1" c3="0,-226,236" parent="Leg1"/>
+<Bone tag="Leg2" c3="-150,-0,182" parent="Base"/>
+<Bone tag="Shin2" c3="-226,-0,236" parent="Leg2"/>
+<Bone tag="Leg3" c3="-0,150,182" parent="Base"/>
+<Bone tag="Shin3" c3="-0,226,236" parent="Leg3"/>
+<Bone tag="Puff00" c3="0,0,0"/>
+<Bone tag="Turn00" c3="0,0,0"/>
+<Bone tag="Puff01" c3="0,0,0"/>
+<Bone tag="Turn01" c3="0,0,0"/>
+<Bone tag="Puff02" c3="0,0,0"/>
+<Bone tag="Turn02" c3="0,0,0"/>
+<Bone tag="Puff03" c3="0,0,0"/>
+<Bone tag="Turn03" c3="0,0,0"/>
+<Bone tag="Puff04" c3="0,0,0"/>
+<Bone tag="Turn04" c3="0,0,0"/>
+<Bone tag="Puff05" c3="0,0,0"/>
+<Bone tag="Turn05" c3="0,0,0"/>
+<Bone tag="Puff06" c3="0,0,0"/>
+<Bone tag="Turn06" c3="0,0,0"/>
+<Bone tag="Puff07" c3="0,0,0"/>
+<Bone tag="Turn07" c3="0,0,0"/>
+<Bone tag="Puff08" c3="0,0,0"/>
+<Bone tag="Turn08" c3="0,0,0"/>
+<Bone tag="Puff09" c3="0,0,0"/>
+<Bone tag="Turn09" c3="0,0,0"/>
+<Bone tag="Puff10" c3="0,0,0"/>
+<Bone tag="Turn10" c3="0,0,0"/>
+<Bone tag="Bit0" c3="0,0,0"/>
+<Bone tag="Bit1" c3="0,0,0"/>
+<Bone tag="Bit2" c3="0,0,0"/>
+<Bone tag="Bit3" c3="0,0,0"/>
+<Bone tag="Bit4" c3="0,0,0"/>
+<Bone tag="Bit5" c3="0,0,0"/>
+</Bones><Packed file="drone.a1m"/></Model>

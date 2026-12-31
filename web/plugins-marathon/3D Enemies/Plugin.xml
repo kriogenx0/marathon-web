@@ -10,6 +10,7 @@
   <mml file="juggernaut.mml"/>
   <mml file="trooper.mml"/>
   <mml file="wasp.mml"/>
+  <mml file="drone.mml"/>
   <mml file="bolt.mml"/>
   <mml file="missile.mml"/>
 </plugin>

@@ -1,0 +1,28 @@
+<!--
+  The first game's defense drone as a 3D model in place of its sprites, collection 22.
+  Written by tools/enemies3d/drone1.py; see the README there for how it works.
+  The sparks of a hit (2) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="22" type="dim3" file="models/drone.dim3" file1="models/drone-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="3584" glass="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- idle and moving -->
+      <seq_map seq="1" model_seq="1"/>  <!-- attack -->
+      <seq_map seq="3" model_seq="2"/>  <!-- dying -->
+      <seq_map seq="4" model_seq="3"/>  <!-- hit -->
+      <seq_map seq="5" model_seq="4"/>  <!-- dead -->
+      <seq_map seq="6" model_seq="5"/>  <!-- exploding -->
+      <seq_map seq="7" model_seq="6"/>  <!-- firing a grenade -->
+      <flash model_seq="1" frame="2" x="196" y="-183" z="329" reach="230" red="0.85" green="0.66" blue="0.1"/>
+      <flash model_seq="1" frame="3" x="188" y="-183" z="331" reach="230" red="0.85" green="0.66" blue="0.1"/>
+      <flash model_seq="1" frame="4" x="198" y="-182" z="329" reach="230" red="0.85" green="0.66" blue="0.1"/>
+      <flash model_seq="6" frame="5" x="196" y="-183" z="329" reach="230" red="0.85" green="0.66" blue="0.1"/>
+      <flash model_seq="6" frame="6" x="187" y="-183" z="331" reach="230" red="0.85" green="0.66" blue="0.1"/>
+      <flash model_seq="6" frame="7" x="191" y="-183" z="330" reach="230" red="0.85" green="0.66" blue="0.1"/>
+      <flash model_seq="6" frame="8" x="198" y="-182" z="329" reach="230" red="0.85" green="0.66" blue="0.1"/>
+      <skin clut="0" normal_image="models/drone0.jpg" glow_image="models/drone-surface.jpg"/>
+      <skin clut="1" normal_image="models/drone1.jpg" glow_image="models/drone-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>
