@@ -23,7 +23,9 @@
 
 #include "LitModels.h"
 
+#include "blood.h"
 #include "csmisc.h"
+#include "lightsource.h"
 #include "OGL_Model_Def.h"
 #include "OGL_Setup.h"
 #include "OGL_Shader.h"
@@ -212,11 +214,9 @@ static void turn_and_size(float variety)
 	glScalef(size, size, size);
 }
 
-bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, short collection,
-	float flare, float self_luminosity, bool glow_pass)
+// clut: the creature's own colours; the shader does night vision and invisibility.
+static bool use_skin(OGL_ModelData& model, short collection, short clut)
 {
-	// The creature's own colours: the shader does night vision and invisibility.
-	const short clut = GET_COLLECTION_CLUT(GET_DESCRIPTOR_COLLECTION(rect.ShapeDesc));
 	OGL_SkinData* skin = model.GetSkin(clut);
 	if (!skin) return false;
 
@@ -234,6 +234,13 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		LoadModelSkin(skin->GlowImg, collection, clut);
 	glActiveTextureARB(GL_TEXTURE0_ARB);
 	if (load) skin->Unload();
+	return true;
+}
+
+bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, short collection,
+	float flare, float self_luminosity, bool glow_pass)
+{
+	if (!use_skin(model, collection, GET_COLLECTION_CLUT(GET_DESCRIPTOR_COLLECTION(rect.ShapeDesc)))) return false;
 
 	float light = std::clamp(rect.ambient_shade / float(FIXED_ONE), 0.f, 1.f);
 	float effect = 0;
@@ -333,6 +340,117 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 	glFrontFace(GL_CW);
 	Shader::disable();
 	return true;
+}
+
+namespace {
+
+struct BloodOnCard {
+	GLuint vertices = 0, triangles = 0;
+	bool seen = false; // since ForgetUnseenBlood()
+};
+std::map<uint32_t, BloodOnCard> blood_on_card; // by the mesh's id
+
+void take_off_card(const BloodOnCard& card)
+{
+	glDeleteBuffersARB(1, &card.vertices);
+	glDeleteBuffersARB(1, &card.triangles);
+}
+
+} // namespace
+
+void ForgetUnseenBlood()
+{
+	for (auto it = blood_on_card.begin(); it != blood_on_card.end();)
+	{
+		if (it->second.seen)
+		{
+			it->second.seen = false;
+			++it;
+			continue;
+		}
+		take_off_card(it->second);
+		it = blood_on_card.erase(it);
+	}
+}
+
+void ForgetBlood(bool delete_buffers)
+{
+	if (delete_buffers)
+		for (const auto& kept : blood_on_card) take_off_card(kept.second);
+	blood_on_card.clear();
+}
+
+void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_luminosity, bool landed, bool glow_pass)
+{
+	const short full = GET_DESCRIPTOR_COLLECTION(mesh.shape), collection = GET_COLLECTION(full);
+	short sequence;
+	OGL_ModelData* model = OGL_GetModelData(collection, GET_DESCRIPTOR_SHAPE(mesh.shape), sequence);
+	if (!model || mesh.triangles.empty() || !use_skin(*model, collection, GET_COLLECTION_CLUT(full))) return;
+
+	float light = std::clamp(get_light_intensity(mesh.light) / float(FIXED_ONE), 0.f, 1.f), effect = 0;
+	GLfloat tint[4] = {0, 0, 0, 0}, nothing[4] = {0, 0, 0, 0};
+	if (current_player->infravision_duration)
+	{
+		effect = light = 1;
+		std::fill_n(tint, 3, 1.f);
+		FindInfravisionVersionRGBA(collection, tint);
+	}
+	if (glow_pass) light = flare = self_luminosity = 0;
+
+	glDisable(GL_BLEND);
+	glDisable(GL_ALPHA_TEST);
+	glDisable(GL_CULL_FACE);
+	Shader* s = Shader::get(Shader::S_LitModel);
+	s->enable();
+	s->setFloat(Shader::U_Light, light);
+	s->setFloat(Shader::U_Flare, flare);
+	s->setFloat(Shader::U_SelfLuminosity, self_luminosity);
+	s->setFloat(Shader::U_Effect, effect);
+	s->setVector4(Shader::U_Tint, tint);
+	s->setFloat(Shader::U_Depth, landed ? -4 : 0); // walls with a room behind them, and their glow, are drawn up to 3 nearer
+	s->setFloat(Shader::U_PoseMix, 0);
+	s->setVector4(Shader::U_FlashAt, nothing);
+	s->setVector4(Shader::U_FlashColor, nothing);
+
+	glPushMatrix();
+	glTranslatef(0, 0, rises);
+	auto& card = blood_on_card[mesh.id];
+	if (!card.vertices)
+	{
+		card.vertices = fill_buffer(GL_ARRAY_BUFFER_ARB, mesh.vertices.data(), mesh.vertices.size() * sizeof(BloodVertex));
+		card.triangles = fill_buffer(GL_ELEMENT_ARRAY_BUFFER_ARB, mesh.triangles.data(), mesh.triangles.size() * sizeof(GLushort));
+	}
+	card.seen = true;
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, card.vertices);
+	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, card.triangles);
+	const auto points = [&](GLenum texture, size_t from) { // the pose to come, which is the same here
+		glClientActiveTextureARB(texture);
+		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+		glTexCoordPointer(3, GL_FLOAT, sizeof(BloodVertex), offset(from));
+	};
+	glVertexPointer(3, GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, position)));
+	glEnableClientState(GL_NORMAL_ARRAY);
+	glNormalPointer(GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, normal)));
+	points(GL_TEXTURE1_ARB, offsetof(BloodVertex, position));
+	points(GL_TEXTURE2_ARB, offsetof(BloodVertex, normal));
+	glClientActiveTextureARB(GL_TEXTURE0_ARB);
+	glTexCoordPointer(2, GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, texture)));
+	glDrawElements(GL_TRIANGLES, GLsizei(mesh.triangles.size()), GL_UNSIGNED_SHORT, nullptr);
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
+	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, 0);
+
+	for (GLenum texture : {GL_TEXTURE2_ARB, GL_TEXTURE1_ARB})
+	{
+		glClientActiveTextureARB(texture);
+		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	}
+	glClientActiveTextureARB(GL_TEXTURE0_ARB);
+	glDisableClientState(GL_NORMAL_ARRAY);
+	glPopMatrix();
+
+	glEnable(GL_ALPHA_TEST);
+	glEnable(GL_CULL_FACE);
+	Shader::disable();
 }
 
 #endif

@@ -295,6 +295,8 @@ void RenderRasterizerClass::render_node(
 		}
 	}
 
+	render_node_blood(node, renderStep);
+
 	// LP: this is for objects on the other side of the liquids;
 	// render them out here if one can see through the liquids
 	if (SeeThruLiquids)

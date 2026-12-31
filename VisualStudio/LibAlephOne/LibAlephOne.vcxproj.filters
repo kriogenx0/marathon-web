@@ -676,6 +676,9 @@
     <ClCompile Include="..\..\Source_Files\GameWorld\ephemera.cpp">
       <Filter>GameWorld\Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Source_Files\GameWorld\blood.cpp">
+      <Filter>GameWorld\Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Source_Files\Lua\lua_ephemera.cpp">
       <Filter>Lua\Source Files</Filter>
     </ClCompile>
@@ -1366,6 +1369,9 @@
       <Filter>Main\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source_Files\GameWorld\ephemera.h">
+      <Filter>GameWorld\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source_Files\GameWorld\blood.h">
       <Filter>GameWorld\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source_Files\Lua\lua_ephemera.h">

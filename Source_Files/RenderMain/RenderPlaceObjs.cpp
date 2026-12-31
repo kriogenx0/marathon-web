@@ -452,13 +452,7 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 					if (object->lingering)
 					{
 						const short last = ModelPtr->Model.NumSeqFrames(object->lingering_sequence) - 1;
-						float at = float(object->lingering - 1) * last / object->lingering_for;
-						if (ModelPtr->is_stain(object->lingering_sequence))
-						{
-							const int lands = STAIN_LANDS + object->lingering_for - ModelPtr->Stain.Ticks;
-							const float landed = std::clamp((object->lingering - lands) / 4.f, 0.f, 1.f);
-							at = landed + std::clamp(1 - float(object->lingering_for - object->lingering) / STAIN_DRIES, 0.f, 1.f);
-						}
+						const float at = float(object->lingering - 1) * last / object->lingering_for;
 						render_object->rectangle.ModelSequence = object->lingering_sequence;
 						render_object->rectangle.ModelFrame = std::min<short>(short(at), std::max(last - 1, 0));
 						render_object->rectangle.NextModelFrame = std::min<short>(render_object->rectangle.ModelFrame + 1, last);

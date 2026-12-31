@@ -12,11 +12,13 @@
 
 #include "RenderRasterize_Shader.h"
 
+#include "blood.h"
 #include "lightsource.h"
 #include "media.h"
 #include "player.h"
 #include "weapons.h"
 #include "AnimatedTextures.h"
+#include "LitModels.h"
 #include "OGL_Faders.h"
 #include "OGL_Textures.h"
 #include "OGL_Shader.h"
@@ -127,6 +129,8 @@ const float FixedAngleToRadians = TWO_PI/(float(FIXED_ONE)*float(FULL_CIRCLE));
 const float FixedAngleToDegrees = 360.0/(float(FIXED_ONE)*float(FULL_CIRCLE));
 
 void RenderRasterize_Shader::render_tree() {
+
+	ForgetUnseenBlood();
 
 	weaponFlare = PIN(view->maximum_depth_intensity - NATURAL_LIGHT_INTENSITY, 0, FIXED_ONE)/float(FIXED_ONE);
 	selfLuminosity = PIN(NATURAL_LIGHT_INTENSITY, 0, FIXED_ONE)/float(FIXED_ONE);
@@ -1120,6 +1124,28 @@ void RenderRasterize_Shader::render_node_object(render_object_data *object, bool
     }
     
     glDisable(GL_CLIP_PLANE5);
+}
+
+void RenderRasterize_Shader::render_node_blood(sorted_node_data *node, RenderStep renderStep)
+{
+	const short index = node->polygon_index;
+	if (!blood_in_polygon(index)) return;
+
+	const auto& landed = landed_blood(index);
+	const auto& flying = flying_blood(index, view->heartbeat_fraction, view->origin);
+	const polygon_data* polygon = get_polygon_data(index);
+	for (auto window = node->clipping_windows; window; window = window->next_window)
+	{
+		clip_to_window(window);
+		for (const auto meshes : {&landed, &flying})
+			for (const auto& mesh : *meshes)
+			{
+				// Platforms move between ticks.
+				const float rises = mesh.follows == BloodMesh::floor ? polygon->floor_height - mesh.height
+					: mesh.follows == BloodMesh::ceiling ? polygon->ceiling_height - mesh.height : 0;
+				RenderBlood(mesh, rises, weaponFlare, selfLuminosity, meshes == &landed, renderStep == kGlow);
+			}
+	}
 }
 
 void RenderRasterize_Shader::_render_node_object_helper(render_object_data *object, RenderStep renderStep) {

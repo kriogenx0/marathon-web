@@ -180,6 +180,7 @@
 		4F556B1C2F3940D400C9207C /* ltablib.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567822F3940D400C9207C /* ltablib.c */; };
 		4F556B1D2F3940D400C9207C /* OGL_Blitter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55689D2F3940D400C9207C /* OGL_Blitter.cpp */; };
 		4F556B1E2F3940D400C9207C /* ephemera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567252F3940D400C9207C /* ephemera.cpp */; };
+		4FA3E0000000000000000011 /* blood.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FA3E0000000000000000012 /* blood.cpp */; };
 		4F556B1F2F3940D400C9207C /* Movie.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5568E22F3940D400C9207C /* Movie.cpp */; };
 		4F556B202F3940D400C9207C /* metaserver_dialogs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5568012F3940D400C9207C /* metaserver_dialogs.cpp */; };
 		4F556B212F3940D400C9207C /* preprocess_map_sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55670C2F3940D400C9207C /* preprocess_map_sdl.cpp */; };
@@ -499,6 +500,7 @@
 		4F556C5D2F3940D400C9207C /* Model3D.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567F62F3940D400C9207C /* Model3D.h */; };
 		4F556C5E2F3940D400C9207C /* WavefrontLoader.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567FC2F3940D400C9207C /* WavefrontLoader.h */; };
 		4F556C5F2F3940D400C9207C /* ephemera.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567242F3940D400C9207C /* ephemera.h */; };
+		4FA3E0000000000000000013 /* blood.h in Headers */ = {isa = PBXBuildFile; fileRef = 4FA3E0000000000000000014 /* blood.h */; };
 		4F556C602F3940D400C9207C /* shell.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568F32F3940D400C9207C /* shell.h */; };
 		4F556C612F3940D400C9207C /* FilmProfile.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5566F72F3940D400C9207C /* FilmProfile.h */; };
 		4F556C622F3940D400C9207C /* HUDRenderer_OGL.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568912F3940D400C9207C /* HUDRenderer_OGL.h */; };
@@ -754,6 +756,7 @@
 		4F9CB0102F39442500F91C02 /* Model3D.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567F62F3940D400C9207C /* Model3D.h */; };
 		4F9CB0112F39442500F91C02 /* WavefrontLoader.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567FC2F3940D400C9207C /* WavefrontLoader.h */; };
 		4F9CB0122F39442500F91C02 /* ephemera.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567242F3940D400C9207C /* ephemera.h */; };
+		4FA3E0000000000000000015 /* blood.h in Headers */ = {isa = PBXBuildFile; fileRef = 4FA3E0000000000000000014 /* blood.h */; };
 		4F9CB0132F39442500F91C02 /* shell.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568F32F3940D400C9207C /* shell.h */; };
 		4F9CB0142F39442500F91C02 /* FilmProfile.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5566F72F3940D400C9207C /* FilmProfile.h */; };
 		4F9CB0152F39442500F91C02 /* HUDRenderer_OGL.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568912F3940D400C9207C /* HUDRenderer_OGL.h */; };
@@ -905,6 +908,7 @@
 		4F9CB0A72F39442500F91C02 /* ltablib.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567822F3940D400C9207C /* ltablib.c */; };
 		4F9CB0A82F39442500F91C02 /* OGL_Blitter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55689D2F3940D400C9207C /* OGL_Blitter.cpp */; };
 		4F9CB0A92F39442500F91C02 /* ephemera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567252F3940D400C9207C /* ephemera.cpp */; };
+		4FA3E0000000000000000016 /* blood.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FA3E0000000000000000012 /* blood.cpp */; };
 		4F9CB0AA2F39442500F91C02 /* Movie.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5568E22F3940D400C9207C /* Movie.cpp */; };
 		4F9CB0AB2F39442500F91C02 /* metaserver_dialogs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5568012F3940D400C9207C /* metaserver_dialogs.cpp */; };
 		4F9CB0AC2F39442500F91C02 /* preprocess_map_sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55670C2F3940D400C9207C /* preprocess_map_sdl.cpp */; };
@@ -1334,7 +1338,9 @@
 		4F5567222F3940D400C9207C /* effects.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = effects.h; sourceTree = "<group>"; };
 		4F5567232F3940D400C9207C /* effects.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = effects.cpp; sourceTree = "<group>"; };
 		4F5567242F3940D400C9207C /* ephemera.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ephemera.h; sourceTree = "<group>"; };
+		4FA3E0000000000000000014 /* blood.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = blood.h; sourceTree = "<group>"; };
 		4F5567252F3940D400C9207C /* ephemera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ephemera.cpp; sourceTree = "<group>"; };
+		4FA3E0000000000000000012 /* blood.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = blood.cpp; sourceTree = "<group>"; };
 		4F5567262F3940D400C9207C /* flood_map.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = flood_map.h; sourceTree = "<group>"; };
 		4F5567272F3940D400C9207C /* flood_map.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = flood_map.cpp; sourceTree = "<group>"; };
 		4F5567282F3940D400C9207C /* interpolated_world.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = interpolated_world.h; sourceTree = "<group>"; };
@@ -2374,7 +2380,9 @@
 				4F5567222F3940D400C9207C /* effects.h */,
 				4F5567232F3940D400C9207C /* effects.cpp */,
 				4F5567242F3940D400C9207C /* ephemera.h */,
+				4FA3E0000000000000000014 /* blood.h */,
 				4F5567252F3940D400C9207C /* ephemera.cpp */,
+				4FA3E0000000000000000012 /* blood.cpp */,
 				4F5567262F3940D400C9207C /* flood_map.h */,
 				4F5567272F3940D400C9207C /* flood_map.cpp */,
 				4F5567282F3940D400C9207C /* interpolated_world.h */,
@@ -3359,6 +3367,7 @@
 				4F9CB0102F39442500F91C02 /* Model3D.h in Headers */,
 				4F9CB0112F39442500F91C02 /* WavefrontLoader.h in Headers */,
 				4F9CB0122F39442500F91C02 /* ephemera.h in Headers */,
+				4FA3E0000000000000000015 /* blood.h in Headers */,
 				4F9CB0132F39442500F91C02 /* shell.h in Headers */,
 				4F9CB0142F39442500F91C02 /* FilmProfile.h in Headers */,
 				4F9CB0152F39442500F91C02 /* HUDRenderer_OGL.h in Headers */,
@@ -3621,6 +3630,7 @@
 				4F556C5D2F3940D400C9207C /* Model3D.h in Headers */,
 				4F556C5E2F3940D400C9207C /* WavefrontLoader.h in Headers */,
 				4F556C5F2F3940D400C9207C /* ephemera.h in Headers */,
+				4FA3E0000000000000000013 /* blood.h in Headers */,
 				4F556C602F3940D400C9207C /* shell.h in Headers */,
 				4F556C612F3940D400C9207C /* FilmProfile.h in Headers */,
 				4F556C622F3940D400C9207C /* HUDRenderer_OGL.h in Headers */,
@@ -4403,6 +4413,7 @@
 				4F556B1C2F3940D400C9207C /* ltablib.c in Sources */,
 				4F556B1D2F3940D400C9207C /* OGL_Blitter.cpp in Sources */,
 				4F556B1E2F3940D400C9207C /* ephemera.cpp in Sources */,
+				4FA3E0000000000000000011 /* blood.cpp in Sources */,
 				4F556B1F2F3940D400C9207C /* Movie.cpp in Sources */,
 				4F556B202F3940D400C9207C /* metaserver_dialogs.cpp in Sources */,
 				4F556B212F3940D400C9207C /* preprocess_map_sdl.cpp in Sources */,
@@ -4644,6 +4655,7 @@
 				4F9CB0A72F39442500F91C02 /* ltablib.c in Sources */,
 				4F9CB0A82F39442500F91C02 /* OGL_Blitter.cpp in Sources */,
 				4F9CB0A92F39442500F91C02 /* ephemera.cpp in Sources */,
+				4FA3E0000000000000000016 /* blood.cpp in Sources */,
 				4F9CB0AA2F39442500F91C02 /* Movie.cpp in Sources */,
 				4F9CB0AB2F39442500F91C02 /* metaserver_dialogs.cpp in Sources */,
 				4F9CB0AC2F39442500F91C02 /* preprocess_map_sdl.cpp in Sources */,

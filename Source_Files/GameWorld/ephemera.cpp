@@ -25,11 +25,11 @@
 #include "OGL_Setup.h"
 #endif
 
+#include "blood.h"
 #include "dynamic_limits.h"
 #include "interface.h"
 #include "lua_script.h"
 #include "map.h"
-#include "media.h"
 #include "Random.h"
 
 class ObjectDataPool {
@@ -112,6 +112,7 @@ void init_ephemera(int16_t polygon_count)
 	polygon_ephemera.resize(polygon_count, NONE);
 
 	ephemera_pool.init();
+	init_blood();
 }
 
 int16_t new_ephemera(const world_point3d& location, int16_t polygon_index, shape_descriptor shape, angle facing)
@@ -187,54 +188,11 @@ int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_inde
 	return NONE;
 }
 
-#ifdef HAVE_OPENGL
-static int16_t new_spill(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, const ModelSpill& spill)
-{
-	return new_lingering_ephemera(origin, polygon_index, shape, facing, spill.Sequence + local_random() % spill.Kinds, spill.Ticks);
-}
-
-// Stains are flat: they need as much level, dry floor around them as they cover.
-static bool can_stain(const world_point3d& origin, int16_t polygon_index)
-{
-	constexpr world_distance reach = WORLD_ONE / 2;
-	const auto polygon = get_polygon_data(polygon_index);
-	if (polygon->type == _polygon_is_platform) return false;
-	if (polygon->media_index != NONE && get_media_data(polygon->media_index)->height > polygon->floor_height) return false;
-
-	for (int i = 0; i < 8; ++i)
-	{
-		world_point2d here{origin.x, origin.y}, there = here;
-		translate_point2d(&there, reach, i * NUMBER_OF_ANGLES / 8);
-		const auto other = find_new_object_polygon(&here, &there, polygon_index);
-		// behind a wall it doesn't show
-		if (other != NONE && get_polygon_data(other)->floor_height != polygon->floor_height) return false;
-	}
-	return true;
-}
-
-// Every stain is drawn for as long as it lasts, so there can't be too many: the oldest makes room.
-static void dry_oldest_stain(int most)
-{
-	object_data* oldest = nullptr;
-	int count = 0;
-	for (int i = 0; i < ephemera_pool.size(); ++i)
-	{
-		auto& object = ephemera_pool.get(i);
-		if (!SLOT_IS_USED(&object) || !object.lingering || object.lingering_for <= STAIN_LANDS + STAIN_DRIES) continue;
-		const auto model = get_shape_model(object.shape);
-		if (!model || !model->is_stain(object.lingering_sequence) || object.lingering_for - object.lingering <= STAIN_DRIES) continue;
-		++count;
-		if (!oldest || object.lingering > oldest->lingering) oldest = &object;
-	}
-	if (count > most) oldest->lingering = oldest->lingering_for - STAIN_DRIES;
-}
-#endif
-
 bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying)
 {
 #ifdef HAVE_OPENGL
 	const auto model = get_shape_model(shape);
-	if (!model || !model->Splash.Ticks || polygon_index == NONE) return false;
+	if (!model || polygon_index == NONE || !(model->Sparks.Ticks || model->Blood.Hit)) return false;
 
 	if (!dying)
 	{
@@ -242,22 +200,12 @@ bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descr
 		static int32 tick = NONE, count = 0;
 		if (tick != dynamic_world->tick_count) count = 0;
 		tick = dynamic_world->tick_count;
-		if (count++ < 4) new_spill(origin, polygon_index, shape, facing, model->Splash);
+		if (count++ >= 4) return true;
 	}
-	else if (model->Burst.Ticks)
-	{
-		new_spill(origin, polygon_index, shape, facing, model->Burst);
-		if (model->Stain.Ticks && can_stain(origin, polygon_index))
-		{
-			auto floor = origin;
-			floor.z = get_polygon_data(polygon_index)->floor_height;
-			// STAIN_LANDS is for a wound half a world unit up; from higher, blood falls longer.
-			auto stain = model->Stain;
-			stain.Ticks += std::min(STAIN_LANDS * (origin.z - floor.z) / (WORLD_ONE / 2) - STAIN_LANDS, 2 * TICKS_PER_SECOND);
-			new_spill(floor, polygon_index, shape, local_random() % NUMBER_OF_ANGLES, stain);
-			dry_oldest_stain(12);
-		}
-	}
+	if (!dying && model->Sparks.Ticks)
+		new_lingering_ephemera(origin, polygon_index, shape, facing, model->Sparks.Sequence + local_random() % model->Sparks.Kinds, model->Sparks.Ticks);
+	else if (const int strands = dying ? model->Blood.Kill : model->Blood.Hit)
+		shed_blood(origin, polygon_index, {shape, model->Scale, model->Blood.Stays}, facing, strands, dying);
 	return true;
 #else
 	return false;
@@ -361,4 +309,5 @@ void update_ephemera()
 			}
 		}
 	}
+	update_blood();
 }

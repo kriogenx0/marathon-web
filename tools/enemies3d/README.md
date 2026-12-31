@@ -49,12 +49,14 @@ writes a `<flash>` element for each frame in which the burst shows, and the shad
 lights the body from there. Keep the burst itself small.
 Bone names have at most seven letters: the engine compares eight characters, and a
 longer name silently never gets its poses (`rig.py` refuses them).
-`blood.py` is the blood and the sparks of every hit, one model for all, in the colours
-of `kit.BLOOD`. Its MML gives the effect's model a `<splash>` for a hit, a `<burst>` for
-the shot that kills and a `<stain>` for what stays on the floor. Each has a few kinds,
-which the engine (`spill_blood()` in `Source_Files/GameWorld/ephemera.cpp`) picks at
-random and sends out of the wound, back the way the shot came from. A new creature
-needs a line in the tables `LATER` or `FIRST`.
+Blood is drops that each fly on their own: `Source_Files/GameWorld/blood.cpp` lets them
+leave the wound in strands that tear, fall, splatter on floors, walls and ceilings and
+run down the walls. It is only there to be seen, and dries up after 40 seconds.
+`blood.py` gives each creature its colour, from `kit.BLOOD`, and the `<blood>` element that
+says how many strands leave a hit and the shot that kills. It also makes the `<sparks>` of a
+hit on armour, a small model in a few kinds; the engine (`spill_blood()` in
+`Source_Files/GameWorld/ephemera.cpp`) picks one at random. A new creature needs a line in
+the tables `LATER` or `FIRST`.
 `kit.play()` turns a few key poses into a moving death, one pose for each tick, with
 flying drops and a spreading puddle. The game picks any of the sprite's corpses for
 the body that stays, so every corpse pose has to equal the one the death ends in.

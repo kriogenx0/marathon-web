@@ -1,0 +1,72 @@
+#ifndef BLOOD_H
+#define BLOOD_H
+
+/*
+
+	This program is free software; you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation; either version 3 of the License, or
+	(at your option) any later version.
+
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	This license is contained in the file "COPYING",
+	which is included with this source code; it is available online at
+	http://www.gnu.org/licenses/gpl.html
+
+	Blood as drops that each fly on their own.
+
+	They leave a wound in strands that draw out and tear, fall, and splatter on
+	the wall, floor or ceiling they come to: longer the flatter they hit it. On a
+	wall the larger ones run down. All of it is only there to be seen: nothing in
+	the game knows of it, it is not saved, and it draws from local_random alone, so
+	films and network games stay the same.
+*/
+
+#include <cstdint>
+#include <vector>
+
+#include "shape_descriptors.h"
+#include "world.h"
+
+// Whose blood it is, and how much of it a wound sheds.
+struct BloodKind {
+	shape_descriptor shape; // of the sprite whose 3D model has this blood in its skin
+	float size = 1;         // of the creature
+	bool stays = true;      // or is gone when it lands
+};
+
+struct BloodVertex {
+	float position[3];
+	float normal[3];
+	float texture[2]; // across: from thick, dark blood to thin, light blood
+};
+
+// Blood of one kind in one light.
+struct BloodMesh {
+	enum Follows : int16_t { nothing, floor, ceiling };
+
+	uint32_t id; // another one as soon as anything in it changes
+	shape_descriptor shape;
+	int16_t light;
+	Follows follows;  // what it lies on when that is a platform,
+	float height = 0; // which was this high then
+	std::vector<BloodVertex> vertices;
+	std::vector<uint16_t> triangles;
+};
+
+void init_blood();
+void update_blood(); // once a tick
+
+// The shot flew towards facing; most blood comes back at whoever fired it. strands: how many leave the wound.
+void shed_blood(const world_point3d& wound, int16_t polygon_index, const BloodKind& kind, angle facing, int strands, bool dying);
+
+// What there is to draw in a polygon. fraction: how much of the current tick has passed. What flies right before the eye is left out.
+bool blood_in_polygon(int16_t polygon_index);
+const std::vector<BloodMesh>& landed_blood(int16_t polygon_index);
+const std::vector<BloodMesh>& flying_blood(int16_t polygon_index, float fraction, const world_point3d& eye);
+
+#endif

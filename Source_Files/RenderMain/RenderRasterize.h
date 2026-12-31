@@ -105,6 +105,9 @@ protected:
 	virtual void render_node_object(
 		render_object_data *object, bool other_side_of_media, RenderStep renderStep);
 
+	// The blood in the air and on the walls of a polygon; 3D only
+	virtual void render_node_blood(sorted_node_data *node, RenderStep renderStep) {}
+
 	// LP changes for better long-distance support
 	
 	short xy_clip_horizontal_polygon(flagged_world_point2d *vertices, short vertex_count,

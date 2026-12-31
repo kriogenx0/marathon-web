@@ -1,0 +1,952 @@
+/*
+
+	This program is free software; you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation; either version 3 of the License, or
+	(at your option) any later version.
+
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	This license is contained in the file "COPYING",
+	which is included with this source code; it is available online at
+	http://www.gnu.org/licenses/gpl.html
+
+	Blood as drops that each fly on their own. See blood.h.
+*/
+
+#include "blood.h"
+
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <unordered_map>
+
+#include "map.h"
+#include "media.h"
+
+namespace {
+
+constexpr float TICK = 1.f / TICKS_PER_SECOND;
+constexpr float GRAVITY = 3800;    // world units per second, each second
+constexpr size_t MOST_DROPS = 900;
+constexpr size_t MOST_SPLATS = 800; // then the oldest dry
+constexpr int32_t STAY = 40 * TICKS_PER_SECOND, DRY = 2 * TICKS_PER_SECOND;
+constexpr float LIFT = 2;          // off the surface that a splat lies on
+constexpr float LARGEST = 95;      // that a splat grows when more falls into it
+constexpr float SKIN_ROW = 0.9f;   // where a skin has its strip of blood, from dark to light (tools/enemies3d/blood.py)
+constexpr float TAU = 6.2831853f;
+
+struct Vec {
+	float x = 0, y = 0, z = 0;
+	Vec operator+(const Vec& o) const { return {x + o.x, y + o.y, z + o.z}; }
+	Vec operator-(const Vec& o) const { return {x - o.x, y - o.y, z - o.z}; }
+	Vec operator*(float k) const { return {x * k, y * k, z * k}; }
+	float dot(const Vec& o) const { return x * o.x + y * o.y + z * o.z; }
+	Vec cross(const Vec& o) const { return {y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x}; }
+	float length() const { return std::sqrt(dot(*this)); }
+	Vec unit() const { const float l = length(); return l > 1e-4f ? *this * (1 / l) : Vec{0, 0, 1}; }
+};
+
+// The same throws again for the same seed: a splat keeps its outline while it grows.
+class Dice {
+public:
+	explicit Dice(uint32_t seed) : _state(seed * 2654435761u + 1013904223u) {}
+	float operator()(float low = 0, float high = 1)
+	{
+		_state = _state * 1664525u + 1013904223u;
+		return low + (high - low) * ((_state >> 8) / 16777215.f);
+	}
+	float bell() { return ((*this)() + (*this)() + (*this)() + (*this)() - 2) * 1.7f; }
+	Vec cloud() { const float x = bell(), y = bell(); return {x, y, bell()}; }
+
+private:
+	uint32_t _state;
+};
+
+uint32_t new_seed()
+{
+	const uint32_t high = local_random();
+	return high << 16 | local_random();
+}
+
+struct Drop {
+	Vec at, was, speed;  // was: a tick ago
+	int16_t polygon, was_in;
+	float fat;           // its radius
+	float shade;
+	float wait;          // seconds until it leaves the wound
+	float thread;        // how thick the thread to the next drop is, 0 for none
+	uint8_t kind;
+	bool spray;          // thrown up by a drop that landed
+	bool landed;
+};
+
+struct Splat {
+	enum Surface : uint8_t { floor, ceiling, wall } on;
+	uint8_t kind;
+	int16_t polygon, light;
+	Vec at, normal, along, across; // along: the way it was flying
+	float radius, stretch;
+	int spikes;
+	float grown, run, run_to, sunk;
+	uint32_t seed;
+	int32_t born, dries;
+	int16_t edge = NONE;           // of the polygon, if it is a wall,
+	float left = 0, right = 0;     // and how far that goes to both sides of it,
+	float low = 0, high = 0;       // from where to where
+	std::vector<int16_t> rooms;    // the polygons it lies in
+	std::vector<BloodVertex> vertices;
+	std::vector<uint16_t> triangles;
+};
+
+// What lies in a polygon.
+struct Room {
+	std::vector<uint32_t> splats;
+	std::vector<BloodMesh> meshes;
+	bool stale = true;
+};
+
+std::vector<BloodKind> kinds;
+std::vector<Drop> drops, sprayed;
+std::map<uint32_t, Splat> splats; // the oldest first
+uint32_t next_splat;
+std::unordered_map<int16_t, Room> rooms;
+std::unordered_map<int16_t, std::vector<size_t>> flying;
+int32_t now;
+
+uint8_t find_kind(const BloodKind& kind)
+{
+	const auto same = [&](const BloodKind& k) {
+		return GET_DESCRIPTOR_COLLECTION(k.shape) == GET_DESCRIPTOR_COLLECTION(kind.shape) && k.size == kind.size && k.stays == kind.stays;
+	};
+	auto it = std::find_if(kinds.begin(), kinds.end(), same);
+	if (it == kinds.end() && kinds.size() < 255) it = kinds.insert(it, kind);
+	return uint8_t(std::min<size_t>(it - kinds.begin(), kinds.size() - 1));
+}
+
+// ---- where drops go ----
+
+bool is_sky(shape_descriptor texture, int16_t transfer_mode)
+{
+	return texture == UNONE || transfer_mode == _xfer_landscape || transfer_mode == _xfer_big_landscape;
+}
+
+Vec corner(const polygon_data& polygon, int i)
+{
+	const auto& v = get_endpoint_data(polygon.endpoint_indexes[i % polygon.vertex_count])->vertex;
+	return {float(v.x), float(v.y), 0};
+}
+
+// The edge through which one leaves the polygon on the way from here to there, or NONE. part: how much of the way it takes.
+int way_out(const polygon_data& polygon, const Vec& from, const Vec& to, float& part)
+{
+	int edge = NONE;
+	bool sure = false;
+	part = 1;
+	for (int i = 0; i < polygon.vertex_count; ++i)
+	{
+		const Vec a = corner(polygon, i), side = corner(polygon, i + 1) - a;
+		const float before = (from.x - a.x) * side.y - (from.y - a.y) * side.x; // above 0 outside
+		const float after = (to.x - a.x) * side.y - (to.y - a.y) * side.x;
+		if (after <= 0 || after <= before) continue;
+		const float at = before >= 0 ? 0 : before / (before - after);
+		// Two edges can lie in one line: it has to be the one that is really there.
+		Vec there = from + (to - from) * at - a;
+		there.z = 0;
+		const float along = there.dot(side) / std::max(side.dot(side), 1.f);
+		const bool on = along > -0.001f && along < 1.001f;
+		if (on < sure) continue;
+		if (edge == NONE || on > sure || at < part)
+		{
+			edge = i;
+			part = at;
+			sure = on;
+		}
+	}
+	return edge;
+}
+
+// The part of a wall that is at this height: a step below an opening, what is above it, or all of it.
+struct Section { float low, high; int16_t light; };
+
+bool find_section(const polygon_data& polygon, int edge, float z, Section& section)
+{
+	if (polygon.side_indexes[edge] == NONE) return false;
+	const auto& side = *get_side_data(polygon.side_indexes[edge]);
+	const auto& line = *get_line_data(polygon.line_indexes[edge]);
+	const float floor = polygon.floor_height, ceiling = polygon.ceiling_height;
+	const float step = std::clamp<float>(line.highest_adjacent_floor, floor, ceiling), lintel = std::clamp<float>(line.lowest_adjacent_ceiling, floor, ceiling);
+
+	const bool lower = side.type == _low_side || (side.type == _split_side && z <= step);
+	const bool second = lower && side.type == _split_side;
+	if (side.type == _full_side) section = {floor, ceiling, side.primary_lightsource_index};
+	else if (lower) section = {floor, step, second ? side.secondary_lightsource_index : side.primary_lightsource_index};
+	else section = {lintel, ceiling, side.primary_lightsource_index};
+
+	const bool sky = second ? is_sky(side.secondary_texture.texture, side.secondary_transfer_mode) : is_sky(side.primary_texture.texture, side.primary_transfer_mode);
+	return !sky && section.high - section.low > 1 && z >= section.low - 1 && z <= section.high + 1;
+}
+
+struct Hit {
+	enum { air, floor, ceiling, wall, gone } what;
+	Vec at;
+	int16_t polygon;
+	int edge;
+};
+
+Hit fly(int16_t index, Vec from, const Vec& to)
+{
+	for (int crossed = 0; crossed < 32; ++crossed)
+	{
+		const auto& polygon = *get_polygon_data(index);
+		float part;
+		const int edge = way_out(polygon, from, to, part);
+		const Vec way = to - from;
+
+		const auto media = polygon.media_index != NONE ? get_media_data(polygon.media_index) : nullptr;
+		const bool flooded = media && media->height > polygon.floor_height;
+		const float floor = flooded ? media->height : polygon.floor_height;
+		if (from.z + way.z * part <= floor)
+		{
+			const float at = way.z < 0 ? std::clamp((floor - from.z) / way.z, 0.f, part) : 0;
+			const bool lost = flooded || is_sky(polygon.floor_texture, polygon.floor_transfer_mode);
+			Vec there = from + way * at;
+			there.z = floor;
+			return {lost ? Hit::gone : Hit::floor, there, index, NONE};
+		}
+		if (from.z + way.z * part >= polygon.ceiling_height)
+		{
+			const float at = way.z > 0 ? std::clamp((polygon.ceiling_height - from.z) / way.z, 0.f, part) : 0;
+			const bool lost = is_sky(polygon.ceiling_texture, polygon.ceiling_transfer_mode);
+			Vec there = from + way * at;
+			there.z = polygon.ceiling_height;
+			return {lost ? Hit::gone : Hit::ceiling, there, index, NONE};
+		}
+		if (edge == NONE) return {Hit::air, to, index, NONE};
+
+		from = from + way * part;
+		const int16_t beyond = polygon.adjacent_polygon_indexes[edge];
+		if (beyond != NONE)
+		{
+			const auto& next = *get_polygon_data(beyond);
+			// Some walls have a room behind them, and through some of those one can even walk.
+			const int16_t side = polygon.side_indexes[edge];
+			const bool closed = side != NONE && get_side_data(side)->type == _full_side && get_side_data(side)->primary_texture.texture != UNONE;
+			if (!closed && from.z > next.floor_height && from.z < next.ceiling_height)
+			{
+				if (LINE_IS_SOLID(get_line_data(polygon.line_indexes[edge]))) return {Hit::gone, from, index, NONE}; // glass
+				index = beyond;
+				continue;
+			}
+		}
+		return {Hit::wall, from, index, edge};
+	}
+	return {Hit::gone, from, index, NONE};
+}
+
+// ---- splats ----
+
+void mark_stale(const Splat& splat)
+{
+	for (int16_t room : splat.rooms) rooms[room].stale = true;
+}
+
+void add_room(Splat& splat, int16_t polygon)
+{
+	if (std::find(splat.rooms.begin(), splat.rooms.end(), polygon) == splat.rooms.end()) splat.rooms.push_back(polygon);
+}
+
+// How far along the way from its middle a splat on the floor or ceiling can reach: up to a wall or a step.
+float level_part(Splat& splat, const Vec& way)
+{
+	const bool below = splat.on == Splat::floor;
+	int16_t index = splat.polygon;
+	const auto height = [&](const polygon_data& p) { return below ? p.floor_height : p.ceiling_height; };
+	const auto& first = *get_polygon_data(index);
+	Vec from = splat.at;
+	const Vec to = from + way;
+	for (int crossed = 0; crossed < 16; ++crossed)
+	{
+		const auto& polygon = *get_polygon_data(index);
+		float part;
+		const int edge = way_out(polygon, from, to, part);
+		if (edge == NONE)
+		{
+			add_room(splat, index);
+			return 1;
+		}
+		from = from + (to - from) * part;
+		const int16_t beyond = polygon.adjacent_polygon_indexes[edge];
+		bool level = beyond != NONE && polygon.type != _polygon_is_platform && !LINE_IS_SOLID(get_line_data(polygon.line_indexes[edge]));
+		if (level)
+		{
+			const auto& next = *get_polygon_data(beyond);
+			level = next.type != _polygon_is_platform && height(next) == height(first) && next.floor_height < next.ceiling_height &&
+				!(below ? is_sky(next.floor_texture, next.floor_transfer_mode) : is_sky(next.ceiling_texture, next.ceiling_transfer_mode));
+			if (level && below && next.media_index != NONE) level = get_media_data(next.media_index)->height <= next.floor_height;
+		}
+		if (!level) break;
+		add_room(splat, index);
+		index = beyond;
+	}
+	const float all = way.length();
+	return all > 0.01f ? std::clamp((from - splat.at).length() / all, 0.f, 1.f) : 0;
+}
+
+// Walls are cut up into many sides. Does this one go on straight past its end? then in which polygon, and how far.
+bool wall_beyond(int16_t& index, int& edge, bool forward, float z, const Section& same, float& length)
+{
+	const auto step = [&](const polygon_data& p, int e) { return (e + (forward ? 1 : p.vertex_count - 1)) % p.vertex_count; };
+	const auto start = get_polygon_data(index);
+	const Vec way = (corner(*start, edge + 1) - corner(*start, edge)).unit();
+	int16_t here = index;
+	int next = step(*start, edge);
+	for (int turned = 0; turned < 5; ++turned)
+	{
+		const auto& polygon = *get_polygon_data(here);
+		const Vec side = corner(polygon, next + 1) - corner(polygon, next);
+		Section section;
+		if (side.unit().dot(way) > 0.9995f && find_section(polygon, next, z, section) && section.low <= same.low + 1 && section.high >= same.high - 1)
+		{
+			index = here;
+			edge = next;
+			length = side.length();
+			return true;
+		}
+		const int16_t beyond = polygon.adjacent_polygon_indexes[next];
+		if (beyond == NONE) return false;
+		const auto& other = *get_polygon_data(beyond);
+		int back = 0;
+		while (back < other.vertex_count && other.line_indexes[back] != polygon.line_indexes[next]) ++back;
+		if (back == other.vertex_count) return false;
+		here = beyond;
+		next = step(other, back);
+	}
+	return false;
+}
+
+// Finds how far the wall goes around a new splat on it.
+bool measure_wall(Splat& splat)
+{
+	const auto& polygon = *get_polygon_data(splat.polygon);
+	Section section;
+	if (!find_section(polygon, splat.edge, splat.at.z, section)) return false;
+	splat.light = section.light;
+	splat.low = section.low;
+	splat.high = section.high;
+	const Vec a = corner(polygon, splat.edge), side = corner(polygon, splat.edge + 1) - a;
+	const float at = Vec{splat.at.x - a.x, splat.at.y - a.y, 0}.dot(side.unit());
+	const float reach = LARGEST * 2;
+	for (bool forward : {false, true})
+	{
+		float& far = forward ? splat.right : splat.left;
+		far = forward ? side.length() - at : at;
+		int16_t index = splat.polygon;
+		int edge = splat.edge;
+		for (float length; far < reach && wall_beyond(index, edge, forward, splat.at.z, section, length); far += length)
+			if (far < splat.radius * 2) add_room(splat, index);
+	}
+	return true;
+}
+
+struct Outline { float along, across; };
+
+BloodVertex vertex(const Vec& at, const Vec& normal, float shade)
+{
+	return {{at.x, at.y, at.z}, {normal.x, normal.y, normal.z}, {std::clamp(shade, 0.02f, 0.98f), SKIN_ROW}};
+}
+
+// A run down the wall, from inside the splat to a bead at its end.
+void build_run(Splat& splat, const Vec& side, float x, float wide, float length, float shade)
+{
+	static const struct { float down, wide, high; } rows[] = {{0, 1.3f, 0.4f}, {0.3f, 0.75f, 0.7f}, {0.75f, 0.8f, 0.9f}, {0.93f, 1.25f, 1.4f}, {1, 0.5f, 0.5f}};
+	const auto first = uint16_t(splat.vertices.size());
+	const float top = splat.at.z - splat.radius * 0.35f;
+	x = std::clamp(x, wide - splat.left, splat.right - wide);
+	for (const auto& row : rows)
+	{
+		const float z = std::max(top - length * row.down, splat.low);
+		const Vec middle = Vec{splat.at.x, splat.at.y, 0} + side * x + Vec{0, 0, z};
+		for (int c = -1; c <= 1; ++c)
+		{
+			const float high = LIFT + (c ? 0.2f : row.high * std::min(wide * 0.6f, 2.5f)) - splat.sunk;
+			const Vec normal = (splat.normal + side * (c * 0.9f) + Vec{0, 0, row.down > 0.95f ? -0.8f : 0}).unit();
+			splat.vertices.push_back(vertex(middle + side * (c * wide * row.wide) + splat.normal * high, normal, shade + (c ? 0.1f : 0)));
+		}
+	}
+	for (uint16_t r = 0; r < 4; ++r)
+		for (uint16_t c = 0; c < 2; ++c)
+		{
+			const uint16_t v = first + r * 3 + c;
+			for (int k : {0, 3, 1, 1, 3, 4}) splat.triangles.push_back(v + k);
+		}
+}
+
+// Its shape: thickest in the middle, torn at the edge, drawn out the way it flew, with specks thrown ahead of it.
+void build(Splat& splat)
+{
+	Dice dice(splat.seed);
+	splat.vertices.clear();
+	splat.triangles.clear();
+	add_room(splat, splat.polygon);
+
+	const bool wall = splat.on == Splat::wall;
+	const Vec side = wall ? Vec{splat.normal.y, -splat.normal.x, 0} : Vec{};
+	// Where a point of it really lies: it can't reach past the end of what it lies on.
+	const auto place = [&](const Vec& middle, float part, const Vec& off, float& limit) {
+		if (wall)
+		{
+			const Vec p = middle + off * part;
+			const float x = std::clamp((p - splat.at).dot(side), -splat.left, splat.right);
+			Vec q = splat.at + side * x;
+			q.z = std::clamp(p.z, splat.low, splat.high);
+			return q;
+		}
+		if (limit < 0) limit = level_part(splat, (middle - splat.at) + off);
+		return splat.at + ((middle - splat.at) + off * part) * limit;
+	};
+
+	const auto blob = [&](const Vec& middle, const Vec& along, const Vec& across, float radius, float stretch, int spikes, float thick) {
+		const int n = radius < 6 ? 6 : radius < 13 ? 9 : radius < 30 ? 16 : 26;
+		const float longer = std::sqrt(stretch);
+		std::vector<float> rim(n, 1.f);
+		for (int k = 2; k < 6; ++k)
+		{
+			const float much = dice(0.03f, 0.12f), turned = dice(0, TAU);
+			for (int i = 0; i < n; ++i) rim[i] += much * std::cos(k * i * TAU / n + turned);
+		}
+		for (int s = 0; s < spikes; ++s)
+		{
+			// More of them the way it flew
+			const float a = (dice() - 0.5f) * (stretch > 1.3f ? 0.6f : 1.f);
+			const int i = int((a + 1) * n) % n;
+			const float out = dice(0.2f, 0.75f);
+			rim[i] += out;
+			rim[(i + n - 1) % n] += out * 0.25f;
+		}
+
+		const float high = std::min(0.8f + radius * 0.08f, 4.5f) * thick;
+		static const struct { float part, high, lean, shade; } fine[] = {{0.5f, 0.92f, 0.12f, 0.03f}, {0.86f, 0.62f, 0.45f, 0.09f}, {1, 0, 1.1f, 0.2f}}, coarse[] = {{1, 0, 0.8f, 0.14f}};
+		const auto rings = radius < 13 ? coarse : fine;
+		const int count = radius < 13 ? 1 : 3;
+		const float shade = 0.62f - 0.2f * std::min(radius / 60, 1.f) * thick + dice(-0.05f, 0.05f);
+
+		const auto first = uint16_t(splat.vertices.size());
+		const auto off_surface = [&](float h) { return splat.normal * (LIFT + h - splat.sunk); };
+		float centre_limit = -1;
+		splat.vertices.push_back(vertex(place(middle, 0, {}, centre_limit) + off_surface(high), splat.normal, shade));
+		std::vector<float> limits(n, -1.f);
+		for (int r = 0; r < count; ++r)
+			for (int i = 0; i < n; ++i)
+			{
+				const float a = i * TAU / n, c = std::cos(a), s = std::sin(a);
+				// A drop that skids is narrower in front
+				const float narrow = 1 - 0.32f * c * std::min(stretch - 1, 1.f);
+				const Vec out = (along * (c * longer) + across * (s / longer * narrow)) * (radius * rim[i]);
+				const Vec normal = (splat.normal + out.unit() * (rings[r].lean + dice(-0.08f, 0.08f))).unit();
+				splat.vertices.push_back(vertex(place(middle, rings[r].part, out, limits[i]) + off_surface(high * rings[r].high), normal, shade + rings[r].shade));
+			}
+		for (int i = 0; i < n; ++i)
+		{
+			const uint16_t j = uint16_t((i + 1) % n);
+			splat.triangles.insert(splat.triangles.end(), {first, uint16_t(first + 1 + i), uint16_t(first + 1 + j)});
+			for (int r = 0; r + 1 < count; ++r)
+			{
+				const uint16_t a = first + 1 + r * n + i, b = first + 1 + r * n + j;
+				splat.triangles.insert(splat.triangles.end(), {a, uint16_t(a + n), b, b, uint16_t(a + n), uint16_t(b + n)});
+			}
+		}
+	};
+
+	const float radius = splat.radius * splat.grown;
+	blob(splat.at, splat.along, splat.across, radius, splat.stretch, splat.spikes, 1);
+
+	// Specks thrown off where it burst
+	const int specks = splat.radius < 9 ? 0 : std::min(2 + int(splat.radius / 9), 7);
+	for (int s = 0; s < specks; ++s)
+	{
+		const float a = (dice() - 0.5f) * (splat.stretch > 1.3f ? 0.45f : 1.f) * TAU;
+		const float longer = std::sqrt(splat.stretch);
+		const Vec way = (splat.along * std::cos(a) + splat.across * std::sin(a)).unit();
+		const float far = radius * dice(1.35f, 2.6f) * (std::cos(a) > 0 ? longer : 1);
+		const float size = splat.radius * dice(0.07f, 0.2f), stretch = dice(1.2f, 2.6f);
+		Vec there = splat.at + way * far;
+		if (wall)
+		{
+			const float x = (there - splat.at).dot(side);
+			if (x < size - splat.left || x > splat.right - size || there.z < splat.low + size || there.z > splat.high - size) continue;
+		}
+		else if (level_part(splat, way * (far + size)) < 1) continue;
+		blob(there, way, splat.normal.cross(way), size, stretch, 0, 0.7f);
+	}
+
+	if (wall && splat.run > 0)
+	{
+		const int runs = 1 + int(dice(0, std::min(splat.radius / 16, 3.f)));
+		const float wide = std::clamp(splat.radius * 0.09f, 1.3f, 3.6f);
+		for (int r = 0; r < runs; ++r)
+		{
+			const float x = splat.radius * dice(-0.45f, 0.45f), far = r ? dice(0.3f, 0.85f) : 1.f;
+			build_run(splat, side, x, wide * dice(0.75f, 1.2f), splat.radius * 0.35f + splat.run * far, 0.55f);
+		}
+	}
+}
+
+void rebuild(uint32_t id, Splat& splat)
+{
+	build(splat);
+	for (int16_t room : splat.rooms)
+	{
+		auto& in = rooms[room];
+		if (std::find(in.splats.begin(), in.splats.end(), id) == in.splats.end()) in.splats.push_back(id);
+	}
+	mark_stale(splat);
+}
+
+void remove_splat(std::map<uint32_t, Splat>::iterator it)
+{
+	for (int16_t room : it->second.rooms)
+	{
+		auto& in = rooms[room];
+		in.splats.erase(std::remove(in.splats.begin(), in.splats.end(), it->first), in.splats.end());
+		in.stale = true;
+		if (in.splats.empty()) rooms.erase(room);
+	}
+	splats.erase(it);
+}
+
+// More blood falls into a splat that is there already.
+bool feed(const Splat& more)
+{
+	const auto room = rooms.find(more.polygon);
+	if (room == rooms.end()) return false;
+	for (uint32_t id : room->second.splats)
+	{
+		auto& splat = splats.at(id);
+		if (splat.on != more.on || splat.kind != more.kind || splat.sunk > 0 || splat.radius < more.radius * 1.15f || splat.polygon != more.polygon || splat.edge != more.edge) continue;
+		if ((splat.at - more.at).length() > splat.radius * 0.6f) continue;
+		const float before = splat.radius;
+		splat.radius = std::min(std::sqrt(before * before + 0.6f * more.radius * more.radius), std::max(LARGEST, before));
+		splat.grown *= before / splat.radius;
+		if (splat.on == Splat::wall && splat.radius > 13) splat.run_to = std::max(splat.run_to, more.run_to) + more.radius * 0.5f;
+		return true;
+	}
+	return false;
+}
+
+void splatter(const Drop& drop, const Hit& hit)
+{
+	Dice dice(new_seed());
+	const auto& polygon = *get_polygon_data(hit.polygon);
+	Splat splat;
+	splat.kind = drop.kind;
+	splat.polygon = hit.polygon;
+	splat.at = hit.at;
+	switch (hit.what)
+	{
+		case Hit::floor:
+			splat.on = Splat::floor;
+			splat.normal = {0, 0, 1};
+			splat.light = polygon.floor_lightsource_index;
+			break;
+		case Hit::ceiling:
+			splat.on = Splat::ceiling;
+			splat.normal = {0, 0, -1};
+			splat.light = polygon.ceiling_lightsource_index;
+			break;
+		default:
+		{
+			const Vec along = (corner(polygon, hit.edge + 1) - corner(polygon, hit.edge)).unit();
+			splat.on = Splat::wall;
+			splat.normal = {-along.y, along.x, 0};
+			splat.edge = int16_t(hit.edge);
+		}
+	}
+
+	const float fast = drop.speed.length(), straight = -drop.speed.dot(splat.normal);
+	splat.radius = drop.fat * (2.3f + 0.9f * std::min(fast / 1500, 1.f)) * dice(0.85f, 1.15f);
+	splat.stretch = std::clamp(fast / std::max(straight, 1.f), 1.f, 3.4f);
+	const Vec skid = drop.speed + splat.normal * straight;
+	const Vec any = std::fabs(splat.normal.z) > 0.5f ? Vec{std::cos(dice(0, TAU)), std::sin(dice(0, TAU)), 0} : Vec{0, 0, 1};
+	splat.along = skid.length() > 40 ? skid.unit() : any.unit();
+	splat.across = splat.normal.cross(splat.along);
+	splat.spikes = splat.radius < 8 ? 0 : int(dice(1, 3 + std::min(fast / 500, 4.f)));
+	splat.grown = 0;
+	splat.run = splat.sunk = 0;
+	splat.run_to = splat.on == Splat::wall && splat.radius > 13 ? splat.radius * dice(0.6f, 4.5f) : 0;
+	splat.seed = new_seed();
+	splat.born = now;
+	splat.dries = now + STAY + int32_t(dice(0, 8 * TICKS_PER_SECOND));
+	if (splat.on == Splat::wall && !measure_wall(splat)) return;
+
+	if (!feed(splat))
+	{
+		add_room(splat, splat.polygon);
+		splats.emplace(next_splat++, std::move(splat));
+	}
+
+	// It bursts into a finer spray.
+	if (!drop.spray && drop.fat > 3 && straight > 550 && drops.size() + sprayed.size() < MOST_DROPS)
+	{
+		const Vec normal = hit.what == Hit::floor ? Vec{0, 0, 1} : hit.what == Hit::ceiling ? Vec{0, 0, -1} : splat.normal;
+		for (int s = int(dice(1, std::min(drop.fat, 9.f) * 0.55f)); s > 0; --s)
+		{
+			Drop speck = drop;
+			speck.at = speck.was = hit.at + normal * 3;
+			speck.polygon = speck.was_in = hit.polygon;
+			speck.speed = skid * dice(0.15f, 0.55f) + normal * (straight * dice(0.1f, 0.3f)) + dice.cloud() * (straight * 0.13f);
+			if (speck.speed.dot(normal) < 60) speck.speed = speck.speed + normal * 120;
+			speck.fat = drop.fat * dice(0.18f, 0.36f);
+			speck.wait = speck.thread = 0;
+			speck.spray = true;
+			speck.landed = false;
+			sprayed.push_back(speck);
+		}
+	}
+}
+
+void update_splats()
+{
+	size_t too_many = splats.size() > MOST_SPLATS ? splats.size() - MOST_SPLATS : 0;
+	for (auto it = splats.begin(); it != splats.end();)
+	{
+		auto here = it++;
+		auto& splat = here->second;
+		const auto& polygon = *get_polygon_data(splat.polygon);
+		if (polygon.floor_height >= polygon.ceiling_height) // a door or a crusher closed on it
+		{
+			remove_splat(here);
+			continue;
+		}
+
+		bool changed = false;
+		if (splat.on == Splat::wall && LINE_IS_VARIABLE_ELEVATION(get_line_data(polygon.line_indexes[splat.edge])))
+		{
+			Section section;
+			if (!find_section(polygon, splat.edge, splat.at.z, section))
+			{
+				remove_splat(here);
+				continue;
+			}
+			changed = section.low != splat.low || section.high != splat.high;
+			splat.low = section.low;
+			splat.high = section.high;
+		}
+
+		if (too_many)
+		{
+			--too_many;
+			splat.dries = std::min(splat.dries, now);
+		}
+		if (now >= splat.dries + DRY)
+		{
+			remove_splat(here);
+			continue;
+		}
+		// What takes long needn't take shape again each tick.
+		const bool turn = (now + here->first) % 3 == 0;
+		if (now > splat.dries && turn)
+		{
+			splat.sunk = 7.5f * (now - splat.dries) / DRY;
+			changed = true;
+		}
+		if (splat.grown < 1 && now > splat.born)
+		{
+			splat.grown = splat.grown > 0.97f ? 1 : splat.grown + (1 - splat.grown) * 0.55f;
+			changed = true;
+		}
+		if (splat.run_to - splat.run > 1 && turn)
+		{
+			splat.run += std::min((splat.run_to - splat.run) * 0.14f, 9.f);
+			changed = true;
+		}
+		if (changed) rebuild(here->first, splat);
+	}
+}
+
+// ---- shapes in the air ----
+
+BloodMesh& mesh_for(std::vector<BloodMesh>& meshes, uint8_t kind, int16_t light, BloodMesh::Follows follows = BloodMesh::nothing, float height = 0)
+{
+	const auto shape = kinds[kind].shape;
+	for (auto& mesh : meshes)
+		if (mesh.shape == shape && mesh.light == light && mesh.follows == follows && mesh.height == height && mesh.vertices.size() < 60000) return mesh;
+	static uint32_t last_id = 0;
+	meshes.push_back({++last_id, shape, light, follows, height, {}, {}});
+	return meshes.back();
+}
+
+struct Ring { Vec at; float radius, lean; }; // lean: how much its surface faces ahead
+
+// A round body through rings, closed at both ends.
+void add_body(BloodMesh& mesh, const Vec& along, const Vec& tail, const Ring* rings, int count, int sides, const Vec& tip, float shade)
+{
+	const Vec one = (std::fabs(along.z) < 0.9f ? along.cross({0, 0, 1}) : along.cross({1, 0, 0})).unit(), two = along.cross(one);
+	const auto first = uint16_t(mesh.vertices.size());
+	mesh.vertices.push_back(vertex(tail, along * -1, shade));
+	for (int r = 0; r < count; ++r)
+		for (int s = 0; s < sides; ++s)
+		{
+			const float a = (s + 0.5f * (r & 1)) * TAU / sides;
+			const Vec out = one * std::cos(a) + two * std::sin(a);
+			mesh.vertices.push_back(vertex(rings[r].at + out * rings[r].radius, (out + along * rings[r].lean).unit(), shade));
+		}
+	mesh.vertices.push_back(vertex(tip, along, shade));
+
+	const auto last = uint16_t(first + 1 + count * sides);
+	for (int s = 0; s < sides; ++s)
+	{
+		const int t = (s + 1) % sides;
+		const auto at = [&](int r, int k) { return uint16_t(first + 1 + r * sides + k); };
+		mesh.triangles.insert(mesh.triangles.end(), {first, at(0, t), at(0, s), last, at(count - 1, s), at(count - 1, t)});
+		for (int r = 0; r + 1 < count; ++r)
+			mesh.triangles.insert(mesh.triangles.end(), {at(r, s), at(r, t), at(r + 1, s), at(r + 1, s), at(r, t), at(r + 1, t)});
+	}
+}
+
+// strand: the way the strand runs that it hangs in, if it does.
+void add_drop(BloodMesh& mesh, const Vec& at, const Vec& speed, const Vec& strand, float fat, float shade)
+{
+	const float fast = speed.length();
+	const bool tied = strand.length() > 1;
+	const Vec along = tied ? strand.unit() : fast > 60 ? speed.unit() : Vec{0, 0, 1};
+	const float pull = tied ? 1.35f : 1 + std::min(fast / 1500, 1.1f), thin = fat / std::sqrt(pull);
+	const Vec tail = at - along * (fat * (0.4f + 1.5f * pull)), tip = at + along * (fat * 1.05f * pull);
+	if (fat < 2.2f)
+	{
+		const Ring ring[] = {{at + along * (fat * 0.2f), thin, 0}};
+		add_body(mesh, along, tail, ring, 1, 4, tip, shade);
+		return;
+	}
+	const Ring round[] = {{at - along * (fat * 0.75f * pull), thin * 0.55f, -0.45f}, {at + along * (fat * 0.1f), thin, 0}, {at + along * (fat * 0.72f * pull), thin * 0.72f, 0.9f}};
+	add_body(mesh, along, tail, round, 3, fat < 7 ? 6 : 9, tip, shade);
+}
+
+// What is drawn out between two drops: thinnest in the middle, and bent the way the strand bends.
+// before, after: the drops next to these two on the strand, or the same again.
+void add_thread(BloodMesh& mesh, const Vec& before, const Vec& from, float from_fat, const Vec& to, float to_fat, const Vec& after, float thick, float shade)
+{
+	const Vec leaving = (to - before) * 0.5f, coming = (after - from) * 0.5f;
+	constexpr int count = 7;
+	Ring rings[count];
+	for (int r = 0; r < count; ++r)
+	{
+		const float t = 0.02f + 0.96f * r / (count - 1), u = 1 - t, end = std::pow(std::fabs(2 * t - 1), 1.6f);
+		rings[r].at = from * (u * u * (1 + 2 * t)) + leaving * (t * u * u) + to * (t * t * (3 - 2 * t)) - coming * (t * t * u);
+		rings[r].radius = thick + std::max((t < 0.5f ? from_fat : to_fat) * 0.85f - thick, 0.f) * end;
+		rings[r].lean = 0;
+	}
+	add_body(mesh, (to - from).unit(), from, rings, count, thick > 1.2f ? 5 : 4, to, shade);
+}
+
+float drag(float fat) { return 0.35f + 4.2f / std::max(fat, 0.8f); } // the air holds fine spray up soonest
+
+void update_drops()
+{
+	for (size_t i = 0; i < drops.size(); ++i)
+	{
+		Drop& drop = drops[i];
+		if (drop.landed) continue;
+		float time = TICK;
+		drop.was = drop.at;
+		drop.was_in = drop.polygon;
+		if (drop.wait > 0)
+		{
+			drop.wait -= TICK;
+			if (drop.wait > 0) continue;
+			time = std::max(-drop.wait, 0.001f);
+			drop.wait = 0;
+		}
+		drop.speed = drop.speed * std::exp(-drag(drop.fat) * time);
+		drop.speed.z -= GRAVITY * time;
+		const Hit hit = fly(drop.polygon, drop.at, drop.at + drop.speed * time);
+		drop.at = hit.at;
+		drop.polygon = hit.polygon;
+		if (hit.what == Hit::air) continue;
+		drop.landed = true; // but it is on its way there until the next tick
+		if (hit.what != Hit::gone && kinds[drop.kind].stays) splatter(drop, hit);
+	}
+}
+
+// Takes away what had landed before this tick. The drops of a strand stay next to each other.
+void clear_landed()
+{
+	size_t kept = 0;
+	for (size_t i = 0; i < drops.size(); ++i)
+	{
+		if (drops[i].landed)
+		{
+			if (kept) drops[kept - 1].thread = 0;
+			continue;
+		}
+		drops[kept++] = drops[i];
+	}
+	drops.resize(kept);
+}
+
+void tear_threads()
+{
+	for (size_t i = 0; i < drops.size(); ++i)
+	{
+		Drop& drop = drops[i];
+		if (!drop.thread) continue;
+		if (i + 1 == drops.size()) { drop.thread = 0; continue; }
+		const Drop& next = drops[i + 1];
+		if (drop.wait > 0 || next.wait > 0) continue;
+		if ((next.at - drop.at).length() > 14 + 13 * drop.thread) drop.thread = 0;
+	}
+}
+
+} // namespace
+
+void init_blood()
+{
+	kinds.clear();
+	drops.clear();
+	sprayed.clear();
+	splats.clear();
+	rooms.clear();
+	flying.clear();
+	next_splat = 0;
+	now = 0;
+}
+
+void shed_blood(const world_point3d& wound, int16_t polygon_index, const BloodKind& kind, angle facing, int strands, bool dying)
+{
+	if (polygon_index == NONE || drops.size() >= MOST_DROPS) return;
+	Dice dice(new_seed());
+	const float turned = facing * TAU / FULL_CIRCLE;
+	const Vec forward{std::cos(turned), std::sin(turned), 0}, side{-forward.y, forward.x, 0}, middle{float(wound.x), float(wound.y), float(wound.z)};
+	const float size = kind.size, stronger = std::sqrt(size);
+
+	Drop drop{};
+	drop.kind = find_kind(kind);
+	drop.polygon = drop.was_in = polygon_index;
+
+	const auto any_way = [&](float wide, float back) {
+		const float a = dice(0, TAU), off = std::sqrt(dice()) * wide;
+		const float ahead = std::sqrt(std::max(1 - off * off, 0.02f)) * (dice() < back ? -1 : 1);
+		return (side * (std::cos(a) * off) + forward * ahead + Vec{0, 0, std::sin(a) * off * 0.8f + 0.26f}).unit();
+	};
+	const auto shed = [&](const Vec& from, const Vec& speed, float fat, float wait, float thread) {
+		if (drops.size() >= MOST_DROPS) return;
+		drop.at = drop.was = middle;
+		// The wound can be next to a wall.
+		const Hit start = fly(polygon_index, middle, from);
+		if (start.what == Hit::air) drop.at = drop.was = start.at;
+		drop.polygon = drop.was_in = start.what == Hit::air ? start.polygon : polygon_index;
+		drop.speed = speed;
+		drop.fat = fat;
+		drop.shade = dice(0.66f, 0.8f);
+		drop.wait = wait;
+		drop.thread = thread;
+		drops.push_back(drop);
+	};
+
+	const float speed = (dying ? 2150 : 1400) * stronger, opening = (dying ? 24 : 7) * size, lasts = dying ? 0.12f : 0.035f;
+	for (int s = 0; s < strands; ++s)
+	{
+		const Vec way = any_way(0.9f, dying ? 0.5f : 0.7f), from = middle + dice.cloud() * (opening * 0.5f);
+		const float fast = speed * std::exp(0.42f * dice.bell()), begin = lasts * std::pow(dice(), 1.6f) + 0.002f;
+		const float fat = dice(2.8f, dying ? 7.5f : 5.5f) * size;
+		const int count = 4 + int(dice(0, 4.99f));
+		for (int k = 0; k < count; ++k)
+		{
+			const float back = float(k) / (count - 1);
+			const Vec apart = (way + dice.cloud() * 0.045f).unit();
+			shed(from, apart * (fast * (1 - 0.5f * back)), fat * (1 - 0.35f * back) * (dice() < 0.2f ? dice(1.2f, 1.7f) : dice(0.5f, 1)), begin + back * 0.045f, k + 1 < count ? fat * 0.62f : 0);
+		}
+	}
+	for (int s = strands * 2; s > 0; --s)
+		shed(middle, any_way(1, dying ? 0.5f : 0.75f) * (speed * dice(0.5f, 1.7f)), dice(1.4f, 3.2f) * size, lasts * dice() + 0.002f, 0);
+	if (dying)
+		for (int s = 0; s < 7; ++s)
+			shed(middle, any_way(1, 0.5f) * dice(150, 900), dice(8, 17) * size, lasts * dice() + 0.002f, 0);
+}
+
+void update_blood()
+{
+	++now;
+	if (drops.empty() && splats.empty()) return;
+	clear_landed();
+	update_drops();
+	drops.insert(drops.end(), sprayed.begin(), sprayed.end());
+	sprayed.clear();
+	tear_threads();
+	update_splats();
+
+	flying.clear();
+	for (size_t i = 0; i < drops.size(); ++i)
+	{
+		const Drop& drop = drops[i];
+		if (drop.wait > 0) continue;
+		flying[drop.polygon].push_back(i);
+		if (drop.was_in != drop.polygon) flying[drop.was_in].push_back(i);
+	}
+}
+
+bool blood_in_polygon(int16_t polygon_index)
+{
+	return flying.count(polygon_index) || rooms.count(polygon_index);
+}
+
+const std::vector<BloodMesh>& landed_blood(int16_t polygon_index)
+{
+	static const std::vector<BloodMesh> none;
+	const auto it = rooms.find(polygon_index);
+	if (it == rooms.end()) return none;
+	auto& room = it->second;
+	if (!room.stale) return room.meshes;
+
+	room.stale = false;
+	room.meshes.clear();
+	for (uint32_t id : room.splats)
+	{
+		const auto& splat = splats.at(id);
+		const bool rides = get_polygon_data(splat.polygon)->type == _polygon_is_platform && splat.on != Splat::wall;
+		auto& mesh = rides
+			? mesh_for(room.meshes, splat.kind, splat.light, splat.on == Splat::floor ? BloodMesh::floor : BloodMesh::ceiling, splat.at.z)
+			: mesh_for(room.meshes, splat.kind, splat.light);
+		const auto first = uint16_t(mesh.vertices.size());
+		mesh.vertices.insert(mesh.vertices.end(), splat.vertices.begin(), splat.vertices.end());
+		for (uint16_t v : splat.triangles) mesh.triangles.push_back(first + v);
+	}
+	return room.meshes;
+}
+
+const std::vector<BloodMesh>& flying_blood(int16_t polygon_index, float fraction, const world_point3d& eye)
+{
+	static std::vector<BloodMesh> meshes;
+	meshes.clear();
+	const auto it = flying.find(polygon_index);
+	if (it == flying.end()) return meshes;
+
+	fraction = std::clamp(fraction, 0.f, 1.f);
+	const int16_t light = get_polygon_data(polygon_index)->floor_lightsource_index;
+	const Vec viewer{float(eye.x), float(eye.y), float(eye.z)};
+	const auto where = [&](const Drop& d) { return d.was + (d.at - d.was) * fraction; };
+	for (size_t i : it->second)
+	{
+		const Drop& drop = drops[i];
+		const Vec at = where(drop);
+		if ((at - viewer).length() < 150 + 8 * drop.fat) continue;
+		auto& mesh = mesh_for(meshes, drop.kind, light);
+		const Vec last = i && drops[i - 1].thread && drops[i - 1].wait <= 0 ? where(drops[i - 1]) : at;
+		const Vec coming = drop.thread && drops[i + 1].wait <= 0 ? where(drops[i + 1]) : at;
+		add_drop(mesh, at, drop.speed, coming - last, drop.fat, drop.shade);
+		if (!drop.thread || drops[i + 1].wait > 0) continue;
+		const Drop& next = drops[i + 1];
+		const Vec end = where(next);
+		const float far = (end - at).length();
+		if (far < 2) continue;
+		// The longer it is drawn, the thinner it gets.
+		const float thick = drop.thread * std::sqrt(9 / (9 + far * 0.7f));
+		const Vec before = i && drops[i - 1].thread ? where(drops[i - 1]) : at;
+		const Vec after = next.thread && drops[i + 2].wait <= 0 ? where(drops[i + 2]) : end;
+		add_thread(mesh, before, at, drop.fat, end, next.fat, after, thick, drop.shade);
+	}
+	return meshes;
+}

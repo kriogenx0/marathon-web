@@ -37,8 +37,8 @@ int16_t new_ephemera(const world_point3d& origin, int16_t polygon_index, shape_d
 bool shape_lingers(shape_descriptor shape);
 int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape);
 
-// The blood of a hit, or of the one that kills, if the 3D model of the hit's effect has any:
-// it leaves the wound (origin) against facing, the way the shot flew. False if it has none.
+// The blood or sparks of a hit, or the blood of the one that kills, if the 3D model of the hit's
+// effect has any. facing: the way the shot flew. False if it has none, for the sprite to show.
 bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying);
 void remove_ephemera(int16_t ephemera_index);
 

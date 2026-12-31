@@ -440,6 +440,7 @@
     <ClCompile Include="..\..\Source_Files\GameWorld\dynamic_limits.cpp" />
     <ClCompile Include="..\..\Source_Files\GameWorld\effects.cpp" />
     <ClCompile Include="..\..\Source_Files\GameWorld\ephemera.cpp" />
+    <ClCompile Include="..\..\Source_Files\GameWorld\blood.cpp" />
     <ClCompile Include="..\..\Source_Files\GameWorld\flood_map.cpp" />
     <ClCompile Include="..\..\Source_Files\GameWorld\interpolated_world.cpp" />
     <ClCompile Include="..\..\Source_Files\GameWorld\items.cpp" />
@@ -676,6 +677,7 @@
     <ClInclude Include="..\..\Source_Files\GameWorld\effects.h" />
     <ClInclude Include="..\..\Source_Files\GameWorld\effect_definitions.h" />
     <ClInclude Include="..\..\Source_Files\GameWorld\ephemera.h" />
+    <ClInclude Include="..\..\Source_Files\GameWorld\blood.h" />
     <ClInclude Include="..\..\Source_Files\GameWorld\flood_map.h" />
     <ClInclude Include="..\..\Source_Files\GameWorld\interpolated_world.h" />
     <ClInclude Include="..\..\Source_Files\GameWorld\items.h" />

@@ -1,51 +1,44 @@
 <!--
-  Blood and sparks as a 3D model, in place of the sprites that a hit shows.
+  What a hit shows instead of its sprites: blood, or sparks as a 3D model.
   Written by tools/enemies3d/blood.py; see the README there for how it works.
 -->
 <marathon>
   <opengl>
     <model coll="2" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1.6" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the juggernaut -->
-      <seq_map seq="3" model_seq="12"/>
-      <splash model_seq="12" kinds="4" ticks="14"/>
-      <skin clut="0" normal_image="models/blood-red-gold.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="1" normal_image="models/blood-red-flame.jpg" glow_image="models/blood-surface.jpg"/>
+           lit="true" scale="1.6" side="0" force_sprite_depth="true">  <!-- of the juggernaut -->
+      <seq_map seq="3" model_seq="0"/>
+      <sparks model_seq="0" kinds="4" ticks="14"/>
+      <skin clut="0" normal_image="models/blood-gold.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-flame.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="4" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the player -->
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the player -->
       <seq_map seq="10" model_seq="0"/>
-      <splash model_seq="0" kinds="4" ticks="21"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
-      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <blood hit="7" kill="22"/>
       <skin clut="0" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="5" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1.2" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the hunter -->
-      <seq_map seq="8" model_seq="12"/>
-      <splash model_seq="12" kinds="4" ticks="14"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
-      <stain model_seq="8" kinds="4" ticks="1200"/>
+           lit="true" scale="1.2" side="0" force_sprite_depth="true">  <!-- of the hunter -->
+      <seq_map seq="8" model_seq="0"/>
+      <sparks model_seq="0" kinds="4" ticks="14"/>
+      <blood hit="7" kill="22"/>
       <skin clut="0" normal_image="models/blood-green-rose.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="1" normal_image="models/blood-sky-moss.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-sea-blue.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="3" normal_image="models/blood-sky-ash.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="8" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the trooper -->
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the trooper -->
       <seq_map seq="8" model_seq="0"/>
-      <splash model_seq="0" kinds="4" ticks="21"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
-      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <blood hit="7" kill="22"/>
       <skin clut="0" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="1" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="9" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the fighter -->
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the fighter -->
       <seq_map seq="8" model_seq="0"/>
-      <splash model_seq="0" kinds="4" ticks="21"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
-      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <blood hit="7" kill="22"/>
       <skin clut="0" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="1" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
@@ -53,30 +46,26 @@
       <skin clut="4" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="10" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the defender -->
-      <seq_map seq="7" model_seq="12"/>
-      <splash model_seq="12" kinds="4" ticks="14"/>
-      <skin clut="0" normal_image="models/blood-red-aqua.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="1" normal_image="models/blood-red-aqua.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="2" normal_image="models/blood-red-blue.jpg" glow_image="models/blood-surface.jpg"/>
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the defender -->
+      <seq_map seq="7" model_seq="0"/>
+      <sparks model_seq="0" kinds="4" ticks="14"/>
+      <skin clut="0" normal_image="models/blood-aqua.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-aqua.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="2" normal_image="models/blood-blue.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="11" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1.25" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the yeti -->
+           lit="true" scale="1.25" side="0" force_sprite_depth="true">  <!-- of the yeti -->
       <seq_map seq="5" model_seq="0"/>
-      <splash model_seq="0" kinds="4" ticks="21"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
-      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <blood hit="7" kill="22"/>
       <skin clut="0" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="1" normal_image="models/blood-green.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="12" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the crew -->
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the crew -->
       <seq_map seq="7" model_seq="0"/>
       <seq_map seq="12" model_seq="0"/>
-      <splash model_seq="0" kinds="4" ticks="21"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
-      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <blood hit="7" kill="22"/>
       <skin clut="0" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="1" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
@@ -84,22 +73,21 @@
       <skin clut="4" normal_image="models/blood-grey.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="13" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the crew in vacuum suits -->
-      <seq_map seq="7" model_seq="12"/>
-      <seq_map seq="12" model_seq="12"/>
-      <splash model_seq="12" kinds="4" ticks="14"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the crew in vacuum suits -->
+      <seq_map seq="7" model_seq="0"/>
+      <seq_map seq="12" model_seq="0"/>
+      <sparks model_seq="0" kinds="4" ticks="14"/>
+      <blood hit="7" kill="22" stays="false"/>
       <skin clut="0" normal_image="models/blood-red-rose.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="1" normal_image="models/blood-red-rose.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-red-rust.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="3" normal_image="models/blood-yellow-rose.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="14" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1.1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the enforcer -->
-      <seq_map seq="5" model_seq="12"/>
-      <splash model_seq="12" kinds="4" ticks="14"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
-      <stain model_seq="8" kinds="4" ticks="1200"/>
+           lit="true" scale="1.1" side="0" force_sprite_depth="true">  <!-- of the enforcer -->
+      <seq_map seq="5" model_seq="0"/>
+      <sparks model_seq="0" kinds="4" ticks="14"/>
+      <blood hit="7" kill="22"/>
       <skin clut="0" normal_image="models/blood-yellow-aqua.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="1" normal_image="models/blood-yellow-rust.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-yellow-ash.jpg" glow_image="models/blood-surface.jpg"/>
@@ -107,21 +95,19 @@
       <skin clut="4" normal_image="models/blood-grey-ash.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="15" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the hummer -->
-      <seq_map seq="7" model_seq="12"/>
-      <splash model_seq="12" kinds="4" ticks="14"/>
-      <skin clut="0" normal_image="models/blood-red-aqua.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="1" normal_image="models/blood-red-aqua.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="2" normal_image="models/blood-red-aqua.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="3" normal_image="models/blood-red-aqua.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="4" normal_image="models/blood-red-aqua.jpg" glow_image="models/blood-surface.jpg"/>
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the hummer -->
+      <seq_map seq="7" model_seq="0"/>
+      <sparks model_seq="0" kinds="4" ticks="14"/>
+      <skin clut="0" normal_image="models/blood-aqua.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-aqua.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="2" normal_image="models/blood-aqua.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="3" normal_image="models/blood-aqua.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="4" normal_image="models/blood-aqua.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="31" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
-           lit="true" scale="1.1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the cyborg -->
+           lit="true" scale="1.1" side="0" force_sprite_depth="true">  <!-- of the cyborg -->
       <seq_map seq="8" model_seq="0"/>
-      <splash model_seq="0" kinds="4" ticks="21"/>
-      <burst model_seq="4" kinds="4" ticks="33"/>
-      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <blood hit="7" kill="22"/>
       <skin clut="0" normal_image="models/blood-purple.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="1" normal_image="models/blood-purple.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-purple.jpg" glow_image="models/blood-surface.jpg"/>

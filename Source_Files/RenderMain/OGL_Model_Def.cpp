@@ -639,6 +639,7 @@ void OGL_ResetModelSkins(bool Clear_OGL_Txtrs)
 			if (MdlIter->ModelData.Poses) MdlIter->ModelData.Poses->clear(Clear_OGL_Txtrs);
 		}
 	}
+	ForgetBlood(Clear_OGL_Txtrs);
 }
 
 
@@ -707,14 +708,17 @@ void parse_mml_opengl_model(const InfoTree& root)
 	root.read_attr("skin_span", def.SkinSpan);
 	root.read_attr_bounded<int16>("linger_seq", def.LingerSequence, 0, MAXIMUM_SHAPES_PER_COLLECTION - 1);
 	root.read_attr_bounded<int16>("linger", def.LingerTicks, 0, 10 * TICKS_PER_SECOND);
-	for (const auto& [name, spill] : {std::pair("splash", &def.Splash), {"burst", &def.Burst}, {"stain", &def.Stain}})
+	for (const InfoTree& sparks : root.children_named("sparks"))
 	{
-		for (const InfoTree& child : root.children_named(name))
-		{
-			child.read_attr_bounded<int16>("model_seq", spill->Sequence, 0, MAXIMUM_SHAPES_PER_COLLECTION - 1);
-			child.read_attr_bounded<int16>("kinds", spill->Kinds, 1, MAXIMUM_SHAPES_PER_COLLECTION - 1);
-			child.read_attr_bounded<int16>("ticks", spill->Ticks, 1, 60 * TICKS_PER_SECOND);
-		}
+		sparks.read_attr_bounded<int16>("model_seq", def.Sparks.Sequence, 0, MAXIMUM_SHAPES_PER_COLLECTION - 1);
+		sparks.read_attr_bounded<int16>("kinds", def.Sparks.Kinds, 1, MAXIMUM_SHAPES_PER_COLLECTION - 1);
+		if (def.Sparks.Kinds) sparks.read_attr_bounded<int16>("ticks", def.Sparks.Ticks, 1, 60 * TICKS_PER_SECOND);
+	}
+	for (const InfoTree& blood : root.children_named("blood"))
+	{
+		blood.read_attr_bounded<int16>("hit", def.Blood.Hit, 0, 100);
+		blood.read_attr_bounded<int16>("kill", def.Blood.Kill, 0, 100);
+		blood.read_attr("stays", def.Blood.Stays);
 	}
 	if (def.Lit) def.Poses = std::make_shared<ModelPoses>();
 	root.read_path("file", def.ModelFile);
