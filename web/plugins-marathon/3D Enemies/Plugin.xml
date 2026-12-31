@@ -3,4 +3,5 @@
         minimum_version="20150620">
   <mml file="fighter.mml"/>
   <mml file="looker.mml"/>
+  <mml file="hunter.mml"/>
 </plugin>

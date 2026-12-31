@@ -1,0 +1,28 @@
+<!--
+  The first game's Pfhor hunter as a 3D model in place of its sprites, collection 5.
+  Written by tools/enemies3d/hunter1.py; see the README there for how it works.
+  The spark (5), the bolt (6) and its explosion (7) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="5" type="dim3" file="models/hunter.dim3" file1="models/hunter-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="3387" glass="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- running -->
+      <seq_map seq="1" model_seq="1"/>  <!-- dying (soft) -->
+      <seq_map seq="2" model_seq="2"/>  <!-- dying (hard) -->
+      <seq_map seq="3" model_seq="3"/>  <!-- standing -->
+      <seq_map seq="4" model_seq="4"/>  <!-- firing -->
+      <seq_map seq="8" model_seq="5"/>  <!-- dead (soft) -->
+      <seq_map seq="9" model_seq="6"/>  <!-- dead (hard) -->
+      <flash model_seq="4" frame="0" x="96" y="112" z="753" reach="340" red="0.12" green="1.3" blue="0.14"/>
+      <flash model_seq="4" frame="1" x="93" y="111" z="754" reach="340" red="0.12" green="1.3" blue="0.14"/>
+      <flash model_seq="4" frame="2" x="88" y="109" z="757" reach="340" red="0.12" green="1.3" blue="0.14"/>
+      <flash model_seq="4" frame="3" x="68" y="104" z="765" reach="340" red="0.12" green="1.3" blue="0.14"/>
+      <flash model_seq="4" frame="4" x="71" y="104" z="764" reach="340" red="0.12" green="1.3" blue="0.14"/>
+      <flash model_seq="4" frame="5" x="79" y="107" z="761" reach="340" red="0.12" green="1.3" blue="0.14"/>
+      <flash model_seq="4" frame="6" x="88" y="109" z="757" reach="340" red="0.12" green="1.3" blue="0.14"/>
+      <skin clut="0" normal_image="models/hunter0.jpg" glow_image="models/hunter-surface.jpg"/>
+      <skin clut="1" normal_image="models/hunter1.jpg" glow_image="models/hunter-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>
