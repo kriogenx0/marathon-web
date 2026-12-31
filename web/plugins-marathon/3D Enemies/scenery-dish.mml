@@ -1,0 +1,13 @@
+<!--
+  Communications dish as a 3D model in place of its sprites, collection 23.
+  Written by tools/enemies3d/scenery1.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="23" type="dim3" file="models/scenery-dish.dim3" file1="models/scenery-dish-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="0">
+      <seq_map seq="5" model_seq="0"/>  <!-- dish -->
+      <skin clut="0" normal_image="models/scenery-dish0.jpg" glow_image="models/scenery-dish-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

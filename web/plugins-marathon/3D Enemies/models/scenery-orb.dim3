@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="336.3,337.2,336.6" offset="-0.2,168.7,167.9"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-orb.a1m"/></Model>

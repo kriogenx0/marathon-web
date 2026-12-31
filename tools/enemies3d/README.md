@@ -30,7 +30,7 @@ python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 
   art (`Creature(..., first=True)`). They go to `web/plugins-marathon/3D Enemies`, packaged with Marathon 1 only.
 - `items.py` has everything that can be picked up, laid out in the pixels of its sprite (`Side`). `items1.py` has the same for the first game; its rocket launcher
   takes its shapes from `../weapons3d/m1_launcher_whole.py`.
-- `scenery.py` has what stands and hangs around the levels, also in sprite pixels; ceiling lamps start at the ceiling.
+- `scenery.py` has what stands and hangs around the levels, also in sprite pixels; ceiling lamps start at the ceiling. `scenery1.py` has the same for the first game.
 - One file for each enemy: its bones, shapes, poses and colours. There is one pose
   for each frame of each of the sprite's sequences, in the same order, so the game's
   timing (when a blow lands, how long a death takes) is unchanged; the engine

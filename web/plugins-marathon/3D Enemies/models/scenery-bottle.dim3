@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="207.8,207.9,533.2" offset="-0,104,266.6"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-bottle.a1m"/></Model>

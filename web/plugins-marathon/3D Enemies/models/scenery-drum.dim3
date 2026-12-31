@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="591.8,593.7,495.7" offset="-2.7,297.3,247.8"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-drum.a1m"/></Model>

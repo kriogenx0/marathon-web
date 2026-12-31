@@ -1,0 +1,8 @@
+<Model>
+<Bound_Box size="417.3,460.1,23.2" offset="-3.4,241.8,13.1"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+<Bone tag="SheetA" c3="0,0,0"/>
+<Bone tag="SheetB" c3="0,0,0"/>
+<Bone tag="SheetC" c3="0,0,0"/>
+</Bones><Packed file="scenery-paper.a1m"/></Model>

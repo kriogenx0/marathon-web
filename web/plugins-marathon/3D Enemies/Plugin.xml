@@ -44,4 +44,13 @@
   <mml file="item-interface.mml"/>
   <mml file="item-electrosynth.mml"/>
   <mml file="item-alien.mml"/>
+  <mml file="scenery-bottle.mml"/>
+  <mml file="scenery-crate.mml"/>
+  <mml file="scenery-drum.mml"/>
+  <mml file="scenery-orb.mml"/>
+  <mml file="scenery-electrosynth.mml"/>
+  <mml file="scenery-pod.mml"/>
+  <mml file="scenery-dish.mml"/>
+  <mml file="scenery-bottle-lying.mml"/>
+  <mml file="scenery-paper.mml"/>
 </plugin>

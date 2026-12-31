@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="1172,1177.8,1286.5" offset="10,587.5,643.3"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-dish.a1m"/></Model>

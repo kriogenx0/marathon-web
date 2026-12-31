@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="581.4,581.8,446.6" offset="-0.2,291.1,221"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-crate.a1m"/></Model>
