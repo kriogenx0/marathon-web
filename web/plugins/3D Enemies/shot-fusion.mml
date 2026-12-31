@@ -10,7 +10,7 @@
       <seq_map seq="12" model_seq="1"/>  <!-- charged shot -->
       <seq_map seq="14" model_seq="2"/>  <!-- burst of the small shot -->
       <seq_map seq="15" model_seq="3"/>  <!-- burst of the charged shot -->
-      <seq_map seq="16" model_seq="4"/>  <!-- trail of the charged shot -->
+      <seq_map seq="16" model_seq="4" solid="false"/>  <!-- trail of the charged shot -->
       <skin clut="0" normal_image="models/shot-fusion0.jpg" glow_image="models/shot-fusion-surface.jpg"/>
     </model>
   </opengl>

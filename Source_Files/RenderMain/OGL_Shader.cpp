@@ -125,7 +125,8 @@ const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] =
 	"landscape_sphere_bloom",
 	"landscape_sphere_infravision",
 	"weapon_model",
-	"lit_model"
+	"lit_model",
+	"lit_clear"
 };
 
 
@@ -631,6 +632,10 @@ void initDefaultPrograms() {
 		#include "Shaders/lit_model.vert"
 	;
 	defaultFragmentPrograms["lit_model"] =
+		#include "Shaders/lit_model.frag"
+	;
+	defaultVertexPrograms["lit_clear"] = defaultVertexPrograms["lit_model"];
+	defaultFragmentPrograms["lit_clear"] = "#define CLEAR\n"
 		#include "Shaders/lit_model.frag"
 	;
 }

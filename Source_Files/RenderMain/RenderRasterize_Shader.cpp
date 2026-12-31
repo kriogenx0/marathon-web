@@ -205,7 +205,8 @@ void RenderRasterize_Shader::render_tree() {
 		Shader::get(Shader::S_Sprite),
 		Shader::get(Shader::S_SpriteBloom),
 		Shader::get(Shader::S_SpriteInfravision),
-		Shader::get(Shader::S_LitModel)
+		Shader::get(Shader::S_LitModel),
+		Shader::get(Shader::S_LitClear)
 	};
 	
 	for (auto s : fog_mode_shaders) {

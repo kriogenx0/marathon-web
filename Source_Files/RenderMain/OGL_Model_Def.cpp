@@ -736,6 +736,12 @@ void parse_mml_opengl_model(const InfoTree& root)
 		if (!seqmap.read_indexed("model_seq", e.ModelSequence, MAXIMUM_SHAPES_PER_COLLECTION, true))
 			continue;
 		entry.SequenceMap.push_back(e);
+		if (!def.Lit) continue;
+		bool solid = true, varied = false;
+		seqmap.read_attr("solid", solid);
+		seqmap.read_attr("varied", varied);
+		if (!solid) def.Poses->clear_only.insert(e.ModelSequence);
+		if (varied) def.Poses->varied.insert(e.ModelSequence);
 	}
 	
 	for (const InfoTree &flash : root.children_named("flash"))

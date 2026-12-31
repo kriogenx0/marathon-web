@@ -32,10 +32,12 @@
 #include "OGL_Headers.h"
 
 #include <map>
+#include <set>
 #include <tuple>
 #include <vector>
 
 class Model3D;
+class Shader;
 class OGL_ModelData;
 struct rectangle_definition;
 
@@ -53,20 +55,22 @@ public:
 	ModelPoses& operator=(const ModelPoses&) = delete;
 	~ModelPoses() { clear(false); }
 
-	// Draws the model with the current shader, between two frames of a sequence.
-	void draw(Model3D& model, short sequence, short frame, short next_frame, float mix);
+	// Draws the model with this shader, the current one, between two frames of a sequence.
+	void draw(Shader& shader, Model3D& model, short sequence, short frame, short next_frame, float mix);
 
 	// Forgets the buffers; delete_buffers if the OpenGL context they are in lives.
 	void clear(bool delete_buffers);
 
 	std::map<std::pair<short, short>, ModelFlash> flashes; // of (sequence, frame)
+	std::set<short> clear_only; // sequences that show nothing solid, such as fire
+	std::set<short> varied;     // and those that are turned and sized differently for each object, and roll
 
 private:
 	using Moment = std::tuple<short, short, short, short>; // sequence, frame, next frame, step
 
 	void weld(const Model3D& model);
 	GLuint pose(Model3D& model, Moment moment);
-	void light_flash(const Model3D& model, short sequence, short frame, short next_frame, float mix) const;
+	void light_flash(Shader& shader, const Model3D& model, short sequence, short frame, short next_frame, float mix) const;
 
 	std::vector<GLushort> _corners; // of each vertex, one corner in the model that has it
 	GLsizei _index_count = 0;

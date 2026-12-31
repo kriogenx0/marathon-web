@@ -2408,6 +2408,7 @@ static short _new_map_object(
 	shape_descriptor shape,
 	angle facing)
 {
+	static uint16 variety= 0;
 	struct object_data *object;
 	short object_index;
 	
@@ -2428,6 +2429,7 @@ static short _new_map_object(
 			object->next_object= NONE;
 			object->parasitic_object= NONE;
 			object->sound_pitch= FIXED_ONE;
+			object->variety= variety+= 40503; /* the golden ratio: each far from the ones before it */
 			
 			MARK_SLOT_AS_USED(object);
 				

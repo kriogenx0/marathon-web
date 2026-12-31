@@ -459,6 +459,9 @@ struct object_data /* 32 bytes */
 	/* ephemera only (never saved): how many ticks a lingering model has been there, or 0;
 		how many it stays; and which of the model's sequences it plays */
 	int16 lingering, lingering_for, lingering_sequence;
+	
+	/* tells it from others of its kind, for the renderer only (never saved, and not from the game's random numbers) */
+	uint16 variety;
 };
 const int SIZEOF_object_data = 32;
 

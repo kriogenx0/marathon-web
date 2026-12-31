@@ -989,10 +989,11 @@ class Creature:
     last the end."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
-                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1, backdrop=False, first=False):
+                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1, backdrop=False, first=False, varied=()):
         self.first = first  # a character of the first game, which has art and numbers of its own
         self.fineness = fineness  # how many times smaller than on a creature its scratches and pores are
         self.linger = linger
+        self.varied = varied  # sequences that the game turns and sizes differently for each object, and rolls
         self.backdrop = backdrop  # hangs far off: always shows the viewer the same side and is not cut by walls, as its sprite
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
         self.parts, self.sequences, self.materials = parts, sequences, materials
@@ -1031,6 +1032,11 @@ class Creature:
             for i, picture in enumerate(pictures):
                 sheet.paste(picture, (i * 860, 0))
             sheet.save(options.close)
+
+    def shows_solid(self, mesh, poses):
+        """Does it show more than glass, light and gas in any pose?"""
+        solid = np.array([m.gloss not in (GLASS, CLOUD) for m in self.materials])[mesh.m]
+        return any((np.abs(mesh.posed(self.rig, w)[0][solid]).max(1) < 1e5).any() for w in poses) if solid.any() else False
 
     def write(self, out, mesh):
         models = os.path.join(out, "models")
@@ -1083,7 +1089,10 @@ class Creature:
                   f' file1="models/{self.name}-poses.dim3"',
                   f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{mesh.span() * self.fineness:.0f}"{glass}{backdrop}{linger}>']
         for k, (what, poses) in self.sequences.items():
-            lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
+            source = poses if isinstance(poses, int) else k
+            how = ' solid="false"' if glass and not self.shows_solid(mesh, own[source][1]) else ""
+            how += ' varied="true"' if k in self.varied else ""
+            lines.append(f'      <seq_map seq="{k}" model_seq="{order[source]}"{how}/>  <!-- {what} -->')
         for burst, colour_of, reach in self.flashes:
             for k, (what, poses) in own.items():
                 for f, world in enumerate(poses):

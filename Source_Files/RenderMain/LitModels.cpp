@@ -116,7 +116,7 @@ GLuint ModelPoses::pose(Model3D& model, Moment moment)
 }
 
 // Tells the shader where the shot flashes. Its strength fades between frames.
-void ModelPoses::light_flash(const Model3D& model, short sequence, short frame, short next_frame, float mix) const
+void ModelPoses::light_flash(Shader& shader, const Model3D& model, short sequence, short frame, short next_frame, float mix) const
 {
 	const auto here = flashes.find({sequence, frame}), next = flashes.find({sequence, next_frame});
 	const float strength = (here != flashes.end() ? 1 - mix : 0) + (next != flashes.end() ? mix : 0);
@@ -132,12 +132,11 @@ void ModelPoses::light_flash(const Model3D& model, short sequence, short frame, 
 		}
 		at[3] = flash.reach;
 	}
-	Shader* s = Shader::get(Shader::S_LitModel);
-	s->setVector4(Shader::U_FlashAt, at);
-	s->setVector4(Shader::U_FlashColor, color);
+	shader.setVector4(Shader::U_FlashAt, at);
+	shader.setVector4(Shader::U_FlashColor, color);
 }
 
-void ModelPoses::draw(Model3D& model, short sequence, short frame, short next_frame, float mix)
+void ModelPoses::draw(Shader& shader, Model3D& model, short sequence, short frame, short next_frame, float mix)
 {
 	if (_corners.empty()) weld(model);
 
@@ -145,7 +144,7 @@ void ModelPoses::draw(Model3D& model, short sequence, short frame, short next_fr
 	frame = PIN(frame, 0, frames - 1);
 	next_frame = PIN(next_frame, 0, frames - 1);
 	if (frame == next_frame) mix = 0;
-	light_flash(model, sequence, frame, next_frame, std::clamp(mix, 0.f, 1.f));
+	light_flash(shader, model, sequence, frame, next_frame, std::clamp(mix, 0.f, 1.f));
 
 	mix = std::clamp(mix, 0.f, 1.f) * STEPS;
 	const short step = std::min<short>(short(mix), STEPS - 1);
@@ -176,7 +175,7 @@ void ModelPoses::draw(Model3D& model, short sequence, short frame, short next_fr
 	glTexCoordPointer(2, GL_FLOAT, 0, nullptr);
 	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, _index_buffer);
 
-	Shader::get(Shader::S_LitModel)->setFloat(Shader::U_PoseMix, mix - step);
+	shader.setFloat(Shader::U_PoseMix, mix - step);
 	glDrawElements(GL_TRIANGLES, _index_count, GL_UNSIGNED_SHORT, nullptr);
 
 	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
@@ -201,6 +200,17 @@ void ModelPoses::clear(bool delete_buffers)
 	}
 	_corners.clear();
 	_poses.clear();
+}
+
+// Turns and sizes one of many alike in its own way. It rolls on as its sequence plays,
+// but never so far that what burns brightest, its top, comes to lie below.
+static void turn_and_size(float variety, float age)
+{
+	const auto pick = [&](float k) { const float x = variety * k; return x - std::floor(x); };
+	const float way = 2 * float(M_PI) * pick(29), size = 0.86f + 0.26f * pick(97);
+	glRotatef(24 * pick(13) - 12 + 2 * age, std::cos(way), std::sin(way), 0);
+	glRotatef(360 * pick(53), 0, 0, 1);
+	glScalef(size, size, size);
 }
 
 bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, short collection,
@@ -265,52 +275,56 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		glFrontFace(model.Sidedness > 0 ? GL_CW : GL_CCW);
 	}
 
-	Shader* s = Shader::get(Shader::S_LitModel);
-	s->enable();
-	s->setFloat(Shader::U_Light, light);
-	s->setFloat(Shader::U_Flare, flare);
-	s->setFloat(Shader::U_SelfLuminosity, self_luminosity);
-	s->setFloat(Shader::U_Effect, effect);
+	const bool varied = model.Poses->varied.count(rect.ModelSequence);
+	if (varied)
+	{
+		glPushMatrix();
+		turn_and_size(rect.Variety, rect.ModelFrame + rect.MixFrac);
+	}
 	const bool glass = model.Glass && effect == 0;
 	if (effect == 0)
 	{
-		tint[0] = 0; // what is solid
-		tint[3] = glass; // does it have more than that?
-		tint[2] = model.SkinSpan * model.Scale;
 		tint[1] = std::clamp((rect.ModelFrame + rect.MixFrac) / std::max(model.Model.NumSeqFrames(rect.ModelSequence) - 1, 1), 0.f, 1.f);
+		tint[2] = model.SkinSpan * model.Scale;
 	}
-	s->setVector4(Shader::U_Tint, tint);
-	s->setFloat(Shader::U_Time, float(machine_tick_count() % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
-	const auto draw = [&] { model.Poses->draw(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac); };
+	const auto draw = [&](Shader::ShaderType type, float depth) {
+		if (effect == 0) tint[3] = type == Shader::S_LitModel ? float(glass) : varied ? std::max(rect.Variety, 0.001f) : 0.f;
+		Shader* s = Shader::get(type);
+		s->enable();
+		s->setFloat(Shader::U_Light, light);
+		s->setFloat(Shader::U_Flare, flare);
+		s->setFloat(Shader::U_SelfLuminosity, self_luminosity);
+		s->setFloat(Shader::U_Effect, effect);
+		s->setVector4(Shader::U_Tint, tint);
+		s->setFloat(Shader::U_Time, float(machine_tick_count() % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
+		s->setFloat(Shader::U_Depth, depth);
+		model.Poses->draw(*s, model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
+	};
 	if (model.Backdrop)
 	{
 		// It covers what was drawn before it, near or far, as a sprite does: walls of
 		// its own room would cut it otherwise. First its glow, which is behind the rest,
 		// then what is solid, each as if it were as far away as can be.
-		s->setFloat(Shader::U_Depth, 1);
 		glDepthFunc(GL_ALWAYS);
-		if (glass)
-		{
-			tint[0] = 1;
-			s->setVector4(Shader::U_Tint, tint);
-			draw();
-			tint[0] = 0;
-			s->setVector4(Shader::U_Tint, tint);
-		}
-		draw();
+		if (glass) draw(Shader::S_LitClear, 1);
+		draw(Shader::S_LitModel, 1);
 		glDepthFunc(GL_LEQUAL);
 	}
-	s->setFloat(Shader::U_Depth, 0);
-	draw();
+	if (!glass || !model.Poses->clear_only.count(rect.ModelSequence)) draw(Shader::S_LitModel, 0);
 	if (glass && !model.Backdrop)
 	{
 		// Then what is see-through, which must not hide what is drawn behind it later.
-		tint[0] = 1;
-		s->setVector4(Shader::U_Tint, tint);
 		glDepthMask(GL_FALSE);
-		draw();
+		if (varied)
+		{
+			// Many fly at once, so leave out their far sides early.
+			glEnable(GL_CULL_FACE);
+			glFrontFace(GL_CW);
+		}
+		draw(Shader::S_LitClear, 0);
 		glDepthMask(GL_TRUE);
 	}
+	if (varied) glPopMatrix();
 
 	glEnable(GL_ALPHA_TEST);
 	glEnable(GL_CULL_FACE);

@@ -180,7 +180,7 @@ def rocket():
     jet = lambda r, back: union(ellipsoid((r, r, r * .7)), cone((0, 0, 0), (0, 0, -back), r * .8, r * .15), k=r * .3)
     s.add("Jet", jet(27, 80), light(SUNNY, .7), 4)
     s.add("Haze", jet(38, 112), light(FLAMES, .45, .75), 5)
-    fireballs(s)
+    fireballs(s, .72)
     # Explosions: a star of sparks, a yellow heart, and shells of fire that tear.
     sun = [[(170, 20, 0), (226, 56, 0), (255, 120, 6), (255, 176, 20), (255, 220, 50), (255, 240, 110)]]
     r_ = np.random.RandomState(5)
@@ -274,7 +274,7 @@ SHOTS = {f"shot-{f.__name__}": f for f in (fighter, hunter, trooper, wasp, rocke
 
 def make(name):
     title, collection, s, sequences = SHOTS[name]()
-    return Creature(name, title, collection, s.rig, s.parts, sequences, s.materials, size=512, first=True)
+    return Creature(name, title, collection, s.rig, s.parts, sequences, s.materials, size=512, first=True, varied=s.varied)
 
 
 if __name__ == "__main__":

@@ -76,6 +76,7 @@ class Shot:
 
     def __init__(self):
         self.bones, self.solid, self.clear, self.materials, self.ways = [], [], [], [], {}
+        self.varied = ()  # sequences of balls that many of fly at once: the game turns and sizes each differently
 
     def material(self, m):
         if m not in self.materials:
@@ -374,12 +375,15 @@ def rolling(r, seed):
     return bump(ellipsoid((r,) * 3), lambda p: r * (.24 * (noise(p * 2.4 / r, seed) - .5) + .10 * (noise(p * 6 / r, seed + 1) - .5)))
 
 
-def burning(r, warm=0.0):
-    """Fire that rolls over itself: hot above, darker and torn below."""
+def burning(r, warm=0.0, varied=0):
+    """Fire that rolls over itself: hot above, darker and torn below. varied: it is seen
+    from any side, so all have to be about as hot, or it would flicker; this much more on top."""
     def f(p, n, ao, edge):
         q = p / r
+        up = q[:, 1] * np.abs(q[:, 1])
         q = q + .55 * np.stack([noise(q * 1.7, 70 + i) - .5 for i in range(3)], 1)
-        v = .40 + warm + .42 * q[:, 1] + .95 * (noise(q * 2.0, 6) - .5) + .42 * (noise(q * 5, 7) - .5) + .16 * (noise(q * 11, 8) - .5)
+        broad = varied * up + .2 * (noise(q * 2.0, 6) - .5) if varied else .42 * q[:, 1] + .95 * (noise(q * 2.0, 6) - .5)
+        v = .40 + warm + broad + .42 * (noise(q * 5, 7) - .5) + .16 * (noise(q * 11, 8) - .5)
         return np.clip(v, 0, 1)
     return f
 
@@ -389,20 +393,22 @@ def thrown(s, t):
     r = float(np.interp(t, [0, 1, 2, 3, 4, 5, 6, 7], [84, 108, 150, 200, 256, 318, 372, 408]))
     shown = {}
     for name, full in FIREBALLS:
-        if .7 < r / full:
+        if .7 < r / full < 2:  # what is deep inside is never seen
             shown[name] = (HERE, min(r / full, 1.0), unit([.3 * np.sin(t * .4), .3 * np.cos(t * .4), 1]))
     if t >= 3:
         shown |= s.fling("Boil", r * .66, float(np.interp(t, [3, 5, 7], [.6, .95, 1])))
     return shown
 
 
-def fireballs(s):
-    """The thrown flame: round balls, one growing into the next, that boil at the surface."""
+def fireballs(s, kept=.8):
+    """The thrown flame: round balls, one growing into the next, that boil at the surface.
+    kept: share of their triangles."""
     for name, r in FIREBALLS:
-        s.add(name, rolling(r, r), Material(FIREBALL, burning(r), glow=LASTING, gloss=kit.CLOUD), r / 17, .4, ball=True)
+        s.add(name, rolling(r, r), Material(FIREBALL, burning(r, .03 if r < 250 else .07, .16 if r < 250 else .42), glow=LASTING, gloss=kit.CLOUD), r / 17, kept, ball=True)
     for i, way in enumerate(evenly(12, 5)):
-        s.add(f"Boil{i:02}", rolling(165, 60 + i), Material(FIREBALL, burning(300, .34 * way[1] - .02), glow=LASTING, gloss=kit.CLOUD), 17, .22, ball=True)
+        s.add(f"Boil{i:02}", rolling(165, 60 + i), Material(FIREBALL, burning(300, .12 * way[1] + .07, .42), glow=LASTING, gloss=kit.CLOUD), 17, kept / 2, ball=True)
     s.ways["Boil"] = evenly(12, 5)
+    s.varied = (6,)
 
 
 def rocket():
@@ -482,7 +488,7 @@ SHOTS = {f"shot-{f.__name__}": f for f in (fighter, hunter, hummer, defender, ye
 
 def make(name):
     title, collection, s, sequences = SHOTS[name]()
-    return Creature(name, title, collection, s.rig, s.parts, sequences, s.materials, size=512)
+    return Creature(name, title, collection, s.rig, s.parts, sequences, s.materials, size=512, varied=s.varied)
 
 
 if __name__ == "__main__":
