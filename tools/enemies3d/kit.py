@@ -18,7 +18,7 @@ from multiprocessing import get_context
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.interpolate import PchipInterpolator
-from scipy.ndimage import binary_closing
+from scipy.ndimage import binary_closing, gaussian_filter, grey_closing, map_coordinates
 from scipy.spatial.transform import Rotation
 
 from rig import TO_ENGINE, Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
@@ -318,6 +318,67 @@ def bleeding(rig, world, wound, t, end, gush):
         world["Puddle"], world["Puddle2"] = (rp @ turn(yaw=-turned), ap), (rp @ turn(yaw=turned), ap)
     else:
         world["Puddle"] = world["Puddle2"] = AWAY
+
+
+class Heights:
+    """How high a body lies over the floor in a pose, to run blood over it."""
+
+    def __init__(self, rig, world, parts, step=9.0):
+        points = []
+        for q in parts:
+            v = sdf.mesh(sdf.Piece(q.shape, None, step * .8, 1))[0].astype(float)
+            first, second, share = q.bones(v) if callable(q.bones) else ([q.bones] * len(v), [q.bones] * len(v), np.zeros(len(v)))
+            first, second, put = np.array(first), np.array(second), np.zeros_like(v)
+            for n in set(first) | set(second):
+                r, at = world[n]
+                put += ((v - rig.joint[n]) @ r.T + at) * (np.where(first == n, 1 - share, 0) + np.where(second == n, share, 0))[:, None]
+            points.append(put)
+        points = np.concatenate(points)
+        self.step, self.low = step, points[:, [0, 2]].min(0) - 6 * step
+        ix = ((points[:, [0, 2]] - self.low) / step).astype(int)
+        grid = np.zeros(ix.max(0) + 8)
+        np.maximum.at(grid, tuple(ix.T), points[:, 1])
+        self.grid = gaussian_filter(grey_closing(grid, 3), .8)
+
+    def __call__(self, at):
+        return map_coordinates(self.grid, ((A(at, float)[:2] - self.low) / self.step - .5)[:, None], order=1, mode="constant")[0]
+
+    def down(self, at):
+        """Which way it slopes down."""
+        d = self.step
+        return A([self((at[0] - d, at[1])) - self((at[0] + d, at[1])), self((at[0], at[1] - d)) - self((at[0], at[1] + d))]) / (2 * d)
+
+
+def trickles(heights, tops, seed, runs=8, far=300.0, fat=10.0):
+    """Blood on a fallen body: a pool at each top (x, z), from which thin runs find their way down and fork."""
+    r = np.random.RandomState(seed)
+    out = []
+    on = lambda at: A([at[0], heights(at) + 1, at[1]])
+    for top in tops:
+        top = A(top, float)
+        for _ in range(6):
+            out.append(ellipsoid((r.uniform(16, 30), 8, r.uniform(16, 30)), on(top + r.uniform(-26, 26, 2))))
+        for i in range(runs):
+            a = (i + r.uniform(-.3, .3)) * 2 * np.pi / runs
+            starts = [(top, A([np.cos(a), np.sin(a)]), far * r.uniform(.5, 1), fat)]
+            while starts:
+                at, way, left, wide = starts.pop()
+                line = [on(at)]
+                while left > 0 and wide > 3:
+                    slope = heights.down(at)
+                    way = way * .8 + slope * .6 + r.uniform(-.45, .45, 2)
+                    way = way / max(np.linalg.norm(way), .3)
+                    at = at + way * 10
+                    left, wide = left - 10 - 6 * np.linalg.norm(slope), wide * .985
+                    line.append(on(at))
+                    if line[-1][1] < 6:
+                        break
+                    if r.uniform() < .07 and len(line) > 3:
+                        starts.append((at, A([way[1], -way[0]]) * r.choice([-1, 1]), left * .5, wide * .75))
+                if len(line) > 2:
+                    out.append(tube(line, list(np.linspace(wide * 1.3, wide * .7, len(line))), 3))
+                    out.append(ellipsoid((wide * 1.2,) * 3, line[-1]))
+    return union(*out, k=2.5)
 
 
 def splash(size):

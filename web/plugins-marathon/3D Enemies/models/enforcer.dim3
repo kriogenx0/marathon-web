@@ -1,0 +1,53 @@
+<Model>
+<Bound_Box size="878,960.9,911.4" offset="16.2,467.1,402.8"/>
+<Bones>
+<Bone tag="Pelvis" c3="-6,0,500"/>
+<Bone tag="Chest" c3="-4,0,520" parent="Pelvis"/>
+<Bone tag="Head" c3="6,0,716" parent="Chest"/>
+<Bone tag="HemF" c3="-6,0,500" parent="Pelvis"/>
+<Bone tag="HemB" c3="-6,0,500" parent="Pelvis"/>
+<Bone tag="ShinF" c3="-24,0,262" parent="HemF"/>
+<Bone tag="ShinB" c3="-24,0,262" parent="HemB"/>
+<Bone tag="UArmR" c3="-4,86,632" parent="Chest"/>
+<Bone tag="LArmR" c3="-10,92,522" parent="UArmR"/>
+<Bone tag="HandR" c3="12,92,412" parent="LArmR"/>
+<Bone tag="Gun" c3="30,-100,615" parent="Chest"/>
+<Bone tag="Gun2" c3="30,-100,615" parent="Chest"/>
+<Bone tag="Shot" c3="196,-150,566"/>
+<Bone tag="Shot2" c3="196,-150,566"/>
+<Bone tag="Gore0" c3="10,0,620"/>
+<Bone tag="Gore1" c3="10,0,620"/>
+<Bone tag="Gore2" c3="10,0,620"/>
+<Bone tag="Gore3" c3="10,0,620"/>
+<Bone tag="Gore4" c3="10,0,620"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
+<Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
+<Bone tag="Jet0" c3="0,0,0"/>
+<Bone tag="Jet1" c3="0,0,0"/>
+<Bone tag="Jet2" c3="0,0,0"/>
+<Bone tag="Jet3" c3="0,0,0"/>
+<Bone tag="Jet4" c3="0,0,0"/>
+<Bone tag="Jet5" c3="0,0,0"/>
+<Bone tag="Jet6" c3="0,0,0"/>
+<Bone tag="Jet7" c3="0,0,0"/>
+<Bone tag="Jet8" c3="0,0,0"/>
+<Bone tag="Jet9" c3="0,0,0"/>
+<Bone tag="Jet10" c3="0,0,0"/>
+<Bone tag="Jet11" c3="0,0,0"/>
+<Bone tag="Jet12" c3="0,0,0"/>
+<Bone tag="Jet13" c3="0,0,0"/>
+<Bone tag="Jet14" c3="0,0,0"/>
+<Bone tag="Jet15" c3="0,0,0"/>
+<Bone tag="Jet16" c3="0,0,0"/>
+<Bone tag="Jet17" c3="0,0,0"/>
+<Bone tag="Jet18" c3="0,0,0"/>
+<Bone tag="Jet19" c3="0,0,0"/>
+<Bone tag="Jet20" c3="0,0,0"/>
+<Bone tag="Jet21" c3="0,0,0"/>
+<Bone tag="Jet22" c3="0,0,0"/>
+<Bone tag="Jet23" c3="0,0,0"/>
+<Bone tag="Jet24" c3="0,0,0"/>
+<Bone tag="Jet25" c3="0,0,0"/>
+</Bones><Packed file="enforcer.a1m"/></Model>

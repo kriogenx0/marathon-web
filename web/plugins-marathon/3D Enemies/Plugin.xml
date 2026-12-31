@@ -4,4 +4,5 @@
   <mml file="fighter.mml"/>
   <mml file="looker.mml"/>
   <mml file="hunter.mml"/>
+  <mml file="enforcer.mml"/>
 </plugin>

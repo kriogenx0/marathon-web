@@ -96,8 +96,13 @@ float mirrored(float cosine, float roughness) {
 }
 
 void main(void) {
-	vec3 skin = texture2D(texture0, gl_TexCoord[0].xy).rgb;
-	vec3 surface = texture2D(texture1, gl_TexCoord[0].xy).rgb;
+	// Seen edge-on a skin would be read from a small, blurred copy, which mixes in the
+	// neighbours on the sheet: go by the short side of what a pixel covers instead.
+	vec2 right = dFdx(gl_TexCoord[0].xy), down = dFdy(gl_TexCoord[0].xy);
+	float widest = max(max(dot(right, right), dot(down, down)), 1e-12);
+	float sharper = clamp(log2(max(abs(right.x * down.y - right.y * down.x) / widest, 0.001)), -6.0, 0.0);
+	vec3 skin = texture2D(texture0, gl_TexCoord[0].xy, sharper).rgb;
+	vec3 surface = texture2D(texture1, gl_TexCoord[0].xy, sharper).rgb;
 	vec3 v = normalize(-eyePos);
 	// Too far away to see, or on glass, gas and light: no grain.
 	vec2 at = gl_TexCoord[0].xy * tint.b / GRAIN;
@@ -131,8 +136,7 @@ void main(void) {
 	float gloss = surface.g;
 	// Glass, light and gas are drawn last. Where the skin of a thin wisp runs out,
 	// its edge is mixed with what lies beside it, and is still light.
-	// Seen edge-on a skin is read from a small, blurred copy, which mixes neighbours
-	// too: what a spot is made of is read from the sharp one.
+	// What a spot is made of is read from the sharpest copy.
 	vec3 made = texture2D(texture1, gl_TexCoord[0].xy, -8.0).rgb;
 	bool gas = made.r > 0.5 && (made.g > 0.94 || (tint.a > 0.5 && gloss > 0.4 && surface.b > 0.78));
 	if (effect < 0.5 && (gas || gloss > 0.97) != (tint.r > 0.5)) discard;
