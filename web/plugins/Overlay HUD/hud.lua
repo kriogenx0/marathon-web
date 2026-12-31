@@ -1,9 +1,9 @@
 -- Overlay HUD for the browser build.
 --
 -- The game view fills the whole screen and a compact HUD is drawn over its
--- bottom edge: health and oxygen bars on the left, a motion sensor in the
--- middle, and the current weapon's picture (the classic HUD's own art) and
--- ammo on the right. Changes to the inventory pop up a short list in the
+-- bottom edge: a motion sensor in the left corner with the health and oxygen
+-- bars beside it, and the current weapon's picture (the classic HUD's own art)
+-- and ammo on the right. Changes to the inventory pop up a short list in the
 -- top-right corner, and the motion sensor's corners light up as the compass.
 -- The gauge and the sensor are pictures of real instruments (art/, drawn by
 -- tools/hud/hud.py); without them everything falls back to plain rectangles.
@@ -99,6 +99,7 @@ local function layout_screen()
     oxy_h = math.max(2, math.floor(bar_h / 2)),
     gauge_h = bar_h + math.max(3, math.floor(3 * u)) + math.max(2, math.floor(bar_h / 2)),
     sensor = sensor,
+    dial = math.floor(sensor * 80 / 70),   -- its rim stands a little outside the sensor's square
     font = Fonts.new{file = "mono", size = math.max(10, math.floor(13 * u)), style = 1},
     small = Fonts.new{file = "mono", size = math.max(8, math.floor(10 * u))},
   }
@@ -123,7 +124,7 @@ local function layout_screen()
   Screen.text_margins.left = margin
   Screen.text_margins.right = margin
   Screen.text_margins.top = margin
-  Screen.text_margins.bottom = sensor + 2 * margin
+  Screen.text_margins.bottom = layout.dial + 2 * margin
 end
 
 function Triggers.init()
@@ -255,8 +256,7 @@ local function draw_sensor(cx, cy)
   local ms = Player.motion_sensor
   if not ms.active then return end
 
-  -- The dial's rim stands a little outside the sensor's square.
-  local ds = math.floor(s * 80 / 70)
+  local ds = L.dial
   local dx, dy = math.floor(cx - ds / 2), math.floor(cy - ds / 2)
   local dial = picture("dial", ds, ds)
   if dial then
@@ -474,7 +474,10 @@ function Triggers.draw()
   if touch and Screen.term_active then return end
 
   -- Health bar, with oxygen as a thin bar beneath it.
+  -- The motion sensor has the corner, so the bars start to its right; on touch
+  -- screens, and while it is off, they have the corner themselves.
   local x = L.margin
+  if not touch and Player.motion_sensor.active then x = x + L.dial + L.margin end
   if not draw_health(x, bottom - L.gauge_h) then
     bar(x, bottom - L.oxy_h, L.bar_w, L.oxy_h, Player.oxygen / OXYGEN_MAX, COLORS.oxygen)
   end
@@ -487,7 +490,7 @@ function Triggers.draw()
     draw_sensor(L.margin + L.sensor / 2, L.margin + L.sensor / 2)
     draw_weapon(w - L.margin, bottom, {cx = math.floor(w / 2), bottom = bottom})
   else
-    draw_sensor(math.floor(w / 2), bottom - L.sensor / 2)
+    draw_sensor(L.margin + math.floor(L.dial / 2), bottom - math.floor(L.dial / 2))
     draw_weapon(w - L.margin, bottom)
   end
   if not Screen.term_active and not Screen.map_active then

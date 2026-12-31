@@ -113,10 +113,10 @@ try {
   await sleep(15_000);
   // In a level the game view fills the screen and the overlay HUD
   // (web/plugins/Overlay HUD) draws a red health bar with a blue oxygen bar
-  // under it in the bottom-left corner (positions for the 1280x800 viewport).
+  // under it, right of the motion sensor in the bottom-left corner (positions for the 1280x800 viewport).
   const level = await shot('2-in-game');
-  const [r1, g1, b1] = await pixel(level, 150, 766);
-  const [r2, g2, b2] = await pixel(level, 150, 780);
+  const [r1, g1, b1] = await pixel(level, 300, 766);
+  const [r2, g2, b2] = await pixel(level, 300, 780);
   check(r1 > 150 && r1 > 2 * g1 && r1 > 2 * b1 && b2 > 150 && b2 > r2 + 80,
     `level running with overlay HUD (health bar rgb ${r1},${g1},${b1}; oxygen bar rgb ${r2},${g2},${b2})`);
   // With WebGL 2 the 3D view is drawn by the three.js renderer
@@ -208,8 +208,8 @@ try {
   await sleep(1_500);
   const continued = await shot('6-continued');
   // The overlay HUD's health and oxygen bars, as checked after starting the level.
-  const [cr1, cg1, cb1] = await pixel(continued, 150, 766);
-  const [cr2, cg2, cb2] = await pixel(continued, 150, 780);
+  const [cr1, cg1, cb1] = await pixel(continued, 300, 766);
+  const [cr2, cg2, cb2] = await pixel(continued, 300, 780);
   check(cr1 > 150 && cr1 > 2 * cg1 && cr1 > 2 * cb1 && cb2 > 150 && cb2 > cr2 + 80,
     `continuing goes straight back into the level, ${pausedOnContinue ? 'paused until RESUME' : 'running'} (health bar rgb ${cr1},${cg1},${cb1}; oxygen bar rgb ${cr2},${cg2},${cb2})`);
 

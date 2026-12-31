@@ -13,7 +13,7 @@
 - Skies: new pictures drawn by `tools/skies` (2048x1024, everything where Bungie's has it); Marathon 1's star tile too.
 - Liquids: `Source_Files/RenderMain/Shaders/liquid.frag` gives water, sewage, goo and Jjaro liquid moving waves, rings from splashes and waders, reflections of the sky or ceiling, and depth; lava has a cooling crust (`tools/liquids/lava.py`). Height, currents and swimming are untouched.
 - See-through walls: smooth outlines, rounded bars and material maps from `tools/texture-upscale/grilles.py`.
-- On-screen display: a glass-fronted motion sensor and lit health and oxygen tubes, drawn by `tools/hud/hud.py`. Same places, same readings.
+- On-screen display: a glass-fronted motion sensor and lit health and oxygen tubes, drawn by `tools/hud/hud.py`. The sensor sits in the bottom-left corner with the tubes beside it (Alex, 2026-12-31); same readings.
 - Guns and enemies: 3D models (web/plugins/3D Weapons, 3D enemies).
 
 ### Known gaps against the realistic rules
