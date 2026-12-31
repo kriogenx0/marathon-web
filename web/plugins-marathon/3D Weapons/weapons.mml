@@ -103,15 +103,18 @@
       <key sequence="8" part="all" frame="2.9" y="-199" z="77"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_launcher.a1w" sequences="7,2,9" x="105.5" y="125.5" z="0" scale="2.439">
+    <weapon_model collection="1" file="models/m1_launcher.a1w" sequences="7,2,9" x="0" y="0" z="0" scale="2">
       <part name="all" pivot_y="0" pivot_z="100"/>
-      <part name="flash" hidden="true"/>
-      <key sequence="2" part="flash" frame="0" glow="1"/>
-      <key sequence="2" part="flash" frame="0.25" glow="1" scale="1.1"/>
-      <key sequence="2" part="flash" frame="0.6" glow="0" scale="1.5"/>
       <key sequence="2" part="all" frame="0"/>
       <key sequence="2" part="all" frame="0.25" z="90" pitch="4"/>
       <key sequence="2" part="all" frame="1"/>
+    </weapon_model>
+
+    <!-- The rockets still loaded, seen behind the launcher's horn. The game shows
+         frame 0 with one left and frame 1 with two. -->
+    <weapon_model collection="1" file="models/m1_rockets.a1w" sequences="20" x="0" y="0" z="0" scale="2">
+      <part name="second" hidden="true"/>
+      <key sequence="20" part="second" frame="1"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="0" y="65" z="0" pitch="-9" scale="1.9">

@@ -15,7 +15,7 @@ import numpy as np
 REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref")  # Bungie's in-hand pictures traced by relief.py
 
 from hand import FINGERS, LEATHER, Hand
-from relief import Picture, rect2d, line2d, decal
+from relief import Picture, line2d, decal
 from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
 from sdf import (Material, Piece, both, box, build_part, bump, cone, cut, cyl, ellipsoid,
@@ -563,7 +563,7 @@ def m1_magnum():
         # The round shield behind it, narrowing to the back, with the hammer's slot.
         # It stops short of the scope, which stands on its own mounts on a flat rail (Alex).
         Piece(cut(union(cyl(54, c1 + 3, c1 + 38, (0, axis - 2), r=16),
-                        ellipsoid((46, 50, 44), (0, axis - 4, c1 + 24)), k=20), box((8, 34, 40), (0, axis, at(67, 0)[0] + 18), r=3)), DARK.painted(shine), 2.6, .25),
+                        ellipsoid((46, 50, 44), (0, axis - 4, c1 + 24)), k=20), box((8, 34, 40), (0, axis, at(67, 0)[0] + 18), r=3), box((8, 14, 60), (0, axis + 28, c1 + 30), r=2)), DARK.painted(shine), 2.6, .3),   # the slot goes right through at the top, to the cartridge
         Piece(cut(handle, lambda p: tang - p[:, 1] - .5 * p[:, 2]), M1_BROWN, 2.6, .25),
         Piece(both(handle, lambda p: tang - p[:, 1] - .5 * p[:, 2]), DARK.painted(shine), 2.6, .25),   # the dark frame above the hand, as seen from behind
         Piece(union(*[cut(cyl(17, a, b, (yz(67, 45)), r=2, axis=0), box((3, 2.5, 13), (c, *yz(67, 45)), r=.5)) for a, b, c in ((-26, 0, -26), (0, 26, 26))]), BRIGHT, 1.8, .3),  # screw
@@ -591,8 +591,17 @@ def m1_magnum():
     # and the still one the rest of the time, and nothing has to turn back.
     cylinder = [Piece(cut(cyl(57, c0, c1, (0, axis), r=7), *[cyl(14, c0 - 40, c1 - 30, (62 * np.sin(q), axis + 62 * np.cos(q)), r=6) for q in np.radians(np.arange(0, 360, 60))],
                   *[cut(cyl(70, z - 1.6, z + 1.6, (0, axis)), cyl(54.5, z - 5, z + 5, (0, axis))) for z in (c1 - 9, c1 - 16)]), M1_STEEL.painted(steel), 1.6, .4)]
-    # A part of its own, so weapons.mml can swing it back and forward (Alex).
-    hammer = [Piece(union(cone((0, axis - 26, at(64, 0)[0]), (0, axis + 18, at(68, 0)[0]), 6.5, 6), box((7, 21, 6), (0, axis + 9, at(69, 0)[0]), r=3), box((7, 5, 12), (0, axis + 27, at(70, 0)[0]), r=3), k=5), M1_GREY, 1.8, .3)]
+    rounds = [(26 * np.sin(q), axis + 26 * np.cos(q)) for q in np.radians(np.arange(0, 360, 60))]       # the backs of its six cartridges
+    cylinder += [Piece(union(*[cyl(11, c1 - 6, c1 + 1.5, at_, r=1) for at_ in rounds]), BRASS, 1.4, .4),
+                 Piece(union(*[cyl(4.5, c1 - 6, c1 + 2.2, at_, r=.6) for at_ in rounds]), M1_GREY, 1.2, .4)]
+    # A part of its own, so weapons.mml can swing it back and forward (Alex). Its
+    # head narrows forward into a pointed firing pin that goes through the shield
+    # and rests on the back of the top cartridge (Alex).
+    hammer = [
+        Piece(union(cone((0, axis - 26, at(64, 0)[0]), (0, axis + 18, at(68, 0)[0]), 6.5, 6), box((7, 21, 6), (0, axis + 9, at(69, 0)[0]), r=3), box((7, 5, 12), (0, axis + 27, at(70, 0)[0]), r=3),
+                    loft([(c1 + 24, 4.4, axis + 20, axis + 32), (at(68, 0)[0], 6.4, axis + 6, axis + 33)], r=1.5, power=5), k=5), M1_GREY, 1.6, .35),
+        Piece(cone((0, axis + 26, c1 + 27), (0, axis + 26, c1 + 4.5), 4.6, 1.6), BRIGHT, 1, .5),
+    ]
     return {"body": body, "cylinder": cylinder, "cylinder_turn": cylinder, "hammer": hammer, "hands": hands, "loader": loader, "palm": palm, "flash": flash(260, (0, axis, at(-5, 0)[0]))}
 
 
@@ -819,47 +828,269 @@ def m1_fusion():
 
 
 def m1_launcher():
-    """Marathon 1's rocket launcher, traced from its in-hand picture: carried
-    on the left shoulder and seen nearly side-on from beside the head, its
-    dark grey body falls from the top left in one S-shaped slope to a small
-    nose with a short fin above it, with a light band along that top edge.
-    A flat strip of caution tape (Alex) sits above one straight, level seam;
-    below the seam the hull is darker, with dark red ribs along the bottom.
-    Small dark spots are scattered over the hull. The rockets (Alex: the two
-    tubes of the pickup) are out of view, ahead of the nose."""
-    pic = Picture(os.path.join(REF, "m1_launcher.png"), cropped=("left", "bottom"))
-    rows, cols = pic.grid()
-    seam_row = 90
-    edge = ndimage.distance_transform_edt(pic.alpha)
-    pale = pic.alpha & (edge < 7) & (rows < 72)                  # the light band along the sloping top
-    low = pic.alpha & (rows > seam_row)
-    red = _clean(pic, pic.mask(lambda r, g, b: (r > g + 18) & (r > b + 18)) & (rows > seam_row + 8), 1)
-    lum = pic.rgb.mean(-1)
-    spots = pic.alpha & (lum < ndimage.gaussian_filter(lum, 4) - 20) & (rows < seam_row - 3) & (rows > 0) & (cols > 0) & (edge > 10)
-    spots &= ~((rows > 74) & (rows < 89) & (cols > 37) & (cols < 76))
-    kw = dict(depth=420, detail=5)
-    body = [
-        # one hull whose grey fades as the original's does: light along the top edge, darker below, faint stains
-        Piece(pic.relief(pic.alpha, **kw), M1_HULL.painted(pic.paint((36, 37, 39), (140, 142, 145), blur=2.2, gamma=1.35)), 2.4, .3),
-        Piece(pic.relief(red, lift=2, bulge=5, **kw), M1_MAROON, 2.4),
-    ]
-    pic.relief(pic.alpha, **kw)                       # parts below sit on the hull's own front
-    tape = rect2d(pic, 81.5, 56.5, 35, 10.5, angle=4, r=.4)          # turned to look level from the game camera
-    stripes = union(*[rect2d(pic, 81.5, c, 3.6, 16, angle=-20) for c in range(38, 80, 7)])
-    seam_end = max(c for c in range(pic.w0) if pic.alpha[seam_row + pic.top, c + pic.left])
-    body += [
-        Piece(decal(pic, tape, lift=1.4, bulge=.4, round_px=1), BLACK, 1),
-        Piece(decal(pic, both(tape, stripes), lift=1.9, bulge=.4, round_px=1), HAZARD, 1),
-        Piece(decal(pic, rect2d(pic, seam_row, (20 + seam_end) / 2, seam_end - 20, 1.1, angle=7), lift=.9), M1_HULL_DARK, 1),
-        Piece(decal(pic, line2d(pic, [(seam_row - (seam_end - 20) / 2 * np.sin(np.radians(7)), 19)], 1.3), lift=2, bulge=1.5, round_px=1.3), M1_GREY, 1),
-    ]
-    lab, n = ndimage.label(spots)
-    dots = []
-    for i, (r, c) in enumerate(ndimage.center_of_mass(spots, lab, range(1, n + 1))):
-        size = (lab == i + 1).sum()
-        if size <= 60:
-            dots.append(line2d(pic, [(r - pic.top, c - pic.left)], min(2.6, .5 + .55 * np.sqrt(size))))
-    return {"body": body, "flash": flash(500, (260, -60, -200))}
+    """Marathon 1's rocket launcher, carried on the left shoulder and seen from
+    beside the head, nose forward. Measured from its in-hand picture and laid
+    out in that picture's own pixels (c right, r down, d towards the viewer):
+    a round dark grey hull that slopes down to a small nose with a curved horn,
+    pale and worn along its top, spotted with burns and with a round port at
+    the back. A bolt and a straight seam with a bright lip run to the nose under
+    a strip of caution tape (Alex). Below, the darker belly is open and shows a
+    ribbed dark red hose, its steel clamp and the hose going on past it."""
+    SIZE, EYE, FAR = 2.0, np.array([-.375 * 1024 * 1.6, -256.0]), 1200.0   # scale and place in weapons.mml, WEAPON_DISTANCE
+    UNIT = 6 / SIZE                                                        # one pixel of the picture
+
+    def crd(p):
+        near = FAR / np.maximum(FAR - SIZE * p[:, 2], 400)
+        c = ((EYE[0] + SIZE * p[:, 0]) * near - EYE[0] + 216) / 6
+        r = (504 + EYE[1] - (EYE[1] + SIZE * p[:, 1]) * near) / 6
+        return c.astype(F32), r.astype(F32), (p[:, 2] / UNIT).astype(F32)
+    F32 = np.float32
+    S = lambda g: lambda p: (UNIT * g(*crd(p))).astype(F32)
+
+    span = np.linspace(-60, 110, 1701)
+
+    def line(points):
+        x, y = np.array(points, float).T
+        table = PchipInterpolator(x, y)(np.clip(span, x[0], x[-1]))
+        return lambda c: np.interp(c, span, table).astype(F32)
+    top = line([(-48, -14), (-25, -9.5), (-10, -4.5), (0, 0), (8, 3.5), (14, 6.5), (22, 10.5), (28, 13.8), (34, 18.2), (40, 24.2), (46, 31.4), (52, 39), (58, 46.8), (62, 52.8),
+                (65, 58.5), (67.5, 63), (71, 65.6), (76, 66.4), (82, 67), (87, 69), (91, 73), (94.5, 79.5), (96.6, 86), (97.7, 92)])
+    low = line([(-48, 142), (68, 140), (76, 133), (80, 128), (84, 123), (89, 116.5), (93, 109.5), (96, 101.5), (97.7, 93)])
+    wide = line([(-48, 46), (0, 46), (40, 42), (62, 35), (75, 29), (88, 19), (94, 11), (97.7, 1.5)])
+    deep = line([(-48, 12), (0, 0), (40, -10), (70, -20), (98, -34)])
+    N = 2.5
+
+    def hull(c, r, d):
+        t, b, w = top(c), low(c), wide(c)
+        h = np.maximum((b - t) / 2, .5)
+        k = (np.abs((d - deep(c)) / w) ** N + np.abs((r - (t + b) / 2) / h) ** N) ** (1 / N)
+        return np.maximum((k - 1) * np.minimum(w, h) * .8, np.maximum(-46 - c, c - 97.7))
+
+    def face(c, r):
+        """How far towards the viewer the hull's side reaches."""
+        t, b = top(c), low(c)
+        h = np.maximum((b - t) / 2, .5)
+        return deep(c) + wide(c) * np.maximum(1 - np.abs((r - (t + b) / 2) / h) ** N, 0) ** (1 / N)
+
+    def poly(points):
+        a = np.array(points, F32)
+
+        def f(c, r):
+            q, best, inside = np.stack([c, r], 1), np.full(len(c), 1e9, F32), np.zeros(len(c), bool)
+            for s, e in zip(a, np.roll(a, -1, axis=0)):
+                w, along = q - s, e - s
+                t = np.clip(w @ along / float(along @ along), 0, 1)
+                best = np.minimum(best, np.hypot(*(w - t[:, None] * along).T))
+                if s[1] != e[1]:
+                    inside ^= ((s[1] > r) != (e[1] > r)) & (w[:, 0] < w[:, 1] / along[1] * along[0])
+            return np.where(inside, -best, best)
+        return f
+
+    def stroke(points):
+        a = np.array(points, F32)
+
+        def f(c, r):
+            q, best = np.stack([c, r], 1), np.full(len(c), 1e9, F32)
+            for s, e in zip(a[:-1], a[1:]):
+                w, along = q - s, e - s
+                t = np.clip(w @ along / float(along @ along), 0, 1)
+                best = np.minimum(best, np.hypot(*(w - t[:, None] * along).T))
+            return best
+        return f
+
+    def on(shape, lift, sink=2.0):
+        """A plate shaped by shape(c, r), lying on the hull: lift above it, sink into it."""
+        def f(c, r, d):
+            h = hull(c, r, d)
+            return np.max([h - lift, -h - sink, shape(c, r), deep(c) - d], axis=0)
+        return f
+    ease = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    carve = lambda a, b, k: (lambda h: b + (a - b) * h + k * h * (1 - h))(np.clip(.5 - .5 * (b - a) / k, 0, 1))   # smooth maximum
+
+    # burns, dents and chips: (c, r, radius, depth)
+    burns = [(11, 31, 3.4, .5), (15.4, 36, 3.2, .5), (25.5, 33.4, 3.8, .6), (.5, 39, 3.2, .4), (25.3, 62, 4.4, .7), (38.2, 60.4, 3.2, .5), (17, 64.8, 2, .3),
+             (-16, 26, 3.6, .5), (-24, 48, 3, .4), (34, 41, 1.6, .2), (4, 95, 2.4, .3), (86, 98.5, 4.4, .5), (-20, 97, 3, .4), (46, 63, 1.5, .2)]
+    rng = np.random.default_rng(4)
+    chips = [(56 + 6.2 * x, 50.5 + 6.6 * y, .5 + .9 * s, .3) for x, y, s in rng.uniform([-1, -1, 0], [1, 1, 1], (30, 3)) if x * x + y * y < 1 and x - y < .75]
+    valley = stroke([(69.5, 65), (73.5, 71), (78, 78.5), (83, 85.5), (88, 89.6)])
+    port = lambda c, r: np.hypot((c + 3) / 11, (r - 71) / 17)
+
+    def skin(c, r, d):
+        """The hull with its dents, its valley beside the horn, and the round port."""
+        h = hull(c, r, d)
+        front = d > deep(c)
+        for x, y, s, k in burns + chips:
+            h = h + front * k * np.exp(-((c - x) ** 2 + (r - y) ** 2) / (.45 * s * s))
+        h = h + front * 1.5 * np.exp(-(valley(c, r) / 2.8) ** 2)
+        h = h + front * .12 * np.sin(c * .37 + 2 * np.sin(r * .11)) * np.sin(r * .31 + c * .08)     # hammered by hand, not perfectly smooth
+        return carve(h, np.where(front, (1 - port(c, r)) * 11 - .6 - np.clip(-hull(c, r, d) - 3.2, 0, 99) * 3, -9), .4)
+
+    mouth = poly([(-60, 124), (-20, 117), (0, 111.5), (8, 106.5), (16, 103.6), (24, 104), (34, 107), (48, 108.6), (60, 108.4), (68, 105), (73, 99.5), (76, 97.5), (76.4, 106), (79, 116), (84, 126), (86, 160), (-60, 160)])
+
+    def upper(c, r, d):
+        return np.max([skin(c, r, d), r - 91, deep(c) - 8 - d], axis=0)
+
+    def lower(c, r, d):
+        h = np.max([skin(c, r, d) + .45, 90.6 - r, deep(c) - 8 - d], axis=0)
+        return carve(h, -np.maximum(mouth(c, r), face(c, np.minimum(r, 112)) - 19 - d), 1.6)
+
+    def edge(c, r):
+        """How far a point of the side lies inside the outline's top edge."""
+        slope = (top(c + .5) - top(c - .5))
+        return (r - top(c)) / np.sqrt(1 + slope ** 2)
+
+    def mottle(c, r, d):
+        return (np.sin(c * .21 + 1.7 * np.sin(r * .13 + d * .05)) * np.sin(r * .17 + 1.3 * np.sin(c * .09)) + .5 * np.sin(c * .53 + r * .41 + 2 * np.sin(r * .23)))[:, None]
+
+    def stains(c, r, col):
+        for x, y, s, k in burns + chips:
+            q = np.hypot(c - x, r - y) / s
+            q = q + .13 * np.sin(c * 1.9 + 1.3 * r + x) * np.sin(r * 2.3 - c * .7 + y)
+            col = col * (1 - .55 * (1 - ease(q, .2, 1.1)))[:, None]
+            rim = np.exp(-((q - 1.05) / .22) ** 2)[:, None] * (.35 if s > 1.6 else 0)
+            col = col * (1 - rim) + np.array([58, 38, 32]) * rim
+        return col
+
+    rim_line = stroke([(89.5, 71), (91, 73), (94.5, 79.5), (96.6, 86), (97.7, 92)])
+
+    def paint_top(p):
+        c, r, d = crd(p)
+        e = edge(c, r) + .7 * np.sin(c * .23 + r * .16)
+        slope = (1 - ease(e, 6.5, 16)) * (1 - ease(c, 65, 70))
+        slope = np.maximum(slope, .9 * np.exp(-(((c - 58) / 7.5) ** 2 + ((r - 66) / 9.5) ** 2) ** 1.5))
+        pale = np.maximum(slope, .9 * (1 - ease(rim_line(c, r), 2.5, 10)))[:, None]
+        col = np.array([66, 64, 60]) * (1 + .07 * mottle(c, r, d))
+        col = col * (1 - pale) + np.array([166, 166, 163]) * (1 + .04 * mottle(c, r, d)) * pale
+        dark = np.maximum(.5 * np.exp(-(valley(c, r) / 3.6) ** 2), np.where(port(c, r) < .93, .75, 0))[:, None]
+        col = col * (1 - .7 * dark)
+        return np.clip(stains(c, r, col), 0, 255).astype(np.uint8)
+
+    def paint_low(p):
+        c, r, d = crd(p)
+        col = np.array([62, 65, 61]) * (1 + .10 * mottle(c, r, d))
+        run = 97.2 + 1.8 * np.sin(c * .31) + 1.2 * np.sin(c * .83 + 1) + 4.5 * np.exp(-((c - 43) / 2.2) ** 2)
+        rust = ((1 - ease(r, run - 2.5, run + .8)) * ease(c, 25, 32) * (1 - ease(c, 72, 82)) * .75)[:, None]
+        col = col * (1 - rust) + np.array([108, 74, 66]) * rust
+        inside = ease(face(c, np.minimum(r, 112)) - d, 2, 9)[:, None] * (mouth(c, r) < 1.5)[:, None]
+        return np.clip(stains(c, r, col) * (1 - .85 * inside), 0, 255).astype(np.uint8)
+
+    # the horn: a curved blade standing on the nose, hollow and dark on the side
+    # that faces the player, its pale outer edge running on into the nose's
+    horn_side = poly([(74.2, 50.8), (78, 53), (82, 55.9), (86, 59.6), (89.6, 64.2), (92.4, 69.4), (94.6, 75.6), (96.2, 82), (97.2, 88), (95.4, 88), (92, 80), (87, 74), (81.4, 69), (79.2, 62.6), (77.4, 57.6), (75.6, 53.8)])
+    outer = stroke([(74.2, 50.8), (78, 53), (82, 55.9), (86, 59.6), (89.6, 64.2), (92.4, 69.4), (94.6, 75.6), (96.2, 82), (97.2, 88)])
+    rim = lambda r: np.interp(r, [51, 53, 56, 60, 64, 70, 88], [.1, .3, 1.2, 2.6, 3.2, 3.8, 3.8])
+
+    def horn(c, r, d):
+        half = .7 + 5.4 * ease(r, 49, 68) * (1 - .8 * ease(r, 74, 88))
+        e = np.abs(d - deep(np.maximum(c, 84))) - half + .8
+        s = horn_side(c, r) + .8
+        f = np.minimum(np.maximum(s, e), 0) + np.hypot(np.maximum(s, 0), np.maximum(e, 0)) - .8
+        return carve(f, np.minimum(outer(c, r) - rim(r), .9 + e), .5)
+
+    def paint_horn(p):
+        c, r, d = crd(p)
+        pale = (1 - ease(outer(c, r), rim(r) - .3, rim(r) + .4))[:, None]
+        return np.clip((np.array([22, 22, 21]) * (1 - pale) + np.array([170, 170, 167]) * pale) * (1 + .04 * mottle(c, r, d)), 0, 255).astype(np.uint8)
+
+    # the hose: its middle runs just inside the open belly, away from the viewer
+    run_r = line([(-50, 124), (0, 119.5), (28, 121), (48, 123.8), (76, 128), (92, 132.6), (110, 144)])
+    run_d = lambda c: face(np.minimum(c, 74), np.full_like(c, 108)) - 11 - .35 * np.maximum(c - 74, 0)
+    AX = np.array([.87, .07, -.48])
+
+    def hose(radius, c0, c1):
+        def f(c, r, d):
+            dr, dd = r - run_r(c), d - run_d(c)
+            along = c + (dr * AX[1] + dd * AX[2]) / AX[0]
+            return np.maximum((np.hypot(dr, dd) - radius(along)) * .8, np.maximum(c0 - along, along - c1))
+        return f
+    ribs = lambda a: 7.2 + 3.4 * np.abs(np.cos((a - 27.5) * np.pi / 8)) ** 4
+    boot = lambda c, r, d: (np.sqrt(((c - 9 + .5 * (r - 120)) / 17) ** 2 + ((r - 120.5) / 11) ** 2 + ((d - run_d(c) + 1.5) / 11) ** 2) - 1) * 8
+    lump = lambda c, r, d: (np.sqrt(((c - 91.5) / 7.4) ** 2 + ((r - 131.6) / 10.6) ** 2 + ((d - run_d(c)) / 10.6) ** 2) - 1) * 7
+
+    def ring(at, radius, thick, half):
+        def f(c, r, d):
+            dr, dd = r - run_r(c), d - run_d(c)
+            along = c + (dr * AX[1] + dd * AX[2]) / AX[0] - at
+            q = np.hypot(np.maximum(np.abs(along) - half, 0), np.hypot(dr, dd) - radius)
+            return (q - thick) * .8
+        return f
+
+    def paint_hose(p):
+        c, r, d = crd(p)
+        dr, dd = r - run_r(c), d - run_d(c)
+        crest = ease(np.hypot(dr, dd), 8.4, 10.6)[:, None]
+        return np.clip((np.array([26, 15, 14]) * (1 - crest) + np.array([100, 74, 68]) * crest) * (1 + .1 * mottle(c, r, d)), 0, 255).astype(np.uint8)
+
+    def disc(x, y, radius, lift):
+        def f(c, r, d):
+            top_ = face(np.full_like(c, x), np.full_like(c, y))
+            return (np.sqrt((c - x) ** 2 + (r - y) ** 2 + ((d - top_) * radius / lift) ** 2) - radius) * min(1, lift / radius)
+        return f
+    tape = poly([(39.6, 75.6), (43.2, 75.2), (43.4, 76.2), (58, 77.6), (73.8, 79.4), (74, 88), (41.6, 87.8), (41.4, 82), (39.2, 81.6)])
+
+    def stripes(c, r):
+        u = c + .6 * (r - 82)                       # closer together towards the nose, as in the picture
+        return np.maximum(.86 * np.min([np.abs(u - at) - half for at, half in ((39.4, 2.3), (45.4, 2.2), (53.6, 2.2), (61.4, 2.0), (67.4, 1.5), (72.6, 1.3))], axis=0), tape(c, r) + .25)
+    PAINT = M((60, 60, 58), metal=.08, gloss=.24, kind=M.METAL)
+    return {"hull": [
+        Piece(S(upper), PAINT.painted(paint_top), 2.2, .6),
+        Piece(S(horn), PAINT.painted(paint_horn), 1.3, 1.2),
+        Piece(S(on(lambda c, r: np.abs(r - 90.8) - .75, .14)), M((9, 9, 9), gloss=.15, kind=M.PLAIN), 1, .5),
+        Piece(S(on(lambda c, r: np.maximum(np.abs(r - 92.3) - .6, 25 - c), .6)), M((150, 150, 147), metal=.3, gloss=.4, kind=M.METAL), 1, .5),
+        Piece(S(on(lambda c, r: np.abs(port(c, r) - 1) * 11 - .8, .55)), M((84, 84, 82), metal=.3, gloss=.4, kind=M.METAL), 1.4, .5),
+        Piece(S(on(lambda c, r: port(c, r) * 11 - 3.4, -1.4, 5)), M((52, 52, 50), metal=.3, gloss=.4, kind=M.METAL), 1.4, .5),
+        Piece(S(on(tape, .32)), M((12, 12, 11), gloss=.35, kind=M.PLAIN), 1, .5),
+        Piece(S(on(stripes, .5)), M((255, 222, 34), gloss=.3, kind=M.PLAIN), 1, .5),
+        Piece(S(disc(20, 91.6, 2.5, 1.7)), M((92, 92, 90), metal=.35, gloss=.4, kind=M.METAL), 1, .5),
+    ], "belly": [
+        Piece(S(lower), M((40, 42, 40), metal=.04, gloss=.16, kind=M.METAL).painted(paint_low), 2.2, .5),
+        Piece(S(disc(19, 100.6, 1.3, 1)), M((84, 84, 82), metal=.6, gloss=.5, kind=M.METAL), .9, .5),
+        Piece(S(lambda c, r, d: np.minimum(hose(ribs, 20, 74)(c, r, d), boot(c, r, d))), M((60, 40, 36), gloss=.22, kind=M.LEATHER).painted(paint_hose), 1.8, .45),
+        Piece(S(lambda c, r, d: np.minimum(hose(lambda a: 0 * a + 7.2, 74, 112)(c, r, d), lump(c, r, d))), M((60, 40, 36), gloss=.22, kind=M.LEATHER).painted(paint_hose), 2, .5),
+        Piece(S(ring(76.5, 8.6, 1.5, 1.2)), M((150, 150, 148), metal=.7, gloss=.6, kind=M.METAL), 1.4, .5),
+    ]}
+
+
+def m1_rockets():
+    """The two rockets loaded in Marathon 1's launcher. The game draws them as a
+    picture of their own behind the launcher's horn, with one or two rockets for
+    the shots that are left (Shapes collection 1, sequence 20), so they are a
+    model of their own too: weapons.mml shows the second one only when both are
+    loaded. Fat steel rockets pointing the way the launcher does, a bright ring
+    and a collar before the blunt nose."""
+    SIZE, EYE, FAR = 2.0, np.array([(.125 + 1 / 12 - .5) * 1024 * 1.6, (.5 - .75 + 1 / 15) * 1024]), 1200.0
+    ahead = np.array([.87, -.10, -.48])
+    ahead = ahead / np.linalg.norm(ahead)
+
+    def rocket(col, row, depth):
+        """One rocket, the middle of its ring at a pixel of the picture, depth pixels behind the launcher's anchor."""
+        z = -depth * 6
+        far = (FAR - z) / FAR
+        ring = np.array([((EYE[0] - 120 + 6 * col) * far - EYE[0]) / SIZE, ((EYE[1] + 150 - 6 * row) * far - EYE[1]) / SIZE, z / SIZE])
+        k = 3 * far                                              # one pixel of the picture, at that depth
+        nose = [(6 + 17.5 * t, 14.2 * (1 - t ** 2.1) ** .5) for t in np.linspace(0, 1, 14)]
+        shell = np.array([(-37, 9), (-36, 12.5), (-34, 14.8), (-31, 15.7), (5.4, 15.7), (6, 15.2), (6.01, 14.2)] + nose[1:]) * k
+
+        def turned(profile):
+            def f(p):
+                q = p - ring
+                along = q @ ahead
+                out = np.linalg.norm(q - along[:, None] * ahead, axis=1)
+                return np.maximum((out - np.interp(along, profile[:, 0], profile[:, 1])) * .75, np.maximum(profile[0, 0] - along, along - profile[-1, 0])).astype(np.float32)
+            return f
+
+        def band(t, half, radius):
+            return turned(np.array([(t - half, radius - .5), (t - half * .5, radius), (t + half * .5, radius), (t + half, radius - .5)]) * k)
+
+        def paint(p):
+            along = (p - ring) @ ahead / k
+            worn = .06 * np.sin(p[:, 0] * .07 + 2 * np.sin(p[:, 1] * .05)) + .04 * np.sin(p[:, 1] * .19 + along)
+            soot = np.clip((along - 6) / 18, 0, 1) * .28
+            groove = np.exp(-((along + 3.4) / .5) ** 2) * .6 + np.exp(-((along - 6.2) / .7) ** 2) * .6
+            return np.clip(np.array([112, 112, 109]) * (1 + worn - soot - groove)[:, None], 0, 255).astype(np.uint8)
+        return [Piece(turned(shell), M((112, 112, 109), metal=.3, gloss=.42, kind=M.METAL).painted(paint), 2, .5),
+                Piece(band(0, 1.3, 16.5), BRIGHT, 1.4, .5)]
+    return {"rocket": rocket(32, 16.5, 60), "second": rocket(22, 5.8, 78)}
 
 
 def m1_flamethrower():
@@ -953,7 +1184,7 @@ def m1_alien():
 MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
           "flamethrower": flamethrower, "alien": alien, "shotgun": shotgun, "smg": smg,
           "magnum_casing": casing(62, 17), "rifle_casing": casing(108, 20), "smg_casing": casing(56, 18),
-          "m1_magnum": m1_magnum, "m1_rifle": m1_rifle, "m1_fusion": m1_fusion, "m1_launcher": m1_launcher,
+          "m1_magnum": m1_magnum, "m1_rifle": m1_rifle, "m1_fusion": m1_fusion, "m1_launcher": m1_launcher, "m1_rockets": m1_rockets,
           "m1_flamethrower": m1_flamethrower, "m1_alien": m1_alien, "m1_fist": m1_fist,
           "hand": lambda: {"body": grip_hand(length=300)}}
 
