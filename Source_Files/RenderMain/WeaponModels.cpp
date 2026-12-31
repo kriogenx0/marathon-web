@@ -430,26 +430,6 @@ Matrix projection(const view_data& view)
 
 bool depth_cleared = false;
 
-// One drawing of the weapon. A glitching weapon takes several: the bands that
-// stay in place and those that jump, for red and for green and blue apart.
-struct Pass {
-	float jumped;
-	float pull; // sideways, for this pass's colours
-	bool red, green_blue;
-	bool clear_depth;
-};
-
-std::vector<Pass> passes(float glitch)
-{
-	if (glitch <= 0) return {{0, 0, true, true, false}};
-#ifdef __EMSCRIPTEN__
-	// The three.js renderer doesn't record colour masks.
-	if (GLCapture::Active()) return {{0, 0, true, true, false}, {1, 0, true, true, false}};
-#endif
-	return {{0, -1, true, false, false}, {1, -1, true, false, false},
-		{0, 1, false, true, true}, {1, 1, false, true, false}};
-}
-
 } // namespace
 
 void BeginWeaponModels()
@@ -602,14 +582,13 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_COLOR_ARRAY);
 
-	for (const Pass& pass : passes(glitch))
+	// A glitching weapon is drawn twice: the bands that stay in place, then
+	// those that jump sideways.
+	for (int jumped = 0; jumped <= (glitch > 0 ? 1 : 0); ++jumped)
 	{
-		s->setFloat(Shader::U_Pass, pass.jumped);
-		s->setFloat(Shader::U_OffsetX, pass.pull);
+		s->setFloat(Shader::U_Pass, float(jumped));
 		s->setVector4(Shader::U_Tint, tint);
-		glColorMask(pass.red, pass.green_blue, pass.green_blue, GL_TRUE);
 		glDepthMask(GL_TRUE);
-		if (pass.clear_depth) glClear(GL_DEPTH_BUFFER_BIT);
 
 		for (bool additive : {false, true})
 		{
@@ -643,7 +622,6 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 			}
 		}
 	}
-	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
 	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
 	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, 0);

@@ -52,6 +52,18 @@ bool jumped(float up) {
 	    || hash(vec3(floor(up * 130.0 + 90.0), pulsate, 2.0)) < 0.10 * wobble;
 }
 
+// Thin lines of static across the weapon, like a badly tuned television: some
+// anywhere, more around one height that moves with each jump. Each runs the
+// whole width, brighter and fainter along the way.
+float snow(vec2 at) {
+	float row = floor(at.y * 300.0 + 400.0);
+	float near = 1.0 - smoothstep(0.02, 0.12, abs(at.y + 0.42 - 0.40 * hash(vec3(pulsate, 4.0, 7.0))));
+	if (hash(vec3(row, pulsate, 6.0)) > 0.16 + 0.34 * near) return 0.0;
+	float streaks = noise(vec3(at.x * 14.0 + 90.0, row * 7.0, pulsate * 3.0));
+	float specks = noise(vec3(at.x * 420.0 + 900.0, row * 5.0, pulsate * 5.0));
+	return smoothstep(0.15, 0.80, streaks) * (0.45 + 0.55 * specks);
+}
+
 void main(void) {
 	vec2 seen = eyePos.xy / -eyePos.z;
 	if (wobble > 0.0 && jumped(seen.y) != (pass > 0.5)) discard;
@@ -172,13 +184,7 @@ void main(void) {
 	col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0);
 	col = sqrt(col);
 	if (wobble > 0.0) {
-		// Some bands that jumped have their colours mixed up; blocks drop out
-		// to the alien cyan, and fine lines run across.
-		float mixed = step(0.45, hash(vec3(floor(seen.y * 27.0 + 40.0), pulsate, 5.0)));
-		if (pass > 0.5) col = mix(col, col.brr * vec3(0.5, 1.0, 1.2), 0.65 * wobble * mixed);
-		float block = hash(vec3(floor(seen.x * 34.0 + 50.0), floor(seen.y * 75.0 + 70.0), pulsate + 3.0));
-		col = mix(col, vec3(0.05, 0.75, 0.85) * (0.4 + 0.8 * light), step(block, 0.045 * wobble));
-		col *= 1.0 - 0.22 * wobble * step(0.5, fract(seen.y * 110.0));
+		col = mix(col, vec3(0.85, 0.98, 1.0), 0.85 * wobble * snow(seen));
 	}
 	float alpha = 1.0;
 	if (effect > 2.5) {
