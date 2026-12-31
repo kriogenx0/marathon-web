@@ -42,9 +42,7 @@ def paint(p, n, ao, edge):
 
 
 FLAMES = [[(20, 0, 0), (120, 6, 0), (230, 40, 0), (255, 140, 10), (255, 226, 60)]]
-HEART = [[(150, 26, 0), (236, 84, 0), (255, 142, 8), (255, 196, 30), (255, 226, 80)]]
-BLAZE = [[(40, 0, 0), (110, 4, 0), (184, 20, 0), (236, 66, 0), (255, 124, 6)]]
-SOOTY = [[(14, 0, 0), (46, 0, 0), (92, 2, 0), (146, 8, 0), (206, 34, 0)]]
+FIREBALL = [[(44, 0, 0), (96, 2, 0), (150, 8, 0), (204, 24, 0), (238, 64, 0), (255, 112, 4), (255, 150, 14), (255, 186, 36)]]
 EMBER = [[(12, 0, 0), (70, 2, 0), (150, 14, 0), (240, 90, 6), (255, 170, 20)]]
 SUNNY = [[(200, 60, 0), (255, 130, 10), (255, 200, 60), (255, 245, 150)]]
 LILAC = [[(40, 40, 70), (104, 104, 160), (170, 170, 226), (238, 238, 255)]]
@@ -368,6 +366,36 @@ def cyborg():
     return "What a cyborg throws", 31, s, {6: ("ball", [s.pose(Ball=(turn(pitch=90 * t / 9), HERE)) for t in range(10)])}
 
 
+FIREBALLS = (("BallA", 112), ("BallB", 155), ("BallC", 212), ("BallD", 292), ("BallE", 410))
+
+
+def rolling(r, seed):
+    """A round ball of fire with shallow, billowing swellings."""
+    return bump(ellipsoid((r,) * 3), lambda p: r * (.24 * (noise(p * 2.4 / r, seed) - .5) + .10 * (noise(p * 6 / r, seed + 1) - .5)))
+
+
+def burning(r, warm=0.0):
+    """Fire that rolls over itself: hot above, darker and torn below."""
+    def f(p, n, ao, edge):
+        q = p / r
+        q = q + .55 * np.stack([noise(q * 1.7, 70 + i) - .5 for i in range(3)], 1)
+        v = .40 + warm + .42 * q[:, 1] + .95 * (noise(q * 2.0, 6) - .5) + .42 * (noise(q * 5, 7) - .5) + .16 * (noise(q * 11, 8) - .5)
+        return np.clip(v, 0, 1)
+    return f
+
+
+def thrown(s, t):
+    """The flame t ticks after it left the barrel: it swells to its full size and starts to come apart."""
+    r = float(np.interp(t, [0, 1, 2, 3, 4, 5, 6, 7], [84, 108, 150, 200, 256, 318, 372, 408]))
+    shown = {}
+    for name, full in FIREBALLS:
+        if .7 < r / full:
+            shown[name] = (HERE, min(r / full, 1.0), unit([.3 * np.sin(t * .4), .3 * np.cos(t * .4), 1]))
+    if t >= 3:
+        shown |= s.fling("Boil", r * .66, float(np.interp(t, [3, 5, 7], [.6, .95, 1])))
+    return shown
+
+
 def rocket():
     """The player's rockets and grenades, the juggernaut's rockets, and their fire."""
     s = Shot()
@@ -387,23 +415,12 @@ def rocket():
     s.lobes("Big", 9, 250, fire(FLAMES, .25, 1, True), 3)
     s.lobes("Mid", 6, 150, fire(FLAMES, .3, 1, True), 13)
     s.lobes("Dim", 4, 160, fire(EMBER, .15, .85, True), 23)
-    # The thrown flame: a hot heart high up, red around it, almost black below, and tongues that tear off.
-    # The hot patch lies on the upper half, towards whoever fires as well as towards whoever burns.
-    hot = fire(HEART, .3, 1, True)
-    for k, (name, size) in enumerate((("Hot00", 205), ("Hot01", 205), ("Hot02", 185))):
-        s.add(name, billow(size, 2, 41 + k), hot, size / 9, .22, ball=True)
-    s.ways["Hot"] = [unit(w) for w in ([-.2, .42, .9], [.2, .42, -.9], [.1, 1, .1])]
-    s.lobes("Soot", 5, 205, fire(SOOTY, .15, 1, True), 51)
-    s.lobes("Burn", 6, 205, fire(BLAZE, .2, 1, True), 31)
-    s.ways["Burn"] = [unit(w) for w in ([-.85, .35, .1], [.85, .4, -.1], [-.5, .8, -.2], [.55, .75, .2], [-.8, -.25, -.4], [.8, -.2, .4])]
-    s.ways["Soot"] = [unit(w) for w in ([-.6, -.7, .3], [.6, -.75, -.3], [0, -1, .1], [-.2, -.5, .85], [.2, -.5, -.85])]
-    # Tongues that rise from it and tear off.
-    r = np.random.RandomState(8)
-    for i in range(8):
-        line = [A([0, -70, 0]), A([r.uniform(-14, 14), -10, r.uniform(-14, 14)]), A([r.uniform(-30, 30), 45, r.uniform(-30, 30)]), A([r.uniform(-70, 70), 112, r.uniform(-70, 70)])]
-        s.add(f"Lick{i:02}", bump(tube(line, [58, 74, 50, 16], 14), lambda p: 26 * (noise(p * .02, 9) - .5)), fire(BLAZE, .25, 1, True), 8, .22, ball=True)
-    a = np.arange(8) * 2 * np.pi / 8 + .3
-    s.ways["Lick"] = [unit([np.cos(b), .75 + .35 * np.sin(3 * b), .7 * np.sin(b)]) for b in a]
+    # The thrown flame: round balls, one growing into the next, that boil at the surface.
+    for name, r in FIREBALLS:
+        s.add(name, rolling(r, r), Material(FIREBALL, burning(r), glow=LASTING, gloss=kit.CLOUD), r / 17, .4, ball=True)
+    for i, way in enumerate(evenly(12, 5)):
+        s.add(f"Boil{i:02}", rolling(165, 60 + i), Material(FIREBALL, burning(300, .34 * way[1] - .02), glow=LASTING, gloss=kit.CLOUD), 17, .22, ball=True)
+    s.ways["Boil"] = evenly(12, 5)
     s.add("Flash", ellipsoid((330,) * 3), light(SUNNY, .7), 26, ball=True)
     s.add("Pop", ellipsoid((170,) * 3), light(SUNNY, .7), 14, ball=True)
     s.ready()
@@ -411,9 +428,7 @@ def rocket():
     flies = [s.pose(Rocket=turning(t), Jet=(turn(roll=60 * t), A([0, 0, 8 * (t % 2)])), Haze=(turn(roll=-40 * t), A([0, 0, -8 * (t % 2)]))) for t in range(11)]
     blast = [s.pose(Flash=(HERE, 1.05 * smooth(9, 1, t)), **s.fling("Big", 130 + 400 * eased(t, 20), .75 + .25 * smooth(0, 6, t) - .55 * smooth(11, 20, t)), **s.fling("Mid", 60 + 150 * eased(t, 20), 1 - .55 * smooth(9, 20, t))) for t in range(21)]
     pop = [s.pose(Pop=(HERE, 1.0 * smooth(10, 1, t)), **s.fling("Mid", 45 + 190 * eased(t, 18), .7 + .3 * smooth(0, 6, t) - .5 * smooth(10, 18, t)), **s.fling("Dim", 20 + 150 * eased(t, 18), 1 - .5 * smooth(10, 18, t))) for t in range(19)]
-    grown = lambda t: .30 + .70 * t / 7
-    flame = [s.pose(**s.fling("Soot", 4 + 135 * t / 7, grown(t) * smooth(-2, 3, t)), **s.fling("Burn", 4 + 135 * t / 7, grown(t)), **s.fling("Hot", 6 + 145 * t / 7, grown(t)),
-                    **{n: (at + A([0, 18 * t, 0]), size, unit(at * [.5, .3, .5] + A([0, 60, 0]))) for n, (at, size) in s.fling("Lick", 10 + 175 * t / 7, grown(t) * .95 + .02).items()}) for t in range(8)]
+    flame = [s.pose(**thrown(s, t)) for t in range(8)]
     trail = [s.pose(**s.fling("Dim", 18 + 105 * eased(t, 16), .7 + .3 * smooth(0, 6, t) - .5 * smooth(10, 16, t)), Pop=(HERE, .4 * smooth(4, 0, t))) for t in range(17)]
     return "Rockets, grenades and their fire", 4, s, {0: ("rocket", flies), 1: ("its explosion", blast), 3: ("grenade", [s.pose(Grenade=turning(t)) for t in range(11)]), 9: ("its explosion", pop),
                                                       6: ("flame of the flamethrower", flame), 24: ("trail of a juggernaut's missile", trail)}

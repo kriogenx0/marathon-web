@@ -1,23 +1,23 @@
 <Model>
-<Bound_Box size="1052.1,985.2,947.4" offset="32.1,506.7,431.7"/>
+<Bound_Box size="1041.7,967.8,974.1" offset="20.2,505.2,435.1"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,530"/>
 <Bone tag="Chest" c3="-6,0,580" parent="Pelvis"/>
 <Bone tag="Head" c3="62,0,790" parent="Chest"/>
-<Bone tag="ThighL" c3="0,-74,496" parent="Pelvis"/>
-<Bone tag="ShinL" c3="0,-74,284" parent="ThighL"/>
-<Bone tag="FootL" c3="0,-74,70" parent="ShinL"/>
-<Bone tag="UArmL" c3="-14,-158,738" parent="Chest"/>
-<Bone tag="LArmL" c3="-4,-198,577.2" parent="UArmL"/>
-<Bone tag="HandL" c3="5,-234.1,431.9" parent="LArmL"/>
-<Bone tag="ThighR" c3="0,74,496" parent="Pelvis"/>
-<Bone tag="ShinR" c3="0,74,284" parent="ThighR"/>
-<Bone tag="FootR" c3="0,74,70" parent="ShinR"/>
-<Bone tag="UArmR" c3="-14,158,738" parent="Chest"/>
-<Bone tag="LArmR" c3="-4,198,577.2" parent="UArmR"/>
-<Bone tag="HandR" c3="5,234.1,431.9" parent="LArmR"/>
-<Bone tag="Shot" c3="92,112,786"/>
-<Bone tag="Shot2" c3="92,112,786"/>
+<Bone tag="ThighL" c3="0,-69,496" parent="Pelvis"/>
+<Bone tag="ShinL" c3="0,-69,284" parent="ThighL"/>
+<Bone tag="FootL" c3="0,-69,70" parent="ShinL"/>
+<Bone tag="UArmL" c3="-14,-135,742" parent="Chest"/>
+<Bone tag="LArmL" c3="-4,-175,581.2" parent="UArmL"/>
+<Bone tag="HandL" c3="5,-211.1,435.9" parent="LArmL"/>
+<Bone tag="ThighR" c3="0,69,496" parent="Pelvis"/>
+<Bone tag="ShinR" c3="0,69,284" parent="ThighR"/>
+<Bone tag="FootR" c3="0,69,70" parent="ShinR"/>
+<Bone tag="UArmR" c3="-14,135,742" parent="Chest"/>
+<Bone tag="LArmR" c3="-4,175,581.2" parent="UArmR"/>
+<Bone tag="HandR" c3="5,211.1,435.9" parent="LArmR"/>
+<Bone tag="Shot" c3="90,95,792"/>
+<Bone tag="Shot2" c3="90,95,792"/>
 <Bone tag="Gore0" c3="-20,0,650"/>
 <Bone tag="Gore1" c3="-20,0,650"/>
 <Bone tag="Gore2" c3="-20,0,650"/>
@@ -45,4 +45,11 @@
 <Bone tag="Jet15" c3="0,0,0"/>
 <Bone tag="Jet16" c3="0,0,0"/>
 <Bone tag="Jet17" c3="0,0,0"/>
+<Bone tag="Arc0" c3="0,0,0"/>
+<Bone tag="Arc1" c3="0,0,0"/>
+<Bone tag="Arc2" c3="0,0,0"/>
+<Bone tag="Arc3" c3="0,0,0"/>
+<Bone tag="Arc4" c3="0,0,0"/>
+<Bone tag="Arc5" c3="0,0,0"/>
+<Bone tag="Arc6" c3="0,0,0"/>
 </Bones><Packed file="hunter.a1m"/></Model>
