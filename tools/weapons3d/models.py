@@ -6,6 +6,7 @@ Each function returns the parts of one model: name -> pieces, or a flash.
 How the parts are placed and move is in "web/plugins/3D Weapons/weapons.mml".
 """
 import os
+import re
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -433,26 +434,6 @@ def smg():
             "flash": flash(300, (0, 126, -690))}
 
 
-def fist():
-    """Left fist, knuckles forward, with a spiked knuckleduster (mirrored for the right)."""
-    pieces, hand = suit_hand((78, 98, 62), ((-70, 13, -74), (-72, -4, -76)), seed=2, length=460)
-    knuckles = [.72 * hand.joints[f + "-phalanx-proximal"] + .28 * hand.joints[f + "-phalanx-intermediate"] for f in FINGERS]
-    out = np.array([.3, 0, -.95])
-    bar = [k + out * 15 for k in knuckles]
-    bar = [bar[0] + [-20, 14, 12], bar[0] + [0, 9, 2]] + bar[1:-1] + [bar[-1] + [0, -9, 2], bar[-1] + [-18, -13, 12]]
-    pieces += [
-        Piece(union(*[cone(bar[i], bar[i + 1], 6, 6) for i in range(len(bar) - 1)], k=4), BRIGHT, 1.6),
-        Piece(union(*[cone(k + out * 16, k + out * 34, 7, 2) for k in knuckles]), BRIGHT, 1.3, .4),
-    ]
-    # back of the hand up, thumb on the right: a left hand, its arm coming from
-    # the lower left
-    z = np.array([-.17, -.21, .95])
-    z /= np.linalg.norm(z)
-    x = np.array([0, 1, 0]) - z * z[1]
-    x /= np.linalg.norm(x)
-    return {"body": moved(from_hand(pieces, np.stack([x, np.cross(x, z), z], axis=1), (0, 0, -60), 1.9), at=(0, 30, 0))}
-
-
 def casing(length, radius):
     def make():
         h = length / 2
@@ -479,8 +460,8 @@ def _largest(m, n=1):
 
 
 def m1_fist():
-    """Marathon 1's fist: the player's LEFT hand, after its three in-hand
-    pictures. A curved steel plate with four studs lies over the front of the
+    """The fist of all three games: the player's LEFT hand, after its three
+    in-hand pictures. Marathon 2 and Infinity mirror it for the right hand. A curved steel plate with four studs lies over the front of the
     fist; at the index finger it narrows to a ball joint, from which a flat steel
     strap runs down past the thumb to a band round the forearm. Brown straps
     cross at the wrist. Modelled in hand axes: -x palm, y thumb, z elbow."""
@@ -1338,7 +1319,7 @@ def m1_alien():
     return {"body": body, "flash": flash(210, at(74, 26, -50))}
 
 
-MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
+MODELS = {"fist": m1_fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
           "flamethrower": flamethrower, "alien": alien, "shotgun": shotgun, "smg": smg,
           "magnum_casing": casing(62, 17), "rifle_casing": casing(108, 20), "smg_casing": casing(56, 18),
           "m1_magnum": m1_magnum, "m1_rifle": m1_rifle, "m1_fusion": m1_fusion, "m1_launcher": m1_launcher, "m1_rockets": m1_rockets,
@@ -1364,7 +1345,11 @@ def build(name, out):
 
 
 if __name__ == "__main__":
-    names = sys.argv[2:] or [n for n in MODELS if n != "m1_launcher_whole"]   # no weapon in the hand uses that one
+    # Without names, those that the weapons.mml beside the models' folder uses.
+    names = sys.argv[2:]
+    if not names:
+        with open(os.path.join(sys.argv[1], os.pardir, "weapons.mml")) as fh:
+            names = sorted(set(re.findall(r'file="models/(\w+)\.a1w"', fh.read())))
     with ProcessPoolExecutor(4) as pool:
         for line in pool.map(build, names, [sys.argv[1]] * len(names)):
             print(line, flush=True)

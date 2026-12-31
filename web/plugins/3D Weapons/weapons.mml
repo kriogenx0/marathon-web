@@ -22,12 +22,14 @@
 -->
 <marathon>
   <opengl>
-    <weapon_model collection="1" file="models/fist.a1w" sequences="0,1" x="-85" y="177" z="-60" pitch="10" yaw="20" roll="25" scale="2.10">
-      <key sequence="1" part="all" frame="0"/>
-      <key sequence="1" part="all" frame="1.2" x="60" y="40" z="-90" roll="-25"/>
-      <key sequence="1" part="all" frame="2.2" x="130" y="130" z="-420" roll="-70" pitch="10"/>
-      <key sequence="1" part="all" frame="3.2" x="130" y="120" z="-420" roll="-70" pitch="10"/>
-      <key sequence="1" part="all" frame="6"/>
+    <weapon_model collection="1" file="models/fist.a1w" sequences="0,1" x="45" y="205" z="0" scale="2.85833">
+      <key sequence="1" part="all" frame="0" x="-29" y="-12" z="0" yaw="0" pitch="0" roll="0"/>
+      <key sequence="1" part="all" frame="1" x="-46" y="16" z="0" yaw="54" pitch="37" roll="-52"/>
+      <key sequence="1" part="all" frame="2" x="12" y="37" z="0" yaw="156" pitch="68" roll="47"/>
+      <key sequence="1" part="all" frame="3" x="-15" y="50" z="0" yaw="156" pitch="68" roll="47"/>
+      <key sequence="1" part="all" frame="4" x="7" y="25" z="0" yaw="156" pitch="68" roll="47"/>
+      <key sequence="1" part="all" frame="5" x="54" y="13" z="0" yaw="156" pitch="68" roll="47"/>
+      <key sequence="1" part="all" frame="6" x="0" y="0" z="0" yaw="0" pitch="0" roll="0"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/magnum.a1w" sequences="2,3,4" x="5" y="15" z="0" pitch="6" scale="1.6">

@@ -8,7 +8,7 @@ original sprites. The hands are posed from the rigged hand in `ref/hand` (MIT).
 ```sh
 pip install numpy scipy scikit-image fast-simplification trimesh networkx
 cd tools/weapons3d
-python3 models.py "../../web/plugins/3D Weapons/models"           # all
+python3 models.py "../../web/plugins/3D Weapons/models"           # all that its weapons.mml uses
 python3 models.py "../../web/plugins/3D Weapons/models" magnum    # one
 ```
 
