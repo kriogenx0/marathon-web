@@ -629,14 +629,20 @@ std::unique_ptr<TextureManager> RenderRasterize_Shader::setupWallTexture(const s
 		{
 			double TexScale = std::abs(TMgr->U_Scale);
 			double HorizScale = double(1 << opts->HorizExp);
-			s->setFloat(Shader::U_ScaleX, HorizScale * (npotTextures ? 1.0 : TexScale) * Radian2Circle);
+			// The scale is only for the height. It used to go here too, but it
+			// is 1 for the original skies; replacements came out squeezed.
+			s->setFloat(Shader::U_ScaleX, HorizScale * Radian2Circle);
 			s->setFloat(Shader::U_OffsetX, HorizScale * (0.25 + opts->Azimuth / 360.0));
 			
 			short AdjustedVertExp = opts->VertExp + opts->OGL_AspRatExp;
 			double VertScale = (AdjustedVertExp >= 0) ? double(1 << AdjustedVertExp)
 		                       : 1/double(1 << (-AdjustedVertExp));
-			s->setFloat(Shader::U_ScaleY, VertScale * TexScale * Radian2Circle);
-			s->setFloat(Shader::U_OffsetY, (0.5 + TMgr->U_Offset) * TexScale);
+			// Replacement skies are stored the other way up. Mirrored wrapping
+			// used to turn them over, as this puts them at negative coordinates,
+			// but the browser's OpenGL only repeats: turn them over here.
+			const double Upright = TMgr->IsSubstituted() ? -1.0 : 1.0;
+			s->setFloat(Shader::U_ScaleY, Upright * VertScale * TexScale * Radian2Circle);
+			s->setFloat(Shader::U_OffsetY, Upright * (0.5 + TMgr->U_Offset) * TexScale);
 		}
 	}
 
@@ -846,10 +852,11 @@ void RenderRasterize_Shader::setupLiquid(polygon_data *polygon) {
 		const short vert_exp = opts->VertExp + opts->OGL_AspRatExp;
 		const double vert = vert_exp >= 0 ? double(1 << vert_exp) : 1 / double(1 << -vert_exp);
 		s->setFloat(Shader::U_Repeat, -1);
-		s->setFloat(Shader::U_ScaleX, horiz * (npotTextures ? 1.0 : tex_scale) * Radian2Circle);
+		s->setFloat(Shader::U_ScaleX, horiz * Radian2Circle);
 		s->setFloat(Shader::U_OffsetX, horiz * (0.25 + opts->Azimuth / 360.0));
-		s->setFloat(Shader::U_ScaleY, vert * tex_scale * Radian2Circle);
-		s->setFloat(Shader::U_OffsetY, (0.5 + above.U_Offset) * tex_scale);
+		const double upright = above.IsSubstituted() ? -1.0 : 1.0;
+		s->setFloat(Shader::U_ScaleY, upright * vert * tex_scale * Radian2Circle);
+		s->setFloat(Shader::U_OffsetY, upright * (0.5 + above.U_Offset) * tex_scale);
 	} else {
 		const float tiles = above.TileRatio();
 		s->setFloat(Shader::U_Repeat, std::max(0.05f, (polygon->ceiling_height - liquid->height) / unit));

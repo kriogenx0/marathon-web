@@ -87,7 +87,7 @@ vec2 rings(vec2 p, float footprint) {
 vec3 above(vec3 from, vec3 r, float blur) {
 	if (repeat < 0.0) {
 		float x = atan(r.x, r.y);
-		float y = asin(clamp(r.z, -1.0, 1.0));
+		float y = -asin(clamp(r.z, -1.0, 1.0)); // up is negative, as in landscape.frag
 		return texture2D(texture1, vec2(offsetx - x * scalex, offsety - y * scaley), blur).rgb;
 	}
 	// Where the reflected line of sight meets the ceiling. Far away it would
