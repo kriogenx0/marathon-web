@@ -1,0 +1,74 @@
+<Model>
+<Bound_Box size="886.1,988,1084.6" offset="19.1,604.2,466"/>
+<Bones>
+<Bone tag="Pelvis" c3="0,0,520"/>
+<Bone tag="Chest" c3="-4,0,575" parent="Pelvis"/>
+<Bone tag="Head" c3="6,0,752" parent="Chest"/>
+<Bone tag="Staff" c3="0,-430,400"/>
+<Bone tag="ThighL" c3="0,-35,505" parent="Pelvis"/>
+<Bone tag="ShinL" c3="0,-35,277" parent="ThighL"/>
+<Bone tag="FootL" c3="0,-35,41" parent="ShinL"/>
+<Bone tag="UArmL" c3="-6,-75,712" parent="Chest"/>
+<Bone tag="LArmL" c3="2.2,-143.2,594.6" parent="UArmL"/>
+<Bone tag="HandL" c3="10.4,-211.5,477.3" parent="LArmL"/>
+<Bone tag="ThighR" c3="0,35,505" parent="Pelvis"/>
+<Bone tag="ShinR" c3="0,35,277" parent="ThighR"/>
+<Bone tag="FootR" c3="0,35,41" parent="ShinR"/>
+<Bone tag="UArmR" c3="-6,75,712" parent="Chest"/>
+<Bone tag="LArmR" c3="2.2,143.2,594.6" parent="UArmR"/>
+<Bone tag="HandR" c3="10.4,211.5,477.3" parent="LArmR"/>
+<Bone tag="Shock" c3="0,-430,660"/>
+<Bone tag="Shock2" c3="0,-430,660"/>
+<Bone tag="Wisp0" c3="0,-430,660"/>
+<Bone tag="Wisp02" c3="0,-430,660"/>
+<Bone tag="Wisp1" c3="0,-430,660"/>
+<Bone tag="Wisp12" c3="0,-430,660"/>
+<Bone tag="Wisp2" c3="0,-430,660"/>
+<Bone tag="Wisp22" c3="0,-430,660"/>
+<Bone tag="Wisp3" c3="0,-430,660"/>
+<Bone tag="Wisp32" c3="0,-430,660"/>
+<Bone tag="Wisp4" c3="0,-430,660"/>
+<Bone tag="Wisp42" c3="0,-430,660"/>
+<Bone tag="Wisp5" c3="0,-430,660"/>
+<Bone tag="Wisp52" c3="0,-430,660"/>
+<Bone tag="Wisp6" c3="0,-430,660"/>
+<Bone tag="Wisp62" c3="0,-430,660"/>
+<Bone tag="Wisp7" c3="0,-430,660"/>
+<Bone tag="Wisp72" c3="0,-430,660"/>
+<Bone tag="Wisp8" c3="0,-430,660"/>
+<Bone tag="Wisp82" c3="0,-430,660"/>
+<Bone tag="Wisp9" c3="0,-430,660"/>
+<Bone tag="Wisp92" c3="0,-430,660"/>
+<Bone tag="Wisp10" c3="0,-430,660"/>
+<Bone tag="Wisp102" c3="0,-430,660"/>
+<Bone tag="Wisp11" c3="0,-430,660"/>
+<Bone tag="Wisp112" c3="0,-430,660"/>
+<Bone tag="Wisp122" c3="0,-430,660"/>
+<Bone tag="Wisp13" c3="0,-430,660"/>
+<Bone tag="Wisp132" c3="0,-430,660"/>
+<Bone tag="Wisp14" c3="0,-430,660"/>
+<Bone tag="Wisp142" c3="0,-430,660"/>
+<Bone tag="Wisp15" c3="0,-430,660"/>
+<Bone tag="Wisp152" c3="0,-430,660"/>
+<Bone tag="Wisp16" c3="0,-430,660"/>
+<Bone tag="Wisp162" c3="0,-430,660"/>
+<Bone tag="Wisp17" c3="0,-430,660"/>
+<Bone tag="Wisp172" c3="0,-430,660"/>
+<Bone tag="Wisp18" c3="0,-430,660"/>
+<Bone tag="Wisp182" c3="0,-430,660"/>
+<Bone tag="Wisp19" c3="0,-430,660"/>
+<Bone tag="Wisp192" c3="0,-430,660"/>
+<Bone tag="Wisp20" c3="0,-430,660"/>
+<Bone tag="Wisp202" c3="0,-430,660"/>
+<Bone tag="Wisp21" c3="0,-430,660"/>
+<Bone tag="Wisp212" c3="0,-430,660"/>
+<Bone tag="Gore0" c3="-22,0,672"/>
+<Bone tag="Gore1" c3="-22,0,672"/>
+<Bone tag="Gore2" c3="-22,0,672"/>
+<Bone tag="Gore3" c3="-22,0,672"/>
+<Bone tag="Gore4" c3="-22,0,672"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
+<Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
+</Bones><Packed file="fighter.a1m"/></Model>

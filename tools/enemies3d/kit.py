@@ -24,10 +24,11 @@ from scipy.spatial.transform import Rotation
 from rig import TO_ENGINE, Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
 import sdf  # found by rig.py
 from sdf import bump, cone, ellipsoid, loft, place, union
-from shapes import Collection
+from shapes import MARATHON, SHAPES, Collection
 
 A = np.array
 PLUGIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "plugins", "3D Enemies")
+PLUGIN_1 = os.path.join(os.path.dirname(PLUGIN), "..", "plugins-marathon", "3D Enemies")  # for the first game
 
 
 # ---- shapes ----
@@ -717,7 +718,8 @@ class Creature:
     last the end."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
-                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1, backdrop=False):
+                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1, backdrop=False, first=False):
+        self.first = first  # a character of the first game, which has art and numbers of its own
         self.fineness = fineness  # how many times smaller than on a creature its scratches and pores are
         self.linger = linger
         self.backdrop = backdrop  # hangs far off: always shows the viewer the same side and is not cut by walls, as its sprite
@@ -726,12 +728,12 @@ class Creature:
         self.scale, self.size, self.stays = scale, size, stays
         self.flash = flash  # (Burst, colour of its light on the creature, how far that reaches, or that by sequence)
         self.detail = detail  # share of the parts' triangles to keep
-        self.sprite = Collection(collection)
+        self.sprite = Collection(collection, MARATHON if first else SHAPES)
         self.variants = variants or len(self.sprite.cluts)
 
     def main(self):
         options = argparse.ArgumentParser()
-        options.add_argument("--out", default=PLUGIN)
+        options.add_argument("--out", default=PLUGIN_1 if self.first else PLUGIN)
         options.add_argument("--look")
         options.add_argument("--close", help="draws one frame, large, from four sides")
         options.add_argument("--frame", help="the frame for --close: sequence.frame")

@@ -7,16 +7,39 @@ from PIL import Image
 
 SHAPES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                       "data", "Scenarios", "Marathon Infinity", "Shapes.shpA")
+MARATHON = os.path.join(os.path.dirname(SHAPES), "..", "Marathon", "Shapes.shps")  # the first game's
 # Type of a sequence to the views it is drawn from.
 VIEWS = {1: 1, 2: 1, 3: 4, 4: 4, 5: 8, 8: 8, 9: 5, 10: 1, 11: 5}
 
 
+def resource(path, kind, number):
+    """A resource of an old Mac file wrapped in MacBinary: the first game keeps its collections so."""
+    with open(path, "rb") as fh:
+        data = fh.read()
+    fork, size = struct.unpack_from(">II", data, 83)
+    fork = data[128 + (fork + 127) // 128 * 128:][:size]
+    start, index = struct.unpack_from(">II", fork)
+    types = index + struct.unpack_from(">H", fork, index + 24)[0]
+    for i in range(struct.unpack_from(">h", fork, types)[0] + 1):
+        name, count, at = struct.unpack_from(">4sHH", fork, types + 2 + 8 * i)
+        for k in range(count + 1):
+            which, _, place = struct.unpack_from(">hhI", fork, types + at + 12 * k)
+            if (name, which) == (kind, number):
+                place = start + (place & 0xffffff)
+                return fork[place + 4:place + 4 + struct.unpack_from(">I", fork, place)[0]]
+    raise SystemExit(f"no resource {kind} {number} in {path}")
+
+
 class Collection:
     def __init__(self, index, path=SHAPES):
-        with open(path, "rb") as fh:
-            data = fh.read()
-        offset, length = struct.unpack_from(">ii", data, index * 32 + 4)
-        self.data = data[offset:offset + length]
+        self.first = path == MARATHON
+        if self.first:
+            self.data = resource(path, b".256", 128 + index)
+        else:
+            with open(path, "rb") as fh:
+                data = fh.read()
+            offset, length = struct.unpack_from(">ii", data, index * 32 + 4)
+            self.data = data[offset:offset + length]
         colours, cluts, table = self._read("hhi", 6)
         _, high_table, low_count, low_table, _, self.bitmaps, self.unit = self._read("hihihih", 14)
         self.cluts = [[tuple(v >> 8 for v in self._read("HHH", table + (c * colours + i) * 8 + 2))
@@ -50,6 +73,17 @@ class Collection:
         image = Image.new("RGBA", (w, h))
         pixels = image.load()
         for r in range(rows):
+            if self.first and row_bytes == -1:  # runs of pixels, and of nothing
+                x = 0
+                while run := self._read("h", p)[0]:
+                    for value in self.data[p + 2:p + 2 + max(run, 0)]:
+                        if value:
+                            pixels[(r, x) if by_column else (x, r)] = self.cluts[clut][value] + (255,)
+                        x += 1
+                    x -= min(run, 0)
+                    p += 2 + max(run, 0)
+                p += 2
+                continue
             first, last = 0, length
             if row_bytes == -1:
                 first, last = self._read("hh", p)
