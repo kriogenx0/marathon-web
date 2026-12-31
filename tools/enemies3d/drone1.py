@@ -9,7 +9,7 @@ import kit
 from kit import A, Creature, Glow, Material, noise, put_away, rest, smooth, tube
 from rig import Part, Skeleton, turn, unit
 import sdf
-from sdf import both, box, bump, cone, cut, cyl, ellipsoid, place, torus, union
+from sdf import both, box, bump, cone, cut, cyl, ellipsoid, place, union
 
 TEAL, LEG, WORKS, BALL, GREY, RUST, STRIPES, BLACK, DOME, WHITE, RED, EGG, WRECK, HALO, CORE, FIRE, BLAST, SMOKE = range(18)
 sdf.HASTE = 3  # it is made of plates and rods
@@ -22,6 +22,7 @@ MOUTH = GUN + [0, 1, 232]
 TANK, SENSOR = A([-45, 318, -161]), A([-155, 265, 0])
 HIP, KNEE, TOE = (182, 150), (236, 226), (98, 308)  # of a leg: height, and how far out
 LEGS = [0, 90, 180, 270]  # where they stand: front, left, back, right
+SPREAD = 8  # degrees: seen from above, as in the game, the feet would hide the ball otherwise
 SHOT = Glow("Shot", MOUTH)
 # Fires while it dies: where, from which tick, for how long, how large. The game repeats this until it touches the ground.
 SMALL = [((-70, 335, 120), 0, 6, .31), ((100, 330, 110), 3, 6, .36), ((-60, 285, 140), 6, 6, .36), ((60, 250, 150), 9, 6, .44), ((-95, 350, 60), 12, 6, .46)]
@@ -459,7 +460,7 @@ def swing(quarter, degrees):
 
 def pose(lift=0.0, lean=turn(), shift=(0, 0, 0), flash=0.0, back=0.0, legs=(0, 0, 0, 0), shins=(0, 0, 0, 0), **more):
     """lift: how high it floats. lean: of all of it, around the middle of the ball. back: how far the gun recoils."""
-    w = rest(RIG, Gun=(turn(), (0, 0, -back)), **{f"Leg{q}": swing(q, legs[q]) for q in range(4)}, **{f"Shin{q}": swing(q, shins[q]) for q in range(4)}, **more)
+    w = rest(RIG, Gun=(turn(), (0, 0, -back)), **{f"Leg{q}": swing(q, legs[q]) for q in range(4)}, **{f"Shin{q}": swing(q, shins[q] + SPREAD) for q in range(4)}, **more)
     middle = A([0, 113, 0], float)
     for n in ["Ball", *kit.family(RIG, "Base")]:
         r, at = w[n]
@@ -691,9 +692,10 @@ def pale(p, n, ao, edge):
 
 
 def sphere(p, n, ao, edge):
-    """Dark polished steel, paler towards the ground."""
-    v = .22 + .40 * smooth(.25, -.8, n[:, 1]) + .05 * (noise(p * [.02, .12, .02], 4) - .5)
-    return v * (.35 + .65 * ao)
+    """Polished steel: black under the hull, bright below, where it mirrors the floor."""
+    q = (p - A([0, 113, 0])) / 113
+    v = .05 + .95 * smooth(-.10, -.66, q[:, 1] + .10 * (noise(p * .012, 8) - .5))
+    return np.clip(v + .05 * (noise(p * .05, 9) - .5), 0, 1)
 
 
 def eggshell(p, n, ao, edge):
@@ -724,7 +726,7 @@ MATERIALS = [
     Material(0, base, gloss=lambda v: .25 + .30 * v, relief=.3, grain=.6),
     Material(PAINT.ramps, leg_paint, gloss=.42, relief=.15, grain=.6, inks=PAINT.inks),
     Material(1, lambda *a: gunmetal(*a) * .8, gloss=.35, relief=.4),
-    Material(1, sphere, gloss=.86, relief=0, grain=.12),
+    Material(1, sphere, glow=lambda v: .22 * smooth(.4, .9, v), gloss=.86, relief=0, grain=.12),
     Material(1, pale, gloss=lambda v: .45 + .25 * v, relief=.25, grain=.5),
     Material(RUSTED.ramps, rusty, gloss=.25, relief=.2, grain=.6, inks=RUSTED.inks),
     Material(3, striped, gloss=.40, relief=.12, grain=.5),
