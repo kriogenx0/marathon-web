@@ -1,0 +1,23 @@
+<Model>
+<Bound_Box size="427.3,102.6,97.7" offset="160,48.5,-0.4"/>
+<Bones>
+<Bone tag="Body" c3="0,0,0"/>
+<Bone tag="Fire" c3="-4,0,0"/>
+<Bone tag="Fire2" c3="-4,0,0"/>
+<Bone tag="B00" c3="0,0,0"/>
+<Bone tag="B01" c3="0,0,0"/>
+<Bone tag="B02" c3="0,0,0"/>
+<Bone tag="B03" c3="0,0,0"/>
+<Bone tag="B04" c3="0,0,0"/>
+<Bone tag="B05" c3="0,0,0"/>
+<Bone tag="B06" c3="0,0,0"/>
+<Bone tag="B07" c3="0,0,0"/>
+<Bone tag="B08" c3="0,0,0"/>
+<Bone tag="B09" c3="0,0,0"/>
+<Bone tag="B10" c3="0,0,0"/>
+<Bone tag="B11" c3="0,0,0"/>
+<Bone tag="B12" c3="0,0,0"/>
+<Bone tag="B13" c3="0,0,0"/>
+<Bone tag="B14" c3="0,0,0"/>
+<Bone tag="B15" c3="0,0,0"/>
+</Bones><Packed file="missile.a1m"/></Model>

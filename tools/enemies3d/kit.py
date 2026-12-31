@@ -71,6 +71,26 @@ def loft_y(sections, power=2.0):
     return lambda p: f(np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1))
 
 
+def flow(sections, count=36):
+    """loft_y sections with smooth curves between them."""
+    at = np.array(sorted(sections), float)
+    y = np.linspace(at[0, 0], at[-1, 0], count)
+    slopes = np.gradient(at[:, 1:], at[:, 0], axis=0)
+    i = np.clip(np.searchsorted(at[:, 0], y, "right") - 1, 0, len(at) - 2)
+    h = (at[i + 1, 0] - at[i, 0])[:, None]
+    t = ((y - at[i, 0]) / h[:, 0])[:, None]
+    a, b, m, n = at[i, 1:], at[i + 1, 1:], slopes[i] * h, slopes[i + 1] * h
+    v = (2 * t ** 3 - 3 * t ** 2 + 1) * a + (t ** 3 - 2 * t ** 2 + t) * m + (3 * t ** 2 - 2 * t ** 3) * b + (t ** 3 - t ** 2) * n
+    return [(p, *q) for p, q in zip(y, v)]
+
+
+def about(axis, degrees):
+    """A turn around any axis."""
+    x, y, z = unit(axis)
+    a, cross = np.radians(degrees), np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
+    return np.eye(3) + np.sin(a) * cross + (1 - np.cos(a)) * cross @ cross
+
+
 def gem(at, half, wide, deep, tilt=0.0):
     """A faceted, leaf-shaped crystal."""
     def f(p):

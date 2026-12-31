@@ -1,0 +1,64 @@
+<Model>
+<Bound_Box size="1517.1,1834.1,1703.4" offset="-16.6,927.6,793.3"/>
+<Bones>
+<Bone tag="Glow" c3="860,0,720"/>
+<Bone tag="Trunk" c3="0,0,900"/>
+<Bone tag="Head" c3="385,0,1130" parent="Trunk"/>
+<Bone tag="Coil" c3="330,-430,1330" parent="Trunk"/>
+<Bone tag="Goo" c3="0,0,900" parent="Trunk"/>
+<Bone tag="Rest" c3="0,0,0"/>
+<Bone tag="DomeL" c3="352,-352,1276" parent="Trunk"/>
+<Bone tag="BallL" c3="-230,-415,330" parent="Trunk"/>
+<Bone tag="ArmL" c3="90,-592,720" parent="Trunk"/>
+<Bone tag="HornL" c3="130,-802,1000" parent="ArmL"/>
+<Bone tag="GooL" c3="90,-592,720" parent="ArmL"/>
+<Bone tag="DrumL" c3="146,-656,318" parent="ArmL"/>
+<Bone tag="Gun1L" c3="146,-579.3,332.4" parent="DrumL"/>
+<Bone tag="Lamp1L" c3="68.2,-657.1,323.6" parent="DrumL"/>
+<Bone tag="Gun2L" c3="146,-732.7,303.6" parent="DrumL"/>
+<Bone tag="Lamp2L" c3="223.8,-654.9,312.4" parent="DrumL"/>
+<Bone tag="Fire0L" c3="0,0,0"/>
+<Bone tag="Fire1L" c3="0,0,0"/>
+<Bone tag="Fire2L" c3="0,0,0"/>
+<Bone tag="Fire3L" c3="0,0,0"/>
+<Bone tag="DomeR" c3="352,352,1276" parent="Trunk"/>
+<Bone tag="BallR" c3="-230,415,330" parent="Trunk"/>
+<Bone tag="ArmR" c3="90,592,720" parent="Trunk"/>
+<Bone tag="HornR" c3="130,802,1000" parent="ArmR"/>
+<Bone tag="GooR" c3="90,592,720" parent="ArmR"/>
+<Bone tag="DrumR" c3="146,656,318" parent="ArmR"/>
+<Bone tag="Gun1R" c3="146,579.3,332.4" parent="DrumR"/>
+<Bone tag="Lamp1R" c3="68.2,657.1,323.6" parent="DrumR"/>
+<Bone tag="Gun2R" c3="146,732.7,303.6" parent="DrumR"/>
+<Bone tag="Lamp2R" c3="223.8,654.9,312.4" parent="DrumR"/>
+<Bone tag="Fire0R" c3="0,0,0"/>
+<Bone tag="Fire1R" c3="0,0,0"/>
+<Bone tag="Fire2R" c3="0,0,0"/>
+<Bone tag="Fire3R" c3="0,0,0"/>
+<Bone tag="Puff0" c3="0,0,0"/>
+<Bone tag="Turn0" c3="0,0,0"/>
+<Bone tag="Puff1" c3="0,0,0"/>
+<Bone tag="Turn1" c3="0,0,0"/>
+<Bone tag="Puff2" c3="0,0,0"/>
+<Bone tag="Turn2" c3="0,0,0"/>
+<Bone tag="Puff3" c3="0,0,0"/>
+<Bone tag="Turn3" c3="0,0,0"/>
+<Bone tag="Puff4" c3="0,0,0"/>
+<Bone tag="Turn4" c3="0,0,0"/>
+<Bone tag="Puff5" c3="0,0,0"/>
+<Bone tag="Turn5" c3="0,0,0"/>
+<Bone tag="Puff6" c3="0,0,0"/>
+<Bone tag="Turn6" c3="0,0,0"/>
+<Bone tag="Puff7" c3="0,0,0"/>
+<Bone tag="Turn7" c3="0,0,0"/>
+<Bone tag="Puff8" c3="0,0,0"/>
+<Bone tag="Turn8" c3="0,0,0"/>
+<Bone tag="Puff9" c3="0,0,0"/>
+<Bone tag="Turn9" c3="0,0,0"/>
+<Bone tag="Arc0" c3="385,0,1130" parent="Head"/>
+<Bone tag="Arc1" c3="385,0,1130" parent="Head"/>
+<Bone tag="Arc2" c3="385,0,1130" parent="Head"/>
+<Bone tag="Arc3" c3="385,0,1130" parent="Head"/>
+<Bone tag="Arc4" c3="385,0,1130" parent="Head"/>
+<Bone tag="Arc5" c3="385,0,1130" parent="Head"/>
+</Bones><Packed file="juggernaut.a1m"/></Model>

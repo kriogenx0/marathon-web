@@ -1,0 +1,25 @@
+<!--
+  The first game's juggernaut as a 3D model in place of its sprites, collection 21.
+  Written by tools/enemies3d/juggernaut1.py; see the README there for how it works.
+  Its sparks (3) and its missile (4) are missile.mml.
+-->
+<marathon>
+  <opengl>
+    <model coll="21" type="dim3" file="models/juggernaut.dim3" file1="models/juggernaut-poses.dim3"
+           lit="true" scale="0.93" side="0" force_sprite_depth="true" skin_span="6697" glass="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- idle -->
+      <seq_map seq="1" model_seq="1"/>  <!-- firing -->
+      <seq_map seq="2" model_seq="2"/>  <!-- missile shot -->
+      <seq_map seq="5" model_seq="3"/>  <!-- dying -->
+      <seq_map seq="6" model_seq="4"/>  <!-- exploding -->
+      <flash model_seq="1" frame="0" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
+      <flash model_seq="1" frame="1" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
+      <flash model_seq="1" frame="2" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
+      <flash model_seq="1" frame="3" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
+      <flash model_seq="1" frame="4" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
+      <flash model_seq="1" frame="5" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
+      <flash model_seq="1" frame="6" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
+      <skin clut="0" normal_image="models/juggernaut0.jpg" glow_image="models/juggernaut-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

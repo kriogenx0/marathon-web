@@ -24,21 +24,8 @@ RIG = Skeleton({"Body": (None, (0, 600, 0)), "Head": ("Body", (0, 790, -14)), "B
 
 # ---- shapes ----
 
-def flow(sections, count=36):
-    """loft_y sections with smooth curves between them."""
-    at = np.array(sorted(sections), float)
-    y = np.linspace(at[0, 0], at[-1, 0], count)
-    slopes = np.gradient(at[:, 1:], at[:, 0], axis=0)
-    i = np.clip(np.searchsorted(at[:, 0], y, "right") - 1, 0, len(at) - 2)
-    h = (at[i + 1, 0] - at[i, 0])[:, None]
-    t = ((y - at[i, 0]) / h[:, 0])[:, None]
-    a, b, m, n = at[i, 1:], at[i + 1, 1:], slopes[i] * h, slopes[i + 1] * h
-    v = (2 * t ** 3 - 3 * t ** 2 + 1) * a + (t ** 3 - 2 * t ** 2 + t) * m + (3 * t ** 2 - 2 * t ** 3) * b + (t ** 3 - t ** 2) * n
-    return [(p, *q) for p, q in zip(y, v)]
-
-
 def helmet():
-    f = loft_y(flow([(925.5, 3, 4, -4), (923, 11, 14, -4), (916, 20, 27, -4), (902, 28.5, 38, -3), (880, 34, 45, -1), (856, 35, 45, 0), (836, 31.5, 38, 3), (824, 23, 27, 7), (818, 10, 12, 9)], 40), power=2.0)
+    f = loft_y(kit.flow([(925.5, 3, 4, -4), (923, 11, 14, -4), (916, 20, 27, -4), (902, 28.5, 38, -3), (880, 34, 45, -1), (856, 35, 45, 0), (836, 31.5, 38, 3), (824, 23, 27, 7), (818, 10, 12, 9)], 40), power=2.0)
     f.haste = 2
     return f
 
@@ -77,7 +64,7 @@ def shoulders():
 
 
 # Wide over the shoulders, straight below, and drawn back towards the front hem.
-ROBE_LINE = loft_y(flow([(40, 112, 62, -34), (150, 117, 90, -10), (290, 120, 107, 5), (430, 122, 109, 7), (520, 136, 111, 7), (595, 151, 112, 5), (645, 150, 107, 2), (670, 146, 98, -3), (692, 140, 84, -9), (714, 131, 71, -15), (745, 114, 55, -23)]), power=2.35)
+ROBE_LINE = loft_y(kit.flow([(40, 112, 62, -34), (150, 117, 90, -10), (290, 120, 107, 5), (430, 122, 109, 7), (520, 136, 111, 7), (595, 151, 112, 5), (645, 150, 107, 2), (670, 146, 98, -3), (692, 140, 84, -9), (714, 131, 71, -15), (745, 114, 55, -23)]), power=2.35)
 
 
 # The creases as the sprites draw them: before the chest (x, y) and on its side (z, y).
@@ -128,7 +115,7 @@ def way_round(p):
     return np.degrees(np.arctan2(np.maximum(np.abs(p[:, 0]), .01) / 119, (p[:, 2] - 4 + 38 * low) / (108 - 40 * low)))
 
 
-HEM = flow([(0, 58), (6, 62), (16, 77), (30, 104), (54, 146), (72, 174), (90, 178), (112, 170), (140, 148), (165, 129), (180, 126)], 60)
+HEM = kit.flow([(0, 58), (6, 62), (16, 77), (30, 104), (54, 146), (72, 174), (90, 178), (112, 170), (140, 148), (165, 129), (180, 126)], 60)
 
 
 def hem(p):
