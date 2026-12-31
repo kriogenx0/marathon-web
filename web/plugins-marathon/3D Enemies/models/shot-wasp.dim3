@@ -1,0 +1,40 @@
+<Model>
+<Bound_Box size="197.5,363.4,395.3" offset="-63.2,190.3,-76.3"/>
+<Bones>
+<Bone tag="Blob" c3="0,0,0"/>
+<Bone tag="Drops" c3="0,0,0"/>
+<Bone tag="Splat" c3="0,0,0"/>
+<Bone tag="Splat2" c3="0,0,0"/>
+<Bone tag="Hang" c3="0,0,0"/>
+<Bone tag="Hang2" c3="0,0,0"/>
+<Bone tag="Dab" c3="0,0,0"/>
+<Bone tag="Dab2" c3="0,0,0"/>
+<Bone tag="Fly00" c3="0,0,0"/>
+<Bone tag="Fly002" c3="0,0,0"/>
+<Bone tag="Fly01" c3="0,0,0"/>
+<Bone tag="Fly012" c3="0,0,0"/>
+<Bone tag="Fly02" c3="0,0,0"/>
+<Bone tag="Fly022" c3="0,0,0"/>
+<Bone tag="Fly03" c3="0,0,0"/>
+<Bone tag="Fly032" c3="0,0,0"/>
+<Bone tag="Fly04" c3="0,0,0"/>
+<Bone tag="Fly042" c3="0,0,0"/>
+<Bone tag="Fly05" c3="0,0,0"/>
+<Bone tag="Fly052" c3="0,0,0"/>
+<Bone tag="Fly06" c3="0,0,0"/>
+<Bone tag="Fly062" c3="0,0,0"/>
+<Bone tag="Fly07" c3="0,0,0"/>
+<Bone tag="Fly072" c3="0,0,0"/>
+<Bone tag="Fly08" c3="0,0,0"/>
+<Bone tag="Fly082" c3="0,0,0"/>
+<Bone tag="Fly09" c3="0,0,0"/>
+<Bone tag="Fly092" c3="0,0,0"/>
+<Bone tag="Fly10" c3="0,0,0"/>
+<Bone tag="Fly102" c3="0,0,0"/>
+<Bone tag="Fly11" c3="0,0,0"/>
+<Bone tag="Fly112" c3="0,0,0"/>
+<Bone tag="Fly12" c3="0,0,0"/>
+<Bone tag="Fly122" c3="0,0,0"/>
+<Bone tag="Fly13" c3="0,0,0"/>
+<Bone tag="Fly132" c3="0,0,0"/>
+</Bones><Packed file="shot-wasp.a1m"/></Model>

@@ -1,0 +1,17 @@
+<Model>
+<Bound_Box size="182.1,408.2,436.9" offset="-9.7,199.3,-3.5"/>
+<Bones>
+<Bone tag="Haze0" c3="0,0,0"/>
+<Bone tag="Haze1" c3="0,0,0"/>
+<Bone tag="Haze2" c3="0,0,0"/>
+<Bone tag="Core" c3="0,0,0"/>
+<Bone tag="Seed" c3="0,0,0"/>
+<Bone tag="Ball" c3="0,0,0"/>
+<Bone tag="Ball2" c3="0,0,0"/>
+<Bone tag="BandA" c3="0,0,0"/>
+<Bone tag="BandA2" c3="0,0,0"/>
+<Bone tag="BandB" c3="0,0,0"/>
+<Bone tag="BandB2" c3="0,0,0"/>
+<Bone tag="BandC" c3="0,0,0"/>
+<Bone tag="BandC2" c3="0,0,0"/>
+</Bones><Packed file="shot-hunter.a1m"/></Model>

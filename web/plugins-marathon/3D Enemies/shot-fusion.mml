@@ -1,0 +1,17 @@
+<!--
+  The first game's fusion pistol's shots as a 3D model in place of its sprites, collection 1.
+  Written by tools/enemies3d/shots1.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="1" type="dim3" file="models/shot-fusion.dim3" file1="models/shot-fusion-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1119" glass="true">
+      <seq_map seq="17" model_seq="0"/>  <!-- small shot -->
+      <seq_map seq="21" model_seq="1"/>  <!-- charged shot -->
+      <seq_map seq="22" model_seq="2"/>  <!-- burst of the small shot -->
+      <seq_map seq="23" model_seq="3"/>  <!-- burst of the charged shot -->
+      <seq_map seq="24" model_seq="4"/>  <!-- trail of the charged shot -->
+      <skin clut="0" normal_image="models/shot-fusion0.jpg" glow_image="models/shot-fusion-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

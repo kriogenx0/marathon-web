@@ -75,7 +75,7 @@ class Shot:
     """Collects bones and parts, and makes the poses."""
 
     def __init__(self):
-        self.bones, self.solid, self.clear, self.materials, self.rays = [], [], [], [], {}
+        self.bones, self.solid, self.clear, self.materials, self.ways = [], [], [], [], {}
 
     def material(self, m):
         if m not in self.materials:
@@ -112,7 +112,7 @@ class Shot:
 
     def lobes(self, prefix, n, size, m, seed):
         """Puffs of fire or smoke that fly apart."""
-        self.ways = getattr(self, "ways", {}) | {prefix: evenly(n, seed)}
+        self.ways = self.ways | {prefix: evenly(n, seed)}
         for i in range(n):
             self.add(f"{prefix}{i:02}", billow(size, 4, seed + i), m, size / 9, .22, ball=True)
 
@@ -142,7 +142,7 @@ class Shot:
         self.shards(prefix, n, lambda i: cone(ways[i] * -long * (.6 + .8 * (i * .382 % 1)), ways[i] * thick, thick * .2, thick * (.6 + .5 * (i * .618 % 1))), m, seed, thick / 2.6)
 
     def shards(self, prefix, n, shape, m, seed, voxel=2.5):
-        self.ways = getattr(self, "ways", {}) | {prefix: evenly(n, seed)}
+        self.ways = self.ways | {prefix: evenly(n, seed)}
         for i in range(n):
             self.add(f"{prefix}{i:02}", shape(i), m, voxel, .3)
 
@@ -396,6 +396,15 @@ def thrown(s, t):
     return shown
 
 
+def fireballs(s):
+    """The thrown flame: round balls, one growing into the next, that boil at the surface."""
+    for name, r in FIREBALLS:
+        s.add(name, rolling(r, r), Material(FIREBALL, burning(r), glow=LASTING, gloss=kit.CLOUD), r / 17, .4, ball=True)
+    for i, way in enumerate(evenly(12, 5)):
+        s.add(f"Boil{i:02}", rolling(165, 60 + i), Material(FIREBALL, burning(300, .34 * way[1] - .02), glow=LASTING, gloss=kit.CLOUD), 17, .22, ball=True)
+    s.ways["Boil"] = evenly(12, 5)
+
+
 def rocket():
     """The player's rockets and grenades, the juggernaut's rockets, and their fire."""
     s = Shot()
@@ -411,16 +420,10 @@ def rocket():
     jet = lambda r, back: union(ellipsoid((r, r, r)), cone((0, 0, 0), (0, 0, -back), r * .8, r * .15), k=r * .3)
     s.add("Jet", jet(27, 95), light(SUNNY, .7), 4)
     s.add("Haze", jet(40, 125), light(FLAMES, .45, .75), 5)
-    # fire
     s.lobes("Big", 9, 250, fire(FLAMES, .25, 1, True), 3)
     s.lobes("Mid", 6, 150, fire(FLAMES, .3, 1, True), 13)
     s.lobes("Dim", 4, 160, fire(EMBER, .15, .85, True), 23)
-    # The thrown flame: round balls, one growing into the next, that boil at the surface.
-    for name, r in FIREBALLS:
-        s.add(name, rolling(r, r), Material(FIREBALL, burning(r), glow=LASTING, gloss=kit.CLOUD), r / 17, .4, ball=True)
-    for i, way in enumerate(evenly(12, 5)):
-        s.add(f"Boil{i:02}", rolling(165, 60 + i), Material(FIREBALL, burning(300, .34 * way[1] - .02), glow=LASTING, gloss=kit.CLOUD), 17, .22, ball=True)
-    s.ways["Boil"] = evenly(12, 5)
+    fireballs(s)
     s.add("Flash", ellipsoid((330,) * 3), light(SUNNY, .7), 26, ball=True)
     s.add("Pop", ellipsoid((170,) * 3), light(SUNNY, .7), 14, ball=True)
     s.ready()

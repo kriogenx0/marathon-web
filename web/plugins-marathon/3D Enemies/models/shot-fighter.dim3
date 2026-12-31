@@ -1,0 +1,21 @@
+<Model>
+<Bound_Box size="241.8,299.8,299.1" offset="-47.7,148.7,2.7"/>
+<Bones>
+<Bone tag="Seed" c3="0,0,0"/>
+<Bone tag="Haze0" c3="0,0,0"/>
+<Bone tag="Haze1" c3="0,0,0"/>
+<Bone tag="Haze2" c3="0,0,0"/>
+<Bone tag="Core" c3="0,0,0"/>
+<Bone tag="RaysA" c3="0,0,0"/>
+<Bone tag="RaysB" c3="0,0,0"/>
+<Bone tag="Ball" c3="0,0,0"/>
+<Bone tag="Ball2" c3="0,0,0"/>
+<Bone tag="BandA" c3="0,0,0"/>
+<Bone tag="BandA2" c3="0,0,0"/>
+<Bone tag="BandB" c3="0,0,0"/>
+<Bone tag="BandB2" c3="0,0,0"/>
+<Bone tag="RingA" c3="0,0,0"/>
+<Bone tag="RingA2" c3="0,0,0"/>
+<Bone tag="RingB" c3="0,0,0"/>
+<Bone tag="RingB2" c3="0,0,0"/>
+</Bones><Packed file="shot-fighter.a1m"/></Model>

@@ -15,6 +15,13 @@
   <mml file="crew1.mml"/>
   <mml file="player1.mml"/>
   <mml file="player1-torso.mml"/>
+  <mml file="shot-fighter.mml"/>
+  <mml file="shot-hunter.mml"/>
+  <mml file="shot-trooper.mml"/>
+  <mml file="shot-wasp.mml"/>
+  <mml file="shot-rocket.mml"/>
+  <mml file="shot-fusion.mml"/>
+  <mml file="smoke.mml"/>
   <mml file="bolt.mml"/>
   <mml file="missile.mml"/>
 </plugin>
