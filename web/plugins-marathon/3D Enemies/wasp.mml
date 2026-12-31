@@ -1,0 +1,21 @@
+<!--
+  The first game's wasp as a 3D model in place of its sprites, collection 27.
+  Written by tools/enemies3d/wasp.py; see the README there for how it works.
+  Its venom (2, 3) and the blood splash (6) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="27" type="dim3" file="models/wasp.dim3" file1="models/wasp-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="2118">
+      <seq_map seq="0" model_seq="0"/>  <!-- flying -->
+      <seq_map seq="1" model_seq="1"/>  <!-- stinging -->
+      <seq_map seq="4" model_seq="2"/>  <!-- being hit -->
+      <seq_map seq="5" model_seq="3"/>  <!-- falling -->
+      <seq_map seq="7" model_seq="4"/>  <!-- hitting the ground -->
+      <seq_map seq="8" model_seq="5"/>  <!-- dead -->
+      <skin clut="0" normal_image="models/wasp0.jpg" glow_image="models/wasp-surface.jpg"/>
+      <skin clut="1" normal_image="models/wasp1.jpg" glow_image="models/wasp-surface.jpg"/>
+      <skin clut="2" normal_image="models/wasp2.jpg" glow_image="models/wasp-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

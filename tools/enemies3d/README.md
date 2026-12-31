@@ -26,7 +26,7 @@ python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 
   rest pose and turned into a solid, so clothes are shapes a little larger than the body.
   `people.py` dresses it (`Figure`) and has the poses that people share.
 - `player.py` writes two models, the player's legs and torso, because the game draws them apart.
-- `fighter1.py`, `looker.py`, `hunter1.py`, `enforcer1.py`, `hulk1.py`, `compiler1.py` (its shot: `bolt1.py`), `juggernaut1.py` (its shot: `missile1.py`), `trooper1.py`: creatures of the first game, which has its own
+- `fighter1.py`, `looker.py`, `hunter1.py`, `enforcer1.py`, `hulk1.py`, `compiler1.py` (its shot: `bolt1.py`), `juggernaut1.py` (its shot: `missile1.py`), `trooper1.py`, `wasp.py`: creatures of the first game, which has its own
   art (`Creature(..., first=True)`). They go to `web/plugins-marathon/3D Enemies`, packaged with Marathon 1 only.
 - `items.py` has everything that can be picked up, laid out in the pixels of its sprite (`Side`).
 - `scenery.py` has what stands and hangs around the levels, also in sprite pixels; ceiling lamps start at the ceiling.
