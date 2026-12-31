@@ -10,10 +10,15 @@
 
 - Walls and sprites: 2x AI-upscaled from the game's own textures (web/plugins/HD Textures).
 - Walls of all three games: material maps (normal, roughness, scanned wear) from `tools/texture-upscale/make_material_maps.py`, drawn by `Source_Files/RenderMain/Shaders/bump.frag` with lighting that responds to view angle, a rough-metal highlight from the player's light, and slow variation that breaks up repeating tiles. `add_material_maps.py` adds them to a game's plugin; it keeps the lit screens of switches and terminals as drawn.
+- Skies: new pictures drawn by `tools/skies` (2048x1024, everything where Bungie's has it); Marathon 1's star tile too.
+- Liquids: `Source_Files/RenderMain/Shaders/liquid.frag` gives water, sewage, goo and Jjaro liquid moving waves, rings from splashes and waders, reflections of the sky or ceiling, and depth; lava has a cooling crust (`tools/liquids/lava.py`). Height, currents and swimming are untouched.
+- See-through walls: smooth outlines, rounded bars and material maps from `tools/texture-upscale/grilles.py`.
+- On-screen display: a glass-fronted motion sensor and lit health and oxygen tubes, drawn by `tools/hud/hud.py`. Same places, same readings.
 - Guns and enemies: 3D models (web/plugins/3D Weapons, 3D enemies).
 
 ### Known gaps against the realistic rules
 
 - Base textures still carry the original painted-in shading, and lights come from the engine's per-surface light levels, not placed lamps, so there are no cast shadows or bounced light.
 - Level geometry is the original blocky map geometry, kept on purpose.
-- Skies are the original pictures, and liquids the original patterns, upscaled.
+- Water, sewage and the alien liquids still show the original patterns, upscaled, under the new waves and reflections.
+- The liquids' surfaces stay flat planes; waves are in the light, not the shape, so the waterline on a wall is straight.

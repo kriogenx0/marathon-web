@@ -146,9 +146,14 @@ def ship(img):
     half = light + np.array([0, 0, 1.])
     spec = np.clip((g * half).sum(-1) / np.linalg.norm(half), 0, 1) ** 28
     wear = fbm(px * 5, py * 5 + z, 6, 200)
-    col = mix(rgb(84, 86, 78), rgb(138, 136, 122), wear[..., None])
+    col = mix(rgb(46, 48, 44), rgb(92, 90, 80), wear[..., None])
+    # Hull plates of uneven age, and the seams between them.
+    i, j = np.floor(px * 2.3 + py * .6), np.floor(py * 4.2 - px * .55)
+    col = col * (.62 + .7 * ((np.sin(i * 12.9 + j * 78.2) * 43758.5) % 1))[..., None]
+    seam = np.minimum(np.abs((px * 2.3 + py * .6) % 1 - .5), np.abs((py * 4.2 - px * .55) % 1 - .5))
+    col = col * (1 - .6 * smooth(.44, .49, .5 - np.minimum(seam, .5) + 0))[..., None]
     green = smooth(1.0, .2, np.hypot(px - 9.15, py + 3.05)) + .7 * smooth(.75, .2, np.hypot((px - 8.2) * .7, py + 2.95))
-    col = mix(col, rgb(96, 150, 30), np.clip(green * (.4 + wear), 0, .9)[..., None])
+    col = mix(col, rgb(70, 116, 22), np.clip(green * (.2 + wear), 0, .8)[..., None])
     out = col * (lam * shade * 1.7 + .10)[..., None] + (spec * shade * .30)[..., None]
     out = out + rgb(60, 90, 160) * (.10 * np.clip(-g[..., 0], 0, 1))[..., None]
     port = smooth(.36, .28, np.hypot(px - 5.5, py + 3.45))
@@ -201,8 +206,8 @@ for k, (x0, y0, x1, y1, wide) in enumerate(HORNS):
     ln = np.sqrt(rx * rx + ry * ry + nz * nz)
     lam = np.clip((rx * light[0] + ry * light[1] + nz * light[2]) / ln, 0, 1)
     shine = np.clip((rx * light[0] * .7 + ry * light[1] * .7 + nz * 1.0) / ln / 1.12, 0, 1) ** 22
-    stone = mix(rgb(52, 27, 18), rgb(126, 68, 40), smooth(.25, .75, s0)[..., None])
-    stone = mix(stone, rgb(136, 120, 110), (smooth(.17, .0, tt + .25 * (knobs - .5)) * smooth(.3, .6, s0) * .8)[..., None])
+    stone = mix(rgb(44, 25, 18), rgb(104, 60, 40), smooth(.25, .75, s0)[..., None])
+    stone = mix(stone, rgb(104, 88, 80), (smooth(.15, .0, tt + .25 * (knobs - .5)) * smooth(.3, .6, s0) * .8)[..., None])
     c = stone * (lam * 1.45 * (.35 + .9 * smooth(.15, .55, s0)) + .07)[..., None] + rgb(255, 190, 140) * (shine * .10)[..., None]
     c = c + rgb(60, 90, 170) * (.05 * np.clip(q, 0, 1) ** 3)[..., None]
     img[sel] = mix(img[sel], c, (inside * foot)[..., None])

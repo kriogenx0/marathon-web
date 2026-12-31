@@ -848,5 +848,8 @@
     <texture coll="29" clut="0" bitmap="8" normal_image="textures/c29_b008.png"/>
     <texture coll="29" clut="0" bitmap="9" normal_image="textures/c29_b009.png"/>
     <texture coll="29" clut="0" bitmap="10" normal_image="textures/c29_b010.png"/>
+    <texture coll="2" bitmap="4" normal_image="textures/c02_b004.jpg"/>
+    <texture coll="17" bitmap="24" normal_image="textures/c17_b024.jpg"/>
+    <texture coll="18" bitmap="21" normal_image="textures/c18_b021.jpg"/>
   </opengl>
 </marathon>
