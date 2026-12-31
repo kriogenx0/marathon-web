@@ -2,4 +2,5 @@
         description="Real 3D models for the first game's characters, in place of their sprites (OpenGL renderer)"
         minimum_version="20150620">
   <mml file="fighter.mml"/>
+  <mml file="looker.mml"/>
 </plugin>

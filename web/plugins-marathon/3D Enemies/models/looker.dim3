@@ -1,0 +1,37 @@
+<Model>
+<Bound_Box size="801.3,803,639.8" offset="12.1,407.5,26.1"/>
+<Bones>
+<Bone tag="Body" c3="-60,0,60"/>
+<Bone tag="Eye" c3="120,0,68" parent="Body"/>
+<Bone tag="UpL" c3="92,-74,52" parent="Body"/>
+<Bone tag="LowL" c3="88,-34,20" parent="Body"/>
+<Bone tag="ForeL" c3="68,-82,76" parent="Body"/>
+<Bone tag="MidL" c3="40,-114,66" parent="Body"/>
+<Bone tag="HindL" c3="-22,-130,56" parent="Body"/>
+<Bone tag="TailL" c3="-160,-112,40" parent="Body"/>
+<Bone tag="TipL" c3="-258,-184,-16" parent="TailL"/>
+<Bone tag="UpR" c3="92,74,52" parent="Body"/>
+<Bone tag="LowR" c3="88,34,20" parent="Body"/>
+<Bone tag="ForeR" c3="68,82,76" parent="Body"/>
+<Bone tag="MidR" c3="40,114,66" parent="Body"/>
+<Bone tag="HindR" c3="-22,130,56" parent="Body"/>
+<Bone tag="TailR" c3="-160,112,40" parent="Body"/>
+<Bone tag="TipR" c3="-258,184,-16" parent="TailR"/>
+<Bone tag="Bit0" c3="15,-58,105"/>
+<Bone tag="Bit1" c3="15,58,105"/>
+<Bone tag="Bit2" c3="-135,-58,105"/>
+<Bone tag="Bit3" c3="-135,58,105"/>
+<Bone tag="Bit4" c3="-60,-58,15"/>
+<Bone tag="Bit5" c3="-60,58,15"/>
+<Bone tag="Goo0" c3="0,0,0"/>
+<Bone tag="Goo1" c3="0,0,0"/>
+<Bone tag="Goo2" c3="0,0,0"/>
+<Bone tag="Goo3" c3="0,0,0"/>
+<Bone tag="Goo4" c3="0,0,0"/>
+<Bone tag="Goo5" c3="0,0,0"/>
+<Bone tag="Goo6" c3="0,0,0"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
+<Bone tag="Web" c3="0,0,0"/>
+<Bone tag="Web2" c3="0,0,0"/>
+</Bones><Packed file="looker.a1m"/></Model>

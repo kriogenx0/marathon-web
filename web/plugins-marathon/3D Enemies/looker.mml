@@ -1,0 +1,15 @@
+<!--
+  The first game's looker as a 3D model in place of its sprites, collection 3.
+  Written by tools/enemies3d/looker.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="3" type="dim3" file="models/looker.dim3" file1="models/looker-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="2215">
+      <seq_map seq="0" model_seq="0"/>  <!-- flying -->
+      <seq_map seq="1" model_seq="1"/>  <!-- dying -->
+      <skin clut="0" normal_image="models/looker0.jpg" glow_image="models/looker-surface.jpg"/>
+      <skin clut="1" normal_image="models/looker1.jpg" glow_image="models/looker-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>
