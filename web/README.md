@@ -33,6 +33,13 @@ sprites, but none of its walls or skies.
   `tools/weapons3d`). Marathon 1 has its own set, shaped after its own sprites
   (`plugins-marathon/3D Weapons`). A weapon without a model, or the plugin
   switched off in the engine's plugin list, shows the original sprites.
+- Sharper terminals: drawn at twice the resolution of their 640x480 layout,
+  with the text in JetBrains Mono (`fonts/`, SIL Open Font License) and, in
+  Marathon 2 and Infinity, the pictures upscaled 2x
+  (`plugins-marathon2/HD Terminal Pictures` and
+  `plugins-infinity/HD Terminal Pictures`, made by
+  `tools/texture-upscale/terminal_pictures.py`). The words and the layout are
+  Bungie's. Marathon 1's terminals have no pictures; its logo is scaled up.
 - 3D enemies: all eleven kinds, in all their colours (`plugins/3D Enemies`;
   models made by `tools/enemies3d`). Anything without a model, or everything
   with the plugin switched off, shows the original sprites.
@@ -186,6 +193,12 @@ Engine changes for the browser:
   `RenderOther/fades.cpp`, `GameWorld/monsters.cpp` and `shell.cpp`.
 - `RenderOther/screen.cpp`: the picture follows the page's shape
   (`web_follow_canvas_shape`).
+- `RenderOther/computer_interface.cpp`, `screen.cpp`, `FontHandler.cpp`,
+  `images.cpp`: terminals drawn at `terminal_render_scale` (2 in the browser):
+  layout rectangles, insets, the terminal font and Bungie's pictures scale
+  with it, and a plugin's PNG or JPEG picture is taken as already at that
+  size. `OverheadMapRenderer.cpp`: a terminal's checkpoint map one zoom step
+  larger, without that step's labels.
 - `Misc/preferences.cpp`: 60 frames a second by default. The game itself still
   runs at 30 ticks a second.
 

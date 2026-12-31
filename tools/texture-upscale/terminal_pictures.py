@@ -12,8 +12,9 @@ directly (picture_to_surface).
   python3 terminal_pictures.py upscale MODEL.pth OUT IN.png...
   python3 terminal_pictures.py plugin MAP UPSCALED_DIR PLUGIN_DIR
 
-Model: RealESRGAN_x4plus.pth (github.com/xinntao/Real-ESRGAN releases v0.1.0),
-needs torch, spandrel, pillow, numpy (see README.md).
+Model: realesr-general-x4v3.pth (github.com/xinntao/Real-ESRGAN releases
+v0.2.5.0); RealESRGAN_x4plus blurred line drawings and small numbers. Needs
+torch, spandrel, pillow, numpy (see README.md).
 """
 import os, struct, sys
 from PIL import Image
