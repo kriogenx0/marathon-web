@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="892.1,1116.1,1481.2" offset="50.4,593.5,217.7"/>
+<Bound_Box size="888.9,1112.4,1451.2" offset="49.1,591.4,231.3"/>
 <Bones>
 <Bone tag="Pelvis" c3="-60,0,552"/>
 <Bone tag="Chest" c3="-40,0,642" parent="Pelvis"/>
@@ -26,17 +26,17 @@
 <Bone tag="Puddle" c3="0,0,0"/>
 <Bone tag="Puddle2" c3="0,0,0"/>
 <Bone tag="Flap" c3="96,0,537" parent="Pelvis"/>
-<Bone tag="Pour" c3="363.2,0,747.8"/>
-<Bone tag="Pour2" c3="363.2,0,747.8"/>
-<Bone tag="Drip00" c3="363.2,0,747.8"/>
-<Bone tag="Drip01" c3="363.2,0,747.8"/>
-<Bone tag="Drip02" c3="363.2,0,747.8"/>
-<Bone tag="Drip03" c3="363.2,0,747.8"/>
-<Bone tag="Drip04" c3="363.2,0,747.8"/>
-<Bone tag="Drip05" c3="363.2,0,747.8"/>
-<Bone tag="Drip06" c3="363.2,0,747.8"/>
-<Bone tag="Drip07" c3="363.2,0,747.8"/>
-<Bone tag="Drip08" c3="363.2,0,747.8"/>
+<Bone tag="Pour" c3="393.7,0,731.7"/>
+<Bone tag="Pour2" c3="393.7,0,731.7"/>
+<Bone tag="Drip00" c3="393.7,0,731.7"/>
+<Bone tag="Drip01" c3="393.7,0,731.7"/>
+<Bone tag="Drip02" c3="393.7,0,731.7"/>
+<Bone tag="Drip03" c3="393.7,0,731.7"/>
+<Bone tag="Drip04" c3="393.7,0,731.7"/>
+<Bone tag="Drip05" c3="393.7,0,731.7"/>
+<Bone tag="Drip06" c3="393.7,0,731.7"/>
+<Bone tag="Drip07" c3="393.7,0,731.7"/>
+<Bone tag="Drip08" c3="393.7,0,731.7"/>
 <Bone tag="Jet0" c3="0,0,0"/>
 <Bone tag="Jet1" c3="0,0,0"/>
 <Bone tag="Jet2" c3="0,0,0"/>

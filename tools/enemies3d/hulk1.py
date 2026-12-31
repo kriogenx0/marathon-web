@@ -21,10 +21,10 @@ HIP = ANKLE + THIGH + SHIN
 UP = HIP - 455  # the body was measured with its hips at 455
 ARM = unit([.78, -.62, .05])  # held away from the body, so that it doesn't darken the skin
 WOUND = (0, 640 + UP, 150)
-SKULL = A([0, 752 + UP, 256.0])
-BIG = 1.05  # the head's size
+SKULL = A([0, 752 + UP, 292.0])
+BIG = .90  # the head's size
 TILT = -26
-MOUTH = SKULL + turn(TILT) @ A([0, -138, 52.0])
+MOUTH = SKULL + turn(TILT) @ A([0, -150, 40.0])
 SPRAY = kit.Spray(18, 1.0, seed=5)
 DRIPS = [f"Drip{i:02}" for i in range(9)]
 MORE = kit.gore_bones(WOUND) | {"Flap": ("Pelvis", (0, 440 + UP, 96)), "Pour": (None, tuple(MOUTH)), "Pour2": (None, tuple(MOUTH))}
@@ -76,7 +76,7 @@ def trunk():
 
 
 def neck():
-    return bump(tube([up(0, 830, 60), up(0, 818, 170), up(0, 778, 232)], [104, 74, 56]), lambda p: 4 * np.sin(p[:, 2] * .12 - p[:, 1] * .05))
+    return bump(tube([up(0, 830, 60), up(0, 818, 170), up(0, 774, 262)], [104, 76, 58]), lambda p: 4 * np.sin(p[:, 2] * .12 - p[:, 1] * .05))
 
 
 def breast():
@@ -100,7 +100,7 @@ def belly():
     """Folds of muscle under the slabs."""
     def out(p):
         d, t = fold_lines(p)
-        return (10 + 14 * round_(d, 30)) * round_(p[:, 2] + 6, 50) * round_(t - 390, 30) - 5
+        return (10 + 14 * round_(d, 30)) * round_(p[:, 2] + 6, 50) * round_(t - 390, 30) * round_(632 + UP - p[:, 1], 70) - 5
     f = both(bump(HULL, out), lambda p: np.maximum(np.maximum(396 - fold_lines(p)[1], p[:, 1] - 640 - UP), -8 - p[:, 2]) * .8)
     f.haste = 4
     return f
@@ -191,22 +191,35 @@ def skull(f):
     return place(f, at=SKULL, rx=TILT, scale=BIG)
 
 
-def visor(more=0.0):
-    """A drop of green glass, pointed at the top."""
-    return chain([(0, 78, 38), (0, 50, 54), (0, 20, 62), (0, -12, 66), (0, -38, 62)], [3 + more, 11 + more, 19 + more, 24 + more, 21 + more], 10)
+def visor():
+    """A drop of green glass: it hangs, with its long point at the top."""
+    return tube([(0, 64, 37), (0, 42, 45), (0, 14, 49), (0, -16, 48), (0, -42, 41)], [2, 11, 22, 31, 30])
 
 
-def head():
-    """Two lobes like a parted hood, that meet in a point over the eye."""
-    lobes = [union(ellipsoid((29, 122, 60), (k * 30, 4, 0)), chain([(k * 5, 130, 14), (k * 23, 94, 36), (k * 37, 34, 48), (k * 38, -24, 46), (k * 25, -80, 42)], [11, 19, 20, 20, 17], 9), k=7) for k in (1, -1)]
-    f = cut(union(*lobes, ellipsoid((48, 92, 58), (0, 6, -26)), k=3), visor(8), k=3)
-    return skull(bump(f, lambda p: 4 * (noise(p * .03, 14) - .5)))
+def cowl():
+    """What the lobes sit on: dark, a pointed arch over the eye, and narrow at the chin."""
+    f = loft_y([(-156, 14, 18, 6), (-122, 40, 36, 0), (-86, 57, 50, -8), (-46, 68, 57, -13), (0, 72, 57, -16), (50, 64, 54, -16), (100, 48, 42, -6), (138, 24, 22, 8), (158, 6, 8, 14)], power=2.0)
+    return skull(bump(f, lambda p: 4 * (noise(p * .04, 14) - .5)))
+
+
+def lobes():
+    """Two petals, one on each side of the eye, that lean together over it and end in the round below it."""
+    # up, how far out, half as wide, half as deep, how far forward
+    rows = A([(138, 11, 5, 8, 26), (126, 18, 15, 26, 18), (90, 35, 24, 48, 9), (44, 49, 28, 59, 5), (0, 57, 27, 61, 2), (-30, 60, 25, 51, -3), (-52, 61, 17, 31, -8), (-62, 61, 5, 9, -8)], float)
+    one = loft_y([(y, w, d, z) for y, _, w, d, z in rows])
+
+    def f(p):
+        q = p.copy()
+        q[:, 0] = np.abs(p[:, 0]) - np.interp(p[:, 1], rows[::-1, 0], rows[::-1, 1])
+        return np.maximum(one(q), 1.5 - np.abs(p[:, 0]))
+    return skull(bump(f, lambda p: 3 * (noise(p * .03, 14) - .5)))
 
 
 def jaws():
-    """Blunt feelers that hang over the mouth."""
-    out = [chain([(x, -70 - 10 * d, 44), (x * 1.06, -102 - 20 * d, 56), (x * .8, -124 - 26 * d, 46)], [15, 15, 9], 6) for x, d in ((-29, 0), (-10, 1), (10, 1), (29, 0))]
-    return skull(union(*out, k=2))
+    """Blunt feelers round the mouth, close to the chin: a short one, a long one, and one in the middle."""
+    pads = [((56, -86, 22), (12, 23, 16), 12), ((33, -127, 26), (17, 33, 20), 24)]
+    out = [place(ellipsoid(size, (0, 0, 0)), at=(k * x, y, z), rz=-k * lean) for (x, y, z), size, lean in pads for k in (1, -1)]
+    return skull(union(*out, ellipsoid((9, 27, 14), (0, -143, 30)), k=2))
 
 
 # ---- blood ----
@@ -282,9 +295,10 @@ def parts():
         *two(toe_claws(), CLAW, "Foot", voxel=4.6, keep=.22),
         *two(arm(), HIDE, ARMS, voxel=6, keep=.2),
         *two(claws(), CLAW, "Hand", voxel=4.4, keep=.24),
-        Part(head(), HIDE, "Head", voxel=4.6, keep=.26),
-        Part(skull(visor()), EYE, "Head", voxel=3.6, keep=.4),
-        Part(jaws(), HIDE, "Head", voxel=4.4, keep=.26),
+        Part(cowl(), DARK, "Head", voxel=5, keep=.22),
+        Part(lobes(), HIDE, "Head", voxel=4.0, keep=.36),
+        Part(skull(visor()), EYE, "Head", voxel=3.0, keep=.5),
+        Part(jaws(), HIDE, "Head", voxel=3.4, keep=.5),
         Part(onto(down, "Chest", rivulets(over, down, BEHIND, 21, -205)), GORE, "Gore2", voxel=5, keep=.24, scene=False),
         Part(onto(supine, "Chest", rivulets(before, supine, BEFORE, 22, 150)), GORE, "Gore3", voxel=5, keep=.24, scene=False),
         Part(level_pour(pour()), GORE, kit.twins("Pour"), voxel=6.5, keep=.16, scene=False),
@@ -410,7 +424,9 @@ BLUE = ramp("00363e", "00515d", "006c7c", "00879b", "00a2ba", "00b0c9", "5cd8ea"
 def hide(p, n, ao, edge):
     """Smooth and pale, darker in every fold and underneath. The arms are drawn as if held up: the body doesn't shade them for good."""
     ao = np.maximum(ao, .72 * smooth(300, 330, np.abs(p[:, 0])) * (p[:, 1] > 480 + UP))
-    v = .60 + .08 * (noise(p * .02, 1) - .5) + .05 * (noise(p * .08, 2) - .5) + .18 * n[:, 1] + .08 * n[:, 2]
+    face = (np.abs(p[:, 0]) < 110) * (p[:, 1] < 960 + UP) * smooth(216, 246, p[:, 2])  # it moves about, too
+    ao = ao + face * (.30 + .70 * smooth(.12, .75, ao) - ao)
+    v = .60 + .10 * face + .08 * (noise(p * .02, 1) - .5) + .05 * (noise(p * .08, 2) - .5) + .18 * n[:, 1] + .08 * n[:, 2]
     crease = np.exp(-((noise(p * [.022, .011, .022], 4) - .5) / .07) ** 2) * smooth(.48, .62, noise(p * .012, 9)) * np.maximum(smooth(300, 340, np.abs(p[:, 0])), smooth(500 + UP, 450 + UP, p[:, 1]))
     # A fold on each side of the hump, above the neck.
     a, b = A([34, 176.0]), A([128, 104.0])
@@ -418,12 +434,12 @@ def hide(p, n, ao, edge):
     u = np.clip((q - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
     fold_ = np.exp(-(np.linalg.norm(q - a - u[:, None] * (b - a), axis=1) / (10 + 16 * u * (1 - u) * 4)) ** 2) * (p[:, 1] > 850 + UP)
     crease = np.maximum(crease, 1.7 * fold_)
-    return np.clip(v * (1 - .32 * crease) + .5 * np.clip(edge - .5, 0, 1), 0, .9) * (.08 + .92 * ao ** 1.7)
+    return np.clip(v * (1 - .22 * crease) + .5 * np.clip(edge - .5, 0, 1), 0, .9) * (.08 + .92 * ao ** 1.7)
 
 
 def slab(p, n, ao, edge):
     """Wet muscle: fibres along it, black in the grooves."""
-    v = .58 + .08 * (noise(p * .015, 3) - .5) + .09 * (noise(p * [.10, .018, .10], 6) - .5) + .16 * n[:, 1] + .10 * n[:, 2]
+    v = .53 + .08 * (noise(p * .015, 3) - .5) + .09 * (noise(p * [.10, .018, .10], 6) - .5) + .16 * n[:, 1] + .10 * n[:, 2]
     behind, front = groove_lines(p)[0], fold_lines(p)[0]
     inner = np.abs(p[:, 0]) < 300
     line = np.where(inner & (p[:, 2] < -70) & (p[:, 1] < 905 + UP), behind, np.where(inner & (p[:, 2] > 0) & (p[:, 1] > 400 + UP) & (p[:, 1] < 570 + UP), front, 99))
@@ -437,7 +453,7 @@ MATERIALS = [
     Material([RED] * 2, slab, gloss=lambda v: .30 + .18 * v, relief=.35, grain=.3),
     Material([JADE] * 2, kit.level(kit.eye, .22, .72), glow=.10, gloss=.85, relief=0),
     Material([BONE] * 2, kit.level(kit.horn, .12, .66), gloss=.5, relief=.3),
-    Material([PALE] * 2, kit.level(hide, 0, .4), gloss=.3, relief=.4),
+    Material([PALE] * 2, kit.level(hide, 0, .19), gloss=.3, relief=.4),
     Material([BLUE] * 2, kit.level(kit.wet, .10, .42), gloss=.6, relief=.3, grain=0),
 ]
 
