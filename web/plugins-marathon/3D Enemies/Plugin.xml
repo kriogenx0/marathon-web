@@ -8,6 +8,7 @@
   <mml file="hulk.mml"/>
   <mml file="compiler.mml"/>
   <mml file="juggernaut.mml"/>
+  <mml file="trooper.mml"/>
   <mml file="bolt.mml"/>
   <mml file="missile.mml"/>
 </plugin>

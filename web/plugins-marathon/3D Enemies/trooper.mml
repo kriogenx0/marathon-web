@@ -1,0 +1,32 @@
+<!--
+  The first game's Pfhor trooper as a 3D model in place of its sprites, collection 26.
+  Written by tools/enemies3d/trooper1.py; see the README there for how it works.
+  The grenade (3) and the blood splash (4) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="26" type="dim3" file="models/trooper.dim3" file1="models/trooper-poses.dim3"
+           lit="true" scale="0.975" side="0" force_sprite_depth="true" skin_span="2644" glass="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- running -->
+      <seq_map seq="1" model_seq="1"/>  <!-- standing -->
+      <seq_map seq="2" model_seq="2"/>  <!-- firing -->
+      <seq_map seq="5" model_seq="3"/>  <!-- dying -->
+      <seq_map seq="6" model_seq="4"/>  <!-- dead -->
+      <seq_map seq="7" model_seq="1"/>  <!-- unused -->
+      <seq_map seq="8" model_seq="5"/>  <!-- being hit -->
+      <seq_map seq="9" model_seq="6"/>  <!-- firing a grenade -->
+      <flash model_seq="2" frame="1" x="172" y="-85" z="408" reach="290" red="0.95" green="0.72" blue="0.12"/>
+      <flash model_seq="2" frame="2" x="155" y="-85" z="417" reach="290" red="0.95" green="0.72" blue="0.12"/>
+      <flash model_seq="2" frame="3" x="161" y="-85" z="414" reach="290" red="0.95" green="0.72" blue="0.12"/>
+      <flash model_seq="2" frame="4" x="170" y="-85" z="409" reach="290" red="0.95" green="0.72" blue="0.12"/>
+      <flash model_seq="6" frame="5" x="170" y="-85" z="409" reach="290" red="0.95" green="0.72" blue="0.12"/>
+      <flash model_seq="6" frame="6" x="155" y="-85" z="417" reach="290" red="0.95" green="0.72" blue="0.12"/>
+      <flash model_seq="6" frame="7" x="159" y="-85" z="415" reach="290" red="0.95" green="0.72" blue="0.12"/>
+      <flash model_seq="6" frame="8" x="165" y="-85" z="412" reach="290" red="0.95" green="0.72" blue="0.12"/>
+      <skin clut="0" normal_image="models/trooper0.jpg" glow_image="models/trooper-surface.jpg"/>
+      <skin clut="1" normal_image="models/trooper1.jpg" glow_image="models/trooper-surface.jpg"/>
+      <skin clut="2" normal_image="models/trooper2.jpg" glow_image="models/trooper-surface.jpg"/>
+      <skin clut="3" normal_image="models/trooper3.jpg" glow_image="models/trooper-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>
