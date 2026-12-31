@@ -34,6 +34,12 @@ LAUNCHER = M((92, 97, 98), metal=.55, gloss=.5, kind=M.METAL)
 TEAL = M((66, 80, 92), metal=.7, gloss=.62, kind=M.METAL)
 BRASS = M((196, 150, 62), metal=.95, gloss=.75, kind=M.METAL)
 GLASS = M((30, 34, 38), metal=.4, gloss=1.0, kind=M.PLAIN)
+MAGNUM_STEEL = M((33, 36, 50), metal=.75, gloss=.58, kind=M.METAL)   # blue-black, with a soft sheen
+MAGNUM_FRAME = M((26, 27, 36), metal=.6, gloss=.5, kind=M.METAL)
+MAGNUM_GREY = M((66, 69, 84), metal=.65, gloss=.55, kind=M.METAL)   # its hammer, tang and safety
+MAGNUM_GRIP = M((50, 24, 19), metal=.1, gloss=.4, kind=M.LEATHER)
+MAGNUM_SCOPE = M((17, 19, 24), metal=.25, gloss=.35, kind=M.PLAIN)
+SCOPE_DARK = M((42, 18, 15), metal=.3, gloss=.4, kind=M.PLAIN)      # the scope's reddish-brown rim and knob
 SCOPE_RING = M((74, 20, 18), metal=.3, gloss=.45, kind=M.PLAIN)   # red eyepiece ring of the original magnum
 # Alex: the player wears "an entire suit", with no separate glove or sleeve:
 # brown, with green parts (back of the hand, outside of the thumb, outer arm).
@@ -159,24 +165,25 @@ def from_hand(pieces, turn, middle, size):
     return [Piece(seen(p.shape), p.material, p.voxel * size, p.keep) for p in pieces]
 
 
-def grip_hand(arm=(0, -.45, 1), radius=30, thumb=None, size=1.2, trigger=None, **kw):
+def grip_hand(arm=(0, -.45, 1), radius=30, thumb=None, size=1.2, trigger=None, deep=0, long=0, **kw):
     """Right hand closed round an upright handle at the origin (mirror it for
     the left hand). arm is where the forearm points from the handle; the
     fingers close on the handle from there. thumb: where its last joint and
     its tip go, in handle axes (default: along the handle's side, pointing
     forward). trigger: where the index finger's pad goes, in handle axes, if
-    it isn't on the handle. size: 1 is a real hand's size in mm (see HAND). The rest is suit_hand's."""
-    radius /= size
+    it isn't on the handle. deep: how much further back in the hand the handle
+    lies. long: how much longer than round it is from front to back, to each side. size: 1 is a real hand's size in mm (see HAND). The rest is suit_hand's."""
+    radius, long = radius / size, long / size
     thumb = thumb or ((-radius - 9, 30, 6), (-radius - 7, 32, -24))
     z = np.array(arm, float) / np.linalg.norm(arm)
     y = np.array([0, 1, 0]) - z * z[1]
     y /= np.linalg.norm(y)
     turn = np.stack([np.cross(y, z), y, z], axis=1)        # hand axes -> handle axes
-    grip = np.array([-(PALM + radius), 2, -74.0])          # the handle's middle, in the palm
+    grip = np.array([-(PALM + radius), 2, deep - 74.0])        # the handle's middle, in the palm
 
     def handle(p):
         q = (p - grip) @ turn.T
-        return np.hypot(q[:, 0], q[:, 2]) - radius
+        return np.hypot(q[:, 0], np.maximum(np.abs(q[:, 2]) - long, 0)) - radius
     if trigger is not None:
         kw["trigger"] = np.array(trigger, float) / size @ turn + grip
     pieces, _ = suit_hand(handle, [np.array(t, float) @ turn + grip for t in thumb], **kw)
@@ -217,38 +224,96 @@ def halo(pieces, width):
 # ---- weapons ----
 
 def magnum():
-    body = [
-        Piece(cut(box((37, 34, 205), (0, 92, -150), r=8), box((50, 30, 130), (0, 62, -270), r=4)), DARK),
-        Piece(cyl(17, -390, -200, (0, 98)), DARK),                                     # barrel lug
-        Piece(union(*[box((22, 4, 6), (0, 82, z), r=2) for z in range(-380, -200, 22)]), BLACK, 2.5),
-        Piece(place(box((25, 78, 32), r=12), at=(0, 6, 12), rx=-10), BLACK),            # grip
-        Piece(torus(30, 6, (0, 48, -78), axis=0), DARK),                              # trigger guard
-        Piece(union(box((8, 22, 20), (0, 172, -300), r=4), box((8, 22, 20), (0, 172, -190), r=4)), DARK),
-        # Telescopic sight.
-        Piece(cut(union(cyl(33, -300, -190, (0, 214), r=5), cyl(41, -400, -296, (0, 214), r=6),
-                        cyl(40, -196, -120, (0, 214), r=6), k=8),
-                  cyl(33, -140, -100, (0, 214), r=1)), DARK, 2.6),
-        Piece(ellipsoid((33, 33, 8), (0, 214, -138)), GLASS),
-        Piece(torus(37, 4.5, (0, 214, -122)), SCOPE_RING, 2.4),
-        Piece(union(cyl(14, 244, 268, (0, -248), axis=1), cyl(14, 26, 54, (214, -248), axis=0)), DARK, 2.5),
-    ]
+    """Marathon 2's and Infinity's magnum, one gun that fits all of its
+    pictures: idle and firing (from behind, then its long top as it kicks),
+    reloading (its left side), the pickup, and the side drawing in the weapon
+    display (Shapes collection 0, frame 37). A rounded blue-black slide whose
+    broad back curves down like a dome, split by a slot with the hammer in it;
+    a flat tang behind it and a long frame below; a trigger guard of three
+    rings, the last one for the middle finger; a dark maroon grip; and a long
+    black scope on a bracket that comes up on the right.
+    Held like Marathon 1's: the right hand, the index finger on the trigger.
+    Origin = middle of the grip; -z = muzzle."""
+    def at(col, row):               # a pixel of the drawing, in (z, y)
+        return (col - 59) * 6.6, (38 - row) * 7.5
+
+    def yz(col, row):
+        return at(col, row)[::-1]
+
+    def side(points, rounds=2):     # everything within an outline of the drawing, however wide
+        return slab(_smooth([at(*p) for p in points], rounds), [], lambda p: np.full(len(p), 200, np.float32), r=1)
+
+    def arched(half, row):          # endless along z: upright sides with a round top
+        top = at(0, row)[1] - half
+        return lambda p: np.hypot(p[:, 0], np.maximum(p[:, 1] - top, 0)) - half
+
+    def fit(shape, outline, k=9):   # shape inside the outline, with rounded edges
+        return cut(shape, lambda p: -outline(p), k=k)
+    sight = at(0, 4.75)[1]
+    front, back = at(0, 0)[0], at(41, 0)[0]
+    bore = at(0, 15)[1]
+    # The slide: a broad dome behind, a slimmer front with a step along it, and
+    # a block with the front sight at the muzzle.
+    dome = fit(arched(30, 10), side([(40.5, 9), (59, 9.6), (64, 11), (67.5, 15), (69.3, 21), (69.3, 21.4), (40.5, 21.4)]), 14)
+    low = fit(arched(27, 14.3), side([(1.5, 12), (44, 12), (44, 21.4), (1.5, 21.4)], 1), 6)
+    top = fit(arched(22.5, 11.3), side([(3, 9), (44, 9), (44, 20), (3, 20)], 1), 5)
+    nose = fit(arched(24.5, 10.2), side([(2, 9), (8, 9), (8, 20), (2, 20)], 1), 5)
+    slot = box((11.5, 62, 46), (2, at(0, 20)[1], at(68, 0)[0]), r=3)
     slide = [
-        Piece(cut(union(box((42, 34, 214), (0, 132, -168), r=11), cyl(40, -382, 44, (0, 128), r=8), k=6),
-                  box((30, 26, 52), (36, 154, -110), r=3),
-                  *[box((3.5, 26, 4), (s * 43, 134, z), r=1) for s in (-1, 1) for z in range(-20, 40, 14)]),
-              STEEL, 2.6, .25),
-        Piece(box((20, 17, 48), (12, 142, -110), r=4), STEEL),                       # chamber
-        Piece(cut(box((26, 10, 9), (0, 172, 26), r=3), box((7, 9, 20), (0, 182, 26), r=1)), BLACK, 2.2),
-        Piece(union(box((8, 20, 9), (0, 138, 56), r=4), cone((0, 150, 54), (0, 162, 74), 8, 7)), DARK, 2.4),
+        Piece(cut(union(dome, low, top, nose, k=7), slot, cyl(15, -900, at(4, 0)[0], (0, bore), r=1), box((60, 60, 3), (0, at(0, 10)[1], at(8.6, 0)[0]), r=1.5),
+                  *[box((8, 26, 2.6), (s * 31, at(0, 17)[1], at(c, 0)[0]), r=1.2) for s in (-1, 1) for c in (52, 54, 56, 58, 60)]), MAGNUM_STEEL, 1.7, .35),
+        Piece(cut(cyl(13, at(1.8, 0)[0], at(12, 0)[0], (0, bore), r=2), cyl(8, -900, at(9, 0)[0], (0, bore), r=1)), BRIGHT, 1.6, .4),       # barrel
     ]
-    mag = [
-        Piece(box((18, 74, 27), (0, 0, 0), r=5), DARK),
-        Piece(box((22, 7, 32), (0, -76, 0), r=4), STEEL),
-        Piece(union(cyl(10, -26, 8, (0, 80), r=2), ellipsoid((9.5, 9.5, 20), (0, 80, -24))), BRASS, 2),
+    # Rounded like the slot's own edge, ridged for the thumb. It turns on its
+    # lower end: weapons.mml throws it back when the gun fires.
+    slide.append(Piece(fit(box((14, 60, 60), (2, at(0, 17)[1], at(60, 0)[0]), r=1), side([(52, 13), (60, 13), (61.5, 21.3), (52, 21.3)], 1), 2), BLACK, 2, .3))   # dark inside the slot
+    hammer = [Piece(cut(fit(box((7, 60, 40), (-1.5, at(0, 18)[1], at(66, 0)[0]), r=2.5), side([(61, 12), (64.4, 12.4), (66.8, 15.5), (68, 21), (63, 22)]), 4),
+                        *[box((14, 1.3, 4), (0, at(0, r)[1], at(c, 0)[0]), r=.6) for c, r in ((65.3, 13.2), (66, 14.2), (66.6, 15.2), (67.1, 16.2))]), MAGNUM_GREY, 1.2, .4)]
+    guard = []                      # three rings, seen from the side
+    for (col, row), r, n in (((31, 30.8), 5.3, 3.8), ((41.2, 30.2), 4.7, 3.6), ((47.2, 37), 5.2, 3.8)):
+        y, z = yz(col, row)
+        guard.append(torus(r * 6.8, n, (0, y, z), axis=0))
+    hook = [(45, 24.5), (45.8, 27), (46, 29.6), (45.2, 32), (43.7, 33.8)]
+    grip = side([(47.8, 22.4), (48, 27), (50.5, 32), (52.6, 36), (52, 41), (54, 46), (54.6, 51), (54.4, 57), (70, 57), (71, 53), (69.4, 48), (67.6, 41), (64.4, 36.5), (61.6, 31.5), (60.6, 27), (61.5, 22.4)])
+    body = [
+        Piece(fit(box((24, 60, 300), (0, at(0, 27)[1], at(34, 0)[0]), r=8),
+                  side([(1.8, 20.8), (1.8, 23), (5, 25.4), (9, 27.8), (16, 29.4), (24, 30.6), (26.4, 28.6), (29, 25.6), (35, 25), (47, 25), (50, 23), (65, 22.6), (66, 20.8)], 1), 7), MAGNUM_FRAME, 2.2, .3),
+        # The tang: a flat plate that ends in a round edge over the hand.
+        Piece(union(box((31, 5, 60), (0, at(0, 22)[1], at(59, 0)[0]), r=3), cyl(33, at(0, 22.6)[1], at(0, 21.3)[1], (0, at(67.3, 0)[0]), r=3, axis=1)), MAGNUM_GREY, 1.8, .3),
+        Piece(union(*guard), MAGNUM_FRAME, 1.5, .35),
+        Piece(union(*[cone((0, *yz(*p)), (0, *yz(*q)), a, b) for p, q, a, b in zip(hook, hook[1:], (6.5, 6, 5.5, 4.8), (6, 5.5, 4.8, 3.6))], k=2), BRIGHT, 1.5, .4),   # trigger, hooked forward (Alex)
+        Piece(cut(fit(box((20, 150, 100), (0, 0, at(60, 0)[0]), r=13), grip, 9), place(box((15.5, 60, 31.5), r=4), at=(0, -120, 21), rx=-10)), MAGNUM_GRIP, 2.2, .3),
+        # Left side: slide stop and safety.
+        Piece(union(box((5, 7.5, 26), (-27, *yz(41.8, 23.2)), r=3), box((4, 5, 9), (-30, *yz(39.4, 22.8)), r=2)), MAGNUM_GREY, 1.4, .4),
+        Piece(union(cone((-27, *yz(64.5, 21.2)), (-42, *yz(64, 20.8)), 6, 4.5), box((7, 4, 11), (-39, *yz(63.4, 20.4)), r=3), k=3), MAGNUM_GREY, 1.3, .4),
+        # The scope is an open tube, so the clear glass lets you see through it (Alex).
+        Piece(cut(union(cyl(33.5, front, back, (0, sight), r=5), cyl(36, at(36.6, 0)[0], back, (0, sight), r=5), cyl(37, at(24.4, 0)[0], at(29.6, 0)[0], (0, sight), r=3), k=3),
+                  cyl(29, front - 40, back + 40, (0, sight), r=1)), MAGNUM_SCOPE, 2, .3),
+        Piece(cut(cyl(35, back - 5, back + 2.5, (0, sight), r=2), cyl(30, back - 20, back + 20, (0, sight), r=1)), SCOPE_DARK, 1.5, .4),
+        Piece(union(*[cut(cyl(31, z - 2, z + 2, (0, sight), r=1), cyl(27.5, z - 20, z + 20, (0, sight), r=1)) for z in (back - 12, front + 9)]), MAGNUM_GREY, 1.4, .4),
+        Piece(union(box((9, 15, 15), (-41, sight, at(27, 0)[0]), r=3), *[box((2, 13, 1.4), (-50, sight, at(27, 0)[0] + z), r=.7) for z in (-9, -3, 3, 9)]), SCOPE_DARK, 1.4, .4),    # its knob, on the left
+        # The bracket: a plate from the frame up the right side to the scope's ring.
+        Piece(union(box((4.5, 62, 19), (35, (sight + at(0, 22)[1]) / 2 - 8, at(27, 0)[0]), r=3), box((12, 7, 19), (27, at(0, 22.4)[1], at(27, 0)[0]), r=3), box((11, 5, 19), (27, sight - 22, at(27, 0)[0]), r=3), k=5), MAGNUM_SCOPE, 1.8, .3),
     ]
-    return {"body": body + held((.12, -.42, 1), size=HAND / 1.6, rx=-10), "slide": slide, "mag": mag,
-            "offhand": held((-.15, -.6, 1), size=HAND / 1.6, radius=22, seed=2, mirror=True),
-            "flash": flash(230, (0, 132, -420))}
+    size = HAND / 1.9
+    hands = held((.5, -.7, 1), size=size, seed=3, at=(0, *yz(56.2, 28.5)), rx=-10, radius=20, long=17, deep=-8,
+                 thumb=((-40, 44, 38), (-64, 56, 14)), trigger=(-3, *yz(43.6, 29)), palm=True)
+    # Reloading: the other hand brings a black magazine with a brass round at
+    # its top, then pushes it home with an open palm.
+    in_grip = dict(at=(0, -58, 10), rx=-10)
+    magazine = moved([
+        Piece(cut(box((14, 78, 30), r=5), box((9, 20, 24), (0, 78, 0), r=2), *[box((3, 50, 2.5), (s * 14, -8, z), r=1) for s in (-1, 1) for z in (-13, 13)]), DARK, 2, .3),
+        Piece(union(cyl(9.5, -20, 14, (0, 70)), cone((0, 70, -27), (0, 70, -9), 3.4, 9)), BRASS, 1.4, .4),
+    ], **in_grip) + [Piece(fit(box((23, 14, 74), (0, *yz(62.5, 57.6)), r=8), side([(54, 55.4), (66, 55.4), (70, 53), (72, 53.4), (72.6, 57), (69, 60), (57, 60), (54, 58)]), 5), DARK, 2, .3)]
+    lower = np.array([0, -66, 0]) @ rot(-10, 0, 0).T + in_grip["at"]
+    loader = magazine + held((-.1, -.7, .8), size=size, seed=5, at=tuple(lower), rx=-10, radius=22, mirror=True)
+    pieces, _ = suit_hand((6, 9, 7, 13), ((-22, 44, -60), (-30, 62, -78)), seed=6, palm=True)
+    push = np.array([.5, -.85, .15])
+    push /= np.linalg.norm(push)
+    back_of = np.array([0, 0, -1.0]) + push * push[2]
+    back_of /= np.linalg.norm(back_of)
+    palm = from_hand(pieces, np.stack([back_of, np.cross(push, back_of), push], axis=1) * [[-1], [1], [1]], (-14, 0, -60), size)
+    return {"body": body, "slide": slide, "hammer": hammer, "mag": magazine, "mag_in": magazine, "hands": hands, "loader": loader, "palm": palm, "flash": flash(190, (0, bore, at(-3, 0)[0]))}
 
 
 def shotgun():
