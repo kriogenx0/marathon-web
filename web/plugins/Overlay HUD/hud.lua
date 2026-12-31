@@ -5,9 +5,8 @@
 -- middle, and the current weapon's picture (the classic HUD's own art) and
 -- ammo on the right. Changes to the inventory pop up a short list in the
 -- top-right corner, and the motion sensor's corners light up as the compass.
--- Everything is drawn
--- with solid rectangles and text, so it works in the software renderer
--- (which ignores alpha) as well as OpenGL.
+-- The gauge and the sensor are pictures of real instruments (art/, drawn by
+-- tools/hud/hud.py); without them everything falls back to plain rectangles.
 
 Triggers = {}
 
@@ -71,7 +70,21 @@ local function weapon_picture(index, w, h, traced)
   return weapon_pictures[key] or nil
 end
 
+-- The instruments' pictures, scaled once for the current screen.
+local art = {}
+
+local function picture(name, w, h)
+  local key = name .. "@" .. w .. "x" .. h
+  if art[key] == nil then
+    local ok, image = pcall(Images.new, {path = "art/" .. name .. ".png"})
+    if ok and image then image:rescale(w, h) end
+    art[key] = ok and image or false
+  end
+  return art[key] or nil
+end
+
 local function layout_screen()
+  art = {}
   local w, h = Screen.width, Screen.height
   local u = math.max(1, h / 480)   -- one unit at 640x480
   local margin = math.floor(10 * u)
@@ -84,6 +97,7 @@ local function layout_screen()
     bar_w = math.floor(math.min(180 * u, w * 0.3)),
     bar_h = bar_h,
     oxy_h = math.max(2, math.floor(bar_h / 2)),
+    gauge_h = bar_h + math.max(3, math.floor(3 * u)) + math.max(2, math.floor(bar_h / 2)),
     sensor = sensor,
     font = Fonts.new{file = "mono", size = math.max(10, math.floor(13 * u)), style = 1},
     small = Fonts.new{file = "mono", size = math.max(8, math.floor(10 * u))},
@@ -120,6 +134,19 @@ function Triggers.resize()
   layout_screen()
 end
 
+-- `fraction` of a lit tube, from its left end. False without its picture.
+local function tube(name, x, y, w, h, fraction, color)
+  local image = picture(name, w, h)
+  if not image then return false end
+  local fill = math.floor(w * math.max(0, math.min(1, fraction)))
+  if fill > 0 then
+    image.tint_color = color
+    image.crop_rect.width = fill
+    image:draw(x, y)
+  end
+  return true
+end
+
 local function bar(x, y, w, h, fraction, color)
   Screen.fill_rect(x - 1, y - 1, w + 2, h + 2, COLORS.outline)
   Screen.fill_rect(x, y, w, h, COLORS.empty)
@@ -137,6 +164,23 @@ local function draw_health(x, y)
   local rest = life - layer * SHIELD_STEP
   if layer >= 3 then rest = SHIELD_STEP end
 
+  -- The housing holds both tubes; its windows sit exactly behind them.
+  local ku, kv = L.bar_w / 180, L.gauge_h / 16
+  local housing = picture("gauge", math.floor(188 * ku + 0.5), math.floor(24 * kv + 0.5))
+  if housing then
+    housing:draw(x - 4 * ku, y - 4 * kv)
+    if layer > 0 then
+      tube("fill_health", x, y, L.bar_w, L.bar_h, 1, COLORS.shield[layer])
+    end
+    if layer < 3 then
+      tube("fill_health", x, y, L.bar_w, L.bar_h, rest / SHIELD_STEP, COLORS.shield[layer + 1])
+    end
+    tube("fill_oxygen", x, y + L.gauge_h - L.oxy_h, L.bar_w, L.oxy_h, Player.oxygen / OXYGEN_MAX, COLORS.oxygen)
+    local shine = picture("tube", L.bar_w, L.gauge_h)
+    if shine then shine:draw(x, y) end
+    return true
+  end
+
   Screen.fill_rect(x - 1, y - 1, L.bar_w + 2, L.bar_h + 2, COLORS.outline)
   if layer > 0 then
     Screen.fill_rect(x, y, L.bar_w, L.bar_h, COLORS.shield[layer])
@@ -150,8 +194,15 @@ local function draw_health(x, y)
 end
 
 -- The compass lights up corners of the motion sensor, as on the classic one.
-local function draw_compass(x, y, s)
+local function draw_compass(x, y, s, lamps)
   local c = Player.compass
+  if lamps then
+    for _, corner in ipairs({"nw", "ne", "sw", "se"}) do
+      local lamp = c[corner] and picture("lamp_" .. corner, s, s)
+      if lamp then lamp:draw(x, y) end
+    end
+    return
+  end
   local k = math.max(4, math.floor(s / 5))
   local t = math.max(2, math.floor(2 * layout.u))
   local corners = {
@@ -171,7 +222,15 @@ end
 
 -- Each kind of contact has its own shape as well as its colour: a cross for
 -- friends, a diamond for aliens, a hollow square for hostile players.
+local BLIP_ART = {["friend"] = "blip_friend", ["alien"] = "blip_alien", ["hostile player"] = "blip_hostile"}
+
 local function draw_blip(kind, x, y, size, color)
+  local glow = BLIP_ART[kind] and picture(BLIP_ART[kind], 2 * size, 2 * size)   -- half of it is halo
+  if glow then
+    glow.tint_color = color
+    glow:draw(x - size, y - size)
+    return
+  end
   local t = math.max(1, math.floor(size / 3))
   local r = size / 2
   if kind == "friend" then
@@ -196,11 +255,20 @@ local function draw_sensor(cx, cy)
   local ms = Player.motion_sensor
   if not ms.active then return end
 
-  -- Solid backing so the radar reads clearly over any scene.
-  Screen.fill_rect(x, y, s, s, COLORS.sensor_bg)
-  Screen.frame_rect(x, y, s, s, COLORS.outline, 3)
-  Screen.frame_rect(x + 1, y + 1, s - 2, s - 2, COLORS.sensor, 1)
-  draw_compass(x + 1, y + 1, s - 2)
+  -- The dial's rim stands a little outside the sensor's square.
+  local ds = math.floor(s * 80 / 70)
+  local dx, dy = math.floor(cx - ds / 2), math.floor(cy - ds / 2)
+  local dial = picture("dial", ds, ds)
+  if dial then
+    dial:draw(dx, dy)
+    draw_compass(dx, dy, ds, true)
+  else
+    -- Solid backing so the radar reads clearly over any scene.
+    Screen.fill_rect(x, y, s, s, COLORS.sensor_bg)
+    Screen.frame_rect(x, y, s, s, COLORS.outline, 3)
+    Screen.frame_rect(x + 1, y + 1, s - 2, s - 2, COLORS.sensor, 1)
+    draw_compass(x + 1, y + 1, s - 2)
+  end
   -- Centre mark: where the player stands, facing up.
   local d = math.max(2, math.floor(2 * L.u))
   Screen.fill_rect(cx - d / 2, cy - d / 2, d, d, COLORS.text)
@@ -221,6 +289,8 @@ local function draw_sensor(cx, cy)
     end
     draw_blip(b.type.mnemonic, bx, by, bs, color)
   end
+  local glass = dial and picture("glass", ds, ds)
+  if glass then glass:draw(dx, dy) end
 end
 
 -- Inventory: the current section's items, shown for a few seconds whenever
@@ -405,10 +475,9 @@ function Triggers.draw()
 
   -- Health bar, with oxygen as a thin bar beneath it.
   local x = L.margin
-  local oy = bottom - L.oxy_h
-  local hy = oy - 3 - L.bar_h
-  draw_health(x, hy)
-  bar(x, oy, L.bar_w, L.oxy_h, Player.oxygen / OXYGEN_MAX, COLORS.oxygen)
+  if not draw_health(x, bottom - L.gauge_h) then
+    bar(x, bottom - L.oxy_h, L.bar_w, L.oxy_h, Player.oxygen / OXYGEN_MAX, COLORS.oxygen)
+  end
 
   -- Keep on-screen messages (top left) clear of the sensor on touch screens.
   Screen.text_margins.top = touch and (L.sensor + 2 * L.margin) or L.margin

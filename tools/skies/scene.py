@@ -161,6 +161,21 @@ def craters(x, y, z, count, seed, smallest=0.03, largest=0.3):
     return h
 
 
+def gas_cloud(view, scale, seed, octaves=8):
+    """Billowing gas 0..1 all over the strip."""
+    def at(u):
+        x, y = u * view.w / view.h * 3.2 * scale, view.v * 3.2 * scale
+        bend, bend2 = fbm(x * .8, y * .8, 5, seed + 40), fbm(x * .8, y * .8, 5, seed + 45)
+        return fbm(x + 1.7 * bend, y - 1.7 * bend2, octaves, seed)
+    return strip(at, view.u)
+
+
+def blob(view, u, v, size):
+    """1 at a place, fading out over `size` picture heights."""
+    d = np.hypot(((view.u - u + .5) % 1 - .5) * view.w / view.h, view.v - v) / size
+    return np.exp(-d * d)
+
+
 def stars(view, count, seed, brightness=1.0):
     """Points of light of many strengths and star colours, a pixel or two wide."""
     rng = np.random.default_rng(seed)

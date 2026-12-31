@@ -14,20 +14,14 @@ W = int(sys.argv[3]) if len(sys.argv) > 3 else 2048
 SS = int(sys.argv[4]) if len(sys.argv) > 4 else 1
 H = W * 540 // 1024
 view = View(W * SS, H * SS, .5, .2)
-ASP = W / H
 
 
-def cloud(scale, seed, octaves=8):
-    def at(u):
-        x, y = u * ASP * 3.2 * scale, view.v * 3.2 * scale
-        bend, bend2 = fbm(x * .8, y * .8, 5, seed + 40), fbm(x * .8, y * .8, 5, seed + 45)
-        return fbm(x + 1.7 * bend, y - 1.7 * bend2, octaves, seed)
-    return strip(at, view.u)
+def cloud(scale, seed):
+    return gas_cloud(view, scale, seed)
 
 
 def near(u, v, size):
-    d = np.hypot(((view.u - u + .5) % 1 - .5) * ASP, view.v - v) / size
-    return np.exp(-d * d)
+    return blob(view, u, v, size)
 
 
 img = np.zeros((view.h, view.w, 3), np.float32) + rgb(4, 4, 7)
