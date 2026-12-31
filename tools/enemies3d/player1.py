@@ -122,6 +122,17 @@ def trunk_bones(p):
     return [to.get(n, n) for n in one], [to.get(n, n) for n in two], share
 
 
+ARMS = WHO.human.hang("UArmL", "LArmL", "UArmR", "LArmR")
+
+
+def arm_bones(p):
+    """The forearm's pull ends where the trunk's part begins, which knows only the upper arm: else the two come apart there."""
+    one, two, share = ARMS(p)
+    lower = np.where([n[0] == "L" for n in one], 1 - share, np.where([n[0] == "L" for n in two], share, 0))
+    s = ["L" if x > 0 else "R" for x in p[:, 0]]
+    return ["UArm" + k for k in s], ["LArm" + k for k in s], lower * smooth(-56, -22, WHO.reach(p))
+
+
 def chestplate():
     """The green shell: under a black yoke in front; up to the collar behind."""
     x = lambda p: np.abs(p[:, 0])
@@ -144,8 +155,8 @@ def mantle():
     yoke = both(lambda p: WHO.loose(p) - 9, lambda p: 660 + .5 * np.abs(p[:, 0]) - p[:, 1], lambda p: np.abs(p[:, 0]) - 62, lambda p: p[:, 1] - 696)
     out = []
     for k in (-1, 1):
-        shape = union(place(ellipsoid((29, 57, 48)), at=(k * 109, 651, 8), rz=k * 38), cone((k * 38, 684, -10), (k * 88, 676, 2), 17, 30), k=14)
-        out.append(cut(shape, place(ellipsoid((27, 66, 42)), at=(k * 98, 628, 8), rz=k * 38), k=3))
+        shape = union(place(ellipsoid((25, 54, 45)), at=(k * 100, 650, 8), rz=k * 38), cone((k * 36, 682, -10), (k * 82, 673, 2), 17, 27), k=14)
+        out.append(cut(shape, place(ellipsoid((25, 63, 39)), at=(k * 89, 627, 8), rz=k * 38), k=3))
     return union(neck, yoke, *out, k=7)
 
 
@@ -316,7 +327,7 @@ def upper(scale=1.0):
     hang, arms = WHO.hang, WHO.human.hang("LArmL", "LArmR")
     v = lambda x: x * scale
     return [
-        Part(under(), [BLACK, BLACK], [trunk_bones, WHO.human.hang("UArmL", "LArmL", "UArmR", "LArmR")], voxel=v(3.6), keep=.17, split=split),
+        Part(under(), [BLACK, BLACK], [trunk_bones, arm_bones], voxel=v(3.6), keep=.17, split=split),
         Part(later.sleeves(), SUIT, arms, voxel=v(3.0), keep=.18),
         *[Part(later.hand(s, False), PALM, hang, voxel=1.7, keep=.16) for s in "LR"],
         *[Part(later.hand(s, True), SUIT, hang, voxel=1.9, keep=.18) for s in "LR"],
@@ -537,7 +548,7 @@ def sequences_body():
 
 def enamel(p, n, ao, edge):
     """The green shell: mottled, rubbed pale at its edges, lighter where it swells."""
-    v = .44 + .22 * (noise(p * .05, 1) - .5) + .10 * (noise(p * .30, 2) - .5)
+    v = .37 + .20 * (noise(p * .05, 1) - .5) + .10 * (noise(p * .30, 2) - .5)
     return (v + .16 * np.clip(n[:, 2] * .6 + n[:, 1] * .5, -1, 1) + .4 * np.clip(edge - .45, 0, 1)) * (.25 + .75 * ao)
 
 
