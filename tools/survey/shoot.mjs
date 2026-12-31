@@ -7,7 +7,7 @@
 // be looked at without packaging the game again.
 // ONLY=liquid: just that kind of view. BURST=8: that many pictures of each, 4
 // ticks apart, to see things move. SPLASH=1: something falls into each liquid.
-// CHROME_PATH: a Chrome to use. W and H: the size of the pictures.
+// QUERY='&renderer=webgl': more for the address. CHROME_PATH: a Chrome to use. W and H: the size of the pictures.
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, mkdirSync, statSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
@@ -38,7 +38,7 @@ page.on('console', (m) => {
   if (process.env.VERBOSE || /SURVEY (VIEWS|ERROR)|shader compile|lua.*error|survey\.lua/i.test(t)) console.log(t.slice(0, 300));
 });
 await page.addInitScript(() => { Element.prototype.requestPointerLock = () => {}; });
-await page.goto(`${url}?game=${game}`);
+await page.goto(`${url}?game=${game}${process.env.QUERY || ''}`);
 await page.waitForFunction(() => typeof FS !== 'undefined' && !document.getElementById('play').disabled, null, { timeout: 90_000 });
 
 const write = (path, bytes) => page.evaluate(({ path, b64 }) => {

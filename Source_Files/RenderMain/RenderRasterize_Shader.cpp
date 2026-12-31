@@ -187,7 +187,7 @@ void update_liquid_rings()
 			if (tick > rings_start + 5) add_ring(object->location, media->height, 1.4f);
 			w = {monster.object_index, x, y, tick};
 		} else if (moved > 0.3f && tick - w.tick >= 7) {
-			add_ring(object->location, media->height, 0.6f);
+			add_ring(object->location, media->height, 1.0f);
 			w = {monster.object_index, x, y, tick};
 		}
 	}

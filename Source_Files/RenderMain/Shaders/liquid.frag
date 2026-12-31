@@ -161,9 +161,13 @@ void main (void) {
 		alpha = clamp(alpha + glint, 0.0, 1.0);
 	} else {
 		// From below, the surface is a window overhead and a mirror beyond it.
+		// The engine draws nothing up there, so the ceiling or sky stands in.
 		float mirror = smoothstep(0.75, 0.5, ndv);
-		color *= mix(1.25, 0.8, mirror);
-		alpha = mix(0.35, 0.95, mirror);
+		vec3 up = refract(look, -n, 1.33);
+		up.z = max(up.z, 0.05);
+		vec3 image = above(worldPos, normalize(up), 1.0) * body;
+		color = mix(image * 0.9 + color * 0.45, color * 0.9, mirror);
+		alpha = max(alpha, 0.97);
 	}
 #ifdef GAMMA_CORRECTED_BLENDING
 	color = color * color;
