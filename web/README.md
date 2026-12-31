@@ -40,6 +40,14 @@ sprites, but none of its walls or skies.
   `plugins-infinity/HD Terminal Pictures`, made by
   `tools/texture-upscale/terminal_pictures.py`). The words and the layout are
   Bungie's. Marathon 1's terminals have no pictures; its logo is scaled up.
+- A voice reads the terminals, a paragraph at a time, and turns the page when
+  it gets past the end; turning a page by hand takes over for the rest of that
+  terminal, and the voice never closes one. "Read terminals aloud" in settings
+  turns it off. The clips are in `web/voice/<m1|m2|inf>/<key>.m4a`, named by a
+  hash of the paragraph's letters and digits, so `terminal-voice.js` finds them
+  from the text on screen (`web_terminal_page` in `page.cpp`). They are
+  recorded by `tools/terminal-voice` (Chatterbox, MIT licence, voice 3 in the
+  steady-resolve tone Alex chose) and fetched only when a terminal is read.
 - 3D enemies: all eleven kinds, in all their colours (`plugins/3D Enemies`;
   models made by `tools/enemies3d`). Anything without a model, or everything
   with the plugin switched off, shows the original sprites.

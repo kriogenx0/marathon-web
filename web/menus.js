@@ -35,6 +35,7 @@
       choices: [[0, 'Kindergarten'], [1, 'Easy'], [2, 'Normal'], [3, 'Major Damage'], [4, 'Total Carnage']] },
     { option: 'flashing', label: 'Reduce screen flashes', toggle: true },
     { option: 'captions', label: 'Captions for the crew', toggle: true },
+    { option: 'voice', label: 'Read terminals aloud', toggle: true },
   ];
 
   const KEY_CONTROLS = [
@@ -98,7 +99,7 @@
     /* Settings */
 
     const OPTION = 'marathon.option.';
-    const defaults = { flashing: matchMedia('(prefers-reduced-motion: reduce)').matches, captions: false };
+    const defaults = { flashing: matchMedia('(prefers-reduced-motion: reduce)').matches, captions: false, voice: true };
     function option(name) {
       let saved = null;
       try { saved = page.kept.getItem(OPTION + name); } catch {}
@@ -111,6 +112,7 @@
     function applyOptions() {
       page.call('marathon_reduce_flashing', option('flashing') ? 1 : 0);
       if (!option('captions')) $('captions').replaceChildren();
+      if (window.marathonVoice) window.marathonVoice.setEnabled(option('voice'));
     }
 
     function settingRow(s) {
@@ -229,6 +231,7 @@
     function showPause(show) {
       if (pause.hidden === !show) return;
       pause.hidden = !show;
+      if (window.marathonVoice) window.marathonVoice.paused(show);
       if (show) resumeButton.focus({ preventScroll: true });
       else { sheet.hidden = true; redraw = null; $('canvas').focus({ preventScroll: true }); }
     }

@@ -286,6 +286,27 @@ void web_caption(const char* text)
 	EM_ASM({ if (window.marathonCaption) window.marathonCaption(UTF8ToString($0)); }, text);
 }
 
+/* ---------- terminal voice */
+
+void web_terminal_page(const char* group, int length, int page_start, int page_end, bool more_text)
+{
+	// The terminal can be drawn every frame: only news goes to the page.
+	static const char* shown_group = nullptr;
+	static int shown[3] = { -1, -1, -1 };
+	if (group == shown_group && shown[0] == length && shown[1] == page_start && shown[2] == page_end)
+		return;
+	shown_group = group;
+	shown[0] = length; shown[1] = page_start; shown[2] = page_end;
+
+	// Mac Roman, read as Latin-1: the voice only matches letters and digits.
+	EM_ASM({
+		if (!window.marathonVoice) return;
+		let text = '';
+		for (let i = 0; i < $1; i++) text += String.fromCharCode(HEAPU8[$0 + i]);
+		window.marathonVoice.page(text, $2, $3, !!$4);
+	}, group, length, page_start, page_end, more_text);
+}
+
 /* ---------- main loop */
 
 void web_page_idle()
@@ -309,6 +330,7 @@ void web_page_idle()
 	{
 		shown_reading = reading;
 		terminal_requests = 0;
+		if (!reading) web_terminal_page(nullptr, 0, -1, -1, false);
 		EM_ASM({ if (window.marathonTerminal) window.marathonTerminal(!!$0); }, reading);
 	}
 }

@@ -43,4 +43,8 @@ bool web_reduce_flashing();
 // Shows a caption for something said out loud.
 void web_caption(const char* text);
 
+// The terminal text group on screen, and which part of it (byte offsets in
+// the group) the page shows; more_text if the next group is more to read.
+void web_terminal_page(const char* group, int length, int page_start, int page_end, bool more_text);
+
 #endif

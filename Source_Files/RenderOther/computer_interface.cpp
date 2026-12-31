@@ -977,6 +977,29 @@ static void _draw_computer_text(
 		}
 	}
 
+#ifdef __EMSCRIPTEN__
+	// Tell the page which part of the group is on screen, so the terminal
+	// voice (web/terminal-voice.js) reads it and turns the page in step.
+	{
+		const short group_end= current_group->start_index+current_group->length;
+		short page_end= done ? group_end : start_index;
+		for(index= 0; !done && index<terminal_text->lines_per_page && page_end<group_end; ++index)
+		{
+			short line_end;
+			if(calculate_line(base_text, RECTANGLE_WIDTH(bounds), page_end, group_end, &line_end))
+				page_end= group_end;
+			else
+				page_end= std::min(line_end, group_end);
+		}
+		const terminal_groupings *next= get_indexed_grouping(terminal_text, group_index+1);
+		const bool more_text= next && (next->type==_information_group || next->type==_pict_group ||
+			next->type==_checkpoint_group);
+		web_terminal_page(base_text+current_group->start_index, current_group->length,
+			(done ? group_end : start_index)-current_group->start_index,
+			page_end-current_group->start_index, more_text);
+	}
+#endif
+
 	if(!done)
 	{
 		/* Go backwards, and see if there were any other face changes... */
