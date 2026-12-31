@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Record the terminal voice: every paragraph in lines-GAME.json, read by
+voice 3 in the "steady resolve" tone Alex chose (2026-12-31).
+
+  record.py GAME [LIMIT]       GAME = m1, m2 or inf
+
+Chatterbox (MIT licence) speaks, starting from voice-3.wav (Kokoro
+am_onyx, Apache 2.0), exaggeration .55, cfg .5. Long paragraphs are read
+a few sentences at a time and joined. Each take is checked with
+faster-whisper; a take that drops or garbles words is recorded again
+with another seed (up to 3 tries, best kept). Writes
+web/voice/GAME/KEY.m4a (AAC 48 kbps mono) and web/voice/GAME/index.json
+{key: seconds}. Safe to stop and rerun: finished clips are skipped.
+
+Setup (python 3.11): pip install chatterbox-tts faster-whisper
+"setuptools<81"; ffmpeg on PATH. Uses Apple's GPU (mps) when there is one.
+"""
+import difflib, json, os, re, subprocess, sys, tempfile
+import torch, torchaudio as ta
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+SAY = {r"\bPfhor\b": "Fore", r"\bS'pht'Kr\b": "Sfit Ker", r"\bS'pht\b": "Sfit",
+       r"\bLh'owon\b": "Luh-owon", r"\bJjaro\b": "Jaro", r"\bW'rkncacnter\b": "Work-nack-nter"}
+CHUNK = 45  # words per generation; Chatterbox drifts on longer text
+
+
+def spoken(t):
+    for a, b in SAY.items():
+        t = re.sub(a, b, t)
+    return t
+
+
+def chunks(t):
+    sents = re.split(r'(?<=[.!?])\s+', t)
+    out, cur = [], []
+    for s in sents:
+        if cur and len(' '.join(cur + [s]).split()) > CHUNK:
+            out.append(' '.join(cur)); cur = []
+        cur.append(s)
+    if cur:
+        out.append(' '.join(cur))
+    return out
+
+
+def words(t):
+    return re.sub(r'[^a-z0-9 ]', '', t.lower().replace('-', ' ')).split()
+
+
+def main(game, limit=None):
+    from chatterbox.tts import ChatterboxTTS
+    from faster_whisper import WhisperModel
+    dev = 'mps' if torch.backends.mps.is_available() else 'cuda' if torch.cuda.is_available() else 'cpu'
+    tts = ChatterboxTTS.from_pretrained(device=dev)
+    asr = WhisperModel('small.en', device='cpu', compute_type='int8')
+    lines = json.load(open(os.path.join(HERE, f'lines-{game}.json')))
+    out = os.path.join(ROOT, 'web', 'voice', game)
+    os.makedirs(out, exist_ok=True)
+    ipath = os.path.join(out, 'index.json')
+    index = json.load(open(ipath)) if os.path.exists(ipath) else {}
+    todo = [k for k in lines if k not in index or not os.path.exists(os.path.join(out, k + '.m4a'))]
+    if limit:
+        todo = todo[:int(limit)]
+    weak = []
+    for n, k in enumerate(todo):
+        text = spoken(lines[k]['say'])
+        pieces = []
+        for c in chunks(text):
+            best = None
+            for seed in (7, 11, 23):
+                torch.manual_seed(seed)
+                wav = tts.generate(c, audio_prompt_path=os.path.join(HERE, 'voice-3.wav'),
+                                   exaggeration=.55, cfg_weight=.5)
+                with tempfile.NamedTemporaryFile(suffix='.wav') as f:
+                    ta.save(f.name, wav, tts.sr)
+                    heard = ' '.join(s.text for s in asr.transcribe(f.name)[0])
+                score = difflib.SequenceMatcher(None, words(c), words(heard)).ratio()
+                if not best or score > best[0]:
+                    best = (score, wav)
+                if score >= .9:
+                    break
+            if best[0] < .9:
+                weak.append((k, round(best[0], 2), c[:60]))
+            pieces.append(best[1])
+            pieces.append(torch.zeros(1, int(tts.sr * .35)))
+        wav = torch.cat(pieces[:-1], dim=1)
+        with tempfile.NamedTemporaryFile(suffix='.wav') as f:
+            ta.save(f.name, wav, tts.sr)
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f.name, '-ac', '1',
+                            '-c:a', 'aac', '-b:a', '48k', os.path.join(out, k + '.m4a')], check=True)
+        index[k] = round(wav.shape[1] / tts.sr, 2)
+        json.dump(index, open(ipath, 'w'), indent=0, sort_keys=True)
+        print(f'{game} {n + 1}/{len(todo)} {k} {index[k]}s', flush=True)
+    for w in weak:
+        print('check by ear:', *w)
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:3])
