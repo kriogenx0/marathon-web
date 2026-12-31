@@ -48,6 +48,11 @@ for f in "$ROOT"/data/*; do
   esac
 done
 
+# The terminals' typeface (JetBrains Mono, SIL Open Font License; see
+# web/fonts/OFL.txt), which the engine loads from Fonts/ in the browser.
+mkdir -p "$STAGE/Fonts"
+cp "$ROOT"/web/fonts/* "$STAGE/Fonts/"
+
 # Scenario files on top, without the submodule's git metadata.
 tar -C "$SCENARIO_DIR" --exclude=.git --exclude=.github -cf - . | tar -C "$STAGE" -xf -
 

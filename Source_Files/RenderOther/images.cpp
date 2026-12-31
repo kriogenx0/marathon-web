@@ -411,12 +411,36 @@ int get_pict_header_width(LoadedResource &rsrc)
  *  Convert picture resource to SDL surface
  */
 
+bool picture_resource_is_image_file(LoadedResource &rsrc)
+{
+	if (!rsrc.IsLoaded() || rsrc.GetLength() < 4)
+		return false;
+	const uint8 *d = static_cast<const uint8 *>(rsrc.GetPointer());
+	return (d[0] == 0x89 && d[1] == 'P' && d[2] == 'N' && d[3] == 'G') || (d[0] == 0xff && d[1] == 0xd8 && d[2] == 0xff);
+}
+
 std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> picture_to_surface(LoadedResource &rsrc)
 {
 	auto s = std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)>(nullptr, SDL_FreeSurface);
 
 	if (!rsrc.IsLoaded())
 		return s;
+
+	// A plugin can give a picture as a PNG or JPEG file instead of a PICT
+	// (the remastered terminal pictures do)
+	if (picture_resource_is_image_file(rsrc))
+	{
+		SDL_RWops *f = SDL_RWFromMem(rsrc.GetPointer(), (int)rsrc.GetLength());
+		if (f)
+		{
+			if (SDL_Surface *img = IMG_Load_RW(f, true))
+			{
+				s.reset(SDL_ConvertSurfaceFormat(img, SDL_PIXELFORMAT_ARGB8888, 0));
+				SDL_FreeSurface(img);
+			}
+		}
+		return s;
+	}
 
 	// Open stream to picture resource
 	SDL_RWops *p = SDL_RWFromMem(rsrc.GetPointer(), (int)rsrc.GetLength());

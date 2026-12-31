@@ -77,6 +77,8 @@ extern bool get_text_resource_from_scenario(int resource_number, LoadedResource&
 
 // Convert MacOS PICT resource to SDL surface
 extern std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> picture_to_surface(LoadedResource &rsrc);
+// True for a picture given as a PNG or JPEG file rather than a PICT
+extern bool picture_resource_is_image_file(LoadedResource &rsrc);
 
 // Rescale/tile surface
 extern SDL_Surface *rescale_surface(SDL_Surface *s, int width, int height);

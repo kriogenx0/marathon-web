@@ -220,8 +220,9 @@ void OverheadMapClass::Render(overhead_map_data& Control)
 	// LP addition
 	end_lines();
 	
-	/* print all visible tags */
-	if (scale!=OVERHEAD_MAP_MINIMUM_SCALE)
+	/* print all visible tags (not on a terminal's checkpoint map, which has
+	   none at its usual scale; a sharper terminal draws it a step larger) */
+	if (scale!=OVERHEAD_MAP_MINIMUM_SCALE && Control.mode!=_rendering_checkpoint_map)
 	{
 		struct map_annotation *annotation;
 		

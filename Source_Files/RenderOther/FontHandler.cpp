@@ -49,6 +49,7 @@ Jan 12, 2001 (Loren Petrich):
 #include "shape_descriptors.h"
 #include "screen_drawing.h"
 #include "screen.h"
+#include "computer_interface.h" // terminal_render_scale
 
 #ifdef HAVE_OPENGL
 std::set<FontSpecifier*> *FontSpecifier::m_font_registry = NULL;
@@ -122,11 +123,24 @@ void FontSpecifier::Update()
 		else if (ID == 22) 
 		{
 			Spec.font = -1;
+#ifdef __EMSCRIPTEN__
+			// The terminals' typeface in the browser: JetBrains Mono, as wide as
+			// Courier Prime so every line wraps where it did, with line spacing
+			// trimmed to Courier's. Only the terminals use this font, and they're
+			// drawn at terminal_render_scale.
+			Spec.size = Size * terminal_render_scale;
+			Spec.normal = "Fonts/JetBrainsMono-Regular.ttf";
+			Spec.bold = "Fonts/JetBrainsMono-Bold.ttf";
+			Spec.oblique = "Fonts/JetBrainsMono-Italic.ttf";
+			Spec.bold_oblique = "Fonts/JetBrainsMono-BoldItalic.ttf";
+			Spec.adjust_height -= Spec.size * 0.36f;
+#else
 			Spec.normal = "Courier Prime";
 			Spec.bold = "Courier Prime Bold";
 			Spec.oblique = "Courier Prime Italic";
 			Spec.bold_oblique = "Courier Prime Bold Italic";
 			Spec.adjust_height -= Size * 0.084f;
+#endif
 		}
 	}
 	else

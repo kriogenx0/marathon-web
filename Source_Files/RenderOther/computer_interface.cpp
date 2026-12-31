@@ -136,10 +136,10 @@ Jan 25, 2002 (Br'fin (Jeremy Parsons)):
 namespace algo = boost::algorithm;
 namespace io = boost::iostreams;
 
-#define LABEL_INSET 3
+#define LABEL_INSET (3*terminal_render_scale)
 #define LOG_DURATION_BEFORE_TIMEOUT (2*TICKS_PER_SECOND)
-#define BORDER_HEIGHT 18
-#define BORDER_INSET 9
+#define BORDER_HEIGHT (18*terminal_render_scale)
+#define BORDER_INSET (9*terminal_render_scale)
 #define FUDGE_FACTOR 1
 
 #define MAC_LINE_END 13
@@ -1224,8 +1224,8 @@ static void display_shape(short shape, Rect* frame)
 		Rect screen_bounds;
 
 		bounds.left = bounds.top = 0;
-		bounds.right = s->w;
-		bounds.bottom = s->h;
+		bounds.right = s->w * terminal_render_scale;
+		bounds.bottom = s->h * terminal_render_scale;
 		
 		OffsetRect(&bounds, -bounds.left, -bounds.top);
 		calculate_bounds_for_object(_center_object, &screen_bounds, &bounds);
@@ -1234,7 +1234,13 @@ static void display_shape(short shape, Rect* frame)
 
 		SDL_Rect r = { bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top };
 		SDL_SetSurfaceAlphaMod(s, 255);
-		SDL_BlitSurface(s, NULL, draw_surface, &r);
+		if (s->w == r.w && s->h == r.h)
+			SDL_BlitSurface(s, NULL, draw_surface, &r);
+		else if (SDL_Surface *s2 = rescale_surface(s, r.w, r.h))
+		{
+			SDL_BlitSurface(s2, NULL, draw_surface, &r);
+			SDL_FreeSurface(s2);
+		}
 
 		SDL_FreeSurface(s);
 		*frame = bounds;
@@ -1259,16 +1265,20 @@ static void display_picture(
 		Rect bounds;
 		Rect screen_bounds;
 
+		// A plugin's PNG or JPEG picture is already drawn at the terminal's
+		// render scale; Bungie's pictures are scaled up to it.
+		const bool sized_for_terminal = picture_resource_is_image_file(PictRsrc);
+		const int scale = sized_for_terminal ? 1 : terminal_render_scale;
 		bounds.left = bounds.top = 0;
-		bounds.right = s->w;
-		bounds.bottom = s->h;
+		bounds.right = s->w * scale;
+		bounds.bottom = s->h * scale;
 
-		int pict_header_width = get_pict_header_width(PictRsrc);
+		int pict_header_width = sized_for_terminal ? -1 : get_pict_header_width(PictRsrc);
 		bool cinemascopeHack = false;
-		if (bounds.right != pict_header_width && bounds.right == 614)
+		if (!sized_for_terminal && s->w != pict_header_width && s->w == 614)
 		{
 			cinemascopeHack = true;
-			bounds.right = pict_header_width;
+			bounds.right = pict_header_width * scale;
 		}
 		OffsetRect(&bounds, -bounds.left, -bounds.top);
 		calculate_bounds_for_object(flags, &screen_bounds, &bounds);
@@ -1304,11 +1314,12 @@ static void display_picture(
 //		warn(HGetState((Handle) picture) & 0x40); // assert it is purgable.
 
 		SDL_Rect r = {bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top};
-		if ((s->w == r.w && s->h == r.h) || cinemascopeHack)
+		if ((s->w == r.w && s->h == r.h) || (cinemascopeHack && scale == 1))
 			SDL_BlitSurface(s.get(), NULL, /*world_pixels*/draw_surface, &r);
 		else {
-			// Rescale picture
-			SDL_Surface *s2 = rescale_surface(s.get(), r.w, r.h);
+			// Rescale picture (a cinemascope one keeps its shape and is cut off
+			// at the frame, as it is unscaled)
+			SDL_Surface *s2 = cinemascopeHack ? rescale_surface(s.get(), s->w * scale, s->h * scale) : rescale_surface(s.get(), r.w, r.h);
 			if (s2) {
 				SDL_BlitSurface(s2, NULL, /*world_pixels*/draw_surface, &r);
 				SDL_FreeSurface(s2);
@@ -1876,7 +1887,7 @@ static void present_checkpoint_text(
 
 	// draw the overhead map.
 	calculate_bounds_for_object(current_group->flags, &bounds, NULL);
-	overhead_data.scale =  1;
+	overhead_data.scale = terminal_render_scale == 2 ? 2 : 1; // one step in the map's zoom doubles it
 	
 	if(find_checkpoint_location(current_group->permutation, &overhead_data.origin, 
 		&overhead_data.origin_polygon_index))
@@ -2665,10 +2676,11 @@ static Rect get_term_rectangle(short index)
     Rect bounds;
     screen_rectangle *term_rect = get_interface_rectangle(_terminal_screen_rect);
     screen_rectangle *target_rect = get_interface_rectangle(index);
-    bounds.left = target_rect->left - term_rect->left;
-    bounds.top = target_rect->top - term_rect->top;
-    bounds.right = target_rect->right - term_rect->left;
-    bounds.bottom = target_rect->bottom - term_rect->top;
+    const int s = terminal_render_scale;
+    bounds.left = (target_rect->left - term_rect->left) * s;
+    bounds.top = (target_rect->top - term_rect->top) * s;
+    bounds.right = (target_rect->right - term_rect->left) * s;
+    bounds.bottom = (target_rect->bottom - term_rect->top) * s;
     return bounds;
 }
 
