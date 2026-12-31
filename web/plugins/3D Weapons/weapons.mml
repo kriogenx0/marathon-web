@@ -164,12 +164,12 @@
     <weapon_model collection="1" file="models/flamethrower.a1w" sequences="15,16,17" x="0" y="109" z="35" pitch="-2.3" scale="2">
       <!-- the needle drops into the red as the tank empties (Alex) -->
       <part name="needle" x="59" y="55.5" z="-13" ammo_roll="125"/>
-      <part name="flash" hidden="true" red="1" green="0.62" blue="0.12"/>
+      <part name="flash" hidden="true" red="1" green="0.5" blue="0.05"/>
       <key sequence="15" part="needle" frame="0" pitch="-56" roll="-60"/>
       <key sequence="16" part="needle" frame="0" pitch="-56" roll="-60"/>
       <key sequence="17" part="needle" frame="0" pitch="-56" roll="-60"/>
-      <key sequence="17" part="flash" frame="0" glow="0.9"/>
-      <key sequence="17" part="flash" frame="1" glow="0.9"/>
+      <key sequence="17" part="flash" frame="0" glow="0.38" scale="0.8"/>
+      <key sequence="17" part="flash" frame="1" glow="0.38" scale="0.8"/>
       <key sequence="17" part="all" frame="0" y="-11" z="6" pitch="4.7"/>
       <key sequence="17" part="all" frame="1" y="-11" z="6" pitch="4.7"/>
     </weapon_model>
