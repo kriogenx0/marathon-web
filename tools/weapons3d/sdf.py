@@ -255,6 +255,19 @@ def mesh(piece):
     return verts, faces, _gradient(f, verts)
 
 
+def _seen(v, t, under):
+    """The triangles that aren't wholly under other pieces. A large one can have
+    its corners under two pieces and show between them, so points inside it count too."""
+    hidden = under(v)[t].all(axis=1)
+    at = np.flatnonzero(hidden)
+    if len(at):
+        spots = np.array([[1, 1, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]], F)
+        spots /= spots.sum(1, keepdims=True)
+        inside = np.einsum("sc,tcx->tsx", spots, v[t[at]])
+        hidden[at] = under(inside.reshape(-1, 3).astype(F)).reshape(len(at), -1).all(axis=1)
+    return t[~hidden]
+
+
 def build_part(pieces, scene=None):
     """Mesh pieces into one vertex/index list. scene (default: the pieces) is what
     shades and hides them: buried triangles are dropped, creases get darker."""
@@ -264,8 +277,7 @@ def build_part(pieces, scene=None):
         v, t, n = mesh(piece)
         others = [q.shape for q in scene if q is not piece]
         if others:
-            buried = np.min([g(v) for g in others], axis=0) < -3
-            t = t[~buried[t].all(axis=1)]
+            t = _seen(v, t, lambda p: np.min([g(p) for g in others], axis=0) < -3)
         used, t = np.unique(t, return_inverse=True)
         t = t.reshape(-1, 3)
         v, n = v[used], n[used]

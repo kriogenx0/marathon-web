@@ -110,12 +110,12 @@ def fingers(chains, k=5.0):
     return union(*per, k=k)
 
 
-def suit_hand(handle, thumb, seed=0.0, length=330):
+def suit_hand(handle, thumb, seed=0.0, length=330, trigger=None):
     """A right hand and forearm in the player's suit, closed on
     handle (see hand.py), in hand.py's axes. The arm always carries straight on from
     the hand (Alex: "keep wrist straight"). Every gun has this same hand.
     Returns the pieces and the posed Hand."""
-    hand = Hand(handle, thumb)
+    hand = Hand(handle, thumb, trigger)
     # One suit from the fingertips to the elbow (Alex), so hand and arm are a
     # single surface.
     arm = forearm((-3, 0, 6), (-3, 0, length), 25, 50, seed, smooth=14)
@@ -156,12 +156,13 @@ def from_hand(pieces, turn, middle, size):
     return [Piece(seen(p.shape), p.material, p.voxel * size, p.keep) for p in pieces]
 
 
-def grip_hand(arm=(0, -.45, 1), radius=30, thumb=None, size=1.2, **kw):
+def grip_hand(arm=(0, -.45, 1), radius=30, thumb=None, size=1.2, trigger=None, **kw):
     """Right hand closed round an upright handle at the origin (mirror it for
     the left hand). arm is where the forearm points from the handle; the
     fingers close on the handle from there. thumb: where its last joint and
     its tip go, in handle axes (default: along the handle's side, pointing
-    forward). size: 1 is a real hand's size in mm (see HAND). The rest is suit_hand's."""
+    forward). trigger: where the index finger's pad goes, in handle axes, if
+    it isn't on the handle. size: 1 is a real hand's size in mm (see HAND). The rest is suit_hand's."""
     radius /= size
     thumb = thumb or ((-radius - 9, 30, 6), (-radius - 7, 32, -24))
     z = np.array(arm, float) / np.linalg.norm(arm)
@@ -173,16 +174,21 @@ def grip_hand(arm=(0, -.45, 1), radius=30, thumb=None, size=1.2, **kw):
     def handle(p):
         q = (p - grip) @ turn.T
         return np.hypot(q[:, 0], q[:, 2]) - radius
+    if trigger is not None:
+        kw["trigger"] = np.array(trigger, float) / size @ turn + grip
     pieces, _ = suit_hand(handle, [np.array(t, float) @ turn + grip for t in thumb], **kw)
     return from_hand(pieces, turn, grip, size)
 
 
-def held(arm, at=(0, 0, 0), rx=0, ry=0, rz=0, mirror=False, **kw):
+def held(arm, at=(0, 0, 0), rx=0, ry=0, rz=0, mirror=False, trigger=None, **kw):
     """grip_hand on a handle that stands at `at`, turned by rx, ry and rz, with
-    the forearm pointing along arm in the gun's own axes."""
+    the forearm pointing along arm, and the index finger's pad at trigger, both
+    in the gun's own axes."""
     local = np.array(arm, float) @ rot(rx, ry, rz)
     if mirror:
         local[0] *= -1
+    if trigger is not None:
+        kw["trigger"] = (np.array(trigger, float) - at) @ rot(rx, ry, rz) * [-1 if mirror else 1, 1, 1]
     return moved(grip_hand(tuple(local), **kw), at=at, rx=rx, ry=ry, rz=rz, mirror=mirror)
 
 
@@ -559,8 +565,9 @@ def m1_rifle():
     """Marathon 1's assault rifle, one gun that fits all of its pictures: idle
     (from behind and above), reloading (the whole front, from the side), the
     pickup, and the side drawing in the game's weapon display (Shapes
-    collection 0, bitmap 17). A fat barrel: a smooth body, a ring of heat sink
-    plates (Alex), a lip, and a stepped tip with a wide black ring. Under it
+    collection 0, bitmap 17). A fat barrel: a smooth body, an opening over the
+    top with heat sink plates (Alex), a lip, and a tip of three
+    steps, the largest with a black back half (Alex). Under it
     hangs a drum of smooth grenade cylinders with a band round the middle
     (Alex), a small grenade barrel at its centre. Behind: the receiver, a
     trigger inside a pale guard, a pistol grip, and an open stock with a pale
@@ -572,7 +579,11 @@ def m1_rifle():
     def turned(*steps):             # a ring or cylinder per (z from, z to, radius)
         return union(*[cyl(r, a, b, r=min(8, (b - a) / 3)) for a, b, r in steps])
     shine = _sheen((22, 23, 26), (165, 168, 173), 0, 125)
-    plates = union(cyl(112, -232, -96, r=2), *[place(box((14.5, 12, 66), (0, 117, 0), r=3), at=(0, 0, -164), rz=a) for a in np.arange(0, 360, 18)])
+    reach = np.radians(63)          # the plates sit in an opening over the top; the rest of the barrel is smooth (Alex)
+
+    def opened(p):
+        return (np.abs(p[:, 0]) * np.cos(reach) - p[:, 1] * np.sin(reach)).astype(np.float32)
+    plates = union(cyl(112, -232, -96, r=2), *[place(box((14.5, 12, 66), (0, 117, 0), r=3), at=(0, 0, -164), rz=a) for a in np.arange(-56, 57, 16)])
     drum = -190                     # its middle, below the barrel
     around = [(165 * np.sin(a), drum + 165 * np.cos(a)) for a in np.radians(np.arange(80, 320, 40))] + [(-154, -64), (154, -64)]
     front, back = at(21, 0)[0], at(67, 0)[0]
@@ -588,25 +599,71 @@ def m1_rifle():
         guard = np.maximum(23 - row, col - 74 - (row - 31) * .85)
         strip = np.maximum(94 - col, 19.5 + np.maximum(col - 115, 0) * .9 - row)
         return np.minimum(guard, np.maximum(strip, 98 - col)) * 14
+
+    # The housing over the top, black (Alex), with the three lights down its
+    # left side and a notch along the middle with a pale edge (Alex): the box on
+    # the pickup and the dark top seen behind the plates in the hand. It rises
+    # towards the back, so the plates show over it.
+    def height(z):
+        return np.interp(z, (-92, 40), (131, 160)).astype(np.float32)
+
+    def shell(p, reach=np.radians(60)):
+        side = np.abs(p[:, 0]) * np.cos(reach) - p[:, 1] * np.sin(reach)
+        return np.maximum(np.maximum(np.hypot(p[:, 0], p[:, 1]) - height(p[:, 2]), side), np.abs(p[:, 2] - 77) - 169)
+
+    def floor(p):
+        return np.maximum(np.maximum(np.abs(p[:, 0]) - 15, np.abs(p[:, 1] - height(p[:, 2]) + 15) - 6), np.abs(p[:, 2] - 73) - 177)
+
+    def light(z, a=np.radians(-41)):
+        return ellipsoid((8, 8, 8), ((height(z) + 1) * np.sin(a), (height(z) + 1) * np.cos(a), z))
+    top = [
+        Piece(cut(shell, lambda p: np.maximum(np.abs(p[:, 0]) - 15, height(p[:, 2]) - 14 - p[:, 1])), BLACK, 2.8, .2),
+        Piece(floor, M1_GREY.painted(lambda v: np.where(v[:, :1] < -8, 178, 84).repeat(3, 1).astype(np.uint8)), 2, .3),
+        Piece(union(*[light(z) for z in (-58, 60, 178)]), lamp((240, 30, 20), .9), 2),   # Alex: 3
+        Piece(slab([at(55, 1.8), at(63, 3), at(71, 4), at(71, 9), at(55, 9)], [], lambda p: np.full(len(p), 26, np.float32), r=5), M1_GUNMETAL, 2.6, .25),
+    ]
+
+    # What the weapon display draws on the receiver (Alex: "get some of this
+    # detail"), the same on both sides.
+    def disc(r, col, row, half, edge=3):
+        z, y = at(col, row)
+        return cyl(r, -half, half, (y, z), r=edge, axis=0)
+    (z0, y0), (z1, y1) = at(80, 20.3), at(93, 11.6)
+    (z2, y2), (z3, y3) = at(69.5, 21.5), at(78.5, 9.5)
+    zs, ys = at(101.5, 15)
+    detail = [
+        Piece(box((49, (y1 - y0) / 2, (z1 - z0) / 2), (0, (y0 + y1) / 2, (z0 + z1) / 2), r=5), M1_STEEL.painted(_sheen((58, 60, 65), (120, 123, 128), -100, 20)), 2.6, .25),  # the panel that stands out (Alex)
+        Piece(union(disc(19, 83.4, 16.2, 58, 6), disc(19, 90.4, 16.2, 58, 6)), BRIGHT, 2.2, .25),  # its two bolts
+        Piece(box((52, (y3 - y2) / 2, (z3 - z2) / 2), (0, (y2 + y3) / 2, (z2 + z3) / 2), r=26), M1_STEEL.painted(shine), 3, .25),   # rounded cover behind the drum
+        Piece(cut(disc(37, 101.5, 15, 46), *[box((4, *size), (side * 46, ys, zs), r=1) for side in (-1, 1) for size in ((26, 4), (4, 26))]), M1_GREY, 2.4, .25),   # big screw
+        Piece(union(disc(10, 90.5, 31, 27), disc(10, 94, 40, 27)), BRIGHT, 2, .25),    # rivets in the grip
+        # Hammer (Alex): a neck leaning back with a spur for the thumb.
+        Piece(union(cone((0, *at(90, 10)[::-1]), (0, *at(91.5, 5.6)[::-1]), 15, 11), box((13, 9, 24), (0, *at(93, 5)[::-1]), r=5), k=8), M1_GREY, 2.2, .25),
+    ]
     body = [
         Piece(turned((-96, 420, 126)), M1_STEEL.painted(shine), 4, .2),
         Piece(plates, M1_GREY, 2.4, .3),                                             # heat sink plates (Alex)
-        Piece(cut(turned((-306, -222, 140)), cyl(126, -250, -200, r=1)), M1_STEEL.painted(shine), 3.5, .2),  # the lip over them
-        Piece(turned((-340, -298, 114), (-420, -376, 108), (-462, -410, 84)), M1_STEEL.painted(shine), 3, .2),
-        Piece(turned((-388, -332, 130)), BLACK, 3, .25),                             # the wide black ring
-        Piece(union(turned((-520, -450, 62)), ellipsoid((57, 57, 40), (0, 0, -514)), k=4), M1_STEEL.painted(_sheen((40, 42, 46), (176, 179, 184), -20, 60)), 2.4, .3),   # bullet barrel (Alex)
-        Piece(box((5, 5, 240), (0, 125, 146), r=2), M1_GREY, 2, .3),                 # thin bright rib
-        Piece(union(*[ellipsoid((7, 7, 7), p) for p in ((-54, 112, -84), (-76, 99, -30), (-90, 86, 18))]), lamp((240, 30, 20), .9), 2),  # red lights (Alex: 3)
+        Piece(cut(turned((-306, -222, 140)), both(cyl(126, -250, -200, r=1), opened)), M1_STEEL.painted(shine), 3.5, .2),  # the lip over them
+        Piece(cut(turned((-290, -98, 138)), opened), M1_STEEL.painted(shine), 3.5, .2),  # smooth on either side of the opening
+        # The tip: three sizes of circle, each clearly smaller than the last (Alex).
+        Piece(turned((-340, -298, 112), (-436, -384, 125)), M1_STEEL.painted(shine), 3, .2),  # the neck, and the front of the large one
+        Piece(turned((-388, -332, 125)), BLACK, 3, .25),                             # its black back half
+        Piece(turned((-512, -420, 90)), M1_STEEL.painted(_sheen((32, 33, 37), (150, 153, 158), 0, 84)), 2.6, .25),
+        Piece(union(turned((-575, -495, 56)), ellipsoid((53, 53, 24), (0, 0, -569)), k=4), M1_STEEL.painted(_sheen((40, 42, 46), (176, 179, 184), -20, 60)), 2.2, .3),
         Piece(tubes, M1_STEEL.painted(_sheen((50, 52, 56), (140, 143, 148), -60, 210)), 3.4, .25),  # grenade cylinders (Alex)
         Piece(union(*[cyl(55.8, 96, 101, p, r=1) for p in around]), BLACK, 2.4),
         Piece(union(cyl(150, front + 30, back - 14, (0, drum), r=6), cyl(205, back - 14, back + 8, (0, drum), r=6)), BLACK, 4, .3),  # the drum's core and back plate
-        Piece(union(cyl(52, front - 44, front + 40, (0, drum), r=8), cyl(34, front - 74, front - 30, (0, drum), r=6)), M1_GUNMETAL, 2.6, .3),  # grenade barrel
+        # The grenade barrel at the front of the drum (Alex): a ribbed collar and a smooth, bright cap.
+        Piece(cut(cyl(66, front - 40, front + 40, (0, drum - 14), r=6),
+                  *[cyl(5, front - 60, front - 8, (66 * np.sin(a), drum - 14 + 66 * np.cos(a)), r=1) for a in np.radians(np.arange(0, 360, 18))]), M1_GUNMETAL, 2.6, .3),
+        Piece(cut(cyl(50, front - 92, front - 30, (0, drum - 14), r=9), cyl(27, front - 110, front - 60, (0, drum - 14), r=3)), M1_STEEL.painted(_sheen((50, 52, 56), (165, 168, 173), -60, 60)), 2.6, .3),
         Piece(cut(rear, pale), M1_GUNMETAL, 3, .2),                                  # receiver, grip and open stock
         Piece(both(rear, pale), M1_GREY, 2.4, .25),
         Piece(cone((0, *at(83, 24)[::-1]), (0, *at(81, 29)[::-1]), 8, 6), BLACK, 2),  # trigger (Alex)
-    ] + held((.1, -.6, 1), size=1.55, seed=4, at=(0, *at(92, 33)[::-1]), rx=-16, radius=34) \
+    ] + top + detail
+    hands = held((.35, -.6, 1), size=1.55, seed=4, trigger=(0, -192, 603), at=(0, *at(88, 32)[::-1]), rx=-16, radius=34) \
         + held((-1, -.1, 1), size=1.6, seed=3, at=(-30, drum, -100), rx=-90, radius=230, mirror=True)     # left hand, palm up under the grenade cylinders (Alex)
-    return {"body": body, "flash": flash(380, (0, 0, -590))}
+    return {"body": body, "hands": hands, "flash": flash(380, (0, 0, -590))}
 
 
 def _smooth(points, rounds=2):

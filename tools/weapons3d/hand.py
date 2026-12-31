@@ -82,11 +82,36 @@ def _rest():
     return v, tri, weights / weights.sum(1, keepdims=True), names, joints
 
 
-def _close(handle, thumb):
+def _point(chain, axis, goal):
+    """The finger bent and swung sideways, as little as it takes, so that the
+    middle of its last bone comes to goal."""
+    *_, joints = _rest()
+    root = [joints[n] for n in chain]
+    side = np.cross(axis, _unit(root[1] - root[0]))
+
+    def reach(turns):
+        r, p, out = _turn(side, turns[3]), root[0], []
+        for i in range(3):
+            r = r @ _turn(axis, turns[i])
+            out.append((r, p - r @ root[i]))
+            p = r @ root[i + 1] + out[-1][1]
+        return out
+
+    def miss(turns):
+        r, t = reach(turns)[2]
+        return np.concatenate([r @ (root[2] + root[3]) / 2 + t - goal, (turns - [25, 60, 40, 0]) * .02])
+    best = least_squares(miss, [25, 60, 40, 0], bounds=([-10, 0, 0, -22], [90, 105, 70, 22])).x
+    out = reach(best)
+    return dict(zip(chain, out + out[-1:]))
+
+
+def _close(handle, thumb, trigger=None):
     """Transforms (rotation, translation) of each bone: each finger curls
     joint by joint until it touches the handle, and the thumb reaches for
     thumb = (where its last joint goes, where its tip goes).
-    handle(points) -> distance, or the angles of every finger's three joints."""
+    handle(points) -> distance, or the angles of every finger's three joints.
+    trigger: where the pad of the index finger goes instead, if it isn't on
+    the handle."""
     *_, joints = _rest()
     pose = {}
 
@@ -115,6 +140,9 @@ def _close(handle, thumb):
         size = (9.5, 9.8, 9.2, 8.0)[f] + LEATHER
         if not callable(handle):
             bend(chain, axis, [(deg, deg) for deg in handle], (0, 0, 0))
+            continue
+        if trigger is not None and f == 0:
+            pose.update(_point(chain, axis, np.asarray(trigger, float)))
             continue
         bend(chain, axis, ((5, 95), (5, 108), (5, 75)), (size, size * .93, size * .85))
 
@@ -145,9 +173,9 @@ class Hand:
     skin(p): the bare hand. back(p), thumb(p): below 0 inside the green panels
     over the back of the hand and the outside of the thumb. joints: posed."""
 
-    def __init__(self, handle, thumb):
+    def __init__(self, handle, thumb, trigger=None):
         v, tri, weights, names, rest = _rest()
-        pose = _close(handle, thumb)
+        pose = _close(handle, thumb, trigger)
         moved = np.zeros_like(v)
         for k, name in enumerate(names):
             r, t = pose.get(name, (np.eye(3), np.zeros(3)))
