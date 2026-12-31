@@ -109,7 +109,8 @@ def _close(handle, thumb, trigger=None):
     """Transforms (rotation, translation) of each bone: each finger curls
     joint by joint until it touches the handle, and the thumb reaches for
     thumb = (where its last joint goes, where its tip goes).
-    handle(points) -> distance, or the angles of every finger's three joints.
+    handle(points) -> distance, or the angles of every finger's three joints
+    (and how far neighbouring fingers are fanned out).
     trigger: where the pad of the index finger goes instead, if it isn't on
     the handle."""
     *_, joints = _rest()
@@ -139,7 +140,12 @@ def _close(handle, thumb, trigger=None):
         axis = _unit(np.cross(along, [-1, 0, 0]))
         size = (9.5, 9.8, 9.2, 8.0)[f] + LEATHER
         if not callable(handle):
-            bend(chain, axis, [(deg, deg) for deg in handle], (0, 0, 0))
+            bend(chain, axis, [(deg, deg) for deg in handle[:3]], (0, 0, 0))
+            if len(handle) > 3:         # fan the fingers out in the plane of the palm
+                fan, root = _turn([1, 0, 0], handle[3] * (1.5 - f)), joints[chain[0]]
+                for b in chain:
+                    turn, move = pose[b]
+                    pose[b] = (fan @ turn, fan @ (move - root) + root)
             continue
         if trigger is not None and f == 0:
             pose.update(_point(chain, axis, np.asarray(trigger, float)))

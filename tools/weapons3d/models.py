@@ -53,6 +53,7 @@ M1_DARK = M((70, 72, 78), metal=.6, gloss=.5, kind=M.METAL)
 HAZARD = M((214, 178, 24), gloss=.45, kind=M.PLAIN)
 M1_TEAL = M((18, 128, 150), metal=.35, gloss=.55, kind=M.METAL)       # fusion pistol's frame
 M1_MAROON = M((70, 40, 38), metal=.35, gloss=.4, kind=M.METAL)       # magnum's barrel panel and grip
+M1_BROWN = M((44, 27, 24), metal=.25, gloss=.45, kind=M.METAL)       # magnum's foregrip and grip
 M1_OLIVE = M((86, 92, 52), metal=.3, gloss=.45, kind=M.METAL)
 M1_STEEL = M((92, 94, 98), metal=.85, gloss=.6, kind=M.METAL)
 FUSION_STEEL = M((80, 82, 86), metal=.75, gloss=.6, kind=M.METAL)
@@ -511,44 +512,74 @@ def m1_fist():
 
 
 def m1_magnum():
-    """Marathon 1's magnum, built from its pickup picture (a side view): a long
-    near-black slide, a bright fluted revolver cylinder bulging out on the right, level
-    with the hammer, right above the trigger guard (Alex), a long scope along most of the top (Alex; seen from above in the
-    recoil and reload frames) whose rear lens is the
-    bright circle seen in the hand, the hammer just behind the slide below the
-    scope, a narrow barrel reaching past the scope, a rounded brown foregrip
-    around the lower barrel, wider than it, a grey trigger guard
-    and a maroon grip sloping back. Held in the LEFT hand, as the original
-    shows (thumb on the right of the grip). Origin = grip; -z = muzzle."""
-    slide = union(box((24, 40, 205), (0, 172, -170), r=14),
-                  cyl(28, -330, 30, (0, 182), r=12), cyl(17, -470, -300, (0, 182), r=6), k=16)
+    """Marathon 1's magnum, one gun that fits all of its pictures: idle and
+    firing (from behind, then its top as it kicks), reloading (its top), the
+    pickup, and the side drawing in the game's weapon display (Shapes
+    collection 0, bitmap 14). A near-black barrel housing with vents and a round
+    muzzle, over a rounded brown foregrip wider than it (Alex); a bright fluted
+    cylinder bulging out on both sides (Alex) in front of a dark round shield;
+    a long scope (Alex) with clear glass (Alex); the hammer low on the shield
+    (Alex); a grey trigger guard and a maroon grip flaring back at the bottom.
+    Held in the LEFT hand (Alex), the index finger on the trigger.
+    Origin = middle of the grip; -z = muzzle."""
+    def at(col, row):               # a pixel of the drawing, in (z, y)
+        return (col - 65) * 7.2, (42 - row) * 7.2
+
+    def yz(col, row):
+        return at(col, row)[::-1]
+    axis, sight = at(0, 17.5)[1], at(0, 4.2)[1]                 # heights of the barrel and the scope
+    front, back = at(23, 0)[0], at(65.5, 0)[0]
+    (z0, y0), (z1, y1) = at(7, 36), at(41.5, 19.5)
+    (h0, y2), (h1, y3) = at(7, 21), at(63, 10)
+    c0, c1 = at(43, 0)[0], at(57.5, 0)[0]
+    shine = _sheen((23, 24, 27), (128, 131, 136), 0, 60)
+    housing = box((33, (y3 - y2) / 2, (h1 - h0) / 2), (0, (y2 + y3) / 2, (h0 + h1) / 2), r=15)
+    tilt = -14
+    grip = _smooth([at(*p) for p in ((57, 23), (64, 16), (70, 18), (71.5, 23), (69.5, 30), (71, 38), (75, 44), (80, 48.5), (72, 52), (57, 58), (55.5, 56),
+                                     (60, 52), (60.5, 48), (58, 44), (58.5, 41), (57, 37), (59, 33), (58, 28))])
+    handle = slab(grip, [], lambda p: np.where(p[:, 1] < at(0, 52)[1], 27, 25).astype(np.float32), r=12)
+    tang = at(0, 28)[1]
     body = [
-        Piece(slide, DARK, 3, .2),
+        Piece(cut(housing, *[box((8, 3.4, (h1 - h0) * .235), (side * 34, y, (at(11, 0)[0] + at(38, 0)[0]) / 2), r=1.5) for side in (-1, 1) for y in (axis - 9, axis + 4, axis + 17)]),
+              DARK.painted(shine), 2.6, .25),                                       # barrel housing with its vents
+        Piece(cut(union(cyl(38, at(1, 0)[0], h0 + 10, (0, axis), r=10), cyl(43, h0 - 14, h0 + 10, (0, axis), r=4)), cyl(17, -700, at(3, 0)[0] + 40, (0, axis), r=2)), DARK.painted(shine), 2.4, .3),  # muzzle
+        Piece(slab([at(12, 11), at(12, 6), at(20, 5.5), at(21, 8), at(38, 9.5), at(38, 11)], [], lambda p: np.full(len(p), 9, np.float32), r=2.5), DARK, 2, .3),  # front sight and its ramp
+        Piece(cut(box((58, (y1 - y0) / 2, (z1 - z0) / 2), (0, (y0 + y1) / 2, (z0 + z1) / 2), r=30),
+                  *[box((8, 3, 27), (side * 60, at(0, row)[1], at(14, 0)[0]), r=2) for side in (-1, 1) for row in (23.5, 26.5, 29.5, 32.5)]), M1_BROWN, 2.8, .25),  # brown foregrip (Alex), ribbed at the front
         # Scope: an open tube, so the clear glass lets you see through it
         # (Alex); a thin bright edge marks each lens.
-        Piece(cut(union(cyl(26, -330, 30, (0, 240), r=10), union(box((10, 12, 30), (0, 216, -60), r=4), box((10, 12, 30), (0, 216, -260), r=4))),
-                  cyl(18, -360, 60, (0, 240), r=2)), DARK, 2),
-        Piece(cut(cyl(19, 18, 22, (0, 240), r=1), cyl(16.5, 10, 30, (0, 240))), BRIGHT, 1.2),       # rear lens edge
-        Piece(cut(cyl(19, -322, -318, (0, 240), r=1), cyl(16.5, -330, -310, (0, 240))), BRIGHT, 1.2),  # front lens edge
-        Piece(torus(15, 4, (0, 240, 33)), BLACK, 2),
-        Piece(place(box((5, 13, 7), r=2), at=(0, 172, 40), rx=25), M1_GREY, 2),       # hammer (Alex: a little lower)
-        Piece(box((38, 42, 155), (0, 140, -285), r=30), M1_MAROON, 3),                # brown foregrip from the guard almost to the muzzle, wider than the barrel (Alex)
-        Piece(cut(cyl(20, -490, -460, (0, 182), r=5), cyl(9, -500, -440, (0, 182), r=1)), DARK, 2.4),  # muzzle on the narrow barrel
-        Piece(cut(cyl(40, -140, -40, (0, 168), r=8),
-                  union(*[cyl(8, -150, -30, (40 * np.cos(q), 168 + 40 * np.sin(q)), r=2)
-                          for q in np.linspace(0, 2 * np.pi, 6, endpoint=False)])), BRIGHT, 2.2, .3),  # revolver cylinder, bulging on both sides (Alex)
-        Piece(torus(36, 7, (0, 100, -90), axis=0), M1_GREY, 2.4),                     # trigger guard
-        Piece(union(cone((0, 128, -96), (0, 100, -100), 6, 5), cone((0, 100, -100), (0, 82, -86), 5, 4)), BRIGHT, 1.8),  # trigger
-        # Ergonomic grip as in the pickup: finger grooves on the front, a flared
-        # base and a screw on the side, sloping back.
-        Piece(place(cut(union(box((22, 80, 30), (0, 0, 0), r=12), box((26, 16, 40), (0, -78, 8), r=10), k=14),
-                        union(*[cyl(13, -40, 40, (y, -40), r=2, axis=0) for y in (40, 10, -20)])),
-                    at=(0, 60, 18), rx=-18), M1_MAROON),
-        Piece(place(cyl(6, 22, 26, (-50, 6), r=1, axis=0), at=(0, 60, 18), rx=-18), BRIGHT, 2),  # screw
+        Piece(cut(union(cyl(22, front, back, (0, sight), r=6), cyl(27, back - 46, back, (0, sight), r=6), cyl(27, front, front + 40, (0, sight), r=6),
+                        *[box((11, 24, 16), (0, (sight + y3) / 2 - 8, at(c, 0)[0]), r=4) for c in (33, 44, 60)], k=3),
+                  cyl(18.5, front - 40, back + 40, (0, sight), r=1)), DARK.painted(shine), 2.2, .3),
+        Piece(union(*[cut(cyl(21, z - 2.5, z + 2.5, (0, sight), r=1), cyl(17, z - 20, z + 20, (0, sight), r=1)) for z in (back - 9, front + 9)]), BRIGHT, 1.4, .4),
+        # Cylinder, bright and fluted, bulging on both sides (Alex).
+        Piece(cut(cyl(57, c0, c1, (0, axis), r=9), *[cyl(11, c0 - 40, c1 - 34, (62 * np.sin(q), axis + 62 * np.cos(q)), r=5) for q in np.radians(np.arange(30, 390, 60))]), BRIGHT, 2.4, .3),
+        # The round shield behind it, narrowing to the back, with the hammer's slot.
+        Piece(cut(union(cyl(54, c1 + 3, c1 + 38, (0, axis - 2), r=16), box((24, 40, 20), (0, axis + 58, c1 + 20), r=12),
+                        ellipsoid((46, 50, 44), (0, axis - 4, c1 + 24)), k=20), box((8, 34, 40), (0, axis - 12, at(67, 0)[0] + 18), r=3)), DARK.painted(shine), 2.6, .25),
+        Piece(union(cone((0, axis - 26, at(64, 0)[0]), (0, axis + 6, at(68, 0)[0]), 6.5, 6), box((7, 17, 5), (0, axis + 1, at(69.5, 0)[0]), r=3), box((7, 5, 12), (0, axis + 15, at(70, 0)[0]), r=3), k=5), M1_GREY, 1.8, .3),  # hammer (Alex: a little lower)
+        Piece(cut(handle, lambda p: tang - p[:, 1] - .5 * p[:, 2]), M1_BROWN, 2.6, .25),
+        Piece(both(handle, lambda p: tang - p[:, 1] - .5 * p[:, 2]), DARK.painted(shine), 2.6, .25),   # the dark frame above the hand, as seen from behind
+        Piece(union(*[cut(cyl(17, a, b, (yz(67, 45)), r=2, axis=0), box((3, 2.5, 13), (c, *yz(67, 45)), r=.5)) for a, b, c in ((-26, 0, -26), (0, 26, 26))]), BRIGHT, 1.8, .3),  # screw
+        Piece(cut(box((8, 47, 50), (0, *yz(50.5, 29.5)), r=7), box((30, 38, 41), (0, *yz(50.5, 29.5)), r=22)), M1_GREY, 2.2, .3),   # trigger guard
+        Piece(union(cone((0, *yz(53, 23)), (0, *yz(51.5, 27)), 6, 5), cone((0, *yz(51.5, 27)), (0, *yz(52.5, 31.5)), 5, 4), k=2), BRIGHT, 1.8, .4),  # trigger
     ]
-    # Left hand closed round the pistol grip (Alex), not round the trigger guard.
-    body += held((.3, -.4, 1), size=HAND / 1.5, seed=3, at=(0, 72, 22), rx=-18, mirror=True)
-    return {"body": body, "flash": flash(260, (0, 182, -520))}
+    hands = held((.3, -.4, 1), size=HAND / 1.27, seed=3, at=(0, *yz(64, 33.5)), rx=tilt, radius=33, mirror=True, trigger=(0, *yz(51, 28)))
+    # Reloading: the other hand brings a steel magazine with a brass round at
+    # its top and a red dot, then pushes it home with an open palm.
+    magazine = [
+        Piece(cut(box((14, 72, 27), r=5), box((9, 20, 21), (0, 72, 0), r=2), *[box((3, 46, 2.5), (side * 14, -8, z), r=1) for side in (-1, 1) for z in (-12, 12)]), BRIGHT, 2, .3),
+        Piece(union(cyl(8.5, -20, 10, (0, 64)), cone((0, 64, -22), (0, 64, -9), 3, 8)), BRASS, 1.4, .4),
+        Piece(ellipsoid((3, 5, 5), (14, 52, 0)), M((190, 16, 12), gloss=.6, kind=M.PLAIN), 1.2),
+    ]
+    loader = magazine + held((.1, -.7, .8), size=HAND / 1.27, seed=5, at=(0, -62, 0), radius=22)
+    pieces, hand = suit_hand((6, 9, 7, 13), ((-22, 44, -60), (-30, 62, -78)), seed=6)
+    push = np.array([.5, -.85, .15])
+    push /= np.linalg.norm(push)
+    back_of = np.array([0, 0, -1.0]) + push * push[2]
+    back_of /= np.linalg.norm(back_of)
+    palm = from_hand(pieces, np.stack([back_of, np.cross(push, back_of), push], axis=1), (-14, 0, -60), HAND / 1.27)
+    return {"body": body, "hands": hands, "loader": loader, "palm": palm, "flash": flash(260, (0, axis, at(-5, 0)[0]))}
 
 
 def _sheen(dark, light, x0=10, x1=150):
