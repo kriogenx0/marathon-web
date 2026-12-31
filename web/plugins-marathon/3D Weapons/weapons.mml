@@ -117,11 +117,11 @@
       <key sequence="20" part="second" frame="1"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="0" y="65" z="0" pitch="-9" scale="1.9">
+    <weapon_model collection="1" file="models/m1_flamethrower.a1w" sequences="14,13" x="0" y="0" z="0" scale="1.9">
       <part name="all" pivot_y="0" pivot_z="100"/>
-      <part name="needle" y="78" z="66" ammo_roll="-120"/>
-      <key sequence="14" part="needle" frame="0" pitch="-12" roll="60"/>
-      <key sequence="13" part="needle" frame="0" pitch="-12" roll="60"/>
+      <part name="needle" x="-1.6" y="108.6" z="14.5" ammo_roll="-120"/>
+      <key sequence="14" part="needle" frame="0" pitch="-14" roll="60"/>
+      <key sequence="13" part="needle" frame="0" pitch="-14" roll="60"/>
       <part name="flash" hidden="true"/>
       <key sequence="13" part="flash" frame="0" glow="0.9"/>
       <key sequence="13" part="flash" frame="1" glow="0.9"/>

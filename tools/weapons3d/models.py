@@ -1095,54 +1095,86 @@ def m1_rockets():
 
 
 def m1_flamethrower():
-    """Marathon 1's flamethrower. Alex's notes on its pickup and player
-    pictures: the striped tanks are a backpack, joined by a hose to the hand
-    unit. The unit is a silver upper arm with the dial on its back end (facing
-    the player) and the barrel at the front, the flame coming out of a red and
-    yellow glow inside it; a thin dark prong under the barrel; a dark body
-    below the arm; and under that a pale silver sleeve that the right forearm
-    goes into ("where hand goes", "see right hand here"). The left hand holds
-    a handle on the left side. Origin = back of the sleeve; -z = barrel."""
-    gauge = dict(at=(0, 78, 66), rx=-12)
-    arm = union(cyl(42, -420, -20, (0, 80), r=8), cyl(28, -40, 42, (0, 86), r=4))
+    """Marathon 1's flamethrower, from its in-hand picture and laid out in that
+    picture's own pixels (c right, r down, d towards the player), so weapons.mml
+    adds no offset. Seen from behind and a little above: a worn grey block with a
+    short wide stub on it, a rectangular frame with a rivet in each corner and,
+    bulging out of that, a short round housing with the dial for the ammo left
+    and a bright rim along its bottom (Alex's notes). On the right a bright bar
+    over a silver bottle, on the left a narrow silver knob and the black handle
+    for the left hand. The right hand holds the grip right below the housing.
+    The tanks are a backpack, joined to it by the hose."""
+    U = 6 / 1.9                                             # one pixel of the picture; the scale is in weapons.mml
+    at = lambda c, r, d=0.0: ((c - 60) * U, (60 - r) * U, d * U)
+
+    def slab_(c0, c1, r0, r1, d0, d1, round_):
+        a, b = np.array(at(c0, r1, d0)), np.array(at(c1, r0, d1))
+        return box(tuple((b - a) / 2), tuple((a + b) / 2), r=round_ * U)
+
+    def chain_(points, radii, k=1.0):
+        return union(*[cone(at(*p), at(*q), a * U, b * U) for p, q, a, b in zip(points, points[1:], radii, radii[1:])], k=k * U)
+
+    def patches(p):
+        return (np.sin(p[:, 0] * .11 + 1.9 * np.sin(p[:, 1] * .07 + p[:, 2] * .03)) * np.sin(p[:, 1] * .13 + 1.4 * np.sin(p[:, 0] * .05 + p[:, 2] * .06)) + .45 * np.sin(p[:, 0] * .31 + p[:, 1] * .27 + 2 * np.sin(p[:, 2] * .17)))[:, None]
+    ease = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+
+    def worn(rgb, rust=0.0):
+        """Grey paint with stains, browner towards the right as in the picture."""
+        def paint(p):
+            m = patches(p)
+            brown = rust * ease(m[:, 0] + .9 * ease(p[:, 0], -10, 50) - .55, 0, .5)[:, None]
+            return np.clip(np.array(rgb) * (1 + .10 * m) * (1 - brown) + np.array([72, 55, 49]) * (1 + .1 * m) * brown, 0, 255).astype(np.uint8)
+        return paint
+    GREY = M((104, 104, 101), metal=.25, gloss=.4, kind=M.METAL)
+    PALE = M((168, 168, 165), metal=.5, gloss=.55, kind=M.METAL)
+    COAL = M((34, 35, 36), metal=.3, gloss=.4, kind=M.METAL)
+    MID, R = 59.5, 13.2                                     # the housing's middle and radius
+    gauge = dict(at=at(MID, 25.6, 4.6), rx=-14)
+    cylinder = lambda r0, r1, radius, round_: cyl(radius * U, (60 - r1) * U, (60 - r0) * U, center=((MID - 60) * U, -6 * U), axis=1, r=round_ * U)
+    window = both(cyl(6.7 * U, -2, 60, r=1), box((60, 40, 60), (0, 40, 0), r=0))
+    ring = both(torus(6.9 * U, .62 * U, (0, 0, 2.2 * U)), lambda p: -p[:, 1] - 1)
+    block = slab_(47, 77, 7.4, 19, -17, -3.4, 3.4)
     body = [
-        Piece(arm, M1_GREY, 3.5, .2),                                                  # silver upper arm
-        Piece(both(box((40, 34, 49), (0, 116, 2), r=20), box((40, 22, 49), (0, 128, 2), r=3)), M1_DARK, 2, .5),  # cap on top at the back, its top corners well rounded (Alex)
-        # A flat rectangular frame closes the back end, with a rivet in each
-        # corner (Alex); a rounded housing bulges out of it, with the dial in a
-        # small half-round window sunk into it.
-        Piece(box((56, 27, 9), (0, 86, 46), r=5), M1_DARK, 2, .4),
-        Piece(union(*[ellipsoid((5, 5, 4), (x, y, 55)) for x in (-48, 48) for y in (66, 106)]), M1_GREY, 1.2, .5),
-        Piece(cut(both(cyl(41, 51, 107, (0, 36), axis=1, r=9), lambda p: 40 - p[:, 2]),
-                  place(both(cyl(20, -2, 40, r=2), box((40, 34, 40), (0, 30, 0), r=0)), **gauge)), M1_GUNMETAL, 1.8, .5),
-        Piece(box((19, 5, 11), (-21, 52, 62), r=4), M1_GREY, 1.6),                                # silver lip under it
-        # and at the lip's end a round silver piece that sticks out toward the player's face (Alex)
-        Piece(union(cyl(8, 40, 100, (3, 48), r=3), cyl(11, 84, 104, (3, 48), r=6), k=3), M1_GREY, 1.4, .5),
-        Piece(place(both(cyl(19, -6, 2, r=1), box((40, 34, 10), (0, 30, 0), r=0)), **gauge), lamp((232, 232, 226), .2), 1.6),
-        Piece(place(box((20, 2.5, 5), (0, -3, 1), r=2), **gauge), M1_GREY, 1.2),                     # clamp below the dial
-        Piece(cyl(15, 140, 166, (0, 0), axis=1, r=5), M1_DARK, 1.6, .8),                      # short stub on the top block, in its colour (Alex)
-        Piece(union(box((12, 26, 26), (70, 92, 26), r=5), cone((76, 30, 10), (76, 110, 10), 11, 11), k=4), M1_GREY, 2),  # silver pieces at the right
-        Piece(cut(cyl(40, -480, -410, (0, 80), r=6), cyl(26, -500, -440, (0, 80))), M1_DARK, 2.4),  # barrel (Alex)
-        Piece(cyl(25, -470, -440, (0, 80)), lamp((250, 120, 20), 1), 2),                 # red and yellow glow inside
-        Piece(ellipsoid((14, 14, 8), (0, 80, -452)), lamp((240, 40, 16), 1), 2),
-        Piece(cone((0, 30, -400), (0, 10, -520), 6, 4), BLACK, 1.8),                     # thin prong under the barrel
-        Piece(box((46, 36, 170), (0, 6, -200), r=16), DARK, 3.5, .2),                    # dark body
-        Piece(cone((62, 112, 36), (62, -30, 36), 9, 9), M1_GREY, 1.8),                         # silver tube down the right side
-        Piece(cyl(46, -200, -30, (20, -18), r=14), M1_GREY, 3, .3),                              # silver sleeve, closed: the hand covers its mouth
-        Piece(cone((0, -30, -60), (0, -420, -40), 14, 14), BLACK, 2.6),                  # hose to the backpack
-        Piece(place(cyl(15, -70, 50, axis=1, r=4), at=(-74, 10, -30), rz=18), BLACK, 2.6),  # left handle, fingers against the housing
+        Piece(cut(block, slab_(54.5, 69, 10, 14.4, -5, 3, .8), k=1.5), GREY.painted(worn((112, 112, 108), .75)), 1.8, .5),
+        Piece(slab_(55, 68.5, 10.4, 14, -8, -4.6, .4), GREY.painted(worn((66, 60, 56), .5)), 1.8, .4),       # the darker panel sunk into it
+        # a short wide stub on top, in the block's colour
+        Piece(cut(cyl(4.3 * U, (60 - 9) * U, (60 - .4) * U, center=((63.2 - 60) * U, -10 * U), axis=1, r=1.1 * U), cyl(2.6 * U, (60 - 1.4) * U, 260, center=((63.2 - 60) * U, -10 * U), axis=1, r=1), k=1), GREY.painted(worn((112, 112, 108), .5)), 1.5, .6),
+        # the rectangular frame, joined to the block, with its four rivets
+        Piece(slab_(42.2, 76.2, 18.2, 35.4, -12, 0, 1.3), GREY.painted(worn((92, 92, 90), .3)), 1.7, .5),
+        Piece(union(*[ellipsoid((1.15 * U, 1.15 * U, .9 * U), at(c, r, .1)) for c in (44.6, 73.8) for r in (20.8, 32.8)]), PALE, 1.1, .6),
+        # the housing with the dial's window
+        Piece(cut(cylinder(18.6, 37.2, R, 2.4), place(window, **gauge), k=1), GREY.painted(worn((108, 108, 105))), 1.6, .6),
+        Piece(place(ring, **gauge), PALE, 1.1, .6),
+        Piece(place(both(cyl(6.6 * U, -7, 1, r=.5), box((60, 40, 12), (0, 40, 0), r=0)), **gauge), lamp((232, 232, 226), .2), 1.6),
+        Piece(place(box((6.9 * U, .5 * U, 1.7 * U), (0, -.4 * U, 1.2 * U), r=1.2), **gauge), COAL, 1.2, .5),
+        Piece(place(union(*[box((.7, 2.2, .8), tuple(np.array([np.sin(a), np.cos(a), 0]) * 5.7 * U + [0, 0, 1.2]), r=.3) for a in np.radians([-72, -48, -24, 0, 24, 48, 72])]), **gauge), COAL, .7, .8),
+        # its bright rim, and the round piece that sticks out toward the player's face
+        Piece(cylinder(36.4, 38.6, R + 1.1, .9), PALE, 1.4, .6),
+        Piece(union(cyl(1.7 * U, 0, 9.4 * U, center=at(57.2, 39.2)[:2], r=2), cyl(2.3 * U, 7.6 * U, 10.6 * U, center=at(57.2, 39.2)[:2], r=3), k=2), PALE, 1.2, .6),
+        # right: a dark bracket, the bright bar over it and the silver bottle
+        Piece(slab_(75, 84.6, 15.4, 32, -16, -2.6, 1.4), COAL, 1.8, .5),
+        Piece(union(chain_([(70, 15.2, -1.2), (82.6, 15.4, -1.2)], [2.1, 2.1]), k=0), PALE, 1.4, .6),
+        Piece(chain_([(78.8, 21.8, -1.6), (80.2, 23.4, -1), (80.9, 25.6, -.6), (80.9, 28.6, -.6), (80.2, 31, -1), (78.8, 32.6, -1.6)], [1.7, 2.4, 2.8, 2.8, 2.4, 1.7], 1.5), PALE, 1.4, .6),
+        Piece(chain_([(82.4, 31, -7), (84.4, 33.6, -5), (85.9, 36.8, -4), (86.8, 41, -3.4), (87.2, 47, -3), (87.4, 74, -3)], [1.9] * 6, 0), PALE, 1.6, .5),   # the pipe down the right side
+        # left: the knob and the handle
+        Piece(union(chain_([(38.6, 29.6, 0), (38.4, 32.6, .4)], [2.1, 2.3]), k=0), PALE, 1.2, .6),
+        Piece(union(chain_([(43, 26, -5), (41.4, 31, -5), (39.6, 35.6, -5), (25.6, 40.2, -5)], [2.1] * 4, 0)), COAL, 1.6, .5),
+        Piece(chain_([(24.4, 37.6, -5), (32, 66, -7)], [3.8, 3.8]), BLACK, 2.2, .4),
+        # below and in front: the grip, the dark body, the barrel and the hose
+        Piece(slab_(50, 69, 36, 48, -40, -5, 3), DARK, 2.4, .4),
+        Piece(place(cyl(4.4 * U, -30 * U, 0, axis=1, r=6), at=at(MID, 38, -3), rx=-8), BLACK, 2.4, .4),
+        Piece(chain_([(60, 26, -16), (60, 30, -76)], [7.5, 9]), DARK, 3.2, .3),
+        Piece(place(cut(cyl(9.4 * U, -10 * U, 0, r=6), cyl(6.6 * U, -20 * U, -3 * U)), at=at(60, 30, -76), rx=-6), M1_DARK, 2.4, .4),
+        Piece(cyl(6 * U, -84 * U, -80 * U, at(60, 30.6)[:2]), lamp((250, 120, 20), 1), 2),
+        Piece(chain_([(47, 42, -9), (44.5, 52, -6), (45, 76, -4)], [2.8] * 3, 0), BLACK, 2.4, .4),
     ]
-    # The right hand is closed round the grip inside the sleeve, right below
-    # the dial.
-    body += held((-.05, -.7, 1), size=HAND / 1.9, seed=6, at=(14, -14, 20), rx=-12)
-    # left arm comes in at a slant from the lower left, its fingers against the housing
-    body += held((-.1, -.7, 1), size=HAND / 1.9, seed=7, at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
+    body += held((.02, -.8, .9), size=HAND / 1.9, seed=6, radius=15, at=at(MID, 47.5, -4), rx=-8)
+    body += held((-.32, -.8, .8), size=HAND / 1.9, seed=7, radius=13, at=at(28, 50.5, -5.9), rx=-6, rz=15, mirror=True)
     return {"body": body,
             # The dial's needle, straight up; weapons.mml puts it on the dial,
             # tilted like it, and turns it with the ammo left (Alex).
-            "needle": [Piece(cone((0, -1, 4), (0, 14.5, 4), 1.7, .9), lamp((205, 26, 14), .3), .8, .6)],
-            "pilot": [Piece(ellipsoid((9, 9, 20), (0, 80, -470)), lamp((90, 150, 255), 1), 2)],
-            "flash": flash(330, (0, 80, -500))}
+            "needle": [Piece(union(cone((0, -1, 5.4), (0, 16.5, 5.4), 1.7, .8), cyl(3.2, 3, 7, r=1), k=.5), lamp((205, 26, 14), .3), .8, .6)],
+            "flash": flash(225, at(60, 9, -90))}
 
 
 def m1_alien():
