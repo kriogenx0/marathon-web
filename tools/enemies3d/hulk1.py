@@ -21,7 +21,7 @@ HIP = ANKLE + THIGH + SHIN
 UP = HIP - 455  # the body was measured with its hips at 455
 ARM = unit([.78, -.62, .05])  # held away from the body, so that it doesn't darken the skin
 WOUND = (0, 640 + UP, 150)
-SKULL = A([0, 748 + UP, 288.0])
+SKULL = A([0, 752 + UP, 256.0])
 BIG = 1.05  # the head's size
 TILT = -26
 MOUTH = SKULL + turn(TILT) @ A([0, -138, 52.0])
@@ -76,7 +76,7 @@ def trunk():
 
 
 def neck():
-    return bump(tube([up(0, 830, 60), up(0, 818, 170), up(0, 775, 262)], [104, 74, 60]), lambda p: 4 * np.sin(p[:, 2] * .12 - p[:, 1] * .05))
+    return bump(tube([up(0, 830, 60), up(0, 818, 170), up(0, 778, 232)], [104, 74, 56]), lambda p: 4 * np.sin(p[:, 2] * .12 - p[:, 1] * .05))
 
 
 def breast():
@@ -154,8 +154,8 @@ def loin():
 def leg():
     """A thick thigh slung back, a pinched knee, and a shin that widens like a bell down to two toes and a heel."""
     thigh = union(place(ellipsoid((99, 126, 100), (0, 0, 0)), at=H + [12, -64, -8], rx=-6), cone(H + [0, -20, 0], K, 90, 60), k=26)
-    shin = union(cone(K, F + [0, 20, 0], 60, 92), ellipsoid((82, 74, 80), (K + F) / 2 + [2, 10, -6]), k=20)
-    bell = union(cone(F + [0, 60, 0], F + [0, -14, 4], 84, 98), ellipsoid((108, 78, 126), F + [4, -26, 4]), k=26)
+    shin = union(cone(K, F + [0, 20, 0], 56, 96), ellipsoid((82, 74, 80), (K + F) / 2 + [2, 10, -6]), k=20)
+    bell = union(cone(F + [0, 64, 0], F + [0, -14, 4], 86, 106), ellipsoid((116, 84, 128), F + [4, -24, 2]), k=26)
     toes = [ellipsoid((44, 44, 60), F + [4 + x, -26, 110]) for x in (-46, 46)]
     cleft = tube([F + [4, 30, 150], F + [4, -70, 160]], [16, 22])
     f = union(union(thigh, shin, k=14), cut(union(bell, *toes, ellipsoid((40, 38, 46), F + [0, -34, -112]), k=18), cleft, k=14), k=22)
@@ -172,19 +172,19 @@ FINGERS = [(-37, 28), (39, 6)]
 
 def arm():
     """Long and knotted, thickest in the forearm, with a hand that is little more than knuckles."""
-    high = union(cone(S + ARM * 26 - [0, 16, 0], E, 64, 56), ellipsoid((68, 92, 70), S + ARM * 108 + [2, -8, 12]), ellipsoid((50, 84, 52), S + ARM * 128 + [4, 0, -28]), k=14)
-    low = union(cone(E, W, 62, 50), ellipsoid((70, 106, 70), E + ARM * 76 + [6, 0, 4]), ellipsoid((38, 34, 40), E + [4, -4, -26]), k=16)
+    high = union(cone(S + ARM * 26 - [0, 16, 0], E, 62, 57), ellipsoid((62, 96, 64), S + ARM * 112 + [2, -6, 10]), k=30)
+    low = union(cone(E, W, 58, 54), ellipsoid((66, 112, 66), E + ARM * 92 + [4, 0, 2]), k=30)
     palm = W + ARM * 44
     joints = [chain([palm + [x * .7, 0, z * .6], palm + ARM * 40 + [x * 1.05, 0, z]], [44, 38], 8) for x, z in FINGERS]
     thumb = chain([palm + [-20, 0, -14], palm + ARM * 30 + [-34, 0, -36]], [32, 26], 8)
     fist = union(cone(W - ARM * 10, palm, 47, 56), ellipsoid((68, 50, 58), palm + ARM * 6), *joints, thumb, k=9)
-    return sinew(union(union(high, low, k=8), fist, k=10), 7, 7, 1.1)
+    return sinew(union(union(high, low, k=26), fist, k=16), 5, 7, 1.1)
 
 
 def claws():
     palm = W + ARM * 44
-    out = [chain([palm + ARM * 44 + [x * 1.1, 0, z], palm + ARM * 96 + [x * 1.22, 0, z + 14], palm + ARM * 156 + [x * 1.2, 0, z + 18], palm + ARM * 204 + [x * 1.05, 0, z + 8]], [28, 30, 22, 4], 6) for x, z in FINGERS]
-    return union(*out, chain([palm + ARM * 36 + [-36, 0, -40], palm + ARM * 66 + [-40, 0, -46], palm + ARM * 104 + [-34, 0, -40]], [23, 19, 4], 5))
+    out = [chain([palm + ARM * 44 + [x * 1.1, 0, z], palm + ARM * 78 + [x * 1.2, 0, z + 10], palm + ARM * 116 + [x * 1.18, 0, z + 12], palm + ARM * 146 + [x * 1.06, 0, z + 4]], [29, 31, 23, 5], 6) for x, z in FINGERS]
+    return union(*out, chain([palm + ARM * 36 + [-36, 0, -40], palm + ARM * 58 + [-39, 0, -45], palm + ARM * 84 + [-34, 0, -40]], [23, 19, 4], 5))
 
 
 def skull(f):
@@ -198,14 +198,14 @@ def visor(more=0.0):
 
 def head():
     """Two lobes like a parted hood, that meet in a point over the eye."""
-    lobes = [union(ellipsoid((33, 112, 62), (k * 36, 2, 2)), chain([(k * 5, 116, 18), (k * 27, 84, 38), (k * 44, 30, 48), (k * 45, -22, 46), (k * 29, -74, 42)], [12, 21, 22, 22, 18], 9), k=8) for k in (1, -1)]
-    f = cut(union(*lobes, ellipsoid((56, 84, 58), (0, 6, -26)), k=3), visor(8), k=3)
+    lobes = [union(ellipsoid((29, 122, 60), (k * 30, 4, 0)), chain([(k * 5, 130, 14), (k * 23, 94, 36), (k * 37, 34, 48), (k * 38, -24, 46), (k * 25, -80, 42)], [11, 19, 20, 20, 17], 9), k=7) for k in (1, -1)]
+    f = cut(union(*lobes, ellipsoid((48, 92, 58), (0, 6, -26)), k=3), visor(8), k=3)
     return skull(bump(f, lambda p: 4 * (noise(p * .03, 14) - .5)))
 
 
 def jaws():
     """Blunt feelers that hang over the mouth."""
-    out = [chain([(x, -70 - 10 * d, 44), (x * 1.06, -102 - 20 * d, 56), (x * .8, -124 - 26 * d, 46)], [15, 15, 9], 6) for x, d in ((-34, 0), (-12, 1), (12, 1), (34, 0))]
+    out = [chain([(x, -70 - 10 * d, 44), (x * 1.06, -102 - 20 * d, 56), (x * .8, -124 - 26 * d, 46)], [15, 15, 9], 6) for x, d in ((-29, 0), (-10, 1), (10, 1), (29, 0))]
     return skull(union(*out, k=2))
 
 
@@ -297,7 +297,7 @@ def parts():
 # ---- poses ----
 
 STAND = dict(pelvis=(0, 455, -60), hips=turn(), chest=turn(), head=turn(), foot_l=(224, 0, 4), foot_r=(-224, 0, 4), toes_l=turn(0, 14), toes_r=turn(0, -14),
-             knee_l=(.35, 0, 1), knee_r=(-.35, 0, 1), hand_l=(398, 316, 62), hand_r=(-398, 316, 62), elbow_l=(1, 0, -.35), elbow_r=(-1, 0, -.35), flap=turn())
+             knee_l=(.35, 0, 1), knee_r=(-.35, 0, 1), hand_l=(410, 356, 56), hand_r=(-410, 356, 56), elbow_l=(1, 0, -.35), elbow_r=(-1, 0, -.35), flap=turn())
 
 
 def pose(flap=None, pour=0.0, runs=False, **body):
@@ -332,14 +332,14 @@ def walk():
             if side < 0:
                 a = {**{k.replace("_l", "_x").replace("_r", "_l").replace("_x", "_r"): (tuple(A(v) * [-1, 1, 1]) if np.ndim(v) == 1 else np.diag([-1, 1, 1]) @ v @ np.diag([-1, 1, 1])) for k, v in a.items()}}
             keys.append({**STAND, **a, "hips": turn(3, 7 * swing, 2 * side), "chest": turn(5, -9 * swing, -3 * side), "head": turn(2, -3 * swing), "flap": turn(-9 * swing * side, 0, -5 * side),
-                         "hand_l": (400, 330 + 60 * abs(swing), 60 - 230 * swing), "hand_r": (-400, 330 + 60 * abs(swing), 60 + 230 * swing), "elbow_l": (1, 0, -.6), "elbow_r": (-1, 0, -.6)})
+                         "hand_l": (408, 362 + 50 * abs(swing), 56 - 220 * swing), "hand_r": (-408, 362 + 50 * abs(swing), 56 + 220 * swing), "elbow_l": (1, 0, -.6), "elbow_r": (-1, 0, -.6)})
     return [pose(**kit.between(keys[i], keys[(i + 1) % 4], u)) for i in range(4) for u in (0, .33, .67)]
 
 
-COCK = {**STAND, "chest": turn(2, 8), "head": turn(0, -6), "hand_r": (-570, 690, 330), "elbow_r": (-1, .4, -.4), "hand_l": (420, 316, 10)}
-HIGH = {**COCK, "chest": turn(-4, 16, -4), "head": turn(4, -10), "hand_r": (-560, 960, 190), "elbow_r": (-1, -.7, .1), "hand_l": (460, 330, -20)}
-BLOW = {**COCK, "pelvis": (0, 446, -40), "chest": turn(8, -14), "head": turn(-3, 8), "hand_r": (-225, 560, 400), "elbow_r": (-1, .1, .1), "hand_l": (450, 330, -50)}
-PAST = {**BLOW, "pelvis": (0, 440, -40), "hips": turn(3, -6), "chest": turn(12, -24), "head": turn(-4, 14), "hand_r": (-90, 330, 330), "elbow_r": (-1, 0, .3), "hand_l": (410, 330, -120), "foot_l": (212, 0, 100), "foot_r": (-218, 24, -130), "toes_r": turn(16, -14)}
+COCK = {**STAND, "chest": turn(2, 8), "head": turn(0, -6), "hand_r": (-570, 690, 330), "elbow_r": (-1, .4, -.4), "hand_l": (420, 352, 10)}
+HIGH = {**COCK, "chest": turn(-4, 16, -4), "head": turn(4, -10), "hand_r": (-560, 960, 190), "elbow_r": (-1, -.7, .1), "hand_l": (450, 356, -20)}
+BLOW = {**COCK, "pelvis": (0, 446, -40), "chest": turn(8, -14), "head": turn(-3, 8), "hand_r": (-225, 560, 400), "elbow_r": (-1, .1, .1), "hand_l": (446, 356, -50)}
+PAST = {**BLOW, "pelvis": (0, 440, -40), "hips": turn(3, -6), "chest": turn(12, -24), "head": turn(-4, 14), "hand_r": (-90, 330, 330), "elbow_r": (-1, 0, .3), "hand_l": (414, 356, -120), "foot_l": (212, 0, 100), "foot_r": (-218, 24, -130), "toes_r": turn(16, -14)}
 
 
 def strike():
@@ -427,7 +427,8 @@ def slab(p, n, ao, edge):
     behind, front = groove_lines(p)[0], fold_lines(p)[0]
     inner = np.abs(p[:, 0]) < 300
     line = np.where(inner & (p[:, 2] < -70) & (p[:, 1] < 905 + UP), behind, np.where(inner & (p[:, 2] > 0) & (p[:, 1] > 400 + UP) & (p[:, 1] < 570 + UP), front, 99))
-    v = v * (.12 + .88 * smooth(2, 12, line))
+    gap = np.where(inner & (p[:, 2] > 60) & (p[:, 1] > 560 + UP), np.abs(p[:, 0]), 99)
+    v = v * (.12 + .88 * smooth(2, 12, line)) * (.08 + .92 * smooth(6, 34, gap))
     return np.clip(v + .4 * np.clip(edge - .5, 0, 1), 0, .85) * (.04 + .96 * ao ** 2)
 
 
