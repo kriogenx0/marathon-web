@@ -10,6 +10,8 @@
                 pivot_y, pivot_z: the point it turns about. hidden: only drawn
                 while a key shows it. red, green, blue: a muzzle flash's colour.
                 ammo_roll: degrees it turns as the magazine fills, for a dial.
+                charge_glow: how much brighter it glows as the weapon charges
+                up, from charge_from to charge_to (0 to 1).
                 The part named "all" is the whole weapon.
   key           The pose of a part at a frame of a sequence; poses in between
                 are interpolated. x, y, z, pitch, yaw, roll add to the rest

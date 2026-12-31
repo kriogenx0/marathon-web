@@ -201,6 +201,9 @@ short get_player_desired_weapon(short player_index);
 short get_player_weapon_ammo_count(short player_index, short which_weapon, short which_trigger);
 
 short get_player_weapon_ammo_maximum(short player_index, short which_weapon, short which_trigger);
+
+/* How far the weapon in hand is charged up to fire, 0 to 1 */
+float get_player_weapon_charge(short player_index);
 int16 get_player_weapon_ammo_type(short player_index, short which_weapon, short which_trigger);
 bool get_player_weapon_drawn(short player_index, short which_weapon, short which_trigger);
 

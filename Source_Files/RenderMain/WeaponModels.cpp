@@ -145,6 +145,7 @@ struct PartDefinition {
 	Point rest, pivot;
 	bool hidden = false;
 	float ammo_roll = 0; // turned by this many degrees more when the magazine is full
+	float charge_glow = 0, charge_from = 0, charge_to = 1; // glows this much more once the weapon's charge has gone from one to the other
 	float tint[3] = {1.f, 0.72f, 0.2f}; // muzzle flash colour
 	std::map<short, std::vector<Key>> tracks; // by sequence
 
@@ -467,6 +468,7 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	all.evaluate(display.shape_index, frame, target);
 	pursue(f.all, target);
 
+	const float charge = get_player_weapon_charge(current_player_index);
 	float fire = 0;
 	for (size_t i = 0; i < model.parts.size(); ++i)
 	{
@@ -474,6 +476,11 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 		const bool visible = part.definition->evaluate(display.shape_index, frame, target);
 		if (part.definition->ammo_roll != 0)
 			target.v[Pose::Roll] += part.definition->ammo_roll * loaded_ammo();
+		if (part.definition->charge_glow != 0)
+		{
+			const float from = part.definition->charge_from, to = std::max(part.definition->charge_to, from + 0.001f);
+			target.v[Pose::Glow] += part.definition->charge_glow * std::clamp((charge - from) / (to - from), 0.f, 1.f);
+		}
 		if (visible && f.visible[i] && !part.additive)
 			pursue(f.parts[i], target);
 		else
@@ -647,6 +654,9 @@ void parse_mml_opengl_weapon_model(const InfoTree& root)
 		tree.read_attr("pivot_z", part.pivot.z);
 		tree.read_attr("hidden", part.hidden);
 		tree.read_attr("ammo_roll", part.ammo_roll);
+		tree.read_attr("charge_glow", part.charge_glow);
+		tree.read_attr("charge_from", part.charge_from);
+		tree.read_attr("charge_to", part.charge_to);
 		tree.read_attr("red", part.tint[0]);
 		tree.read_attr("green", part.tint[1]);
 		tree.read_attr("blue", part.tint[2]);
