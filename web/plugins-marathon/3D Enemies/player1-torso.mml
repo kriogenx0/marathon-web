@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="6" type="dim3" file="models/player1-torso.dim3" file1="models/player1-torso-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1785" glass="true">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1812" glass="true">
       <seq_map seq="5" model_seq="0"/>  <!-- pistol idle -->
       <seq_map seq="6" model_seq="1"/>  <!-- pistol firing -->
       <seq_map seq="17" model_seq="2"/>  <!-- fists idle -->
@@ -28,8 +28,8 @@
       <flash model_seq="1" frame="3" x="362" y="76" z="673" reach="230" red="1.4" green="1" blue="0.35"/>
       <flash model_seq="8" frame="0" x="316" y="-71" z="610" reach="230" red="1.4" green="1" blue="0.35"/>
       <flash model_seq="8" frame="1" x="304" y="-72" z="633" reach="230" red="1.4" green="1" blue="0.35"/>
-      <flash model_seq="12" frame="0" x="356" y="72" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
-      <flash model_seq="12" frame="1" x="348" y="72" z="560" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="12" frame="0" x="394" y="72" z="557" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="12" frame="1" x="386" y="72" z="569" reach="230" red="1.4" green="1" blue="0.35"/>
       <flash model_seq="5" frame="0" x="336" y="82" z="618" reach="200" red="0.2" green="0.9" blue="1.2"/>
       <flash model_seq="5" frame="1" x="336" y="81" z="618" reach="200" red="0.2" green="0.9" blue="1.2"/>
       <flash model_seq="5" frame="2" x="336" y="83" z="619" reach="200" red="0.2" green="0.9" blue="1.2"/>

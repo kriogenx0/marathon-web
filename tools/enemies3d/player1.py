@@ -261,7 +261,7 @@ def tank():
     x = 51
     w = sequences_torso()[13][1][0]
     turned, at = w["Tank"]
-    hose = [A(q, float) for q in ((-50, 536, -96), (-58, 440, -100), (-66, 344, -40), (-68, 312, 70), (-68, 370, 190))] + [w["Flamer"][1] + w["Flamer"][0] @ A([0, 40, -8.0])]
+    hose = [A(q, float) for q in ((-50, 536, -96), (-58, 440, -100), (-66, 344, -40), (-68, 312, 70), (-68, 370, 190))] + [w["Flamer"][1] + w["Flamer"][0] @ (A([0, 40, -8.0]) * SIZE["Flamer"])]
     hose = [RIG.joint["Tank"] + turned.T @ (q - at) for q in hose]
     bottle = lambda k: cone((k * x, 528, -94), (k * x, 664, -94), 41, 41)
     out = [(union(bottle(-1), bottle(1), box((74, 62, 15), (0, 600, -58), r=6), box((16, 66, 24), (0, 600, -96), r=6), *[along(44, y, y + 10, k * x, -94, 3) for k in (-1, 1) for y in (534, 646)], k=3), DARK),
@@ -307,7 +307,7 @@ def knuckles():
 
 
 SHAPES = {"Magnum": magnum, "Fusion": fusion, "Rifle": rifle, "Rocket": rocket, "Flamer": flamer}
-SIZE = {"Magnum": .92, "Fusion": .95, "Rifle": .9, "Rocket": .9, "Flamer": 1.0}
+SIZE = {"Magnum": .92, "Fusion": .95, "Rifle": .9, "Rocket": .9, "Flamer": 1.28}
 MUZZLES = {n: tuple(A(at, float) * SIZE[n]) for n, at in {"Magnum": (0, 148, 30), "Fusion": (0, 122, 38), "Rifle": (0, 290, 56), "Rocket": (0, 265, 43), "Flamer": (0, 136, 26)}.items()}
 
 
@@ -452,13 +452,13 @@ def sequences_torso():
     shots, GRIP_R, GRIP_L, below_r = later.shots, later.GRIP_R, later.GRIP_L, later.below_r
     right = dict(r=GRIP_R)
     chest = lambda yaw=0, lean=3: dict(chest=turn(lean, yaw), head=turn(0, yaw * .2))
-    up = {**right, "prop": (-104, 656, 164), "prop_way": (.02, .95, .30), "prop_side": (0, .3, -.95)}
+    up = {**right, "prop": (-104, 664, 206), "prop_way": (.02, .95, .30), "prop_side": (0, .3, -.95)}
     ahead = dict(prop_way=(0, 0, 1), prop_side=(0, 1, 0))
     aim = {**right, "prop": (-76, 604, 258), **ahead}
     low = {**right, "prop": (-82, 582, 236), **ahead}
-    rifle_up = dict(l=GRIP_L, r=below_r(106, -42), prop=(48, 564, 136), prop_way=(-.90, .38, .06), prop_side=(.38, .90, -.1), elbow_l=(.3, -1, -.2), elbow_r=(-.3, -1, -.1))
+    rifle_up = dict(l=GRIP_L, r=below_r(106, -42), prop=(18, 612, 142), prop_way=(-.90, .40, .06), prop_side=(.38, .90, -.1), elbow_l=(.3, -1, -.2), elbow_r=(-.3, -1, -.1))
     rifle_out = dict(l=GRIP_L, r=below_r(110, -42), prop=(92, 552, 60), prop_way=(-.08, 0, 1), prop_side=(0, 1, 0), elbow_l=(.3, -1, -.5))
-    rocket_ = dict(l=GRIP_L, r=((0, 1, 0), (-1, 0, 0), (35, 73, -32), (0, .2, 1)), elbow_r=(-.7, -1, .2), prop=(120, 684, 72), prop_way=(-.03, .02, 1), prop_side=(0, 1, 0))
+    rocket_ = dict(l=GRIP_L, r=((0, 1, 0), (-1, 0, 0), (35, 73, -32), (0, .2, 1)), elbow_r=(-.7, -1, .2), prop=(120, 662, 78), prop_way=(-.03, .02, 1), prop_side=(0, 1, 0))
     flamer_ = {**right, "prop": (-72, 520, 222), **ahead}
     guard = dict(elbow_r=(-.12, -1, -.45), head=turn(0, -2), steel=True)
 
@@ -522,7 +522,7 @@ def pose(gores=None, **body):
 def strides():
     """Flat out, as the crew runs. The waist ends where the other model's is, however the hips move below it."""
     at = lambda *a: tuple(A(a, float))
-    contact = dict(foot_l=at(20, 2, 168), toes_l=turn(-10), foot_r=at(-24, 214, -290), toes_r=turn(82), knee_l=(.06, 0, 1), knee_r=(-.08, 0, 1), pelvis=at(0, 394, -26))
+    contact = dict(foot_l=at(20, 10, 222), toes_l=turn(-14), foot_r=at(-24, 226, -334), toes_r=turn(84), knee_l=(.06, 0, 1), knee_r=(-.08, 0, 1), pelvis=at(0, 372, -26))
     passing = dict(foot_l=at(18, 0, -30), toes_l=turn(4), foot_r=at(-24, 246, -160), toes_r=turn(76), knee_l=(.06, 0, 1), knee_r=(-.1, .2, 1), pelvis=at(0, 418, -26))
     keys = [contact, passing, kit.other_side(contact), kit.other_side(passing)]
     return [only_legs(pose(hips=turn(5), **kit.between(keys[i], keys[(i + 1) % 4], u))) for i in range(4) for u in (0, .33, .67)]
