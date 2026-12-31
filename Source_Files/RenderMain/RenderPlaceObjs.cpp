@@ -455,7 +455,8 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 						float at = float(object->lingering - 1) * last / object->lingering_for;
 						if (ModelPtr->is_stain(object->lingering_sequence))
 						{
-							const float landed = std::clamp((object->lingering - STAIN_LANDS) / 4.f, 0.f, 1.f);
+							const int lands = STAIN_LANDS + object->lingering_for - ModelPtr->Stain.Ticks;
+							const float landed = std::clamp((object->lingering - lands) / 4.f, 0.f, 1.f);
 							at = landed + std::clamp(1 - float(object->lingering_for - object->lingering) / STAIN_DRIES, 0.f, 1.f);
 						}
 						render_object->rectangle.ModelSequence = object->lingering_sequence;

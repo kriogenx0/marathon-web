@@ -17,6 +17,9 @@
 */
 
 #include "ephemera.h"
+
+#include <algorithm>
+
 #ifdef HAVE_OPENGL
 #include "OGL_Render.h"
 #include "OGL_Setup.h"
@@ -248,7 +251,10 @@ bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descr
 		{
 			auto floor = origin;
 			floor.z = get_polygon_data(polygon_index)->floor_height;
-			new_spill(floor, polygon_index, shape, local_random() % NUMBER_OF_ANGLES, model->Stain);
+			// STAIN_LANDS is for a wound half a world unit up; from higher, blood falls longer.
+			auto stain = model->Stain;
+			stain.Ticks += std::min(STAIN_LANDS * (origin.z - floor.z) / (WORLD_ONE / 2) - STAIN_LANDS, 2 * TICKS_PER_SECOND);
+			new_spill(floor, polygon_index, shape, local_random() % NUMBER_OF_ANGLES, stain);
 			dry_oldest_stain(12);
 		}
 	}
