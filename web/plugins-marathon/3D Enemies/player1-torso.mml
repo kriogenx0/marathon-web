@@ -1,0 +1,55 @@
+<!--
+  The first game's player from the belt up, with every gun, as a 3D model in place of its sprites, collection 6.
+  Written by tools/enemies3d/player1.py; see the README there for how it works.
+  Two sequences of a gun that is not in the game (22 and 23) stay sprites.
+-->
+<marathon>
+  <opengl>
+    <model coll="6" type="dim3" file="models/player1-torso.dim3" file1="models/player1-torso-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1785" glass="true">
+      <seq_map seq="5" model_seq="0"/>  <!-- pistol idle -->
+      <seq_map seq="6" model_seq="1"/>  <!-- pistol firing -->
+      <seq_map seq="17" model_seq="2"/>  <!-- fists idle -->
+      <seq_map seq="18" model_seq="3"/>  <!-- fists punching -->
+      <seq_map seq="19" model_seq="4"/>  <!-- fusion idle -->
+      <seq_map seq="20" model_seq="5"/>  <!-- fusion charging -->
+      <seq_map seq="21" model_seq="6"/>  <!-- fusion firing -->
+      <seq_map seq="1" model_seq="7"/>  <!-- rifle idle -->
+      <seq_map seq="2" model_seq="8"/>  <!-- rifle firing -->
+      <seq_map seq="11" model_seq="9"/>  <!-- rockets idle -->
+      <seq_map seq="12" model_seq="10"/>  <!-- rockets firing -->
+      <seq_map seq="13" model_seq="11"/>  <!-- flamethrower idle -->
+      <seq_map seq="14" model_seq="12"/>  <!-- flamethrower firing -->
+      <seq_map seq="15" model_seq="13"/>  <!-- alien weapon idle -->
+      <seq_map seq="16" model_seq="14"/>  <!-- alien weapon firing -->
+      <flash model_seq="1" frame="0" x="385" y="76" z="645" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="1" frame="1" x="352" y="76" z="684" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="1" frame="2" x="353" y="76" z="683" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="1" frame="3" x="362" y="76" z="673" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="8" frame="0" x="316" y="-71" z="610" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="8" frame="1" x="304" y="-72" z="633" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="12" frame="0" x="356" y="72" z="549" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="12" frame="1" x="348" y="72" z="560" reach="230" red="1.4" green="1" blue="0.35"/>
+      <flash model_seq="5" frame="0" x="336" y="82" z="618" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="5" frame="1" x="336" y="81" z="618" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="5" frame="2" x="336" y="83" z="619" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="5" frame="3" x="336" y="82" z="617" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="5" frame="4" x="336" y="81" z="619" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="5" frame="5" x="336" y="83" z="617" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="6" frame="0" x="343" y="82" z="629" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="6" frame="1" x="313" y="82" z="660" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="6" frame="2" x="314" y="82" z="660" reach="200" red="0.2" green="0.9" blue="1.2"/>
+      <flash model_seq="14" frame="0" x="233" y="-82" z="502" reach="260" red="1.4" green="0.8" blue="0.25"/>
+      <flash model_seq="14" frame="1" x="233" y="-81" z="499" reach="260" red="1.4" green="0.8" blue="0.25"/>
+      <flash model_seq="14" frame="2" x="233" y="-81" z="495" reach="260" red="1.4" green="0.8" blue="0.25"/>
+      <skin clut="0" normal_image="models/player1-torso0.jpg" glow_image="models/player1-torso-surface.jpg"/>
+      <skin clut="1" normal_image="models/player1-torso1.jpg" glow_image="models/player1-torso-surface.jpg"/>
+      <skin clut="2" normal_image="models/player1-torso2.jpg" glow_image="models/player1-torso-surface.jpg"/>
+      <skin clut="3" normal_image="models/player1-torso3.jpg" glow_image="models/player1-torso-surface.jpg"/>
+      <skin clut="4" normal_image="models/player1-torso4.jpg" glow_image="models/player1-torso-surface.jpg"/>
+      <skin clut="5" normal_image="models/player1-torso5.jpg" glow_image="models/player1-torso-surface.jpg"/>
+      <skin clut="6" normal_image="models/player1-torso6.jpg" glow_image="models/player1-torso-surface.jpg"/>
+      <skin clut="7" normal_image="models/player1-torso7.jpg" glow_image="models/player1-torso-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

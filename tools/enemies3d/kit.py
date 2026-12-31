@@ -893,7 +893,8 @@ class Creature:
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
         self.parts, self.sequences, self.materials = parts, sequences, materials
         self.scale, self.size, self.stays = scale, size, stays
-        self.flash = flash  # (Burst, colour of its light on the creature, how far that reaches, or that by sequence)
+        # (Burst, colour of its light on the creature, how far that reaches, or that by sequence), or a list of them
+        self.flashes = flash if isinstance(flash, list) else [flash] if flash else []
         self.detail = detail  # share of the parts' triangles to keep
         self.sprite = Collection(collection, MARATHON if first else SHAPES)
         self.variants = variants or len(self.sprite.cluts)
@@ -979,8 +980,7 @@ class Creature:
                   f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{mesh.span() * self.fineness:.0f}"{glass}{backdrop}{linger}>']
         for k, (what, poses) in self.sequences.items():
             lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
-        if self.flash:
-            burst, colour_of, reach = self.flash
+        for burst, colour_of, reach in self.flashes:
             for k, (what, poses) in own.items():
                 for f, world in enumerate(poses):
                     at = burst.lit(self.rig, world)

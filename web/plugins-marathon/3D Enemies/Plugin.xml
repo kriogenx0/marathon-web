@@ -13,6 +13,8 @@
   <mml file="drone.mml"/>
   <mml file="leader.mml"/>
   <mml file="crew1.mml"/>
+  <mml file="player1.mml"/>
+  <mml file="player1-torso.mml"/>
   <mml file="bolt.mml"/>
   <mml file="missile.mml"/>
 </plugin>

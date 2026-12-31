@@ -334,39 +334,39 @@ THROWN = {**HURT, "pelvis": (0, 352, -150), "hips": turn(-42), "chest": turn(-54
           "hand_l": (190, 680, -120), "hand_r": (-184, 700, -108), "elbow_l": (1, 0, .3), "elbow_r": (-1, 0, .3)}
 
 
-def fallen():
+def fallen(pose=pose):
     """On his back, the knees up."""
     return pose(**{**Poses.human_lying(0, .3), "gores": "lie", "pelvis": (0, 30, -36), "foot_l": (62, 4, 176), "foot_r": (-74, 4, 226), "toes_l": turn(0, 14), "toes_r": turn(0, -22), "knee_l": (.2, 1, .3), "knee_r": (-.42, 1, .2),
                    "hand_l": (262, 26, -250), "hand_r": (-236, 26, -190), "elbow_l": (.6, .3, .4), "elbow_r": (-.6, .3, .4)})
 
 
-def dying_hard():
+def dying_hard(pose=pose, rig=RIG):
     """He bursts from the inside: the arms fly off, the legs stand a moment longer and give way."""
     out = [pose(**HURT)]
     at = lambda *a: A(a, float)
     gores = [at(70, 640, 20), at(-90, 610, -40), at(10, 720, -120), at(56, 580, 60), at(-60, 540, 40)]
     w = pose(**{**HURT, "gores": gores, "pelvis": (0, 392, -70), "hips": turn(-6), "foot_l": (96, 0, 10), "foot_r": (-88, 0, 40)})
-    kit.tear(RIG, w, [("UArmL", at(80, 60, 20), turn(0, 0, -20)), ("UArmR", at(-80, 90, 10), turn(0, 0, 26))])
-    kit.put_away(RIG, w, *LOOSE, "Head")
+    kit.tear(rig, w, [("UArmL", at(80, 60, 20), turn(0, 0, -20)), ("UArmR", at(-80, 90, 10), turn(0, 0, 26))])
+    kit.put_away(rig, w, *LOOSE, "Head")
     out.append(w)
     gores = [at(150, 470, 110), at(-190, 420, 60), at(30, 560, -190), at(86, 470, 90), at(-76, 420, 80)]
     w = pose(**{**HURT, "gores": gores, "pelvis": (0, 286, -100), "hips": turn(12), "foot_l": (84, 0, 10), "foot_r": (-76, 0, 40)})
-    kit.tear(RIG, w, [("UArmL", at(210, 0, 50), turn(40, 60, -80)), ("UArmR", at(-220, 60, 20), turn(-30, -50, 90))])
-    kit.put_away(RIG, w, *LOOSE, "Head")
+    kit.tear(rig, w, [("UArmL", at(210, 0, 50), turn(40, 60, -80)), ("UArmR", at(-220, 60, 20), turn(-30, -50, 90))])
+    kit.put_away(rig, w, *LOOSE, "Head")
     out.append(w)
-    return out + [remains()]
+    return out + [remains(pose, rig)]
 
 
-def remains():
+def remains(pose=pose, rig=RIG):
     """The legs, folded where he stood, an arm on each side, and the rest between them."""
     at = lambda *a: A(a, float)
     w = pose(gores="lie", pelvis=(0, 36, -70), hips=turn(-68, 8), foot_l=(196, 40, 40), foot_r=(-176, 6, 92), toes_l=turn(0, 78, -40), toes_r=turn(-10, -58), knee_l=(.5, .16, 1), knee_r=(-.8, .75, .5),
              hand_l=(200, 30, 0), hand_r=(-200, 30, 0))
     for s, k in (("L", 1), ("R", -1)):
-        kit.drop(RIG, w, "UArm" + s, turn(0, 24 * k, k * 52), at(k * 170, 34, -60 if k > 0 else -120))
+        kit.drop(rig, w, "UArm" + s, turn(0, 24 * k, k * 52), at(k * 170, 34, -60 if k > 0 else -120))
         for n in ("LArm" + s, "Hand" + s):
-            kit.carry(RIG, w, n)
-    kit.put_away(RIG, w, *LOOSE, "Head")
+            kit.carry(rig, w, n)
+    kit.put_away(rig, w, *LOOSE, "Head")
     for i, spot in enumerate(((96, 26, 40), (-104, 24, 6), (10, 34, 72), (46, 66, 8), (-40, 44, 66))):
         w[f"Gore{i}"] = (turn(0, 70 * i if i < 3 else 40 * i - 100) @ turn(90), at(*spot))
     return w

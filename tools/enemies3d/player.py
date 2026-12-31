@@ -24,6 +24,7 @@ LIES = {name: A([440.0 + 260 * (i % 3), -760.0 + 560 * (i // 3), 0]) for i, name
 FLASH_AT = A([-800.0, 400, 0])
 BASE = (0.0, 509.0, -5.0)  # the chest's joint: the bone Breast is the chest without the waist, to leave out of the legs
 BURST = Burst("Flash", 12, FLASH_AT, forward=-.1)
+INSIDE = ("Ribs", "Spray0", "Spray1", "Spray2")  # what only a death brings out
 
 
 class Player(Figure):
@@ -395,7 +396,7 @@ def held(guns, bare=False, flash=None, tank=False, **body):
         BURST.place(RIG, world, strength, 12)
     else:
         BURST.place(RIG, world, 0, 0)
-    kit.put_away(RIG, world, "Ribs", "Spray0", "Spray1", "Spray2")
+    kit.put_away(RIG, world, *INSIDE)
     scatter(RIG, world, None)
     return world
 
@@ -411,9 +412,9 @@ def only_legs(w):
     return w
 
 
-def shots(guns, at, ticks, kick, name=None, flash=1.0, lean=1.0, every=None, **body):
+def shots(guns, at, ticks, kick, name=None, flash=1.0, lean=1.0, every=None, lit=1, **body):
     """One pose a tick from the shot on: the recoil throws the gun up and back, through the
-    arms into the shoulders, and they settle. at: the ticks at which it goes off."""
+    arms into the shoulders, and they settle. at: the ticks at which it goes off; lit: for how many more it flashes."""
     out = []
     for t in range(ticks + 1):
         since = min([t - a for a in at if t >= a], default=99)
@@ -427,8 +428,8 @@ def shots(guns, at, ticks, kick, name=None, flash=1.0, lean=1.0, every=None, **b
         own = dict(body)
         own["chest"] = turn(-6 * push * lean) @ body.get("chest", turn())
         own["head"] = turn(-3 * push * lean) @ body.get("head", turn())
-        lit = (name or next(iter(guns)), flash) if name is not False and since <= 1 else None
-        out.append(torso(held(now, flash=lit, **own)))
+        fire = (name or next(iter(guns)), flash) if name is not False and since <= lit else None
+        out.append(torso(held(now, flash=fire, **own)))
     return out
 
 
