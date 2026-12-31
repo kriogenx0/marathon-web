@@ -662,32 +662,97 @@ def launcher():
 
 
 def flamethrower():
+    """Marathon 2's and Infinity's flamethrower, from its two in-hand pictures
+    (idle, and firing lit by its own flame), the pickup and the side drawing in
+    the weapon display (Shapes collection 0, frame 36). A black body, broad and
+    deep in front and round like a helmet behind, with a hump on top and a
+    raised plate along it that stops short of the back; a white nozzle and a
+    pilot light on a strut; a fuel dial on the right shoulder; on the left a
+    drum with a white cap, where the wooden handle for the left hand hangs; a
+    wooden grip behind, and a grey hose down the right to the tanks on the
+    player's back.
+    Origin = the drawing's column 60, row 17; -z = muzzle."""
+    U = 5.0
+
+    def at(col, row):               # a pixel of the drawing, in (z, y)
+        return (col - 60) * U, (17 - row) * U
+
+    def yz(col, row):
+        return at(col, row)[::-1]
+
+    def pt(x, col, row):            # x in the drawing's pixels too, to the right of the middle
+        return (x * U, *yz(col, row))
+
+    def side(points, half, r, rounds=2, holes=()):
+        width = half if callable(half) else lambda p: np.full(len(p), half * U, np.float32)
+        return slab(_smooth([at(*c) for c in points], rounds), [_smooth([at(*c) for c in h], 2) for h in holes], width, r=r)
+
+    def hull(sections, power, r=0):     # (column, half width, top row, bottom row), rounded lengthwise
+        s = np.array(sections, float)
+        c = np.linspace(s[0, 0], s[-1, 0], 60)
+        return loft([(at(k, 0)[0], w * U, at(0, lo)[1], at(0, hi)[1]) for k, w, hi, lo in zip(c, *[PchipInterpolator(s[:, 0], s[:, i])(c) for i in (1, 2, 3)])], r=r, power=power)
+
+    def chain(points, radii, k=0):
+        return union(*[cone(pt(*p), pt(*q), a * U, b * U) for p, q, a, b in zip(points, points[1:], radii, radii[1:])], k=k)
+    # The body: the deep front with the drum, and the round back over the grip.
+    front = hull([(20, 14.4, 8.8, 28), (21, 16, 7.8, 30), (24, 17.2, 7.2, 34), (30, 18.4, 6.8, 37), (37, 18.8, 6.8, 37), (41, 18, 7.4, 35), (44, 15, 9, 29)], 3.8, 8)
+    round_back = hull([(34, 17.8, 6.8, 27), (42, 18.6, 7.2, 24), (50, 18.6, 7.2, 22), (57, 18, 7, 21.4), (62, 16.8, 7.4, 21.4), (66, 14.8, 9, 21.4), (69.5, 12, 11.2, 21.4), (72.4, 8.6, 13.6, 21), (74.4, 4.6, 16, 20), (75.2, 1.8, 17.4, 19)], 2.1)
+
+    def back(p):                    # narrower below, where it runs down into the grip
+        t = np.clip((13 - 17 + p[:, 1] / U) / -8, 0, 1)
+        g = (1 - .4 * t * t).astype(np.float32)
+        return round_back(np.stack([p[:, 0] / g, p[:, 1], p[:, 2]], axis=1)) * g
+
+    def ridge(p):                   # half the hump's width: narrow on top, spreading to the shoulders
+        r = 17 - p[:, 1] / U
+        c = p[:, 2] / U + 60
+        return (np.interp(r, [0, 1, 3, 6.5, 10, 14], [6, 6.6, 8.6, 12, 13.6, 14]) * np.interp(c, [20, 56, 66, 74], [1, 1, .8, .5]) * U).astype(np.float32)
+    TOP = [(20.6, 2.6), (22, 1.2), (26, 0), (32, -.7), (40, -.5), (48, .4), (54, 1.8), (58, 3.3), (62, 5.6), (65.6, 8.6), (68, 12)]
+    hump = side([*TOP, (66, 16), (20.6, 16)], ridge, 6, rounds=1)
+    plate = side([(c, r - .9) for c, r in TOP if 22 <= c <= 62] + [(65.6, 7.4), (66.4, 8.8), (65, 12), (22, 12)], 5.3, 3.4, rounds=0)
+    groove = side([(21, -5), (66.6, -5), (66.6, 9.6), (62, 6.8), (58, 4.7), (54, 3.2), (48, 1.8), (40, .9), (32, .7), (26, 1.4), (21, 3)], .55, .8, rounds=0)
+    lines = union(*[place(groove, at=(s * 5.8 * U, 0, 0)) for s in (-1, 1)])
+    collar = both(lambda p: -front(p) - 2.4, box((200, 300, 1.4), (0, 0, at(26, 0)[0]), r=.5))
+    knots = np.array([(9, 38, 33), (12, 46, 37), (14.4, 57, 35.6), (15.4, 66, 30), (15.5, 74, 26), (15.8, 81, 28), (16.4, 86, 36), (17, 90, 52), (17, 93, 80)], float)
+    hose = PchipInterpolator(np.arange(9), knots)(np.linspace(0, 8, 41))
+    # The dial, tilted up from the right shoulder towards the player.
+    dial = dict(at=pt(11.8, 57.4, 5.9), rx=-56)
+    R = 4.7 * U
+    IRON = M((21, 22, 23), metal=.5, gloss=.5, kind=M.METAL)
+    PLATE = M((30, 31, 33), metal=.5, gloss=.55, kind=M.METAL)
+    WHITE_CAP = M((150, 151, 154), metal=.1, gloss=.65, kind=M.METAL)
     body = [
-        Piece(union(ellipsoid((132, 122, 190), (0, 92, -120)), loft([(-460, 40, 60, 140), (-380, 66, 40, 170),
-              (-220, 104, 10, 200), (-120, 110, 0, 204)], power=2.2), k=30), DARK, 4.5, .2),
-        Piece(union(loft([(-300, 34, 100, 206), (-160, 44, 100, 232), (-40, 46, 100, 226), (40, 34, 100, 190)],
-                         r=6, power=3)), COWL, 3.6, .2),                              # top plate
-        Piece(loft([(-20, 74, 40, 176), (50, 80, 30, 162), (92, 52, 50, 130)], r=8, power=2.4), COWL, 3.6),
-        Piece(cut(cyl(36, -620, -420, (0, 100), r=5), cyl(25, -700, -560, (0, 100), r=1)), STEEL, 3.2),
-        Piece(cyl(25.5, -600, -570, (0, 100)), BLACK),
-        Piece(union(torus(40, 7, (0, 100, -600)), torus(40, 7, (0, 100, -540)), torus(40, 7, (0, 100, -480))), DARK, 3),
-        Piece(cyl(10, -640, -300, (0, 40), r=4), BRIGHT, 2.8),                        # pilot pipe
-        # Pressure gauge.
-        Piece(place(cut(cyl(38, -16, 14, r=5), cyl(30, 6, 30, r=1)), at=(92, 196, -40), rx=-38, ry=8), BRIGHT, 2.4),
-        Piece(place(cyl(30, -4, 7, r=1), at=(92, 196, -40), rx=-38, ry=8), lamp((235, 235, 230), .22), 2.4),
-        Piece(place(both(cyl(26, 4, 9, r=1), box((30, 30, 30), (30, 24, 0), r=1)), at=(92, 196, -40), rx=-38, ry=8),
-              lamp((225, 30, 16), .35), 2),
-        Piece(place(cone((0, 0, 9), (-16, 14, 9), 2.6, 1.6), at=(92, 196, -40), rx=-38, ry=8), BLACK, 1.2, .5),
-        # Fuel bottle and hose.
-        Piece(cyl(46, -120, 64, (-168, 26), r=26), CERAMIC, 3.4),
-        Piece(cyl(48, -70, -20, (-168, 26), r=5), DARK, 3.4),
-        Piece(union(cone((-168, 26, -110), (-150, 40, -190), 13, 13), cone((-150, 40, -190), (-80, 60, -230), 13, 13), k=8), BLACK, 3),
-        Piece(place(box((27, 84, 32), r=13), at=(20, -50, 60), rx=-10), BLACK),
-    ] + held((.12, -.42, 1), size=HAND / 1.45, seed=6, at=(20, -34, 60), rx=-10) \
-      + held((-.2, -.75, .6), size=HAND / 1.45, radius=44, seed=7, at=(-168, 10, -20), rx=-62, rz=20, mirror=True)
-    return {"body": body,
-            "pilot": [Piece(ellipsoid((9, 9, 24), (0, 46, -652)), lamp((90, 150, 255), 1), 2)],
-            "flash": flash(330, (0, 100, -660))}
+        Piece(cut(union(union(front, back, k=26), hump, k=10), lines, collar, place(cyl(R + 3.4, -7, 90, r=3), **dial), k=1.5), IRON, 2, .35),
+        Piece(plate, PLATE, 1.8, .35),
+        # muzzle: the white nozzle, the dark ring in it and the pilot light on its strut
+        Piece(cut(cyl(4.8 * U, at(5, 0)[0], at(22, 0)[0], (0, yz(0, 13)[0]), r=3), cyl(3.5 * U, -900, at(16, 0)[0], (0, yz(0, 13)[0]), r=1)), WHITE_CAP, 1.8, .5),
+        Piece(side([(8, 17), (22, 17), (22, 27), (15, 27), (10, 22.6)], 6, 6), IRON, 2.6, .3),
+        Piece(union(ellipsoid((2.8 * U,) * 3, pt(0, 4.4, 21.4)), ellipsoid((2.6 * U,) * 3, pt(0, 16.6, 31.8)), chain([(0, 4.4, 21.4), (0, 16.6, 31.8), (0, 27, 38)], [1.1, 1.1, 1.6]), k=4), CHROME, 2, .4),
+        # the dial on its short drum
+        Piece(place(cut(cyl(R, -40, 9, r=3.4), cyl(R - 4, 5, 20, r=1)), **dial), CERAMIC_DARK, 1.5, .5),
+        Piece(place(cyl(R - 4.4, 0, 5.8, r=.6), **dial), lamp((206, 206, 200), .16), 1.6),
+        Piece(place(both(cyl(R - 6, 2, 6.6, r=.3), cut(box((20, 20, 20), (20, 20.5, 0), r=.2), place(box((40, 20, 20), (0, -20, 0), r=.2), rz=16))), **dial), lamp((196, 16, 10), .3), .9, .6),
+        Piece(place(union(*[place(box((.6, 2.1, .7), (0, R - 7.6, 6.2), r=.2), rz=a) for a in (75, 50, 25, 0)]), **dial), BLACK, .6, .8),
+        # the drum on the left with its white cap, and the wooden handle under it
+        Piece(union(cyl(8.4 * U, -23.7 * U, -18.4 * U, center=yz(32, 35.4), r=6, axis=0), cyl(6.8 * U, -19.4 * U, -9 * U, center=yz(32, 36), r=4, axis=0), k=2), IRON, 1.8, .45),
+        Piece(both(ellipsoid((5 * U, 6.4 * U, 6.4 * U), pt(-23.8, 32, 35.4)), lambda p: p[:, 0] + 23.6 * U), WHITE_CAP, 1.8, .45),
+        Piece(chain([(-26.4, 32, 38), (-28, 32, 41.4)], [3.6, 3.9]), WHITE_CAP, 1.8, .4),
+        Piece(chain([(-28, 32, 42), (-28.8, 32, 47), (-29.4, 32, 60)], [3, 4, 3.8], 6), SHOTGUN_WOOD, 2, .35),
+        Piece(chain([(-29.4, 32, 61), (-29.4, 32, 65)], [4.6, 4]), WHITE_CAP, 2.2, .35),
+        # the trigger under its arch, the grip and the hose
+        Piece(side([(44, 17), (60, 17), (60, 21.4), (56, 21.2), (50, 21.4), (45, 24)], 4, 5), IRON, 2.2, .35),
+        Piece(side([(57.6, 19), (60.4, 19), (60.2, 25), (59.4, 29.4), (56.8, 28.4), (58, 25)], 1.6, 3), CHROME, 1.8, .4),
+        Piece(side([(61.6, 17), (62.4, 22), (65, 30), (66, 34), (64.6, 38), (65.4, 41), (67, 42), (67, 50), (72, 49.6), (80, 45), (80.2, 42), (78, 40), (78, 30), (76.4, 26), (73, 24.6), (72.6, 17)], 4, 12), SHOTGUN_WOOD, 2.2, .35),
+        Piece(chain(hose, [2.3] * len(hose)), M((92, 94, 98), metal=.4, gloss=.5, kind=M.METAL), 1.8, .4),
+    ]
+    hands = held((.4, -.6, 1), size=HAND / 2, seed=6, at=pt(0, 72, 26.2), rx=-13, radius=4 * U, long=14, deep=-6,
+                 thumb=((-54, 30, 32), (-80, 34, 6)), trigger=pt(0, 59.6, 23), palm=True) \
+        + held((-.7, -.55, 1), size=HAND / 2, seed=7, at=pt(-29.8, 32, 43), radius=4 * U, mirror=True, palm=True)
+    return {"body": body, "hands": hands,
+            # the dial's needle, straight up; weapons.mml puts it on the dial and turns it with the fuel left (Alex)
+            "needle": [Piece(union(cone((0, -1, 7.4), (0, R - 8, 7.4), 1.5, .7), cyl(2.8, 5.4, 9, r=1), k=.5), M((20, 20, 22), gloss=.5), .8, .6)],
+            "pilot": [Piece(ellipsoid((5, 5, 12), pt(0, 1.6, 20)), lamp((90, 150, 255), 1), 2)],
+            "flash": flash(230, pt(0, 2, 13))}
 
 
 def alien():
