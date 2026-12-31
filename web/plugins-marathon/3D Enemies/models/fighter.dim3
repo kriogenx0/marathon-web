@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="930.9,1024.7,1074.6" offset="0,639.2,476.4"/>
+<Bound_Box size="929.1,998.2,1073.8" offset="0.5,638.6,476.2"/>
 <Bones>
 <Bone tag="Pelvis" c3="0,0,520"/>
 <Bone tag="Chest" c3="-4,0,575" parent="Pelvis"/>
@@ -72,20 +72,4 @@
 <Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Puddle" c3="0,0,0"/>
 <Bone tag="Puddle2" c3="0,0,0"/>
-<Bone tag="Jet0" c3="0,0,0"/>
-<Bone tag="Jet1" c3="0,0,0"/>
-<Bone tag="Jet2" c3="0,0,0"/>
-<Bone tag="Jet3" c3="0,0,0"/>
-<Bone tag="Jet4" c3="0,0,0"/>
-<Bone tag="Jet5" c3="0,0,0"/>
-<Bone tag="Jet6" c3="0,0,0"/>
-<Bone tag="Jet7" c3="0,0,0"/>
-<Bone tag="Jet8" c3="0,0,0"/>
-<Bone tag="Jet9" c3="0,0,0"/>
-<Bone tag="Jet10" c3="0,0,0"/>
-<Bone tag="Jet11" c3="0,0,0"/>
-<Bone tag="Jet12" c3="0,0,0"/>
-<Bone tag="Jet13" c3="0,0,0"/>
-<Bone tag="Jet14" c3="0,0,0"/>
-<Bone tag="Jet15" c3="0,0,0"/>
 </Bones><Packed file="fighter.a1m"/></Model>

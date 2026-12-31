@@ -263,7 +263,7 @@ MATERIALS = [
     Material(0, kit.level(kit.horn, .3, 1.1), gloss=.7, relief=.3),
     Material(1, kit.level(kit.wet, .2, .6), glow=.2, gloss=.6, relief=0),
     Material(1, kit.level(kit.wet, .15, .62), gloss=.5, relief=.3),
-    Material(1, kit.level(kit.wet, .1, .95), gloss=.6),
+    Material([kit.BLOOD[c] for c in ("red", "green", "red")], kit.level(kit.wet, .1, .9), gloss=.6),
     Material(3, kit.level(hide, .3, 1.2), gloss=.45, relief=.3),
 ]
 

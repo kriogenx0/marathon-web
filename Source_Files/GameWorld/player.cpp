@@ -148,6 +148,7 @@ May 22, 2003 (Woody Zenfell):
 #include "game_window.h"
 #include "computer_interface.h"
 #include "projectiles.h"
+#include "effects.h"
 #include "network_games.h"
 #include "network.h"
 #include "screen.h"
@@ -1831,6 +1832,14 @@ static void kill_player(
 	player->reincarnation_delay= MINIMUM_REINCARNATION_DELAY;
 	if (GET_GAME_OPTIONS()&_dying_is_penalized) player->reincarnation_delay+= NORMAL_REINCARNATION_DELAY;
 	if (aggressor_player_index==player_index && (GET_GAME_OPTIONS()&_suicide_is_penalized)) player->reincarnation_delay+= SUICIDE_REINCARNATION_DELAY;
+
+	if (action!=_monster_is_dying_flaming)
+	{
+		world_point3d wound= legs->location;
+
+		wound.z+= WORLD_ONE/2;
+		bleed_to_death(&wound, legs->polygon, get_monster_impact_effect(player->monster_index), NORMALIZE_ANGLE(player->facing+HALF_CIRCLE));
+	}
 
 	kill_player_physics_variables(player_index);
 

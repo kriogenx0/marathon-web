@@ -13,8 +13,7 @@ from rig import Part, Skeleton, turn
 from sdf import both, box, bump, cone, cut, ellipsoid, place, union
 
 
-SPRAY = kit.Spray()  # the blood that flies out when it dies
-RIG = Skeleton(BODY.bones | SPRAY.bones())
+RIG = Skeleton(BODY.bones)
 
 
 def leg():
@@ -151,8 +150,7 @@ def parts():
         Part(later.collar(), CLAW, "Staff", voxel=3.4, keep=.22),
         Part(blade(), BLADE, "Staff", voxel=3.4, keep=.16),
         *[Part(gush(i), GORE, f"Gore{i}", voxel=7, keep=.22, scene=False) for i in range(5)],
-        Part(place(kit.splat(1.3), rx=-90), GORE, kit.twins("Splash"), voxel=6, keep=.22, scene=False),
-        *SPRAY.parts(GORE),
+        Part(kit.splat(1.3, rx=-90), GORE, kit.twins("Splash"), scene=False),
         Part(pool(), STAIN, kit.twins("Puddle"), voxel=7, keep=.1, scene=False),
         *[Part(guts(i), GUTS, f"Gore{i}", voxel=6, keep=.3, scene=False) for i in range(5)],
         # The charge is light, not a thing: a white heart, a warm glow round it and a green one round that.
@@ -353,7 +351,7 @@ def sequences():
             kit.put_away(RIG, w, *(n + twin for n in TRAIL for twin in ("", "2")))
     out[1] = ("dying (hard)", kit.play(later.RIG, later.pose(**later.GUARD), dying_hard(), 3))
     out[6] = ("dead (hard)", [remains()] * 2)
-    return {k: v if k not in (1, 3) and isinstance(v[1], int) else (v[0], SPRAY.run(RIG, v[1]) if k in (1, 3) else SPRAY.away(v[1])) for k, v in out.items()}
+    return out
 
 
 if __name__ == "__main__":

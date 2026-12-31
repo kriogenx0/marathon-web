@@ -28,9 +28,7 @@ BONES = {"Pelvis": (None, (0, 500, -6)), "Chest": ("Pelvis", (0, 520, -4)), "Hea
          "ShinF": ("HemF", (0, KNEE, -24)), "ShinB": ("HemB", (0, KNEE, -24)),
          "UArmR": ("Chest", tuple(S)), "LArmR": ("UArmR", tuple(E)), "HandR": ("LArmR", tuple(W)), "Gun": ("Chest", tuple(GUN_AT)), "Gun2": ("Chest", tuple(GUN_AT))}
 BONES |= SHOT.bones() | {"Shot2": (None, tuple(MOUTH))} | kit.gore_bones(WOUND)
-SPRAY = kit.Spray(26, .92, seed=12, far=1.35)
-BASE = Skeleton(BONES)
-RIG = Skeleton(BONES | SPRAY.bones())
+RIG = Skeleton(BONES)
 J = RIG.joint
 SAC = kit.twins("Gun")
 
@@ -245,19 +243,8 @@ def hoses():
 
 
 def burst():
-    """The chest torn open: a thick heart of blood with many long, thin threads flung out of it, towards +z."""
-    r = np.random.RandomState(9)
-    heart = [ellipsoid(r.uniform(30, 56, 3) * [1, 1, .7], r.uniform(-48, 48, 3) * [1, 1, .4]) for _ in range(9)]
-    threads = []
-    for i in range(34):
-        z = .05 + .8 * ((i * .618) % 1)
-        a = i * 2.4 + r.uniform(-.2, .2)
-        way = A([np.cos(a) * np.sqrt(1 - z * z), np.sin(a) * np.sqrt(1 - z * z), z])
-        far, fat, bend = r.uniform(130, 330) * (1 - .25 * z), r.uniform(9, 17), r.uniform(-16, 16, 3)
-        threads.append(tube([way * 24, way * far * .4 + bend * .5, way * far * .75 + bend, way * far + bend * .6], [fat * 1.7, fat, fat * .55, 2.4], 4))
-        if i % 3 == 0:
-            threads.append(ellipsoid((5.5, 5.5, 5.5), way * (far + r.uniform(16, 40)) + bend * .6))
-    return bump(union(*heart, *threads, k=9), lambda p: 7 * (noise(p * .04, 3) - .5))
+    """The chest torn open: many long, thin threads of blood flung out of it, towards +z."""
+    return kit.splat(1.15, 9, rx=-90, count=30, far=1.5)
 
 
 def blaze():
@@ -297,8 +284,7 @@ def parts():
     runs = {i: place(kit.trickles(heights, tops, 30 + i, runs=6, fat=7.5), at=A(WOUND) - lies[f"Gore{i}"][1]) for i, tops in ((2, TOPS[:1]), (3, TOPS[1:]))}
     return body + [
         *[Part(runs.get(i) or place(hunter1.spatter(i), at=WOUND), GORE, f"Gore{i}", voxel=5.5 if i in runs else 7, keep=.24 if i in runs else .18, scene=False) for i in range(5)],
-        Part(place(burst(), rx=-90), GORE, kit.twins("Splash"), voxel=6, keep=.2, scene=False),
-        *SPRAY.parts(GORE),
+        Part(burst(), GORE, kit.twins("Splash"), scene=False),
         Part(hunter1.wide(fighter1.pool(), 1.15), GORE, kit.twins("Puddle"), voxel=7, keep=.14, scene=False),
         Part(blaze(), FLASH, kit.twins("Shot"), voxel=9, keep=.5, scene=False),
     ]
@@ -381,8 +367,7 @@ def laid_open(poses):
 
 
 def sequences():
-    out = {0: ("idle", [stand(i * np.pi / 4) for i in range(1)]), 1: ("moving", glide()), 2: ("firing", fire()), 3: ("dead (soft)", [lying()] * 4), 4: ("dying (soft)", kit.play(BASE, stand(), dying(), 5))}
-    return {k: (name, SPRAY.run(RIG, laid_open(poses)) if k == 4 else SPRAY.away(poses)) for k, (name, poses) in out.items()}
+    return {0: ("idle", [stand(i * np.pi / 4) for i in range(1)]), 1: ("moving", glide()), 2: ("firing", fire()), 3: ("dead (soft)", [lying()] * 4), 4: ("dying (soft)", laid_open(kit.play(RIG, stand(), dying(), 5)))}
 
 
 # ---- skin ----

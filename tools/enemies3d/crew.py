@@ -54,7 +54,7 @@ def parts():
         Part(badge(), STEEL, "Chest", voxel=1.8, keep=.4),
         Part(pistol(GUN_AT), STEEL, "Gun", voxel=2.2, keep=.2),
         *MUZZLE.parts(FLASH, 30, 6, voxel=3, keep=.25),
-        *[Part(spray(i), GORE, f"Spray{i}", voxel=4.4, keep=.2, scene=False) for i in range(3)],
+        *[Part(spray(i), GORE, f"Spray{i}", voxel=4.4, keep=.15, scene=False) for i in range(3)],
         *kit.gore((0, 590, 10), .7, GORE, pool=(kit.stains(1.1), GORE)),
         Part(ribs(), BONE, "Ribs", voxel=3.6, keep=.2, scene=False),
     ]
@@ -132,7 +132,7 @@ MATERIALS = [
     Material(0, WHO.iris, gloss=.95, relief=0),
     Material(0, kit.level(kit.metal, .05, .8), gloss=.7, relief=.5),
     Material(1, kit.level(kit.eye, .1, .9), glow=.1, gloss=1.0),
-    Material(3, kit.wet, gloss=.7),
+    Material([kit.BLOOD[c] for c in ("red", "red", "red", "yellow", "grey")], kit.level(kit.wet, .1, .9), gloss=.7),
     Material([[(230, 170, 0), (255, 215, 20), (255, 245, 120)]] * 5, kit.bright, glow=1.0, gloss=.1),
     Material(7, kit.horn, gloss=.4),
     Material(0, kit.level(leather, .10, .95), gloss=.45, relief=.4, grain=.22),

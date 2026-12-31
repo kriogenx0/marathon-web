@@ -25,12 +25,11 @@ SKULL = A([0, 752 + UP, 292.0])
 BIG = .90  # the head's size
 TILT = -26
 MOUTH = SKULL + turn(TILT) @ A([0, -150, 40.0])
-SPRAY = kit.Spray(18, 1.0, seed=5)
 DRIPS = [f"Drip{i:02}" for i in range(9)]
 MORE = kit.gore_bones(WOUND) | {"Flap": ("Pelvis", (0, 440 + UP, 96)), "Pour": (None, tuple(MOUTH)), "Pour2": (None, tuple(MOUTH))}
 BODY = Biped(pelvis=(0, HIP, -60), chest=(0, HIP + 90, -40), head=(0, 830 + UP, 120), hip=(108, HIP, -92), thigh=THIGH, shin=SHIN, shoulder=(292, 806 + UP, 6), upper=226, fore=206, fist=60, arm=ARM, more=MORE)
 BASE = Skeleton(BODY.bones)
-RIG = Skeleton(BODY.bones | {n: (None, tuple(MOUTH)) for n in DRIPS} | SPRAY.bones())
+RIG = Skeleton(BODY.bones | {n: (None, tuple(MOUTH)) for n in DRIPS})
 J = RIG.joint
 H, K, F = J["ThighL"], J["ShinL"], J["FootL"]
 S, E, W = J["UArmL"], J["LArmL"], J["HandL"]
@@ -303,7 +302,6 @@ def parts():
         Part(onto(supine, "Chest", rivulets(before, supine, BEFORE, 22, 150)), GORE, "Gore3", voxel=5, keep=.24, scene=False),
         Part(level_pour(pour()), GORE, kit.twins("Pour"), voxel=6.5, keep=.16, scene=False),
         *[Part(drip(i), GORE, n, voxel=6, keep=.2, scene=False) for i, n in enumerate(DRIPS)],
-        *SPRAY.parts(GORE),
         Part(hunter1.wide(fighter1.pool(), 1.5), GORE, kit.twins("Puddle"), voxel=8, keep=.14, scene=False),
     ]
 
@@ -408,8 +406,7 @@ def dying():
 
 def sequences():
     stand = pose(**STAND)
-    out = {0: ("walking", walk()), 1: ("striking", strike()), 2: ("standing", [stand]), 3: ("dying", dying()), 4: ("dead", [lying()] * 6)}
-    return {k: (name, SPRAY.run(RIG, poses) if k == 3 else SPRAY.away(poses)) for k, (name, poses) in out.items()}
+    return {0: ("walking", walk()), 1: ("striking", strike()), 2: ("standing", [stand]), 3: ("dying", dying()), 4: ("dead", [lying()] * 6)}
 
 
 # ---- skin ----

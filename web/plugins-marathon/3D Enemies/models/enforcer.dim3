@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="878,960.9,911.4" offset="16.2,467.1,402.8"/>
+<Bound_Box size="804.1,542.8,903.9" offset="-18.1,260.7,400.2"/>
 <Bones>
 <Bone tag="Pelvis" c3="-6,0,500"/>
 <Bone tag="Chest" c3="-4,0,520" parent="Pelvis"/>
@@ -24,30 +24,4 @@
 <Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Puddle" c3="0,0,0"/>
 <Bone tag="Puddle2" c3="0,0,0"/>
-<Bone tag="Jet0" c3="0,0,0"/>
-<Bone tag="Jet1" c3="0,0,0"/>
-<Bone tag="Jet2" c3="0,0,0"/>
-<Bone tag="Jet3" c3="0,0,0"/>
-<Bone tag="Jet4" c3="0,0,0"/>
-<Bone tag="Jet5" c3="0,0,0"/>
-<Bone tag="Jet6" c3="0,0,0"/>
-<Bone tag="Jet7" c3="0,0,0"/>
-<Bone tag="Jet8" c3="0,0,0"/>
-<Bone tag="Jet9" c3="0,0,0"/>
-<Bone tag="Jet10" c3="0,0,0"/>
-<Bone tag="Jet11" c3="0,0,0"/>
-<Bone tag="Jet12" c3="0,0,0"/>
-<Bone tag="Jet13" c3="0,0,0"/>
-<Bone tag="Jet14" c3="0,0,0"/>
-<Bone tag="Jet15" c3="0,0,0"/>
-<Bone tag="Jet16" c3="0,0,0"/>
-<Bone tag="Jet17" c3="0,0,0"/>
-<Bone tag="Jet18" c3="0,0,0"/>
-<Bone tag="Jet19" c3="0,0,0"/>
-<Bone tag="Jet20" c3="0,0,0"/>
-<Bone tag="Jet21" c3="0,0,0"/>
-<Bone tag="Jet22" c3="0,0,0"/>
-<Bone tag="Jet23" c3="0,0,0"/>
-<Bone tag="Jet24" c3="0,0,0"/>
-<Bone tag="Jet25" c3="0,0,0"/>
 </Bones><Packed file="enforcer.a1m"/></Model>

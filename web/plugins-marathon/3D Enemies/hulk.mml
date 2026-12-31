@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="15" type="dim3" file="models/hulk.dim3" file1="models/hulk-poses.dim3"
-           lit="true" scale="0.95" side="0" force_sprite_depth="true" skin_span="3176">
+           lit="true" scale="0.95" side="0" force_sprite_depth="true" skin_span="3083">
       <seq_map seq="0" model_seq="0"/>  <!-- walking -->
       <seq_map seq="1" model_seq="1"/>  <!-- striking -->
       <seq_map seq="2" model_seq="2"/>  <!-- standing -->

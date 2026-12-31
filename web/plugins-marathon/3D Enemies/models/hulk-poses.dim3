@@ -36,24 +36,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.1"><Bones>
 <Bone tag="Pelvis" xrot="-1.73" yrot="-2.99" zrot="5.13" move="0,-0.6,-106.1"/>
@@ -92,24 +74,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.2"><Bones>
 <Bone tag="Pelvis" xrot="-1.84" yrot="-3.00" zrot="3.11" move="0,-11.4,-99.9"/>
@@ -148,24 +112,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.3"><Bones>
 <Bone tag="Pelvis" xrot="-1.94" yrot="-3.00" zrot="1.15" move="0,-22,-94"/>
@@ -204,24 +150,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.4"><Bones>
 <Bone tag="Pelvis" xrot="-0.76" yrot="-2.94" zrot="-1.57" move="0,-18,-99.9"/>
@@ -260,24 +188,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.5"><Bones>
 <Bone tag="Pelvis" xrot="0.45" yrot="-2.93" zrot="-4.37" move="0,-14,-106.1"/>
@@ -316,24 +226,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.6"><Bones>
 <Bone tag="Pelvis" xrot="1.63" yrot="-2.98" zrot="-7.09" move="0,-10,-112"/>
@@ -372,24 +264,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.7"><Bones>
 <Bone tag="Pelvis" xrot="1.73" yrot="-2.99" zrot="-5.13" move="0,0.6,-106.1"/>
@@ -428,24 +302,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.8"><Bones>
 <Bone tag="Pelvis" xrot="1.84" yrot="-3.00" zrot="-3.11" move="0,11.4,-99.9"/>
@@ -484,24 +340,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.9"><Bones>
 <Bone tag="Pelvis" xrot="1.94" yrot="-3.00" zrot="-1.15" move="0,22,-94"/>
@@ -540,24 +378,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.10"><Bones>
 <Bone tag="Pelvis" xrot="0.76" yrot="-2.94" zrot="1.57" move="0,18,-99.9"/>
@@ -596,24 +416,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="0.11"><Bones>
 <Bone tag="Pelvis" xrot="-0.45" yrot="-2.93" zrot="4.37" move="0,14,-106.1"/>
@@ -652,24 +454,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -708,24 +492,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.1"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -764,24 +530,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.2"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -820,24 +568,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.3"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -876,24 +606,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.4"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -932,24 +644,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.5"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -988,24 +682,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.6"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -1044,24 +720,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.7"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="6,0,-99.7"/>
@@ -1100,24 +758,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.8"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="16,0,-104.2"/>
@@ -1156,24 +796,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.9"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="20,0,-106"/>
@@ -1212,24 +834,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.10"><Bones>
 <Bone tag="Pelvis" xrot="-0.07" yrot="-1.05" zrot="-2.10" move="20,0,-108.1"/>
@@ -1268,24 +872,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.11"><Bones>
 <Bone tag="Pelvis" xrot="-0.19" yrot="-2.09" zrot="-4.20" move="20,0,-110.2"/>
@@ -1324,24 +910,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.12"><Bones>
 <Bone tag="Pelvis" xrot="-0.27" yrot="-2.69" zrot="-5.39" move="20,0,-111.4"/>
@@ -1380,24 +948,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="1.13"><Bones>
 <Bone tag="Pelvis" xrot="-0.31" yrot="-2.98" zrot="-5.99" move="20,0,-112"/>
@@ -1436,24 +986,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="2.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -1492,24 +1024,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.0"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,-97"/>
@@ -1548,24 +1062,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.1"><Bones>
 <Bone tag="Pelvis" xrot="-4.67" yrot="-5.23" zrot="-2.59" move="-62.8,-12.5,-108.2"/>
@@ -1604,24 +1100,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-59.72" yrot="53.24" zrot="-29.95" move="125.4,73.1,598.7"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-1.46" yrot="3.63" zrot="16.71" move="144.7,28.7,611.6"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-21.10" yrot="-35.68" zrot="38.25" move="179.7,50,629.2"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-20.03" yrot="-94.34" zrot="113.99" move="151.4,29.8,582.5"/>
 </Bones></Pose>
 <Pose name="3.2"><Bones>
 <Bone tag="Pelvis" xrot="-8.74" yrot="-9.84" zrot="-4.41" move="-119.4,-22.9,-119.6"/>
@@ -1660,24 +1138,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="31.19" yrot="10.10" zrot="13.54" move="89.4,14,574.6"/>
-<Bone tag="Jet1" xrot="-60.63" yrot="56.21" zrot="-33.61" move="89.5,149.9,621.9"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-1.51" yrot="3.74" zrot="16.71" move="138.9,31.1,699.9"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="20.91" yrot="172.95" zrot="157.81" move="97.6,42.6,517.1"/>
-<Bone tag="Jet8" xrot="16.76" yrot="-32.61" zrot="6.47" move="121.8,32.1,560.5"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-21.80" yrot="-37.22" zrot="39.78" move="217.8,75.2,678"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="28.73" yrot="-65.63" zrot="-42.96" move="112.8,36.6,530.3"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-19.98" yrot="-95.94" zrot="116.20" move="243.6,63.5,573"/>
 </Bones></Pose>
 <Pose name="3.3"><Bones>
 <Bone tag="Pelvis" xrot="-11.26" yrot="-13.18" zrot="-5.27" move="-154.9,-29.1,-131.2"/>
@@ -1716,24 +1176,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="-121.1,83.4,-375.2"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-10.00" move="-126.4,146.4,-411"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="40.00" move="-90,104.6,-469.1"/>
-<Bone tag="Jet0" xrot="32.12" yrot="10.48" zrot="13.57" move="75.8,-32.9,646.9"/>
-<Bone tag="Jet1" xrot="-61.78" yrot="60.64" zrot="-39.07" move="59.3,214.3,635.8"/>
-<Bone tag="Jet2" xrot="65.57" yrot="87.12" zrot="76.28" move="50.8,20.8,478.4"/>
-<Bone tag="Jet3" xrot="-1.57" yrot="3.90" zrot="16.70" move="134,33,768.6"/>
-<Bone tag="Jet4" xrot="-43.70" yrot="132.96" zrot="-144.42" move="58.8,58.7,472.3"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="20.01" yrot="173.28" zrot="158.10" move="91.1,22.3,461.5"/>
-<Bone tag="Jet8" xrot="17.65" yrot="-34.71" zrot="5.12" move="146.3,18.5,594.3"/>
-<Bone tag="Jet9" xrot="-69.81" yrot="-172.16" zrot="177.43" move="68.5,127.6,450"/>
-<Bone tag="Jet10" xrot="58.42" yrot="-98.54" zrot="-117.68" move="89.5,10.3,474"/>
-<Bone tag="Jet11" xrot="-22.82" yrot="-39.50" zrot="42.14" move="249.8,96.3,713.3"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="29.37" yrot="-69.25" zrot="-54.22" move="149.6,14.4,543.7"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-19.90" yrot="-98.14" zrot="119.13" move="321,91.8,559.9"/>
 </Bones></Pose>
 <Pose name="3.4"><Bones>
 <Bone tag="Pelvis" xrot="-11.49" yrot="-14.82" zrot="-5.18" move="-160,-29.6,-143.1"/>
@@ -1772,24 +1214,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="-118,83.2,-457.5"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-10.00" move="-123.3,146.2,-523.9"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="40.00" move="-86.9,104.4,-612.4"/>
-<Bone tag="Jet0" xrot="33.49" yrot="11.05" zrot="13.65" move="64.4,-72.1,702"/>
-<Bone tag="Jet1" xrot="-63.11" yrot="67.27" zrot="-47.26" move="34.1,268.3,641.2"/>
-<Bone tag="Jet2" xrot="65.58" yrot="92.48" zrot="81.45" move="21.4,-44,476.4"/>
-<Bone tag="Jet3" xrot="-1.67" yrot="4.15" zrot="16.70" move="130,34.7,820.2"/>
-<Bone tag="Jet4" xrot="-42.38" yrot="135.66" zrot="-148.99" move="30.1,96.3,442.7"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-68.20" yrot="-23.45" zrot="37.86" move="67.5,91.8,468.7"/>
-<Bone tag="Jet7" xrot="18.89" yrot="173.69" zrot="158.45" move="85.6,5.2,409.7"/>
-<Bone tag="Jet8" xrot="18.97" yrot="-37.97" zrot="2.79" move="166.9,7,616.9"/>
-<Bone tag="Jet9" xrot="-67.83" yrot="-172.92" zrot="177.55" move="72.1,201.1,418.6"/>
-<Bone tag="Jet10" xrot="58.01" yrot="-103.28" zrot="-124.06" move="122.7,-44.3,465"/>
-<Bone tag="Jet11" xrot="-24.26" yrot="-42.96" zrot="45.86" move="276.6,114,736.4"/>
-<Bone tag="Jet12" xrot="-22.22" yrot="-163.37" zrot="162.85" move="61,49.9,452"/>
-<Bone tag="Jet13" xrot="30.11" yrot="-74.53" zrot="-73.55" move="180.4,-4.1,549.6"/>
-<Bone tag="Jet14" xrot="-51.76" yrot="-107.69" zrot="119.16" move="81.2,76.7,446.6"/>
-<Bone tag="Jet15" xrot="16.12" yrot="-125.95" zrot="172.69" move="76.8,43.7,441.4"/>
-<Bone tag="Jet16" xrot="-9.52" yrot="-83.67" zrot="100.81" move="99.8,56,457.4"/>
-<Bone tag="Jet17" xrot="-19.74" yrot="-101.09" zrot="122.90" move="385.9,115.5,543.1"/>
 </Bones></Pose>
 <Pose name="3.5"><Bones>
 <Bone tag="Pelvis" xrot="-10.32" yrot="-15.89" zrot="-4.54" move="-160,-26.5,-156.2"/>
@@ -1828,24 +1252,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="-105,73.2,-567.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-10.00" move="-110.3,136.2,-664.1"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="35.49" yrot="11.92" zrot="13.81" move="54.9,-105,741.9"/>
-<Bone tag="Jet1" xrot="-64.37" yrot="77.15" zrot="-59.52" move="12.9,313.6,638.7"/>
-<Bone tag="Jet2" xrot="65.28" yrot="99.76" zrot="88.49" move="-3.2,-98.3,469.4"/>
-<Bone tag="Jet3" xrot="-1.83" yrot="4.53" zrot="16.69" move="126.5,36.1,856.6"/>
-<Bone tag="Jet4" xrot="-40.57" yrot="139.01" zrot="-154.54" move="6,127.8,412.6"/>
-<Bone tag="Jet5" xrot="56.54" yrot="-29.41" zrot="-26.75" move="78.6,-3.6,462.7"/>
-<Bone tag="Jet6" xrot="-71.79" yrot="-28.94" zrot="42.76" move="73.5,129.4,477.8"/>
-<Bone tag="Jet7" xrot="17.54" yrot="174.17" zrot="158.87" move="81,-9.1,360.3"/>
-<Bone tag="Jet8" xrot="20.94" yrot="-43.24" zrot="-1.63" move="184.1,-2.6,629.5"/>
-<Bone tag="Jet9" xrot="-65.22" yrot="-173.76" zrot="177.52" move="75.2,262.7,386.5"/>
-<Bone tag="Jet10" xrot="57.19" yrot="-109.46" zrot="-132.27" move="150.5,-90.1,451.8"/>
-<Bone tag="Jet11" xrot="-26.30" yrot="-48.34" zrot="51.97" move="299.1,128.9,748.6"/>
-<Bone tag="Jet12" xrot="-21.50" yrot="-163.99" zrot="163.05" move="80,77,385.9"/>
-<Bone tag="Jet13" xrot="30.80" yrot="-82.08" zrot="-102.89" move="206.2,-19.7,548.3"/>
-<Bone tag="Jet14" xrot="-50.69" yrot="-113.55" zrot="124.84" move="105.8,109.5,434.5"/>
-<Bone tag="Jet15" xrot="15.78" yrot="-127.65" zrot="172.11" move="134.7,23,396.4"/>
-<Bone tag="Jet16" xrot="-9.55" yrot="-85.89" zrot="105.40" move="171.2,68.1,461.7"/>
-<Bone tag="Jet17" xrot="-19.46" yrot="-104.94" zrot="127.51" move="440.3,135.4,522.3"/>
 </Bones></Pose>
 <Pose name="3.6"><Bones>
 <Bone tag="Pelvis" xrot="-8.32" yrot="-16.70" zrot="-3.58" move="-160,-21.3,-170"/>
@@ -1884,24 +1290,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="-89.9,56.3,-713.1"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="38.47" yrot="13.31" zrot="14.15" move="46.9,-132.6,768.3"/>
-<Bone tag="Jet1" xrot="-64.92" yrot="91.33" zrot="-77.27" move="-4.9,351.6,628.9"/>
-<Bone tag="Jet2" xrot="64.36" yrot="109.06" zrot="97.53" move="-23.9,-143.8,457.3"/>
-<Bone tag="Jet3" xrot="-2.07" yrot="5.14" zrot="16.68" move="123.7,37.2,879.5"/>
-<Bone tag="Jet4" xrot="-38.21" yrot="142.92" zrot="-160.80" move="-14.3,154.1,381.4"/>
-<Bone tag="Jet5" xrot="58.52" yrot="-32.00" zrot="-30.66" move="95.4,-55.1,488"/>
-<Bone tag="Jet6" xrot="-76.47" yrot="-41.43" zrot="54.30" move="78.5,161,479.5"/>
-<Bone tag="Jet7" xrot="16.01" yrot="174.71" zrot="159.33" move="77.1,-21.2,312.2"/>
-<Bone tag="Jet8" xrot="23.83" yrot="-52.25" zrot="-11.76" move="198.5,-10.7,632.7"/>
-<Bone tag="Jet9" xrot="-61.87" yrot="-174.61" zrot="177.26" move="77.8,314.4,353.1"/>
-<Bone tag="Jet10" xrot="55.68" yrot="-117.07" zrot="-142.21" move="173.9,-128.5,434.5"/>
-<Bone tag="Jet11" xrot="-29.04" yrot="-57.08" zrot="62.53" move="317.9,141.3,750.8"/>
-<Bone tag="Jet12" xrot="-20.56" yrot="-164.77" zrot="163.29" move="96,99.8,325.5"/>
-<Bone tag="Jet13" xrot="31.02" yrot="-92.54" zrot="-133.97" move="227.9,-32.7,540.4"/>
-<Bone tag="Jet14" xrot="-48.86" yrot="-120.77" zrot="131.69" move="126.5,137,418.8"/>
-<Bone tag="Jet15" xrot="15.32" yrot="-129.87" zrot="171.38" move="183.3,5.7,353.4"/>
-<Bone tag="Jet16" xrot="-9.57" yrot="-88.94" zrot="111.42" move="231,78.1,459.9"/>
-<Bone tag="Jet17" xrot="-18.98" yrot="-109.82" zrot="132.88" move="485.9,152.1,497.4"/>
 </Bones></Pose>
 <Pose name="3.7"><Bones>
 <Bone tag="Pelvis" xrot="-5.89" yrot="-17.33" zrot="-2.50" move="-160,-15,-183.8"/>
@@ -1940,24 +1328,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="43.04" yrot="15.70" zrot="15.00" move="40.2,-155.8,782.6"/>
-<Bone tag="Jet1" xrot="-63.63" yrot="109.33" zrot="-100.45" move="-19.7,383.4,612.1"/>
-<Bone tag="Jet2" xrot="62.36" yrot="119.97" zrot="108.15" move="-41.2,-182,440.2"/>
-<Bone tag="Jet3" xrot="-2.52" yrot="6.26" zrot="16.64" move="121.3,38.2,890.3"/>
-<Bone tag="Jet4" xrot="-35.24" yrot="147.23" zrot="-167.36" move="-31.2,176.3,348.5"/>
-<Bone tag="Jet5" xrot="61.25" yrot="-36.26" zrot="-36.84" move="109.4,-98.3,503.5"/>
-<Bone tag="Jet6" xrot="-80.73" yrot="-77.11" zrot="88.48" move="82.7,187.4,474.4"/>
-<Bone tag="Jet7" xrot="14.35" yrot="175.29" zrot="159.81" move="73.9,-31.2,264.4"/>
-<Bone tag="Jet8" xrot="27.45" yrot="-68.42" zrot="-47.20" move="210.6,-17.5,627.4"/>
-<Bone tag="Jet9" xrot="-57.75" yrot="-175.44" zrot="176.68" move="80,357.7,317.7"/>
-<Bone tag="Jet10" xrot="53.15" yrot="-125.78" zrot="-153.29" move="193.4,-160.7,412.8"/>
-<Bone tag="Jet11" xrot="-32.11" yrot="-71.61" zrot="80.98" move="333.7,151.8,744"/>
-<Bone tag="Jet12" xrot="-19.40" yrot="-165.72" zrot="163.56" move="109.3,118.8,268.9"/>
-<Bone tag="Jet13" xrot="30.05" yrot="-105.97" zrot="-157.43" move="246.1,-43.6,526.2"/>
-<Bone tag="Jet14" xrot="-45.99" yrot="-129.00" zrot="139.22" move="143.8,160,399.2"/>
-<Bone tag="Jet15" xrot="14.71" yrot="-132.66" zrot="170.51" move="224,-8.9,311.2"/>
-<Bone tag="Jet16" xrot="-9.56" yrot="-93.07" zrot="118.84" move="281.1,86.6,452.1"/>
-<Bone tag="Jet17" xrot="-18.22" yrot="-115.77" zrot="138.74" move="524.1,166,468.4"/>
 </Bones></Pose>
 <Pose name="3.8"><Bones>
 <Bone tag="Pelvis" xrot="-3.44" yrot="-17.91" zrot="-1.44" move="-160,-8.7,-196.9"/>
@@ -1996,24 +1366,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="40.00" move="-31.1,31.4,-431.8"/>
-<Bone tag="Jet0" xrot="50.30" yrot="20.42" zrot="17.42" move="34.6,-175.2,785.9"/>
-<Bone tag="Jet1" xrot="-59.38" yrot="127.77" zrot="-125.68" move="-32.2,410.1,588.7"/>
-<Bone tag="Jet2" xrot="58.84" yrot="131.38" zrot="119.30" move="-55.7,-214,418.2"/>
-<Bone tag="Jet3" xrot="-3.49" yrot="8.70" zrot="16.53" move="119.2,39,890.3"/>
-<Bone tag="Jet4" xrot="-31.75" yrot="151.71" zrot="-173.69" move="-45.4,194.8,313.4"/>
-<Bone tag="Jet5" xrot="64.85" yrot="-43.72" zrot="-47.10" move="121.1,-134.5,510.1"/>
-<Bone tag="Jet6" xrot="-77.51" yrot="-134.06" zrot="143.08" move="86.2,209.6,462.8"/>
-<Bone tag="Jet7" xrot="12.62" yrot="175.87" zrot="160.30" move="71.2,-39.7,216"/>
-<Bone tag="Jet8" xrot="29.08" yrot="-95.56" zrot="-144.38" move="220.8,-23.1,614.2"/>
-<Bone tag="Jet9" xrot="-52.85" yrot="-176.20" zrot="175.76" move="81.8,394,280.1"/>
-<Bone tag="Jet10" xrot="49.37" yrot="-134.88" zrot="-164.48" move="209.8,-187.7,386.7"/>
-<Bone tag="Jet11" xrot="-33.41" yrot="-94.28" zrot="109.10" move="346.9,160.5,728.8"/>
-<Bone tag="Jet12" xrot="-18.03" yrot="-166.83" zrot="163.83" move="120.5,134.8,214.8"/>
-<Bone tag="Jet13" xrot="27.28" yrot="-121.05" zrot="-173.46" move="261.3,-52.8,505.8"/>
-<Bone tag="Jet14" xrot="-41.95" yrot="-137.57" zrot="146.61" move="158.3,179.4,375.6"/>
-<Bone tag="Jet15" xrot="13.92" yrot="-136.03" zrot="169.52" move="258.2,-21,269.1"/>
-<Bone tag="Jet16" xrot="-9.47" yrot="-98.50" zrot="127.29" move="323.2,93.7,438.6"/>
-<Bone tag="Jet17" xrot="-17.10" yrot="-122.70" zrot="144.66" move="556.2,177.8,435.1"/>
 </Bones></Pose>
 <Pose name="3.9"><Bones>
 <Bone tag="Pelvis" xrot="-1.40" yrot="-18.55" zrot="-0.57" move="-160,-3.5,-208.6"/>
@@ -2052,24 +1404,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="-52.1,-12,-432.1"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-10.00" move="-57.3,51,-450.8"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="40.00" move="-20.9,9.2,-491.7"/>
-<Bone tag="Jet0" xrot="61.81" yrot="32.72" zrot="26.33" move="29.9,-191.5,779.4"/>
-<Bone tag="Jet1" xrot="-52.23" yrot="142.86" zrot="-148.20" move="-42.7,432.5,559"/>
-<Bone tag="Jet2" xrot="53.64" yrot="141.96" zrot="129.67" move="-67.9,-240.9,391.3"/>
-<Bone tag="Jet3" xrot="-6.84" yrot="17.28" zrot="15.71" move="117.6,39.7,880.3"/>
-<Bone tag="Jet4" xrot="-27.88" yrot="156.09" zrot="-179.32" move="-57.3,210.4,275.6"/>
-<Bone tag="Jet5" xrot="69.07" yrot="-58.04" zrot="-65.36" move="131,-164.9,508.4"/>
-<Bone tag="Jet6" xrot="-66.54" yrot="-158.48" zrot="164.13" move="89.2,228.2,444.9"/>
-<Bone tag="Jet7" xrot="10.91" yrot="176.45" zrot="160.76" move="68.9,-46.7,166.5"/>
-<Bone tag="Jet8" xrot="24.24" yrot="-126.29" zrot="-179.33" move="229.3,-27.9,593.6"/>
-<Bone tag="Jet9" xrot="-47.30" yrot="-176.88" zrot="174.53" move="83.4,424.5,239.6"/>
-<Bone tag="Jet10" xrot="44.33" yrot="-143.56" zrot="-174.55" move="223.6,-210.3,356.2"/>
-<Bone tag="Jet11" xrot="-29.58" yrot="-120.88" zrot="137.22" move="358,167.9,705.8"/>
-<Bone tag="Jet12" xrot="-16.47" yrot="-168.05" zrot="164.08" move="129.9,148.2,162"/>
-<Bone tag="Jet13" xrot="22.94" yrot="-135.32" zrot="176.13" move="274.1,-60.5,479.5"/>
-<Bone tag="Jet14" xrot="-36.87" yrot="-145.73" zrot="152.99" move="170.5,195.6,347.9"/>
-<Bone tag="Jet15" xrot="12.94" yrot="-139.93" zrot="168.46" move="286.8,-31.3,226.2"/>
-<Bone tag="Jet16" xrot="-9.24" yrot="-105.41" zrot="136.03" move="358.4,99.6,419.5"/>
-<Bone tag="Jet17" xrot="-15.59" yrot="-130.27" zrot="150.11" move="583,187.6,397.4"/>
 </Bones></Pose>
 <Pose name="3.10"><Bones>
 <Bone tag="Pelvis" xrot="-0.17" yrot="-19.43" zrot="-0.07" move="-160,-0.4,-218.2"/>
@@ -2108,24 +1442,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="-44.1,-28.2,-476.6"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-10.00" move="-49.3,34.8,-525.8"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="40.00" move="-12.9,-7,-597.3"/>
-<Bone tag="Jet0" xrot="73.76" yrot="84.06" zrot="73.47" move="25.9,-205.1,763.8"/>
-<Bone tag="Jet1" xrot="-43.50" yrot="153.65" zrot="-165.34" move="-51.5,451.2,523.3"/>
-<Bone tag="Jet2" xrot="47.04" yrot="150.85" zrot="138.40" move="-78.1,-263.4,359.5"/>
-<Bone tag="Jet3" xrot="-15.61" yrot="136.21" zrot="173.75" move="116.1,40.3,861.4"/>
-<Bone tag="Jet4" xrot="-23.90" yrot="160.16" zrot="176.03" move="-67.3,223.4,234.9"/>
-<Bone tag="Jet5" xrot="71.98" yrot="-85.95" zrot="-98.44" move="139.3,-190.4,499"/>
-<Bone tag="Jet6" xrot="-53.30" yrot="-167.67" zrot="169.23" move="91.7,243.8,421"/>
-<Bone tag="Jet7" xrot="9.28" yrot="176.99" zrot="161.18" move="67,-52.7,115.2"/>
-<Bone tag="Jet8" xrot="16.83" yrot="-147.21" zrot="169.32" move="236.4,-31.9,566"/>
-<Bone tag="Jet9" xrot="-41.36" yrot="-177.47" zrot="173.08" move="84.6,450,196.2"/>
-<Bone tag="Jet10" xrot="38.40" yrot="-151.19" zrot="177.37" move="235.1,-229.3,321.3"/>
-<Bone tag="Jet11" xrot="-22.28" yrot="-141.72" zrot="153.51" move="367.3,174,675.6"/>
-<Bone tag="Jet12" xrot="-14.78" yrot="-169.35" zrot="164.28" move="137.8,159.5,109.7"/>
-<Bone tag="Jet13" xrot="18.16" yrot="-146.97" zrot="169.98" move="284.8,-66.9,447.6"/>
-<Bone tag="Jet14" xrot="-31.26" yrot="-152.89" zrot="157.80" move="180.7,209.2,315.9"/>
-<Bone tag="Jet15" xrot="11.79" yrot="-144.21" zrot="167.41" move="310.8,-39.8,181.9"/>
-<Bone tag="Jet16" xrot="-8.78" yrot="-113.76" zrot="144.12" move="388,104.6,395"/>
-<Bone tag="Jet17" xrot="-13.75" yrot="-138.00" zrot="154.67" move="605.6,195.8,355.4"/>
 </Bones></Pose>
 <Pose name="3.11"><Bones>
 <Bone tag="Pelvis" xrot="-0.00" yrot="-20.34" zrot="-0.00" move="-160,0,-223.7"/>
@@ -2164,24 +1480,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="-39.1,-34.7,-562.4"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-10.00" move="-44.3,28.3,-642.1"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="59.68" yrot="150.31" zrot="136.56" move="22.6,-216.5,739.9"/>
-<Bone tag="Jet1" xrot="-34.80" yrot="161.02" zrot="-176.93" move="-58.8,467,481.8"/>
-<Bone tag="Jet2" xrot="39.75" yrot="157.84" zrot="145.24" move="-86.7,-282.3,322.8"/>
-<Bone tag="Jet3" xrot="-3.53" yrot="171.22" zrot="163.82" move="115,40.7,834.1"/>
-<Bone tag="Jet4" xrot="-20.04" yrot="163.78" zrot="172.42" move="-75.7,234.4,191"/>
-<Bone tag="Jet5" xrot="68.85" yrot="-122.99" zrot="-141.21" move="146.2,-211.8,482.3"/>
-<Bone tag="Jet6" xrot="-40.82" yrot="-172.10" zrot="169.57" move="93.8,256.9,391.4"/>
-<Bone tag="Jet7" xrot="7.78" yrot="177.48" zrot="161.56" move="65.4,-57.7,61.7"/>
-<Bone tag="Jet8" xrot="11.35" yrot="-158.94" zrot="165.49" move="242.4,-35.2,531.9"/>
-<Bone tag="Jet9" xrot="-35.35" yrot="-177.96" zrot="171.54" move="85.7,471.4,149.4"/>
-<Bone tag="Jet10" xrot="32.19" yrot="-157.50" zrot="171.56" move="244.8,-245.2,281.8"/>
-<Bone tag="Jet11" xrot="-15.77" yrot="-154.73" zrot="160.24" move="375.1,179.2,638.4"/>
-<Bone tag="Jet12" xrot="-13.03" yrot="-170.67" zrot="164.41" move="144.4,168.9,56.8"/>
-<Bone tag="Jet13" xrot="13.92" yrot="-155.68" zrot="166.64" move="293.7,-72.3,410.1"/>
-<Bone tag="Jet14" xrot="-25.69" yrot="-158.83" zrot="161.00" move="189.2,220.6,279.7"/>
-<Bone tag="Jet15" xrot="10.51" yrot="-148.70" zrot="166.43" move="330.9,-47,135.6"/>
-<Bone tag="Jet16" xrot="-8.04" yrot="-123.16" zrot="150.82" move="412.7,108.8,365.1"/>
-<Bone tag="Jet17" xrot="-11.74" yrot="-145.34" zrot="158.12" move="624.5,202.7,308.9"/>
 </Bones></Pose>
 <Pose name="3.12"><Bones>
 <Bone tag="Pelvis" xrot="-0.01" yrot="-21.41" zrot="-0.03" move="-159.6,0,-227.6"/>
@@ -2220,24 +1518,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="-33.9,-41.3,-690.4"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="39.15" yrot="166.36" zrot="151.39" move="19.8,-226.1,708.2"/>
-<Bone tag="Jet1" xrot="-27.21" yrot="166.09" zrot="175.78" move="-65,480.2,434.6"/>
-<Bone tag="Jet2" xrot="32.57" yrot="163.16" zrot="150.35" move="-93.8,-298.1,281.4"/>
-<Bone tag="Jet3" xrot="-1.73" yrot="175.72" zrot="163.47" move="114,41.1,799"/>
-<Bone tag="Jet4" xrot="-16.51" yrot="166.88" zrot="169.76" move="-82.7,243.6,143.6"/>
-<Bone tag="Jet5" xrot="58.76" yrot="-147.66" zrot="-170.62" move="152,-229.7,458.9"/>
-<Bone tag="Jet6" xrot="-30.59" yrot="-174.60" zrot="168.58" move="95.5,267.8,356.2"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="7.85" yrot="-165.71" zrot="164.11" move="247.4,-38,491.4"/>
-<Bone tag="Jet9" xrot="-29.61" yrot="-178.37" zrot="170.06" move="86.6,489.3,99"/>
-<Bone tag="Jet10" xrot="26.28" yrot="-162.53" zrot="167.73" move="252.9,-258.5,237.7"/>
-<Bone tag="Jet11" xrot="-11.17" yrot="-162.63" zrot="162.74" move="381.7,183.5,594.7"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="10.55" yrot="-161.98" zrot="164.91" move="301.3,-76.9,367.1"/>
-<Bone tag="Jet14" xrot="-20.65" yrot="-163.56" zrot="162.88" move="196.4,230.1,239.1"/>
-<Bone tag="Jet15" xrot="9.15" yrot="-153.16" zrot="165.57" move="347.8,-53,87"/>
-<Bone tag="Jet16" xrot="-7.05" yrot="-132.84" zrot="155.83" move="433.5,112.3,330.1"/>
-<Bone tag="Jet17" xrot="-9.77" yrot="-151.91" zrot="160.51" move="640.3,208.5,258"/>
 </Bones></Pose>
 <Pose name="3.13"><Bones>
 <Bone tag="Pelvis" xrot="-0.04" yrot="-23.19" zrot="-0.10" move="-158.7,0,-232.3"/>
@@ -2276,24 +1556,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="25.64" yrot="172.01" zrot="156.61" move="17.5,-234.2,669.2"/>
-<Bone tag="Jet1" xrot="-21.05" yrot="169.63" zrot="171.32" move="-70.2,491.2,382"/>
-<Bone tag="Jet2" xrot="26.12" yrot="167.15" zrot="154.04" move="-99.8,-311.4,235.1"/>
-<Bone tag="Jet3" xrot="-1.05" yrot="177.41" zrot="163.38" move="113.1,41.5,756.6"/>
-<Bone tag="Jet4" xrot="-13.43" yrot="169.46" zrot="167.86" move="-88.6,251.2,92.5"/>
-<Bone tag="Jet5" xrot="46.26" yrot="-160.18" zrot="174.43" move="156.9,-244.7,428.9"/>
-<Bone tag="Jet6" xrot="-22.82" yrot="-176.16" zrot="167.45" move="97,277,315.4"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="5.60" yrot="-169.90" zrot="163.57" move="251.6,-40.4,444.9"/>
-<Bone tag="Jet9" xrot="-24.40" yrot="-178.70" zrot="168.74" move="87.4,504.4,45"/>
-<Bone tag="Jet10" xrot="21.08" yrot="-166.44" zrot="165.39" move="259.7,-269.7,189.1"/>
-<Bone tag="Jet11" xrot="-8.06" yrot="-167.63" zrot="163.62" move="387.2,187.2,544.8"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="8.00" yrot="-166.50" zrot="164.03" move="307.6,-80.7,318.9"/>
-<Bone tag="Jet14" xrot="-16.37" yrot="-167.26" zrot="163.86" move="202.4,238.2,194.1"/>
-<Bone tag="Jet15" xrot="7.81" yrot="-157.39" zrot="164.89" move="362,-58.1,35.6"/>
-<Bone tag="Jet16" xrot="-5.93" yrot="-141.97" zrot="159.21" move="451,115.3,289.9"/>
-<Bone tag="Jet17" xrot="-7.96" yrot="-157.50" zrot="162.03" move="653.6,213.4,202.5"/>
 </Bones></Pose>
 <Pose name="3.14"><Bones>
 <Bone tag="Pelvis" xrot="-0.13" yrot="-25.94" zrot="-0.25" move="-157,0,-237.7"/>
@@ -2332,24 +1594,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="40.00" move="15.7,-51.4,-518.5"/>
-<Bone tag="Jet0" xrot="17.48" yrot="174.76" zrot="159.10" move="15.5,-240.9,623.3"/>
-<Bone tag="Jet1" xrot="-16.26" yrot="172.16" zrot="168.60" move="-74.5,500.5,323.9"/>
-<Bone tag="Jet2" xrot="20.68" yrot="170.14" zrot="156.64" move="-104.9,-322.5,184"/>
-<Bone tag="Jet3" xrot="-0.70" yrot="178.27" zrot="163.35" move="112.4,41.8,707.4"/>
-<Bone tag="Jet4" xrot="-10.82" yrot="171.58" zrot="166.52" move="-93.6,257.7,37.6"/>
-<Bone tag="Jet5" xrot="34.90" yrot="-166.91" zrot="167.39" move="161,-257.3,392.8"/>
-<Bone tag="Jet6" xrot="-17.12" yrot="-177.19" zrot="166.49" move="98.2,284.7,269.4"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="4.09" yrot="-172.64" zrot="163.35" move="255.2,-42.3,392.5"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="16.73" yrot="-169.47" zrot="164.06" move="265.4,-279.1,135.9"/>
-<Bone tag="Jet11" xrot="-5.94" yrot="-170.95" zrot="163.89" move="391.8,190.2,488.9"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="6.09" yrot="-169.78" zrot="163.59" move="312.9,-83.8,265.5"/>
-<Bone tag="Jet14" xrot="-12.88" yrot="-170.11" zrot="164.29" move="207.5,244.9,144.6"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-4.84" yrot="-149.91" zrot="161.31" move="465.6,117.7,244.6"/>
-<Bone tag="Jet17" xrot="-6.41" yrot="-162.10" zrot="162.92" move="664.7,217.5,142.5"/>
 </Bones></Pose>
 <Pose name="3.15"><Bones>
 <Bone tag="Pelvis" xrot="-0.33" yrot="-29.91" zrot="-0.52" move="-154.2,0,-243.5"/>
@@ -2388,24 +1632,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-10.00" move="-8.8,-38.1,-559.1"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="40.00" move="27.6,-79.9,-582.9"/>
-<Bone tag="Jet0" xrot="12.38" yrot="176.35" zrot="160.47" move="13.9,-246.6,570.9"/>
-<Bone tag="Jet1" xrot="-12.59" yrot="174.00" zrot="166.90" move="-78.2,508.3,260.6"/>
-<Bone tag="Jet2" xrot="16.26" yrot="172.39" zrot="158.47" move="-109.1,-331.8,128.1"/>
-<Bone tag="Jet3" xrot="-0.49" yrot="178.78" zrot="163.33" move="111.8,42,651.7"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="25.98" yrot="-170.90" zrot="164.27" move="164.4,-267.8,350.7"/>
-<Bone tag="Jet6" xrot="-12.94" yrot="-177.90" zrot="165.74" move="99.2,291.2,218.1"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="3.06" yrot="-174.52" zrot="163.26" move="258.1,-44,334.5"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="13.21" yrot="-171.79" zrot="163.34" move="270.2,-287,78.1"/>
-<Bone tag="Jet11" xrot="-4.46" yrot="-173.23" zrot="163.93" move="395.6,192.7,427.2"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="4.68" yrot="-172.19" zrot="163.37" move="317.3,-86.5,207"/>
-<Bone tag="Jet14" xrot="-10.11" yrot="-172.31" zrot="164.41" move="211.7,250.5,90.6"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-3.86" yrot="-156.44" zrot="162.52" move="477.8,119.8,194.4"/>
-<Bone tag="Jet17" xrot="-5.12" yrot="-165.81" zrot="163.41" move="674.1,220.9,77.8"/>
 </Bones></Pose>
 <Pose name="3.16"><Bones>
 <Bone tag="Pelvis" xrot="-0.75" yrot="-35.35" zrot="-0.93" move="-150.2,0,-249.5"/>
@@ -2444,24 +1670,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="6.1,-139.5,-609.8"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-10.00" move="0.8,-76.5,-641.8"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="40.00" move="37.2,-118.4,-696.1"/>
-<Bone tag="Jet0" xrot="9.03" yrot="177.36" zrot="161.31" move="12.5,-251.3,512.3"/>
-<Bone tag="Jet1" xrot="-9.79" yrot="175.37" zrot="165.81" move="-81.2,514.8,192.2"/>
-<Bone tag="Jet2" xrot="12.77" yrot="174.10" zrot="159.76" move="-112.7,-339.6,67.4"/>
-<Bone tag="Jet3" xrot="-0.36" yrot="179.11" zrot="163.32" move="111.3,42.2,589.8"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="19.37" yrot="-173.45" zrot="162.98" move="167.3,-276.7,302.9"/>
-<Bone tag="Jet6" xrot="-9.87" yrot="-178.41" zrot="165.18" move="100.1,296.6,161.6"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="2.32" yrot="-175.85" zrot="163.23" move="260.6,-45.4,271.1"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="10.42" yrot="-173.58" zrot="162.99" move="274.2,-293.6,15.6"/>
-<Bone tag="Jet11" xrot="-3.39" yrot="-174.86" zrot="163.88" move="398.9,194.9,359.9"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="3.61" yrot="-173.98" zrot="163.27" move="321,-88.7,143.4"/>
-<Bone tag="Jet14" xrot="-7.93" yrot="-174.00" zrot="164.37" move="215.2,255.2,32"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-3.04" yrot="-161.62" zrot="163.16" move="488.1,121.5,139.1"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.17"><Bones>
 <Bone tag="Pelvis" xrot="-1.55" yrot="-42.42" zrot="-1.49" move="-144.9,0,-255"/>
@@ -2500,24 +1708,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-60.00" move="7.3,-184.9,-704.2"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="6.74" yrot="178.04" zrot="161.85" move="11.4,-255.3,447.7"/>
-<Bone tag="Jet1" xrot="-7.65" yrot="176.40" zrot="165.09" move="-83.8,520.3,118.6"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.27" yrot="179.33" zrot="163.32" move="110.9,42.4,521.8"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="14.56" yrot="-175.16" zrot="162.51" move="169.7,-284.1,249.4"/>
-<Bone tag="Jet6" xrot="-7.59" yrot="-178.78" zrot="164.75" move="100.8,301.1,100.1"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="1.78" yrot="-176.82" zrot="163.22" move="262.7,-46.5,202.2"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-2.61" yrot="-176.05" zrot="163.80" move="401.6,196.7,287.1"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="2.81" yrot="-175.32" zrot="163.22" move="324.1,-90.6,74.9"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-2.39" yrot="-165.67" zrot="163.48" move="496.7,123,78.9"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.18"><Bones>
 <Bone tag="Pelvis" xrot="-2.94" yrot="-51.18" zrot="-2.17" move="-138.2,0,-259.5"/>
@@ -2556,24 +1746,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="5.11" yrot="178.52" zrot="162.22" move="10.4,-258.6,377.4"/>
-<Bone tag="Jet1" xrot="-6.00" yrot="177.18" zrot="164.60" move="-85.9,524.8,40"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.20" yrot="179.49" zrot="163.31" move="110.6,42.5,448.1"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="11.06" yrot="-176.36" zrot="162.40" move="171.7,-290.3,190.5"/>
-<Bone tag="Jet6" xrot="-5.88" yrot="-179.06" zrot="164.43" move="101.4,304.9,33.5"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="1.37" yrot="-177.54" zrot="163.23" move="264.4,-47.5,128.1"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-2.02" yrot="-176.94" zrot="163.72" move="403.8,198.2,209"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-1.88" yrot="-168.80" zrot="163.62" move="503.9,124.2,13.9"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.19"><Bones>
 <Bone tag="Pelvis" xrot="-5.18" yrot="-61.43" zrot="-2.80" move="-130.3,0,-262"/>
@@ -2612,24 +1784,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="3.92" yrot="178.86" zrot="162.48" move="9.6,-261.4,301.4"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.16" yrot="179.61" zrot="163.31" move="110.3,42.6,368.8"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="8.48" yrot="-177.23" zrot="162.45" move="173.4,-295.5,126.3"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="1.07" yrot="-178.08" zrot="163.24" move="265.9,-48.3,48.7"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-1.58" yrot="-177.61" zrot="163.65" move="405.7,199.4,125.6"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.20"><Bones>
 <Bone tag="Pelvis" xrot="-5.30" yrot="-61.87" zrot="-2.82" move="-130,0,-257.4"/>
@@ -2668,24 +1822,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="3.04" yrot="179.12" zrot="162.67" move="8.9,-263.7,219.9"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.12" yrot="179.70" zrot="163.31" move="110.1,42.7,284.1"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="6.55" yrot="-177.86" zrot="162.54" move="174.8,-299.9,56.9"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-1.24" yrot="-178.12" zrot="163.59" move="407.3,200.5,37.1"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="3.21"><Bones>
 <Bone tag="Pelvis" xrot="-5.30" yrot="-61.87" zrot="-2.82" move="-130,0,-262"/>
@@ -2724,24 +1860,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.0"><Bones>
 <Bone tag="Pelvis" xrot="-5.30" yrot="-61.87" zrot="-2.82" move="-130,0,-262"/>
@@ -2780,24 +1898,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.1"><Bones>
 <Bone tag="Pelvis" xrot="-5.30" yrot="-61.87" zrot="-2.82" move="-130,0,-262"/>
@@ -2836,24 +1936,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.2"><Bones>
 <Bone tag="Pelvis" xrot="-5.30" yrot="-61.87" zrot="-2.82" move="-130,0,-262"/>
@@ -2892,24 +1974,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.3"><Bones>
 <Bone tag="Pelvis" xrot="-5.30" yrot="-61.87" zrot="-2.82" move="-130,0,-262"/>
@@ -2948,24 +2012,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.4"><Bones>
 <Bone tag="Pelvis" xrot="-5.30" yrot="-61.87" zrot="-2.82" move="-130,0,-262"/>
@@ -3004,24 +2050,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 <Pose name="4.5"><Bones>
 <Bone tag="Pelvis" xrot="-5.30" yrot="-61.87" zrot="-2.82" move="-130,0,-262"/>
@@ -3060,24 +2088,6 @@
 <Bone tag="Drip06" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip07" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
 <Bone tag="Drip08" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999606.3,-1000000,999268.3"/>
-<Bone tag="Jet0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet5" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet6" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet7" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet8" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet9" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet10" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet11" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet12" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet13" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet14" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet15" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet16" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Jet17" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 </Bones></Pose>
 </Poses><Animations>
 <Animation name="0"><Poses><Pose name="0.0"/><Pose name="0.1"/><Pose name="0.2"/><Pose name="0.3"/><Pose name="0.4"/><Pose name="0.5"/><Pose name="0.6"/><Pose name="0.7"/><Pose name="0.8"/><Pose name="0.9"/><Pose name="0.10"/><Pose name="0.11"/></Poses></Animation>

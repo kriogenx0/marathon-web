@@ -18,6 +18,7 @@
 
 #include "ephemera.h"
 #ifdef HAVE_OPENGL
+#include "OGL_Render.h"
 #include "OGL_Setup.h"
 #endif
 
@@ -25,6 +26,8 @@
 #include "interface.h"
 #include "lua_script.h"
 #include "map.h"
+#include "media.h"
+#include "Random.h"
 
 class ObjectDataPool {
 public:
@@ -138,31 +141,121 @@ int16_t new_ephemera(const world_point3d& location, int16_t polygon_index, shape
 	return ephemera_index;
 }
 
-// How many ticks the shape's model lingers, or 0.
-static int lingers_for(shape_descriptor shape)
-{
 #ifdef HAVE_OPENGL
+static const OGL_ModelData* get_shape_model(shape_descriptor shape)
+{
+	if (!OGL_IsActive()) return nullptr;	// then sprites are all there is
 	short model_sequence;
-	const auto model = OGL_GetModelData(GET_COLLECTION(GET_DESCRIPTOR_COLLECTION(shape)), GET_DESCRIPTOR_SHAPE(shape), model_sequence);
-	return model ? model->LingerTicks : 0;
-#else
-	return 0;
+	return OGL_GetModelData(GET_COLLECTION(GET_DESCRIPTOR_COLLECTION(shape)), GET_DESCRIPTOR_SHAPE(shape), model_sequence);
+}
 #endif
+
+static int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, int16_t sequence, int16_t ticks)
+{
+	const auto index = new_ephemera(origin, polygon_index, shape, facing);
+	if (index != NONE)
+	{
+		auto object = get_ephemera_data(index);
+		object->lingering = 1;
+		object->lingering_for = ticks;
+		object->lingering_sequence = sequence;
+	}
+	return index;
 }
 
 bool shape_lingers(shape_descriptor shape)
 {
-	return lingers_for(shape) > 0;
+#ifdef HAVE_OPENGL
+	const auto model = get_shape_model(shape);
+	return model && model->LingerTicks > 0;
+#else
+	return false;
+#endif
 }
 
 int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape)
 {
-	const auto index = new_ephemera(origin, polygon_index, shape, local_random() % NUMBER_OF_ANGLES);
-	if (index != NONE)
+#ifdef HAVE_OPENGL
+	if (const auto model = get_shape_model(shape))
 	{
-		get_ephemera_data(index)->lingering = 1;
+		return new_lingering_ephemera(origin, polygon_index, shape, local_random() % NUMBER_OF_ANGLES, model->LingerSequence, model->LingerTicks);
 	}
-	return index;
+#endif
+	return NONE;
+}
+
+#ifdef HAVE_OPENGL
+static int16_t new_spill(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, const ModelSpill& spill)
+{
+	return new_lingering_ephemera(origin, polygon_index, shape, facing, spill.Sequence + local_random() % spill.Kinds, spill.Ticks);
+}
+
+// Stains are flat: they need as much level, dry floor around them as they cover.
+static bool can_stain(const world_point3d& origin, int16_t polygon_index)
+{
+	constexpr world_distance reach = WORLD_ONE / 2;
+	const auto polygon = get_polygon_data(polygon_index);
+	if (polygon->type == _polygon_is_platform) return false;
+	if (polygon->media_index != NONE && get_media_data(polygon->media_index)->height > polygon->floor_height) return false;
+
+	for (int i = 0; i < 8; ++i)
+	{
+		world_point2d here{origin.x, origin.y}, there = here;
+		translate_point2d(&there, reach, i * NUMBER_OF_ANGLES / 8);
+		const auto other = find_new_object_polygon(&here, &there, polygon_index);
+		// behind a wall it doesn't show
+		if (other != NONE && get_polygon_data(other)->floor_height != polygon->floor_height) return false;
+	}
+	return true;
+}
+
+// Every stain is drawn for as long as it lasts, so there can't be too many: the oldest makes room.
+static void dry_oldest_stain(int most)
+{
+	object_data* oldest = nullptr;
+	int count = 0;
+	for (int i = 0; i < ephemera_pool.size(); ++i)
+	{
+		auto& object = ephemera_pool.get(i);
+		if (!SLOT_IS_USED(&object) || !object.lingering || object.lingering_for <= STAIN_LANDS + STAIN_DRIES) continue;
+		const auto model = get_shape_model(object.shape);
+		if (!model || !model->is_stain(object.lingering_sequence) || object.lingering_for - object.lingering <= STAIN_DRIES) continue;
+		++count;
+		if (!oldest || object.lingering > oldest->lingering) oldest = &object;
+	}
+	if (count > most) oldest->lingering = oldest->lingering_for - STAIN_DRIES;
+}
+#endif
+
+bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying)
+{
+#ifdef HAVE_OPENGL
+	const auto model = get_shape_model(shape);
+	if (!model || !model->Splash.Ticks || polygon_index == NONE) return false;
+
+	if (!dying)
+	{
+		// The pellets of a shotgun all hit at once; a few of them are blood enough.
+		static int32 tick = NONE, count = 0;
+		if (tick != dynamic_world->tick_count) count = 0;
+		tick = dynamic_world->tick_count;
+		if (count++ < 4) new_spill(origin, polygon_index, shape, facing, model->Splash);
+	}
+	else if (model->Burst.Ticks)
+	{
+		new_spill(origin, polygon_index, shape, facing, model->Burst);
+		if (model->Stain.Ticks && can_stain(origin, polygon_index))
+		{
+			auto floor = origin;
+			floor.z = get_polygon_data(polygon_index)->floor_height;
+			new_spill(floor, polygon_index, shape, local_random() % NUMBER_OF_ANGLES, model->Stain);
+			dry_oldest_stain(12);
+		}
+	}
+	return true;
+#else
+	return false;
+#endif
 }
 
 void remove_ephemera(int16_t ephemera_index)
@@ -239,7 +332,7 @@ void update_ephemera()
 			if (object->lingering)
 			{
 				const int16_t next_index = object->next_object;
-				if (++object->lingering > lingers_for(object->shape))
+				if (++object->lingering > object->lingering_for)
 				{
 					remove_ephemera(index);
 				}

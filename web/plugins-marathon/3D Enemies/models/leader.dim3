@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="652.9,870.2,1112.5" offset="114.2,432.4,551.8"/>
+<Bound_Box size="627.8,767.5,1109.9" offset="103.8,384.8,550.5"/>
 <Bones>
 <Bone tag="Hips" c3="0,0,360"/>
 <Bone tag="Trunk" c3="0,0,430" parent="Hips"/>
@@ -59,30 +59,4 @@
 <Bone tag="Splash2" c3="0,0,0"/>
 <Bone tag="Wave" c3="0,0,0"/>
 <Bone tag="Wave2" c3="0,0,0"/>
-<Bone tag="Jet0" c3="0,0,0"/>
-<Bone tag="Jet1" c3="0,0,0"/>
-<Bone tag="Jet2" c3="0,0,0"/>
-<Bone tag="Jet3" c3="0,0,0"/>
-<Bone tag="Jet4" c3="0,0,0"/>
-<Bone tag="Jet5" c3="0,0,0"/>
-<Bone tag="Jet6" c3="0,0,0"/>
-<Bone tag="Jet7" c3="0,0,0"/>
-<Bone tag="Jet8" c3="0,0,0"/>
-<Bone tag="Jet9" c3="0,0,0"/>
-<Bone tag="Jet10" c3="0,0,0"/>
-<Bone tag="Jet11" c3="0,0,0"/>
-<Bone tag="Jet12" c3="0,0,0"/>
-<Bone tag="Jet13" c3="0,0,0"/>
-<Bone tag="Jet14" c3="0,0,0"/>
-<Bone tag="Jet15" c3="0,0,0"/>
-<Bone tag="Jet16" c3="0,0,0"/>
-<Bone tag="Jet17" c3="0,0,0"/>
-<Bone tag="Jet18" c3="0,0,0"/>
-<Bone tag="Jet19" c3="0,0,0"/>
-<Bone tag="Jet20" c3="0,0,0"/>
-<Bone tag="Jet21" c3="0,0,0"/>
-<Bone tag="Jet22" c3="0,0,0"/>
-<Bone tag="Jet23" c3="0,0,0"/>
-<Bone tag="Jet24" c3="0,0,0"/>
-<Bone tag="Jet25" c3="0,0,0"/>
 </Bones><Packed file="leader.a1m"/></Model>

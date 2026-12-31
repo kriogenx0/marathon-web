@@ -379,7 +379,7 @@ MATERIALS = [
     Material(0, kit.level(kit.metal, .40, .92), gloss=.35, relief=.4, grain=.35),
     Material([[(150, 40, 10), (235, 90, 30), (255, 150, 90)]] * 4, kit.level(kit.eye, .1, .7), glow=.6, gloss=.9, relief=0),
     Material(0, kit.level(kit.metal, .06, .62), gloss=.45, relief=.5),
-    Material(3, kit.wet, gloss=.7),
+    Material([kit.BLOOD[c] for c in ("red", "red", "red", "yellow")], kit.level(kit.wet, .1, .9), gloss=.7),
     Material([[(80, 90, 255), (190, 200, 255), (255, 255, 255)]] * 4, kit.bright, glow=1.0, gloss=.1),
     Material(7, kit.horn, gloss=.4),
     Material(0, kit.level(kit.wet, .2, .8), gloss=.35),

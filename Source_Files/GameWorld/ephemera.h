@@ -36,6 +36,10 @@ int16_t new_ephemera(const world_point3d& origin, int16_t polygon_index, shape_d
 // Whether the shape's 3D model has something to leave behind, such as smoke.
 bool shape_lingers(shape_descriptor shape);
 int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape);
+
+// The blood of a hit, or of the one that kills, if the 3D model of the hit's effect has any:
+// it leaves the wound (origin) against facing, the way the shot flew. False if it has none.
+bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying);
 void remove_ephemera(int16_t ephemera_index);
 
 object_data* get_ephemera_data(int16_t ephemera_index);

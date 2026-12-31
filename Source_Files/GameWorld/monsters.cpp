@@ -237,6 +237,9 @@ struct damage_kick_definition damage_kick_definitions[NUMBER_OF_DAMAGE_TYPES] =
 /* import monster definition constants, structures and globals */
 #include "monster_definitions.h"
 
+/* which way what kills a monster hit it, while that happens; or NONE */
+static angle blow_facing= NONE;
+
 /* ---------- private prototypes */
 
 static monster_definition *get_monster_definition(
@@ -1602,7 +1605,15 @@ void damage_monster(
 					}
 					
 					if (action==_monster_is_dying_flaming || (damage->type == _damage_crushing && (definition->flags & _monster_screams_when_crushed))) play_object_sound(monster->object_index, definition->flaming_sound);
+					
+					/* blood leaves the way the blow came from */
+					if (epicenter)
+					{
+						const world_point3d& location= get_object_data(monster->object_index)->location;
+						blow_facing= arctangent(location.x-epicenter->x, location.y-epicenter->y);
+					}
 					set_monster_action(target_index, action);
+					blow_facing= NONE;
 					monster_died(target_index); /* orphan projectile, recalculate aggressor paths */
 					
 					if (aggressor_player)
@@ -2600,6 +2611,15 @@ void set_monster_action(
 		monster->action= action;
 		set_object_shape_and_transfer_mode(monster->object_index, shape, NONE);
 
+		if (action==_monster_is_dying_hard || action==_monster_is_dying_soft)
+		{
+			const object_data *object= get_object_data(monster->object_index);
+			world_point3d wound= object->location;
+
+			wound.z+= definition->height*3/5;
+			bleed_to_death(&wound, object->polygon, definition->impact_effect, blow_facing!=NONE ? blow_facing : NORMALIZE_ANGLE(object->facing+HALF_CIRCLE));
+		}
+		
 		/* if this monster does shrapnel damage, do it */
 		if (action == _monster_is_dying_hard)
 		{

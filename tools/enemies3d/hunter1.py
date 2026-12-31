@@ -26,9 +26,8 @@ SHOT = Glow("Shot", GUN_AT + [0, 0, 34])
 BODY = Biped(pelvis=(0, 530, 0), chest=(0, 580, -6), head=(0, 790, 28), hip=(69, 496, 0), thigh=212, shin=214,
              shoulder=(135, 742, -14), upper=166, fore=150, fist=30, arm=ARM,
              more=SHOT.bones() | {"Shot2": (None, tuple(SHOT.at))} | kit.gore_bones(WOUND))
-SPRAY = kit.Spray(18, 1.25, seed=9)
 BASE = Skeleton(BODY.bones)
-RIG = Skeleton(BODY.bones | SPRAY.bones() | {f"Arc{i}": (None, (0, 0, 0)) for i in range(ARCS)})
+RIG = Skeleton(BODY.bones | {f"Arc{i}": (None, (0, 0, 0)) for i in range(ARCS)})
 J = RIG.joint
 H, K, F = J["ThighL"], J["ShinL"], J["FootL"]
 S, E, W = J["UArmL"], J["LArmL"], J["HandL"]
@@ -359,8 +358,7 @@ def parts():
         Part(lens(), EYE, "Chest", voxel=2.8, keep=.4),
         *[Part(place(clot(i) if i in LOW else spatter(i), at=WOUND), GORE, f"Gore{i}", voxel=7, keep=.2, scene=False) for i in range(5)],
         *[Part(place(fighter1.guts(i), at=A(WOUND) - (0, 672, -22)), GORE, f"Gore{i}", voxel=6, keep=.2, scene=False) for i in (2, 3)],
-        Part(place(kit.splat(1.6), rx=-90), GORE, kit.twins("Splash"), voxel=7, keep=.2, scene=False),
-        *SPRAY.parts(GORE),
+        Part(kit.splat(1.6, rx=-90), GORE, kit.twins("Splash"), scene=False),
         Part(wide(fighter1.pool(), 1.45), GORE, kit.twins("Puddle"), voxel=7, keep=.14, scene=False),
         *[Part(lightning(i, 9), ARC, f"Arc{i}", voxel=5.5, keep=.3, scene=False) for i in range(ARCS)],
         Part(ellipsoid((72, 72, 72), SHOT.at), FLASH, kit.twins("Shot"), voxel=9, keep=.5, scene=False),
@@ -577,7 +575,6 @@ def sequences():
     out = {0: ("running", run()), 1: ("dying (soft)", kit.play(BASE, stand, dying_soft(), 5)), 2: ("dying (hard)", kit.play(BASE, stand, dying_hard(), 4)),
             3: ("standing", [stand]), 4: ("firing", [fire(f, b) for f, b in ((.5, 0), (.8, .1), (.95, .3), (1, 1), (1, .9), (.7, .6), (.3, .3), (0, .1))]),
             8: ("dead (soft)", [lying()] * 4), 9: ("dead (hard)", [remains()] * 2)}
-    out = {k: (name, SPRAY.run(RIG, poses) if k in (1, 2) else SPRAY.away(poses)) for k, (name, poses) in out.items()}
     return {k: (name, shocked(poses) if k == 2 else shocked(poses, 1)) for k, (name, poses) in out.items()}
 
 

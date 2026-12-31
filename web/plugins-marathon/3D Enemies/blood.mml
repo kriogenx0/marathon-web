@@ -1,0 +1,108 @@
+<!--
+  Blood and sparks as a 3D model, in place of the sprites that a hit shows.
+  Written by tools/enemies3d/blood.py; see the README there for how it works.
+-->
+<marathon>
+  <opengl>
+    <model coll="4" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the player -->
+      <seq_map seq="10" model_seq="0"/>
+      <splash model_seq="0" kinds="4" ticks="21"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="5" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1.2" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the hunter -->
+      <seq_map seq="5" model_seq="12"/>
+      <splash model_seq="12" kinds="4" ticks="14"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-yellow-salmon.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-yellow-salmon.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="9" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the fighter -->
+      <seq_map seq="8" model_seq="0"/>
+      <splash model_seq="0" kinds="4" ticks="21"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="2" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="3" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="12" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the crew -->
+      <seq_map seq="6" model_seq="0"/>
+      <splash model_seq="0" kinds="4" ticks="21"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="2" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="3" normal_image="models/blood-red.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="4" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="14" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the enforcer -->
+      <seq_map seq="5" model_seq="0"/>
+      <splash model_seq="0" kinds="4" ticks="21"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="15" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1.3" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the hulk -->
+      <seq_map seq="5" model_seq="0"/>
+      <splash model_seq="0" kinds="4" ticks="21"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-teal.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-sea.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="21" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1.6" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the juggernaut -->
+      <seq_map seq="3" model_seq="12"/>
+      <splash model_seq="12" kinds="4" ticks="14"/>
+      <skin clut="0" normal_image="models/blood-red-iron.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="22" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="0.8" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the defense drone -->
+      <seq_map seq="2" model_seq="12"/>
+      <splash model_seq="12" kinds="4" ticks="14"/>
+      <skin clut="0" normal_image="models/blood-red-iron.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-red-iron.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="26" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the trooper -->
+      <seq_map seq="4" model_seq="0"/>
+      <splash model_seq="0" kinds="4" ticks="21"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="2" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="3" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="27" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="0.85" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the wasp -->
+      <seq_map seq="6" model_seq="0"/>
+      <splash model_seq="0" kinds="4" ticks="21"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-violet.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-violet.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="2" normal_image="models/blood-violet.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="29" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1.2" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the cyborg leader -->
+      <seq_map seq="4" model_seq="0"/>
+      <splash model_seq="0" kinds="4" ticks="21"/>
+      <burst model_seq="4" kinds="4" ticks="33"/>
+      <stain model_seq="8" kinds="4" ticks="1200"/>
+      <skin clut="0" normal_image="models/blood-yellow.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

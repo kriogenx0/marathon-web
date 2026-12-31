@@ -31,8 +31,7 @@ CHUNKS = [(1, 1, 1), (-1, 1, 1), (1, 1, -1), (-1, 1, -1), (1, -1, 1), (-1, -1, 1
 AT = [MIDDLE + A(c) * [44, 78, 40] for c in CHUNKS]
 BONES |= {f"Bit{i}": (None, tuple(at)) for i, at in enumerate(AT)} | {"Bleed": ("Body", tuple(MIDDLE))}
 BONES |= {name + twin: (None, (0, 0, 0)) for name in ("Splash", "Gush", "Puddle") for twin in ("", "2")}
-SPRAY = kit.Spray(22, .85, seed=9, far=.8, seconds=.6)
-RIG = Skeleton(BONES | SPRAY.bones())
+RIG = Skeleton(BONES)
 
 
 # ---- the shell ----
@@ -197,19 +196,22 @@ def chunk(i):
 
 
 def gush():
-    """Blood thrown up where it hits the ground: long threads that branch, all from one place."""
+    """Blood thrown up where it hits the ground, as a mesh: long, thin threads that bend outwards, all from one place, and drops."""
     r = np.random.RandomState(14)
-    out = [ellipsoid((84, 30, 74), (0, 8, 0))]
-    for i in range(15):
-        a, high = i * 2.4, r.uniform(150, 420)
-        way = A([np.cos(a), 0, np.sin(a)]) * r.uniform(150, 350) * (1.25 - high / 560)
-        path = [way * .14, way * .42 + [0, high * .5, 0], way * .76 + [0, high * .84, 0], way + [0, high, 0]]
-        out.append(tube(path, [17, r.uniform(9, 14), r.uniform(5, 9), 2.5], 5))
-        if i % 2:
-            out.append(tube([path[1], path[1] + r.uniform(-60, 60, 3) + [0, 80, 0], path[1] + r.uniform(-110, 110, 3) + [0, 130, 0]], [11, 7, 2], 4))
-        else:
-            out.append(ellipsoid(r.uniform(8, 15, 3), way * 1.12 + [0, high * 1.04, 0]))
-    return union(*out, k=9)
+    out = [kit.closed([np.stack([np.cos(q) * wide, np.full(16, y), np.sin(q) * wide], 1) for q in [np.arange(16) * np.pi / 8]
+                       for y, wide in ((-6, 60), (6, 74), (22, 46))], A([0, -8, 0]), A([0, 30, 0]))]
+    for i in range(24):
+        a, high = i * 2.4, r.uniform(110, 420)
+        way = A([np.cos(a), 0, np.sin(a)]) * r.uniform(110, 350) * (1.25 - high / 560)
+        u = np.linspace(.08, 1, 6)
+        line = way * u[:, None] + A([0, high, 0]) * (np.sin(u * 1.9) / np.sin(1.9 * min(1, .83)))[:, None] + np.outer(np.sin(u * 3), r.uniform(-16, 16, 3))
+        fat = r.uniform(6, 11) * np.linspace(1, .14, 6) + .8
+        fat[3:] *= r.uniform(.8, 2.1, 3)
+        out.append(kit.tongue(line, fat, 5))
+        for _ in range(2):
+            v, n, t = kit.bead(r, r.uniform(3, 8), r.uniform(8, 18))
+            out.append((v + line[-1] + (line[-1] - line[-2]) * r.uniform(.2, .8) + r.normal(size=3) * 16, n, t))
+    return kit.joined(out)
 
 
 def parts():
@@ -220,14 +222,13 @@ def parts():
         out += [*sides(RIG, wing(name), WING, name, voxel=3.6, keep=.22), *sides(RIG, wing(name, 1.0), WING, "Rag" + name, voxel=3.6, keep=.3, scene=False)]
     out += [Part(bleed(), GORE, "Bleed", voxel=4.2, keep=.3, scene=False)]
     out += [Part(chunk(i), TORN, f"Bit{i}", voxel=6, keep=.3, scene=False) for i in range(len(CHUNKS))]
-    out += SPRAY.parts(GORE)
-    return out + [Part(gush(), GORE, kit.twins("Gush"), voxel=6, keep=.2, scene=False), Part(kit.splat(1.2), GORE, kit.twins("Splash"), voxel=7, keep=.2, scene=False),
+    return out + [Part(gush(), GORE, kit.twins("Gush"), scene=False), Part(kit.splat(1.2, rx=-90), GORE, kit.twins("Splash"), scene=False),
                   Part(fighter1.pool(), GORE, kit.twins("Puddle"), voxel=8, keep=.14, scene=False)]
 
 
 # ---- moves ----
 
-SPARE = [*(f"Bit{i}" for i in range(len(CHUNKS))), "Bleed", "Splash", "Splash2", "Gush", "Gush2", "Puddle", "Puddle2", *("Rag" + n + s for n in WING_AT for s in "LR"), *SPRAY.names]
+SPARE = [*(f"Bit{i}" for i in range(len(CHUNKS))), "Bleed", "Splash", "Splash2", "Gush", "Gush2", "Puddle", "Puddle2", *("Rag" + n + s for n in WING_AT for s in "LR")]
 
 
 def beat(a):
@@ -335,8 +336,6 @@ def crash(t):
     if t < .3:
         kit.swell(w, "Splash", "Splash2", (0, 120, 30), (0, 0, 1), .6 + 1.3 * t)
     kit.swell(w, "Puddle", "Puddle2", (0, 0, 0), (0, 1, 0), .5 + .55 * smooth(0, .8, t))
-    if t < 1:
-        SPRAY.fly(w, .05 + t, [(turn(-70), A([0, 60, 0]))] * SPRAY.count, floor=6)
     return w
 
 

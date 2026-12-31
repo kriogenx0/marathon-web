@@ -90,6 +90,14 @@ enum
 };
 
 
+// Blood in the model of a hit's effect. It flies differently each time.
+struct ModelSpill
+{
+	short Sequence = 0, Kinds = 0;	// The first of its sequences and how many there are, one for each way it can fly
+	short Ticks = 0;				// For how long; 0 for nothing
+};
+enum { STAIN_LANDS = 11, STAIN_DRIES = 60 };	// ticks until a stain shows on the floor, and that it takes to go
+
 // Static 3D-Model Data and Options
 class OGL_ModelData: public OGL_SkinManager
 {
@@ -122,12 +130,17 @@ public:
 	float SkinSpan;					// How many model units the skin's width covers, for its finest grain; 0 for none
 	short LingerSequence;			// What stays behind in the air of a dying monster's trail,
 	short LingerTicks;				// and for how long; 0 for nothing
+	ModelSpill Splash;				// The blood of a hit, instead of the effect's sprite,
+	ModelSpill Burst;				// of the shot that kills,
+	ModelSpill Stain;				// and what of it stays on the floor: poses of nothing, all of it, and nothing
 	
 	// Should a rotation rate be included, in order to get that Quake look?
 	
 	// The model itself (static, single-skin [only one skin at a time])
 	Model3D Model;
 	bool ModelPresent() {return !Model.VertIndices.empty();}
+	
+	bool is_stain(short sequence) const { return Stain.Ticks && sequence >= Stain.Sequence && sequence < Stain.Sequence + Stain.Kinds; }
 	
 	// For convenience
 	void Load();

@@ -99,6 +99,7 @@ def dim3_angles(r):
 class Part:
     """A shape with a material (its index) and how it hangs on the bones: a bone's
     name, or a function from points to (first bone, second bone, share of the second).
+    shape: a distance function, or a mesh: (vertices, normals, triangles).
     split: a function from points to 0, 1, 2... for a shape that comes apart there. The
     pieces share one surface, so nothing shows while they are together; material and
     bones are then lists, one for each piece."""
@@ -117,6 +118,8 @@ _parts = []
 
 def _mesh(i):
     p = _parts[i]
+    if isinstance(p.shape, tuple):
+        return p.shape
     v, t, n = sdf.mesh(sdf.Piece(p.shape, None, p.voxel, p.keep))
     # Drop what other parts bury.
     others = [q.shape for q in _parts if q is not p and q.scene and q.bones == p.bones]

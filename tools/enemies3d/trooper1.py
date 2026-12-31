@@ -29,11 +29,10 @@ BODY = Biped(pelvis=(0, 470, -25), chest=(0, 540, -25), head=HEAD, hip=(38, 466,
 BONES = dict(BODY.bones)
 for s_ in "LR":
     BONES["Open" + s_] = ("LArm" + s_, BONES["Hand" + s_][1])
-SPRAY = kit.Spray(20, 1.05, seed=6, far=1.2)
 SHARDS = kit.Spray(10, .8, seed=15, far=.7)  # of the bubble
 SHARDS.names = [f"Bit{i}" for i in range(10)]
 BASE = Skeleton(BONES)
-RIG = Skeleton(BONES | SPRAY.bones() | SHARDS.bones())
+RIG = Skeleton(BONES | SHARDS.bones())
 J = RIG.joint
 H, K, F = J["ThighL"], J["ShinL"], J["FootL"]
 S, E, W = J["UArmL"], J["LArmL"], J["HandL"]
@@ -349,8 +348,7 @@ def parts():
         Part(lens(), LENS, "Gun", voxel=4, keep=.4),
         Part(lamp(), RED, "Gun", voxel=3, keep=.4),
         *[Part(runs.get(i) or place(hunter1.spatter(i), at=WOUND), GORE, f"Gore{i}", voxel=5.5 if i in runs else 7, keep=.24 if i in runs else .18, scene=False) for i in range(5)],
-        Part(place(kit.splat(1.25), at=(0, 0, 0)), GORE, kit.twins("Splash"), voxel=6, keep=.2, scene=False),
-        *SPRAY.parts(GORE),
+        Part(kit.splat(1.25), GORE, kit.twins("Splash"), scene=False),
         *[Part(shard(i), TORN, n, voxel=2.6, keep=.3, scene=False) for i, n in enumerate(SHARDS.names)],
         Part(hunter1.wide(fighter1.pool(), 1.05), GORE, kit.twins("Puddle"), voxel=7, keep=.14, scene=False),
         Part(streaks(), HALO, kit.twins("Shot"), voxel=5, keep=.24, scene=False),
@@ -455,7 +453,7 @@ def sequences():
     done = {}
     for k, (name, poses) in out.items():
         if not isinstance(poses, int):
-            poses = SHARDS.run(RIG, SPRAY.run(RIG, laid_open(poses)), "Glass") if k == 5 else SHARDS.away(SPRAY.away(poses))
+            poses = SHARDS.run(RIG, laid_open(poses), "Glass") if k == 5 else SHARDS.away(poses)
         if k == 5:
             for w in poses:  # the bubble bursts at once
                 w["Glass"] = kit.AWAY

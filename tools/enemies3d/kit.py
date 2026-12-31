@@ -226,7 +226,7 @@ def swell(world, name, twin, at, way, width):
 def gore(at, size, material, spread=1.0, pool=None):
     """What a body spills: lumps, a splash and a puddle (or pool: another shape and its material), for the bones of gore_bones()."""
     return lumps(at, size, material, spread=spread) + [
-        Part(splash(size), material, twins("Splash"), voxel=7, keep=.18, scene=False),
+        Part(splash(size), material, twins("Splash"), scene=False),
         Part(*(pool or (puddle(size), material)), twins("Puddle"), voxel=7, keep=.1, scene=False)]
 
 
@@ -402,15 +402,21 @@ def trickles(heights, tops, seed, runs=8, far=300.0, fat=10.0):
 
 
 def splash(size):
-    """Drops flying apart: large ones near the wound, small ones ahead, each with a tail that points back."""
+    """Drops flying apart, as a mesh: large ones near the wound, small ones ahead, each with a thin tail that points back."""
     r = np.random.RandomState(5)
-    out = [ellipsoid(r.uniform(10, 24, 3) * size, r.uniform(-44, 44, 3) * size) for _ in range(7)]
-    for i, z in enumerate(np.linspace(-.85, .97, 34)):
+    out = []
+    for i, z in enumerate(np.linspace(-.85, .97, 27)):
         way = A([np.cos(i * 2.4) * np.sqrt(1 - z * z), np.sin(i * 2.4) * np.sqrt(1 - z * z), z], float)
-        far, fat = r.uniform(110, 320) * size, r.uniform(7, 19) * size
-        head = way * far + r.uniform(-14, 14, 3) * size
-        out += [ellipsoid((fat, fat, fat), head), cone(head, head - way * fat * r.uniform(2.5, 6), fat * .8, 1.0)]
-    return union(*out, k=5)
+        far, fat = r.uniform(70, 330), r.uniform(4, 10)
+        head = way * far + r.uniform(-14, 14, 3)
+        bend, back = r.uniform(-.5, .5, 3) * fat, way * fat * r.uniform(5, 12)
+        out.append(tongue([head + way * fat * .5, head, head - back * .3 + bend, head - back * .65 - bend, head - back], [fat * .75, fat, fat * .45, fat * r.uniform(.2, .6), .8], 4))
+        for _ in range(2):
+            v, n, t = bead(r, r.uniform(1.8, 5), r.uniform(4, 11))
+            turned = aim([0, 1, 0], [0, 0, 1], way, [.3, .2, 1])
+            out.append(((turned @ v.T).T + head + way * r.uniform(-60, 60) + r.normal(size=3) * 13, (turned @ n.T).T, t))
+    v, n, t = joined(out)
+    return v * size, n, t
 
 
 def puddle(size):
@@ -516,14 +522,14 @@ class Spray:
         out = []
         for i, name in enumerate(self.names):
             r = np.random.RandomState(70 + i)
-            fat, long = r.uniform(12, 25) * self.size, r.uniform(45, 115) * self.size
-            wave = r.uniform(-.8, .8, (2, 2)) * fat
-            line = [(0, 0, 0), (wave[0, 0], -.35 * long, wave[0, 1]), (wave[1, 0], -.7 * long, wave[1, 1]), (0, -long, 0)]
-            shape = [tube(line, [fat, fat * .72, fat * .4, 1.5], 4), ellipsoid((fat * 1.15, fat * 1.4, fat), (0, 4, 0))]
+            fat, long = r.uniform(5.5, 11) * self.size, r.uniform(60, 150) * self.size
+            wave = r.uniform(-1.6, 1.6, (2, 2)) * fat
+            line = [(0, .5 * fat, 0), (0, 0, 0), (wave[0, 0], -.3 * long, wave[0, 1]), (wave[1, 0], -.65 * long, wave[1, 1]), (0, -long, 0)]
+            pieces = [tongue(line, [fat * .75, fat, fat * .42, fat * r.uniform(.25, .8), 1.2], 5)]
             for _ in range(3):
-                d = r.uniform(.3, .62) * fat
-                shape.append(ellipsoid((d, d * 1.5, d), (r.uniform(-2.6, 2.6) * fat, r.uniform(-.9, .8) * long, r.uniform(-2.6, 2.6) * fat)))
-            out.append(Part(union(*shape, k=4), material, name, voxel=6, keep=.28, scene=False, **kw))
+                v, n, t = bead(r, fat * r.uniform(.25, .75), fat * r.uniform(.6, 1.9))
+                pieces.append((v + [r.normal() * 1.7 * fat, r.uniform(-1.1, .7) * long, r.normal() * 1.7 * fat], n, t))
+            out.append(Part(joined(pieces), material, name, scene=False, **kw))
         return out
 
     def away(self, poses):
@@ -560,20 +566,100 @@ class Spray:
         return out
 
 
-def splat(size=1.0, seed=4):
-    """Torn blood at a wound: a ragged sheet with holes and thick, uneven lobes, around the origin, thin along z."""
+def closed(rows, tip, end):
+    """Rings of points, one after the other, with a point at both ends: vertices, normals, triangles."""
+    n = len(rows[0])
+    v = np.concatenate([[tip], *rows, [end]])
+    ring = lambda k: 1 + n * k + np.arange(n)
+    t = [np.stack([np.zeros(n, int), ring(0), np.roll(ring(0), -1)], 1)]
+    for k in range(len(rows) - 1):
+        a, b, c, d = ring(k), np.roll(ring(k), -1), ring(k + 1), np.roll(ring(k + 1), -1)
+        t += [np.stack([a, c, b], 1), np.stack([b, c, d], 1)]
+    t.append(np.stack([np.full(n, len(v) - 1), np.roll(ring(len(rows) - 1), -1), ring(len(rows) - 1)], 1))
+    t = np.concatenate(t)
+    face = np.cross(v[t[:, 2]] - v[t[:, 0]], v[t[:, 1]] - v[t[:, 0]])
+    if (face * (v[t].mean(1) - v.mean(0))).sum() < 0:
+        t, face = t[:, ::-1], -face
+    normal = np.zeros_like(v)
+    for c in range(3):
+        np.add.at(normal, t[:, c], face)
+    return v, normal / np.maximum(np.linalg.norm(normal, axis=1), 1e-9)[:, None], t
+
+
+def bead(r, fat, long):
+    """A drop that flies up, a little drawn out and never quite round; the finest are mere specks."""
+    if fat < 3:
+        sides, ups = 4, (.25,)
+    else:
+        sides, ups = (6, (.62, 0, -.55)) if fat > 6 else (5, (.45, -.35))
+    a = np.arange(sides) * 2 * np.pi / sides + r.uniform(0, 1)
+    wide = lambda u: np.sqrt(1 - u * u) if u > 0 else (1 + u) ** .8
+    lean = A([r.normal(), 0, r.normal()]) * fat * .22
+    rows = [np.stack([np.cos(a), np.full(sides, 0), np.sin(a)], 1) * fat * wide(u) * r.uniform(.72, 1.2, (sides, 1)) + lean * u + [0, u * long, 0] for u in ups]
+    return closed(rows, A([0, long, 0], float) + lean, A([0, -long, 0], float) - lean)
+
+
+def joined(pieces):
+    base, out = 0, ([], [], [])
+    for v, n, t in pieces:
+        for to, x in zip(out, (v, n, t + base)):
+            to.append(x)
+        base += len(v)
+    return tuple(np.concatenate(x) for x in out)
+
+
+def tongue(line, fat, sides=6):
+    """A strand of blood along a line, as a mesh; fat: how thick it is at each of its points."""
+    line = A(line, float)
+    ways = np.gradient(line, axis=0)
+    side = np.cross(ways[0], [.31, .52, .79])
+    a = np.arange(sides) * 2 * np.pi / sides
+    rows = []
+    for at, way, f in zip(line, ways, fat):
+        way = unit(way)
+        side = unit(side - way * (side @ way))
+        rows.append(at + (np.cos(a)[:, None] * side + np.sin(a)[:, None] * np.cross(way, side)) * f)
+    return closed(rows, line[0], line[-1] + unit(ways[-1]) * fat[-1])
+
+
+def splat(size=1.0, seed=4, rx=0, count=21, far=1.0):
+    """Blood that bursts from a wound, around the origin, flat along z, as a mesh: a torn sheet whose edge runs out into thin
+    tongues of every length. They bend down, swell where a drop is about to come off, and throw drops ahead of them.
+    count: of the tongues; far: how much longer than usual they are; rx: degrees that it's turned by."""
     r = np.random.RandomState(seed)
-    out = [ellipsoid(r.uniform(28, 52, 3) * [1, 1, .6] * size, r.uniform(-46, 46, 3) * [1, 1, .5] * size) for _ in range(8)]
-    for i in range(13):
-        a = i * 2 * np.pi / 13 + r.uniform(-.2, .2)
-        way = A([np.cos(a), np.sin(a), r.uniform(-.2, .9)])
-        far = r.uniform(80, 185) * size
-        bend = r.uniform(-22, 22, 3) * size
-        out.append(tube([way * 20, way * far * .55 + bend, way * far], [30 * size, 15 * size, 5 * size], 4))
-        if i % 2:
-            out.append(ellipsoid((r.uniform(9, 16) * size,) * 3, way * far))
-    holes = [ellipsoid(r.uniform(9, 19, 3) * [1, 1, 4] * size, A([np.cos(b), np.sin(b), .2]) * r.uniform(45, 85) * size) for b in r.uniform(0, 6.28, 6)]
-    return bump(cut(union(*out, k=15 * size), *holes, k=5), lambda p: 9 * size * (noise(p * .045 / size, 3) - .5))
+    at = np.arange(count) * 2 * np.pi / count + r.uniform(-.24, .24, count)
+    long = np.where(np.arange(count) % 3 == 0, r.uniform(120, 200, count), r.uniform(62, 125, count))[r.permutation(count)] * far
+    # The sheet: it reaches out towards each tongue and is pulled in between them.
+    n = 56
+    a = np.arange(n) * 2 * np.pi / n
+    apart = np.abs((a[:, None] - at + np.pi) % (2 * np.pi) - np.pi)
+    reach = 41 + 9 * np.sin(2 * a + r.uniform(0, 6)) + 7 * np.sin(5 * a + r.uniform(0, 6))
+    begin = reach[(at / (2 * np.pi) * n).round().astype(int) % n]
+    round_, reach = reach, reach + (np.exp(-(apart / .11) ** 2) * (5 + long * .16)).max(1)
+
+    def ring(k, z, rough):
+        far = round_ * k + (reach - round_) * k ** 4
+        x, y = np.cos(a) * far, np.sin(a) * far
+        return np.stack([x, y, z + rough * (noise(np.stack([x * .05, y * .05, np.full(n, seed * 3.7 + z)], 1), seed) - .5)], 1)
+
+    out = [closed([ring(.45, -9, 0), ring(.88, -4, 6), ring(1, 5, 10), ring(.8, 16, 24), ring(.4, 22, 34)], A([0, 0, -10.0]), A([0, 0, 24.0]))]
+    for i in range(count):
+        way = A([np.cos(at[i]), np.sin(at[i]), r.uniform(-.1, .7)])
+        far, bend = long[i], r.uniform(-15, 15, 3)
+        u = np.linspace(min(begin[i] * .62 / far, .5), 1, 6)
+        line = [0, 0, 5] + way * (u * far)[:, None] + bend * np.sin(u * 2.6)[:, None] - A([0, .0013, 0]) * ((u * far) ** 2)[:, None]
+        fat = r.uniform(4.5, 7.5) * np.linspace(1, .12, 6) ** .9 + .8
+        for k in (2, 4, 5):  # beads
+            if r.uniform() < .55:
+                fat[k] *= r.uniform(1.6, 2.6)
+        out.append(tongue(line, fat, 5))
+        for _ in range(r.randint(1, 4)):
+            v, m, t = bead(r, r.uniform(1.8, 5.5), r.uniform(5, 15))
+            turned = aim([0, 1, 0], [0, 0, 1], line[-1] - line[-3], [.3, .2, 1])
+            out.append(((turned @ v.T).T + line[-1] + unit(line[-1] - line[-3]) * r.uniform(14, 60) + r.normal(size=3) * 7, (turned @ m.T).T, t))
+    v, m, t = joined(out)
+    r_ = turn(rx)
+    return (v * size) @ r_.T, m @ r_.T, t
 
 
 class Glow:
@@ -831,6 +917,24 @@ def blend(ramps):
     """The average of colour ramps, stretched to the longest."""
     most = max(len(r) for r in ramps)
     return np.mean([[np.interp(np.linspace(0, len(r) - 1, most), range(len(r)), channel) for channel in np.transpose(r)] for r in ramps], axis=0).T
+
+
+def ramp(*c):
+    """A colour ramp from hex colours."""
+    return [tuple(int(x[i:i + 2], 16) for i in (0, 2, 4)) for x in c]
+
+
+BLOOD = {  # by colour, from dark to light
+    "red": ramp("0a0000", "1e0001", "3c0001", "5c0102", "820504"),
+    "yellow": ramp("6a6200", "908600", "b4a804", "d2c60c", "e8dc1a"),
+    "green": ramp("1c2400", "354400", "526900", "6f8c02", "8db40c"),
+    "sky": ramp("20232f", "3f425b", "5f638a", "8088b8", "a4adeb"),
+    "sea": ramp("04301a", "0c5a34", "168a50", "26b86e", "4ce494"),
+    "purple": ramp("10000a", "2c001c", "4e0034", "74004e", "9c0068"),
+    "violet": ramp("0c0008", "22001a", "3c002e", "560042", "700456"),
+    "teal": ramp("00262c", "00515d", "00748a", "0096b0", "3cc4d8"),
+    "grey": ramp("1c1c1e", "4c4c50", "86868a", "bcbcc0", "f0f0f2"),
+}
 
 
 GLASS, CLOUD = "glass", "cloud"  # as a gloss

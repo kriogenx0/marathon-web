@@ -24,7 +24,6 @@ GUNS = ("Magnum", "Fusion", "Rifle", "Rocket", "Flamer")
 LIES = {name: A([480.0 + 330 * (i % 3), -760.0 + 620 * (i // 3), 0]) for i, name in enumerate(GUNS)}
 FLASH_AT, BLUE_AT, EMBER_AT = A([-800.0, 400, 0]), A([-800.0, 0, 0]), A([-800.0, -300, 0])
 BURST = Burst("Flash", 12, FLASH_AT, forward=-.1)
-SPRAY = crew.SPRAY
 WORN = ("Tank", "Alien")  # these hang on the body
 STEELS = {"Knuck": "HandL", "Cuff": "LArmL"}  # what the left fist strikes with
 
@@ -37,12 +36,11 @@ class Player(Figure):
         near = lambda names: {n: (own, tuple(joint[own])) for n, own in names.items()}
         super().__init__({n: (None, tuple(at)) for n, at in LIES.items()} | {"Muzzle": (None, tuple(FLASH_AT)), "Blue": (None, tuple(BLUE_AT)), "Ember": (None, tuple(EMBER_AT))}
                          | BURST.bones("Muzzle") | near(crew.LOOSE) | near(STEELS) | {n: ("Chest", tuple(joint["Chest"])) for n in WORN}
-                         | {n: (None, (0, 0, 0)) for n in crew.BLEEDS} | SPRAY.bones())
+                         | {n: (None, (0, 0, 0)) for n in crew.BLEEDS})
 
 
 WHO = Player()
 RIG = WHO.rig
-BASE = Skeleton({n: (RIG.parent[n], RIG.joint[n]) for n in RIG.names if n not in SPRAY.bones()})
 LEG = WHO.human.joint["ShinL"][0]
 side = crew.side
 
@@ -362,13 +360,12 @@ def body_parts():
     return [
         *lower(1.15), *upper(1.25),
         Part(soaked(), WOUND, "Soak", voxel=3.4, keep=.22, **red),
-        Part(place(kit.splat(1.15), rx=-90), GORE, kit.twins("Splash"), voxel=6, keep=.17, **red),
-        Part(place(kit.splat(.85, 7), rx=-90), GORE, kit.twins("Exit"), voxel=6, keep=.17, **red),
-        Part(place(kit.splat(1.7, 9), rx=-90), GORE, kit.twins("Burst"), voxel=9, keep=.17, **red),
+        Part(kit.splat(1.15, rx=-90), GORE, kit.twins("Splash"), **red),
+        Part(kit.splat(.85, 7, rx=-90, count=15), GORE, kit.twins("Exit"), **red),
+        Part(kit.splat(1.7, 9, rx=-90), GORE, kit.twins("Burst"), **red),
         Part(crew.cough(), GORE, kit.twins("Cough"), voxel=4, keep=.22, **red),
         *[Part(crew.stump(b), GORE, crew.only(b), voxel=4, keep=.22, **red) for b in ("Pelvis", "Head", "UArmL", "UArmR")],
         Part(kit.stains(1.45), GORE, kit.twins("Puddle"), voxel=7, keep=.11, **red),
-        *SPRAY.parts(GORE),
         *kit.lumps((0, 590, 10), .85, GORE, count=3),
         *[Part(place(crew.coil(3 + i), at=RIG.joint[f"Gore{3 + i}"]), GUT, f"Gore{3 + i}", voxel=5.5, keep=.2, **red) for i in range(2)],
         Part(ribs(), BONE, "Ribs", voxel=4, keep=.16, **red),
@@ -495,7 +492,7 @@ def sequences_torso():
     hum = [torso(held({"Fusion": {**low, "prop": A(low["prop"]) + A([1.6 * np.sin(t * 2.1), 1.6 * np.sin(t * 3.3), 0])}}, **{**SIDE_L, **chest(6)})) for t in range(6)]
     for w in hum:
         w["Blue"] = (turn(), muzzle(w, "Fusion") - [0, 0, 16])
-    out = {
+    return {
         5: ("pistol idle", one({"Magnum": up}, **SIDE_L)),
         6: ("pistol firing", shots({"Magnum": aim}, [0], 30, 1.0, lit=3, **SIDE_L, **chest(12))),
         17: ("fists idle", [fists()]),
@@ -510,7 +507,6 @@ def sequences_torso():
         15: ("alien weapon idle", one(FREE, worn=True, chest=turn(3, -6), head=turn(0, -2), hand_l=(108, 548, 150), elbow_l=(.5, -.8, -.6), **SIDE_R)),
         16: ("alien weapon firing", alien_shots()),
     }
-    return {k: (name, SPRAY.away(poses)) for k, (name, poses) in out.items()}
 
 
 def pose(gores=None, **body):
@@ -530,12 +526,11 @@ def strides():
 
 def sequences_body():
     still = pose(**{**STAND, "hand_l": (112, 520, 110), "hand_r": (-112, 520, 110)})
-    soft = SPRAY.run(RIG, crew.bled(kit.play(BASE, still, [pose(**crew.HURT), pose(**crew.THROWN), crew.fallen(pose)], 3)))
-    hard = SPRAY.run(RIG, crew.bled(kit.play(BASE, still, crew.dying_hard(pose, RIG), 4), hard=True))
+    soft = crew.bled(kit.play(RIG, still, [pose(**crew.HURT), pose(**crew.THROWN), crew.fallen(pose)], 3))
+    hard = crew.bled(kit.play(RIG, still, crew.dying_hard(pose, RIG), 4), hard=True)
     fly = dict(pelvis=(0, 406, -26), foot_l=(24, 40, 170), foot_r=(-26, 176, -300), toes_l=turn(28, 4), toes_r=turn(74, -4), knee_l=(.06, 0, 1), knee_r=(-.08, 0, 1), hips=turn(4))
-    out = {4: ("standing", [only_legs(pose())]), 0: ("running", strides()), 3: ("in the air", [only_legs(pose(**fly))]),
-           8: ("dying", soft), 7: ("dying (hard)", hard), 10: ("dead", [soft[-1]] * 6), 9: ("dead (hard)", [hard[-1]] * 2)}
-    return {k: (name, SPRAY.away(poses)) for k, (name, poses) in out.items()}
+    return {4: ("standing", [only_legs(pose())]), 0: ("running", strides()), 3: ("in the air", [only_legs(pose(**fly))]),
+            8: ("dying", soft), 7: ("dying (hard)", hard), 10: ("dead", [soft[-1]] * 6), 9: ("dead (hard)", [hard[-1]] * 2)}
 
 
 # ---- surfaces ----
@@ -576,7 +571,7 @@ MATERIALS = [
     Material(SKIN_TONES, WHO.skin, gloss=.3, relief=.3, grain=.2),
     Material(0, later.mirror, gloss=.8, relief=.1, grain=.05),
     Material(1, kit.level(kit.metal, .45, .85), gloss=.45, relief=.3, grain=.3),
-    Material(6, kit.level(kit.wet, .12, .72), gloss=.72, relief=.4),
+    Material([kit.BLOOD["red"]] * 8, kit.level(kit.wet, .1, .9), gloss=.72, relief=.4),
     Material(FIRE, kit.bright, glow=1.0, gloss=.1),
     Material(4, kit.horn, gloss=.4),
     Material(LEATHERS, leather, gloss=.3, relief=.4, grain=.25),

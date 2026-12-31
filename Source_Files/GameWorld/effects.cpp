@@ -175,6 +175,39 @@ void new_trail_effect(
 	}
 }
 
+/* what a shot does where it hits */
+void new_impact_effect(
+	world_point3d *origin,
+	short polygon_index,
+	short type,
+	angle facing)
+{
+	/* here too, the effect itself always exists */
+	const short effect_index= new_effect(origin, polygon_index, type, facing);
+	const struct effect_definition *definition= get_effect_definition(type);
+
+	if (effect_index!=NONE && definition && !(definition->flags&_sound_only) &&
+		spill_blood(*origin, polygon_index, BUILD_DESCRIPTOR(definition->collection, definition->shape), facing, false))
+	{
+		SET_OBJECT_INVISIBILITY(get_object_data(get_effect_data(effect_index)->object_index), true);
+	}
+}
+
+/* type: what a hit does to the one who dies */
+void bleed_to_death(
+	world_point3d *wound,
+	short polygon_index,
+	short type,
+	angle facing)
+{
+	const struct effect_definition *definition= type!=NONE ? get_effect_definition(type) : NULL;
+
+	if (definition && !(definition->flags&_sound_only))
+	{
+		spill_blood(*wound, polygon_index, BUILD_DESCRIPTOR(definition->collection, definition->shape), facing, true);
+	}
+}
+
 void update_effects(
 	void)
 {

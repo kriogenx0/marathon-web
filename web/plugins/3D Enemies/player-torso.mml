@@ -1,6 +1,6 @@
 <!--
   The player from the belt up, with every gun, as a 3D model in place of its sprites, collection 6.
-  Written by tools/enemies3d/player-torso.py; see the README there for how it works.
+  Written by tools/enemies3d/player.py; see the README there for how it works.
   The ball by itself (29) and the hand that holds it (30) stay sprites.
 -->
 <marathon>

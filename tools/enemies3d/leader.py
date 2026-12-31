@@ -85,9 +85,8 @@ SHARDS = [(1, 1, 1), (-1, 1, 1), (1, 1, -1), (-1, 1, -1), (1, -1, 0), (-1, -1, 0
 BONES |= {f"Shard{i}": ("Head", tuple(A([0, 942, 6]) + A(c) * [66, 50, 60])) for i, c in enumerate(SHARDS)}
 BONES |= {f"Bit{i}": (None, (0, 0, 0)) for i in range(6)} | {"Bleed": ("Trunk", (0, 640, 60)), "Run": ("Trunk", (0, 560, 60)), "Drip": ("Sac", (0, 230, 90)), "Flood": ("Head", (0, 900, 20))}
 BONES |= {name + twin: (None, (0, 0, 0)) for name in ("Splash", "Wave") for twin in ("", "2")}
-SPRAY = kit.Spray(26, 1.25, seed=5, far=.72, seconds=.7)
 SLIM = A([.93, 1, 1])  # near the viewer it looks wider than the flat sprite did
-RIG = Skeleton({n: (above, tuple(A(at, float) * SLIM)) for n, (above, at) in (BONES | SPRAY.bones()).items()})
+RIG = Skeleton({n: (above, tuple(A(at, float) * SLIM)) for n, (above, at) in BONES.items()})
 
 
 # ---- shapes ----
@@ -401,16 +400,15 @@ def parts():
     out += [Part(shard(i), GLASS, f"Shard{i}", voxel=6, keep=.12, scene=False) for i in range(len(SHARDS))]
     out += [Part(both(bleed(), lambda p: 632 - p[:, 1] - 30 * noise(p * .05, 21)), GORE, "Bleed", voxel=6.5, keep=.17, scene=False), Part(both(bleed(), lambda p: p[:, 1] - 668), GORE, "Run", voxel=6.5, keep=.19, scene=False), Part(drip(), GORE, "Drip", voxel=5, keep=.2, scene=False), Part(flood(), GORE, "Flood", voxel=6, keep=.2, scene=False)]
     out += [Part(bit(i), BRAIN, f"Bit{i}", voxel=5, keep=.22, scene=False) for i in range(6)]
-    out += SPRAY.parts(GORE)
     for part in out:
         if part.material != GORE or part.bones in ("Bleed", "Run", "Drip", "Flood"):
             part.shape = slim(part.shape)
-    return out + [Part(kit.splat(1.5), GORE, kit.twins("Splash"), voxel=8, keep=.18, scene=False), Part(kit.splat(1.15, 9), GORE, kit.twins("Wave"), voxel=8, keep=.18, scene=False)]
+    return out + [Part(kit.splat(1.5, rx=-90), GORE, kit.twins("Splash"), scene=False), Part(kit.splat(1.15, 9, rx=-90), GORE, kit.twins("Wave"), scene=False)]
 
 
 # ---- moves ----
 
-DEAD = ["Bleed", "Run", "Drip", "Flood", *(f"Bit{i}" for i in range(6)), *(f"Shard{i}" for i in range(len(SHARDS))), *(n + t for n in ("Splash", "Wave") for t in ("", "2")), *SPRAY.names]
+DEAD = ["Bleed", "Run", "Drip", "Flood", *(f"Bit{i}" for i in range(6)), *(f"Shard{i}" for i in range(len(SHARDS))), *(n + t for n in ("Splash", "Wave") for t in ("", "2"))]
 
 
 def pose(shift=(0, 0, 0), lean=turn(), head=turn(), hands=0.0, grip=0.0, **more):
@@ -464,8 +462,6 @@ def killed(t):
         kit.swell(w, "Splash", "Splash2", neck_ + [0, 20 - 7 * since - 2.2 * since ** 2, 60], (0, 0, 1), .45 + .62 * smooth(-1, 2.2, since) - .6 * smooth(4, 7, since))
     if since < 9:
         kit.swell(w, "Wave", "Wave2", neck_ + [0, -20 - 9 * since - 1.4 * since ** 2, 10], (.5, .5, .7), .4 + .6 * smooth(0, 3, since) - .6 * smooth(6, 9, since))
-    if since < 12:
-        SPRAY.fly(w, .03 + since / 13, [(turn(-18), neck_)] * SPRAY.count, floor=10)
     if since >= 2:
         kit.carry(RIG, w, "Bleed")
     if since >= 6:

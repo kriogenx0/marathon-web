@@ -592,7 +592,7 @@ MATERIALS = [
     Material(SKIN_TONES, WHO.skin, gloss=.3, relief=.3, grain=.2),
     Material(0, mirror, gloss=.92, relief=.1, grain=.05),
     Material(1, kit.level(kit.metal, .55, .98), gloss=.6, relief=.3, grain=.3),
-    Material(3, kit.wet, gloss=.7),
+    Material([kit.BLOOD["red"]] * 8, kit.level(kit.wet, .1, .9), gloss=.7),
     Material(FIRE, kit.bright, glow=1.0, gloss=.1),
     Material(7, kit.horn, gloss=.4),
     Material([[(8, 4, 3), (38, 20, 16), (72, 40, 32), (110, 70, 58)]] * 8, leather, gloss=.3, relief=.4, grain=.25),

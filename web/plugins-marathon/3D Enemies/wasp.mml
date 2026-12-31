@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="27" type="dim3" file="models/wasp.dim3" file1="models/wasp-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="2118">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="2080">
       <seq_map seq="0" model_seq="0"/>  <!-- flying -->
       <seq_map seq="1" model_seq="1"/>  <!-- stinging -->
       <seq_map seq="4" model_seq="2"/>  <!-- being hit -->

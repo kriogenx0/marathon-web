@@ -707,6 +707,15 @@ void parse_mml_opengl_model(const InfoTree& root)
 	root.read_attr("skin_span", def.SkinSpan);
 	root.read_attr_bounded<int16>("linger_seq", def.LingerSequence, 0, MAXIMUM_SHAPES_PER_COLLECTION - 1);
 	root.read_attr_bounded<int16>("linger", def.LingerTicks, 0, 10 * TICKS_PER_SECOND);
+	for (const auto& [name, spill] : {std::pair("splash", &def.Splash), {"burst", &def.Burst}, {"stain", &def.Stain}})
+	{
+		for (const InfoTree& child : root.children_named(name))
+		{
+			child.read_attr_bounded<int16>("model_seq", spill->Sequence, 0, MAXIMUM_SHAPES_PER_COLLECTION - 1);
+			child.read_attr_bounded<int16>("kinds", spill->Kinds, 1, MAXIMUM_SHAPES_PER_COLLECTION - 1);
+			child.read_attr_bounded<int16>("ticks", spill->Ticks, 1, 60 * TICKS_PER_SECOND);
+		}
+	}
 	if (def.Lit) def.Poses = std::make_shared<ModelPoses>();
 	root.read_path("file", def.ModelFile);
 	root.read_path("file1", def.ModelFile1);

@@ -157,7 +157,7 @@ def parts():
     out += [Part(goo(i), SLIME, f"Goo{i}", voxel=6, keep=.3, scene=False) for i in range(7)]
     out += SPRAY.parts(SLIME)
     return out + [Part(web(), SLIME, kit.twins("Web"), voxel=7, keep=.3, scene=False),
-                  Part(kit.splat(1.7), SLIME, kit.twins("Splash"), voxel=8, keep=.2, scene=False)]
+                  Part(kit.splat(1.7, rx=-90), SLIME, kit.twins("Splash"), scene=False)]
 
 
 # ---- poses ----

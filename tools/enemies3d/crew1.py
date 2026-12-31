@@ -5,12 +5,11 @@ from scipy.spatial.transform import Rotation
 import kit
 from kit import A, Creature, Material, chain, noise, smooth, tube
 from people import Figure, Poses, leather
-from rig import Part, Skeleton, turn
+from rig import Part, turn
 from sdf import both, box, bump, cut, cyl, ellipsoid, loft, place, union
 
 CLOTH, LEATHER, SKIN, HAIR, EYE, PATCH, GORE, GUT, WOUND = range(9)
 
-SPRAY = kit.Spray(22, .78, seed=8, far=1.25)
 # What bursts hangs on bones of its own: the body's own bones stay, for what they carry.
 BLEEDS = ("Soak", "Exit", "Exit2", "Cough", "Cough2", "Burst", "Burst2")
 LOOSE = {"Breast": "Chest", "Hip": "Pelvis", "CapL": "UArmL", "CapR": "UArmR"}
@@ -22,12 +21,11 @@ class Man(Figure):
 
     def __init__(self):
         joint = Figure().human.joint
-        super().__init__({n: (None, tuple(joint[own])) for n, own in LOOSE.items()} | {n: (None, (0, 0, 0)) for n in BLEEDS} | SPRAY.bones())
+        super().__init__({n: (None, tuple(joint[own])) for n, own in LOOSE.items()} | {n: (None, (0, 0, 0)) for n in BLEEDS})
 
 
 WHO = Man()
 RIG = WHO.rig
-BASE = Skeleton({n: (RIG.parent[n], RIG.joint[n]) for n in RIG.names if n not in SPRAY.bones()})
 LEG, ELBOW, WRIST = WHO.human.joint["ShinL"][0], WHO.E, (WHO.W - WHO.E) @ WHO.arm
 BELT = 470
 
@@ -285,13 +283,12 @@ def parts():
         Part(WHO.eyes(), EYE, "Head", voxel=1.2, keep=.3, fine=3.5),
         Part(hair(), HAIR, "Head", voxel=2.0, keep=.25),
         Part(soaked(), WOUND, "Soak", voxel=3.0, keep=.25, scene=False),
-        Part(place(kit.splat(1.15), rx=-90), GORE, kit.twins("Splash"), voxel=5.5, keep=.2, scene=False),
-        Part(place(kit.splat(.85, 7), rx=-90), GORE, kit.twins("Exit"), voxel=5.5, keep=.2, scene=False),
-        Part(place(kit.splat(1.7, 9), rx=-90), GORE, kit.twins("Burst"), voxel=8, keep=.2, scene=False),
+        Part(kit.splat(1.15, rx=-90), GORE, kit.twins("Splash"), scene=False),
+        Part(kit.splat(.85, 7, rx=-90, count=15), GORE, kit.twins("Exit"), scene=False),
+        Part(kit.splat(1.7, 9, rx=-90), GORE, kit.twins("Burst"), scene=False),
         Part(cough(), GORE, kit.twins("Cough"), voxel=3.6, keep=.25, scene=False),
         *[Part(stump(b), GORE, only(b), voxel=4, keep=.25, scene=False) for b in ("Pelvis", "Head", "UArmL", "UArmR")],
         Part(kit.stains(1.45), GORE, kit.twins("Puddle"), voxel=7, keep=.12, scene=False),
-        *SPRAY.parts(GORE),
         *kit.lumps((0, 590, 10), .85, GORE, count=3),
         *[Part(place(coil(3 + i), at=RIG.joint[f"Gore{3 + i}"]), GUT, f"Gore{3 + i}", voxel=5, keep=.24, scene=False) for i in range(2)],
     ]
@@ -399,10 +396,9 @@ def bled(poses, hard=False):
 
 def sequences():
     still = pose(**STAND)
-    soft = SPRAY.run(RIG, bled(kit.play(BASE, still, [pose(**HURT), pose(**THROWN), fallen()], 4)))
-    hard = SPRAY.run(RIG, bled(kit.play(BASE, still, dying_hard(), 3), hard=True))
-    out = {0: ("running", run()), 1: ("dying", soft), 2: ("dead", [soft[-1]] * 4), 3: ("dying (hard)", hard), 4: ("dead (hard)", [hard[-1]] * 2), 5: ("standing", [still]), 7: ("exploding", 3)}
-    return {k: (name, poses if isinstance(poses, int) else SPRAY.away(poses)) for k, (name, poses) in out.items()}
+    soft = bled(kit.play(RIG, still, [pose(**HURT), pose(**THROWN), fallen()], 4))
+    hard = bled(kit.play(RIG, still, dying_hard(), 3), hard=True)
+    return {0: ("running", run()), 1: ("dying", soft), 2: ("dead", [soft[-1]] * 4), 3: ("dying (hard)", hard), 4: ("dead (hard)", [hard[-1]] * 2), 5: ("standing", [still]), 7: ("exploding", 3)}
 
 
 # ---- surfaces ----
@@ -461,7 +457,7 @@ MATERIALS = [
     Material(HAIRS, lambda p, n, ao, edge: (.22 + .5 * (noise(p * [.7, .2, .22], 6) - .3)) * (.4 + .6 * ao), gloss=.24, grain=.3),
     Material(3, WHO.iris, gloss=.95, relief=0),
     Material(0, emblem, gloss=.14, relief=.3, grain=.05),
-    Material(5, kit.level(kit.wet, .12, .72), gloss=.72, relief=.4),
+    Material([kit.BLOOD["red"]] * 4 + [kit.BLOOD["yellow"]], kit.level(kit.wet, .1, .9), gloss=.72, relief=.4),
     Material(4, kit.level(kit.wet, .30, .92), gloss=.6, relief=.4),
     Material(5, opened, gloss=.72, relief=.4),
 ]
