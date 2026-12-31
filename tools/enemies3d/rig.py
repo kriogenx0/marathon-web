@@ -103,7 +103,8 @@ class Part:
     pieces share one surface, so nothing shows while they are together; material and
     bones are then lists, one for each piece."""
 
-    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True, split=None, fine=1.0, hard=0):
+    def __init__(self, shape, material, bones, voxel=5.0, keep=0.3, scene=True, split=None, fine=1.0, hard=0, flat=False):
+        self.flat = flat  # has large flat faces: a triangle can lie buried at its corners and still show in between
         self.fine = fine  # its share of the skin's texels, for what is looked at most
         self.split = split
         self.hard = hard  # degrees: edges sharper than this stay crisp, for what is made of plates
@@ -120,8 +121,12 @@ def _mesh(i):
     # Drop what other parts bury.
     others = [q.shape for q in _parts if q is not p and q.scene and q.bones == p.bones]
     if others:
-        buried = np.min([g(v) for g in others], axis=0) < -4
-        t = t[~(buried[t].all(axis=1) & (np.min([g(v[t].mean(axis=1).astype(np.float32)) for g in others], axis=0) < -4))]
+        under = lambda q: np.min([g(q.astype(np.float32)) for g in others], axis=0) < -4
+        hidden = under(v)[t].all(axis=1) & under(v[t].mean(axis=1))
+        if p.flat:
+            for spot in ((1, 1, 0), (1, 0, 1), (0, 1, 1), (5, 1, 1), (1, 5, 1), (1, 1, 5), (2, 2, 1), (2, 1, 2), (1, 2, 2)):
+                hidden &= under(np.einsum("c,tcx->tx", np.array(spot) / sum(spot), v[t]))
+        t = t[~hidden]
         used, t = np.unique(t, return_inverse=True)
         v, n, t = v[used], n[used], t.reshape(-1, 3)
     return creased(v, t, p.hard) if p.hard else (v, n, t)

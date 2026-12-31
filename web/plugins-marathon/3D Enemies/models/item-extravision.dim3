@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="63.3,191,182.4" offset="0.1,98.2,166.8"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="item-extravision.a1m"/></Model>

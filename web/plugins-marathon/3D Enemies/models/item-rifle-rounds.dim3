@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="162.7,162.9,79.6" offset="0.1,81.4,39.8"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="item-rifle-rounds.a1m"/></Model>

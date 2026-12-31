@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="171.6,168.6,209.7" offset="-0,84.2,378.1"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="item-ball.a1m"/></Model>

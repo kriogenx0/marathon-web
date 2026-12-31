@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="85.5,203.6,184.7" offset="0.1,101.6,207.6"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="item-infravision.a1m"/></Model>

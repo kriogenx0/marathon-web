@@ -24,4 +24,24 @@
   <mml file="smoke.mml"/>
   <mml file="bolt.mml"/>
   <mml file="missile.mml"/>
+  <mml file="item-magnum.mml"/>
+  <mml file="item-fusion.mml"/>
+  <mml file="item-rifle.mml"/>
+  <mml file="item-launcher.mml"/>
+  <mml file="item-flamethrower.mml"/>
+  <mml file="item-cartridges.mml"/>
+  <mml file="item-rifle-rounds.mml"/>
+  <mml file="item-cell.mml"/>
+  <mml file="item-grenades.mml"/>
+  <mml file="item-rockets.mml"/>
+  <mml file="item-canister.mml"/>
+  <mml file="item-ball.mml"/>
+  <mml file="item-infravision.mml"/>
+  <mml file="item-extravision.mml"/>
+  <mml file="item-card.mml"/>
+  <mml file="item-pass.mml"/>
+  <mml file="item-buffer.mml"/>
+  <mml file="item-interface.mml"/>
+  <mml file="item-electrosynth.mml"/>
+  <mml file="item-alien.mml"/>
 </plugin>
