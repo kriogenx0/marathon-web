@@ -588,8 +588,12 @@
   // browser's mouse capture changes: 0 playing with the mouse captured or not
   // in a game, 1 running without capture, 2 paused.
   const aimHint = document.getElementById('aimhint');
+  let mouseState = 0;
+  // The hint is hidden while a terminal is open: there is nothing to aim.
+  const showAimHint = () => { aimHint.hidden = mouseState !== 1 || touchMode || reading; };
   window.marathonMouseState = (state) => {
-    aimHint.hidden = state !== 1 || touchMode;
+    mouseState = state;
+    showAimHint();
     menus.showPause(state === 2);
     if (state === 2) leaving();
   };
@@ -663,7 +667,7 @@
   // A terminal takes the whole screen: by touch, it has buttons of its own.
   const terminalEl = document.getElementById('terminal');
   window.marathonReading = () => reading;
-  window.marathonTerminal = (isReading) => { reading = isReading; updateTouchUI(); showHudWeapon(); };
+  window.marathonTerminal = (isReading) => { reading = isReading; updateTouchUI(); showHudWeapon(); showAimHint(); };
   terminalEl.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     call('marathon_terminal_turn', btn ? Number(btn.dataset.turn) : 1);
