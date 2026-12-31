@@ -113,10 +113,10 @@ local function plan()
     return s, yaw
   end, 14)
   pick("liquid", 2, function(q)
-    if not q.media or q.media.height <= q.floor.height + 1.0 then return nil end
+    if not q.media or q.media.height <= q.floor.height + 0.1 then return nil end
     local yaw, s = best_yaw(q, 6)
     return s + math.min(q.area, 8) / 4 + light(q), yaw
-  end, 25)
+  end, -18)
   local kinds, count = {}, 0
   for s in Sides() do
     local c = s.control_panel
@@ -172,7 +172,7 @@ function Triggers.idle()
     end
     local z = v.p.floor.height
     if v.p.media and v.p.media.height > z then z = v.p.media.height end
-    p:position(v.x, v.y, v.p.floor.height, v.p)
+    p:position(v.x, v.y, z, v.p)
     p.yaw, p.pitch = v.yaw, v.pitch
     local t = (n - START) % HOLD
     if SPLASH and v.p.media and t == 20 then
