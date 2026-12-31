@@ -63,7 +63,7 @@ public:
 
 	std::map<std::pair<short, short>, ModelFlash> flashes; // of (sequence, frame)
 	std::set<short> clear_only; // sequences that show nothing solid, such as fire
-	std::set<short> varied;     // and those that are turned and sized differently for each object, and roll
+	std::set<short> varied;     // and those that are turned and sized differently for each object, whose gas is flames
 
 private:
 	using Moment = std::tuple<short, short, short, short>; // sequence, frame, next frame, step

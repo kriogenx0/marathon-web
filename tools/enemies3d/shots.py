@@ -42,7 +42,7 @@ def paint(p, n, ao, edge):
 
 
 FLAMES = [[(20, 0, 0), (120, 6, 0), (230, 40, 0), (255, 140, 10), (255, 226, 60)]]
-FIREBALL = [[(44, 0, 0), (96, 2, 0), (150, 8, 0), (204, 24, 0), (238, 64, 0), (255, 112, 4), (255, 150, 14), (255, 186, 36)]]
+FLAME = [[(255, 92, 6)] * 2]  # its hue: the shader makes it paler where it is hot, and redder at the edge
 EMBER = [[(12, 0, 0), (70, 2, 0), (150, 14, 0), (240, 90, 6), (255, 170, 20)]]
 SUNNY = [[(200, 60, 0), (255, 130, 10), (255, 200, 60), (255, 245, 150)]]
 LILAC = [[(40, 40, 70), (104, 104, 160), (170, 170, 226), (238, 238, 255)]]
@@ -375,39 +375,34 @@ def rolling(r, seed):
     return bump(ellipsoid((r,) * 3), lambda p: r * (.24 * (noise(p * 2.4 / r, seed) - .5) + .10 * (noise(p * 6 / r, seed + 1) - .5)))
 
 
-def burning(r, warm=0.0, varied=0):
-    """Fire that rolls over itself: hot above, darker and torn below. varied: it is seen
-    from any side, so all have to be about as hot, or it would flicker; this much more on top."""
+def burning(r, warm=0.0):
+    """Fire that rolls over itself: hot above, darker and torn below."""
     def f(p, n, ao, edge):
         q = p / r
-        up = q[:, 1] * np.abs(q[:, 1])
         q = q + .55 * np.stack([noise(q * 1.7, 70 + i) - .5 for i in range(3)], 1)
-        broad = varied * up + .2 * (noise(q * 2.0, 6) - .5) if varied else .42 * q[:, 1] + .95 * (noise(q * 2.0, 6) - .5)
-        v = .40 + warm + broad + .42 * (noise(q * 5, 7) - .5) + .16 * (noise(q * 11, 8) - .5)
+        v = .40 + warm + .42 * q[:, 1] + .95 * (noise(q * 2.0, 6) - .5) + .42 * (noise(q * 5, 7) - .5) + .16 * (noise(q * 11, 8) - .5)
         return np.clip(v, 0, 1)
     return f
 
 
 def thrown(s, t):
-    """The flame t ticks after it left the barrel: it swells to its full size and starts to come apart."""
+    """The flame t ticks after it left the barrel: it swells to its full size."""
     r = float(np.interp(t, [0, 1, 2, 3, 4, 5, 6, 7], [84, 108, 150, 200, 256, 318, 372, 408]))
-    shown = {}
-    for name, full in FIREBALLS:
-        if .7 < r / full < 2:  # what is deep inside is never seen
-            shown[name] = (HERE, min(r / full, 1.0), unit([.3 * np.sin(t * .4), .3 * np.cos(t * .4), 1]))
-    if t >= 3:
-        shown |= s.fling("Boil", r * .66, float(np.interp(t, [3, 5, 7], [.6, .95, 1])))
-    return shown
+    return {name: (HERE, min(r / full, 1.0), unit([0, 0, 1])) for name, full in FIREBALLS if .7 < r / full < 2}
+
+
+def flame(r, seed):
+    """A ball that a flame's tongues rise from: the shader tears them out of its taller top."""
+    return bump(union(ellipsoid((r * .88,) * 3, (0, -r * .12, 0)), ellipsoid((r * .56, r * .85, r * .56), (0, r * .3, 0)), k=r * .4),
+                lambda p: r * (.26 * (noise(p * 2.2 / r, seed) - .5) + .08 * (noise(p * 6 / r, seed + 1) - .5)))
 
 
 def fireballs(s, kept=.8):
-    """The thrown flame: round balls, one growing into the next, that boil at the surface.
+    """The thrown flame: round balls, one growing into the next. The game turns each in its
+    own way and draws the flames on them (varied, in lit_model.frag), of the skin's hue.
     kept: share of their triangles."""
     for name, r in FIREBALLS:
-        s.add(name, rolling(r, r), Material(FIREBALL, burning(r, .03 if r < 250 else .07, .16 if r < 250 else .42), glow=LASTING, gloss=kit.CLOUD), r / 17, kept, ball=True)
-    for i, way in enumerate(evenly(12, 5)):
-        s.add(f"Boil{i:02}", rolling(165, 60 + i), Material(FIREBALL, burning(300, .12 * way[1] + .07, .42), glow=LASTING, gloss=kit.CLOUD), 17, kept / 2, ball=True)
-    s.ways["Boil"] = evenly(12, 5)
+        s.add(name, flame(r, r), Material(FLAME, lambda p, n, ao, edge: np.full(len(p), .5), glow=LASTING, gloss=kit.CLOUD, relief=0), r / 15, kept, ball=True)
     s.varied = (6,)
 
 

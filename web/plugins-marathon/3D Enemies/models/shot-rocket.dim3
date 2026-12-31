@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="1084.9,1017.3,1062.3" offset="-25.5,490.8,-20.1"/>
+<Bound_Box size="1100,1032,1064.8" offset="-26.7,497.4,-19.9"/>
 <Bones>
 <Bone tag="Rocket" c3="0,0,0"/>
 <Bone tag="Grenade" c3="0,0,0"/>
@@ -15,30 +15,6 @@
 <Bone tag="BallD2" c3="0,0,0"/>
 <Bone tag="BallE" c3="0,0,0"/>
 <Bone tag="BallE2" c3="0,0,0"/>
-<Bone tag="Boil00" c3="0,0,0"/>
-<Bone tag="Boil002" c3="0,0,0"/>
-<Bone tag="Boil01" c3="0,0,0"/>
-<Bone tag="Boil012" c3="0,0,0"/>
-<Bone tag="Boil02" c3="0,0,0"/>
-<Bone tag="Boil022" c3="0,0,0"/>
-<Bone tag="Boil03" c3="0,0,0"/>
-<Bone tag="Boil032" c3="0,0,0"/>
-<Bone tag="Boil04" c3="0,0,0"/>
-<Bone tag="Boil042" c3="0,0,0"/>
-<Bone tag="Boil05" c3="0,0,0"/>
-<Bone tag="Boil052" c3="0,0,0"/>
-<Bone tag="Boil06" c3="0,0,0"/>
-<Bone tag="Boil062" c3="0,0,0"/>
-<Bone tag="Boil07" c3="0,0,0"/>
-<Bone tag="Boil072" c3="0,0,0"/>
-<Bone tag="Boil08" c3="0,0,0"/>
-<Bone tag="Boil082" c3="0,0,0"/>
-<Bone tag="Boil09" c3="0,0,0"/>
-<Bone tag="Boil092" c3="0,0,0"/>
-<Bone tag="Boil10" c3="0,0,0"/>
-<Bone tag="Boil102" c3="0,0,0"/>
-<Bone tag="Boil11" c3="0,0,0"/>
-<Bone tag="Boil112" c3="0,0,0"/>
 <Bone tag="Star" c3="0,0,0"/>
 <Bone tag="Star2" c3="0,0,0"/>
 <Bone tag="Sun" c3="0,0,0"/>

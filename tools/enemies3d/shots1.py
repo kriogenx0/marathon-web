@@ -11,7 +11,7 @@ import kit
 from kit import A, Creature, LASTING, Material, chain, smooth, tube
 from rig import noise, turn, unit
 from sdf import bump, cone, cut, cyl, ellipsoid, loft, place, torus, union
-from shots import EMBER, FIREBALL, FLAMES, HERE, LILAC, SILVER, SUNNY, WHITE, Shot, burning, comet, eased, evenly, fire, fireballs, flying, light, patches, rolling, shell, spark, thrown
+from shots import EMBER, FLAMES, HERE, LILAC, SILVER, SUNNY, WHITE, Shot, burning, comet, eased, evenly, fire, fireballs, flying, light, patches, rolling, shell, spark, thrown
 
 YELLOW = [(60, 50, 4), (150, 134, 12), (226, 204, 20), (255, 234, 60)]
 TEAL = [(0, 30, 34), (0, 78, 90), (0, 128, 146), (0, 170, 194)]

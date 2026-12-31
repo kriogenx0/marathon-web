@@ -634,7 +634,9 @@ void initDefaultPrograms() {
 	defaultFragmentPrograms["lit_model"] =
 		#include "Shaders/lit_model.frag"
 	;
-	defaultVertexPrograms["lit_clear"] = defaultVertexPrograms["lit_model"];
+	defaultVertexPrograms["lit_clear"] = "#define CLEAR\n"
+		#include "Shaders/lit_model.vert"
+	;
 	defaultFragmentPrograms["lit_clear"] = "#define CLEAR\n"
 		#include "Shaders/lit_model.frag"
 	;

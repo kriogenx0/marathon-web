@@ -10,7 +10,7 @@ uniform float flare;        // what the player's shots light up, as on walls
 uniform float selfLuminosity;
 uniform float time;
 uniform float effect;       // 0 none, 1 one flat colour, 2 static, 3 invisible
-uniform vec4 tint;          // effect 0: green: how far its sequence has come, blue: how many world units the skin spans, alpha: is any of it clear? CLEAR: where in the billows it is, 0 to 1; 1: colour; 2 and 3: strength
+uniform vec4 tint;          // effect 0: green: how far its sequence has come, blue: how many world units the skin spans, alpha: is any of it clear? CLEAR: is it varied?; 1: colour; 2 and 3: strength
 uniform vec4 flashAt;       // w: how far the creature's own shot reaches, 0 for none
 uniform vec4 flashColor;
 uniform float fogMode;
@@ -20,6 +20,9 @@ varying vec3 eyeFlash;
 varying vec3 eyeNormal;
 varying vec3 eyeUp;
 varying float classicDepth;
+#ifdef CLEAR
+varying vec3 fromMiddle;    // of the model, as eyePos
+#endif
 
 float getFogFactor(float distance) {
 	if (fogMode == 0.0) {
@@ -84,11 +87,11 @@ vec3 rough(vec3 n, vec3 across, vec3 along, vec2 h) {
 	return normalize(max(abs(area), 0.000001) * n - slope);
 }
 
-void show(vec4 color) {
+void show(vec4 color, float fog) { // fog: how much of it hides what lies behind
 #ifdef GAMMA_CORRECTED_BLENDING
 	color.rgb = color.rgb * color.rgb;
 #endif
-	gl_FragColor = vec4(mix(gl_Fog.color.rgb, color.rgb, getFogFactor(length(eyePos))), color.a);
+	gl_FragColor = vec4(mix(gl_Fog.color.rgb * fog, color.rgb, getFogFactor(length(eyePos))), color.a);
 }
 
 #ifdef CLEAR
@@ -104,22 +107,52 @@ float billows(vec3 p) {
 	return 0.5 * haze(p) + 0.27 * haze(p * 2.1 + 3.7) + 0.15 * haze(p * 4.3 + 9.1) + 0.08 * haze(p * 8.9 + 5.3);
 }
 
+// The flames of what is varied, such as a flamethrower's stream: they lick upward,
+// thinner the faster they rise, pale where it is hottest inside and red at the ragged
+// edge. They hang from the middle of each ball and not from its skin, so that one ball
+// after the other shows the same flames as they rise and flicker. level: how squarely
+// the triangle itself faces the eye; those about to turn away fade first.
+vec4 flames(vec3 skin, vec3 n, float facing, float level) {
+	vec3 up = normalize(eyeUp), side = normalize(cross(up, vec3(0.0, 0.0, 1.0)));
+	float far = length(fromMiddle), rise = time;
+	vec3 way = fromMiddle / far;
+	vec3 q = vec3(dot(way, side), dot(way, cross(side, up)), dot(way, up)) * 1.25;
+	q.xy += log(far / 100.0) * vec2(1.9, 2.3);
+	vec3 slow = q * vec3(1.3, 1.3, 0.9) - vec3(0.0, 0.0, 2.0 * rise);
+	vec2 bend = vec2(haze(slow), haze(slow + 17.0)) - 0.5;
+	vec3 a = q * vec3(2.4, 2.4, 1.0) - vec3(0.0, 0.0, 3.2 * rise), b = q * vec3(5.5, 5.5, 2.3) - vec3(0.0, 0.0, 6.4 * rise), c = q * vec3(12.0, 12.0, 5.0) - vec3(0.0, 0.0, 13.0 * rise);
+	a.xy += 2.4 * bend;
+	b.xy += 5.0 * bend + 5.3;
+	c.xy += 10.0 * bend + 9.3;
+	float tongues = 0.52 * haze(a) + 0.31 * haze(b) + 0.17 * haze(c);
+	float top = max(dot(n, up), 0.0);
+	float heat = 1.10 * facing + 2.8 * (tongues - 0.5) - 0.40 * top * top - 0.22 - 0.35 * tint.g * tint.g;
+	// It starts at the eye of whoever fires it.
+	float alpha = smoothstep(0.12, 0.5, heat) * smoothstep(0.15, 0.70, facing) * smoothstep(0.0, 0.4, level) * smoothstep(100.0, 480.0, -eyePos.z);
+	if (alpha < 0.02) discard;
+	// Hottest where it leaves the gun.
+	heat = 0.55 * facing + 3.4 * (tongues - 0.5) + 0.42 - 0.55 * tint.g;
+	heat = 1.0 - exp(-1.6 * max(heat, 0.0));
+	vec3 hue = skin / max(max(skin.r, max(skin.g, skin.b)), 0.01);
+	vec3 color = pow(hue, vec3(2.2 - 2.1 * heat)) * (0.45 + 0.65 * min(1.5 * heat, 1.0));
+	// It shines, so thin flames add more light than they hide (the engine blends it as such).
+	return vec4(min(color, 1.0) * pow(alpha, 0.6), alpha);
+}
+
 // A soft ball of light or gas: bright inside, fading to nothing at its edge
 // and where its skin is black.
 vec4 glowing(vec3 skin, vec3 surface, vec3 n, float facing, float amount) {
 	float most = max(skin.r, max(skin.g, skin.b));
 	float thick = min(most * 2.0, 1.0);
-	// Of what is varied only the near side is drawn: gone before the edge of that shows.
-	float alpha = smoothstep(tint.a > 0.0 ? 0.22 : 0.08, 0.75, facing) * thick;
+	float alpha = smoothstep(0.08, 0.75, facing) * thick;
 	if (alpha < 0.04) discard;
 	vec3 color = skin / thick * (0.35 + 0.85 * facing) + vec3(0.35) * pow(facing, 6.0) * skin.g;
 	if (surface.b > 0.9) {
 		// Smoke or fire: it billows, and thins out as it gets old. What is grey
 		// needs light to be seen by. What glows a little less than fully (kit.LASTING)
-		// keeps its age for as long as it is there,
-		// as does what is varied: a small piece of skin can't tell the two apart.
-		float age = surface.r > 0.965 && tint.a == 0.0 ? tint.g : 0.42;
-		vec3 q = place / 110.0 + tint.a * vec3(37.0, 61.0, 23.0);
+		// keeps its age for as long as it is there.
+		float age = surface.r > 0.965 ? tint.g : 0.42;
+		vec3 q = place / 110.0;
 		float grey = 1.0 - (most - min(skin.r, min(skin.g, skin.b))) / max(most, 0.01);
 		grey = smoothstep(0.5, 0.8, grey);
 		float eaten = mix(0.20 + 0.42 * age, 0.34 + 0.22 * age, grey);
@@ -130,15 +163,10 @@ vec4 glowing(vec3 skin, vec3 surface, vec3 n, float facing, float amount) {
 		cloud += 0.15 * haze(c * 4.3 + 9.1) + 0.08 * haze(c * 8.9 + 5.3);
 		alpha *= smoothstep(eaten, eaten + 0.26, cloud * 0.8 + 0.28 * facing) * (1.0 - age * age * age);
 		if (alpha < 0.02) discard;
-		// Finer in what is varied, else one is all yellow and the next all red, and they flicker.
-		float roll = billows(q * (tint.a > 0.0 ? 3.2 : 1.9) + 11.0);
-		if (tint.a > 0.0) roll = mix(0.5, roll, 0.8);
+		float roll = billows(q * 1.9 + 11.0);
 		vec3 smoke = skin * (0.25 + 1.3 * roll) * (0.7 + 0.3 * dot(n, normalize(eyeUp))) * amount;
 		float hot = smoothstep(0.35 + 0.5 * age, 0.85 + 0.4 * age, roll * 0.9 + 0.4 * facing);
-		float lit = 0.1 + 1.7 * roll;
-		vec3 fire = skin * lit;
-		if (tint.a > 0.0) fire.g *= min(lit + 0.15, 1.0); // yellow cools to red, not to olive
-		fire += mix(skin / max(most, 0.1), vec3(1.0), 0.4 * skin.g / max(most, 0.1)) * hot * 0.8; // red stays red, not pink
+		vec3 fire = skin * (0.1 + 1.7 * roll) + mix(skin / max(most, 0.1), vec3(1.0), 0.4 * skin.g / max(most, 0.1)) * hot * 0.8; // red stays red, not pink
 		color = mix(fire, smoke, grey);
 	}
 	return vec4(clamp(color, 0.0, 1.0), alpha);
@@ -184,8 +212,12 @@ void main(void) {
 	float facing = max(dot(n, v), 0.0);
 	float ml = clamp(selfLuminosity + flare - classicDepth, 0.0, 1.0);
 	float amount = clamp(light > ml ? light + ml * 0.5 : light * 0.5 + ml, 0.0, 1.0);
-	if (gas) show(glowing(skin, surface, n, facing, amount));
-	else show(glazed(skin, n, v, facing, amount));
+	if (gas && tint.a > 0.0) {
+		vec4 fire = flames(skin, n, facing, abs(dot(normalize(cross(across, along)), v)));
+		show(fire, fire.a);
+	}
+	else if (gas) show(glowing(skin, surface, n, facing, amount), 1.0);
+	else show(glazed(skin, n, v, facing, amount), 1.0);
 }
 #else
 	if (effect < 0.5 && (surface.g > 0.97 || (gas && (tint.a > 0.5 || made.g > 0.94)))) discard;
@@ -250,7 +282,7 @@ void main(void) {
 	} else if (effect > 0.5) {
 		color = tint.rgb * (0.12 + 1.1 * room * dot(skin, vec3(0.33)) + 0.3 * rim);
 	}
-	show(vec4(color, alpha));
+	show(vec4(color, alpha), 1.0);
 }
 #endif
 

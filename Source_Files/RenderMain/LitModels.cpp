@@ -202,13 +202,12 @@ void ModelPoses::clear(bool delete_buffers)
 	_poses.clear();
 }
 
-// Turns and sizes one of many alike in its own way. It rolls on as its sequence plays,
-// but never so far that what burns brightest, its top, comes to lie below.
-static void turn_and_size(float variety, float age)
+// Turns and sizes one of many alike in its own way, but keeps its top up.
+static void turn_and_size(float variety)
 {
 	const auto pick = [&](float k) { const float x = variety * k; return x - std::floor(x); };
-	const float way = 2 * float(M_PI) * pick(29), size = 0.86f + 0.26f * pick(97);
-	glRotatef(24 * pick(13) - 12 + 2 * age, std::cos(way), std::sin(way), 0);
+	const float way = 2 * float(M_PI) * pick(29), size = 0.92f + 0.16f * pick(97);
+	glRotatef(8 * pick(13), std::cos(way), std::sin(way), 0);
 	glRotatef(360 * pick(53), 0, 0, 1);
 	glScalef(size, size, size);
 }
@@ -279,7 +278,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 	if (varied)
 	{
 		glPushMatrix();
-		turn_and_size(rect.Variety, rect.ModelFrame + rect.MixFrac);
+		turn_and_size(rect.Variety);
 	}
 	const bool glass = model.Glass && effect == 0;
 	if (effect == 0)
@@ -288,7 +287,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		tint[2] = model.SkinSpan * model.Scale;
 	}
 	const auto draw = [&](Shader::ShaderType type, float depth) {
-		if (effect == 0) tint[3] = type == Shader::S_LitModel ? float(glass) : varied ? std::max(rect.Variety, 0.001f) : 0.f;
+		if (effect == 0) tint[3] = type == Shader::S_LitModel ? float(glass) : float(varied);
 		Shader* s = Shader::get(type);
 		s->enable();
 		s->setFloat(Shader::U_Light, light);
@@ -317,11 +316,14 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		glDepthMask(GL_FALSE);
 		if (varied)
 		{
-			// Many fly at once, so leave out their far sides early.
+			// Many fly at once, so leave out their far sides early. Their colour is
+			// already as strong as they shine.
 			glEnable(GL_CULL_FACE);
 			glFrontFace(GL_CW);
+			glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 		}
 		draw(Shader::S_LitClear, 0);
+		if (varied) glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glDepthMask(GL_TRUE);
 	}
 	if (varied) glPopMatrix();

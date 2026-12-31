@@ -9,6 +9,9 @@ varying vec3 eyeFlash;
 varying vec3 eyeNormal;
 varying vec3 eyeUp;
 varying float classicDepth;
+#ifdef CLEAR
+varying vec3 fromMiddle;
+#endif
 void main(void) {
 	// A part that one of the two poses hides is held at the limit of its numbers.
 	// It appears or goes at once instead of flying there.
@@ -24,6 +27,9 @@ void main(void) {
 #endif
 	gl_TexCoord[0] = vec4(gl_MultiTexCoord0.xy, 0.0, 1.0);
 	eyePos = (gl_ModelViewMatrix * vertex).xyz;
+#ifdef CLEAR
+	fromMiddle = eyePos - gl_ModelViewMatrix[3].xyz;
+#endif
 	eyeFlash = (gl_ModelViewMatrix * vec4(flashAt.xyz, 1.0)).xyz;
 	eyeNormal = gl_NormalMatrix * mix(normalize(gl_Normal), normalize(gl_MultiTexCoord2.xyz), poseMix);
 	eyeUp = gl_NormalMatrix * vec3(0.0, 0.0, 1.0);
