@@ -13,6 +13,7 @@ from rig import noise, turn, unit
 from sdf import bump, cone, cut, cyl, ellipsoid, loft, place, torus, union
 from shots import EMBER, FLAMES, HERE, LILAC, SILVER, STEEL, SUNNY, WHITE, Shot, burning, comet, eased, evenly, fire, fireballs, flying, light, patches, rolling, shell, spark, thrown
 
+PALE = [[(34, 34, 50), (128, 128, 160), (206, 206, 232), (250, 250, 255)]]
 YELLOW = [(60, 50, 4), (150, 134, 12), (226, 204, 20), (255, 234, 60)]
 TEAL = [(0, 30, 34), (0, 78, 90), (0, 128, 146), (0, 170, 194)]
 MINT = [(4, 50, 28), (14, 108, 60), (36, 166, 98), (70, 226, 146)]
@@ -243,30 +244,57 @@ def fusion():
     for name, size in (("Minor", 104), ("Major", 232)):
         s.add(name, star(size), Material(LILAC, kit.level(pale(size), .05, .55), glow=1, gloss=.3, relief=0), size / 36, .3)
         s.add(name + "C", ellipsoid((size * .36,) * 3), light([WHITE], .15, .35), size / 14)
-    broken = Material(LILAC, lambda p, n, ao, edge: .34 + .7 * (noise(p * .09, 12) - .5) + .2 * n[:, 1], glow=1, gloss=.3, relief=0)
-    # The pieces: the star's points, and lumps of its middle.
-    points = [unit([np.cos(a), np.sin(a), z]) for a, z in zip(np.arange(7) * 2 * np.pi / 7 + .5, (.2, -.3, .1, .35, -.2, .3, -.1))]
+    broken = Material(PALE, lambda p, n, ao, edge: .92 + .75 * (noise(p * .05, 12) - .5) + .10 * n[:, 1] - .8 * (1 - ao), glow=1, gloss=.3, relief=0)
+
+    def thorn(long, fat, bend, seed):
+        """A splinter of the star: thick and broken off behind, drawn out to a bent point ahead."""
+        line = [(0, -.22 * long, 0), (bend * .10, .12 * long, 0), (bend * .45, .52 * long, 0), (bend, long, 0)]
+        return bump(tube(line, (fat * .55, fat, fat * .5, fat * .1)), lambda p: fat * .75 * (noise(p * (1.5 / fat), seed) - .5) * smooth(long * .9, long * .3, p[:, 1]))
+
+    def chunk(size, seed):
+        """A ragged piece of its middle."""
+        r = np.random.RandomState(seed)
+        knobs = [ellipsoid(A([.42, .5, .4]) * size * r.uniform(.8, 1.2), unit(r.normal(size=3)) * size * .55) for _ in range(4)]
+        return bump(union(ellipsoid(A([.55, .75, .5]) * size), *knobs, k=size * .08), lambda p: size * .20 * (noise(p * (3 / size), seed) - .5))
+
+    def loft_tail(long):
+        """The glow it leaves behind."""
+        return bump(cone((0, -long * .95, 0), (0, long * .1, 0), 4, 13), lambda p: 6 * (noise(p * .06, 9) - .5))
+    # The points shoot away on all sides, no two alike: long and short, straight and bent, each with a streak of light behind it.
+    count = 11
+    round_ = (np.arange(count) + r_.uniform(-.3, .3, count)) * 2 * np.pi / count + .5
+    points = [unit([np.cos(a), np.sin(a), z]) for a, z in zip(round_, np.tile((.15, -.7, .35, -.3, -.9, .05, -.5), 2))]
     s.ways = {"Tip": A(points)}
-    for i, w in enumerate(points):
-        s.add(f"Tip{i:02}", union(cone((0, 0, 0), (0, 40, 0), 14, 2), cone((0, 0, 0), (0, -20, 0), 14, 5)), broken, 2.6, .35, ball=True)
-    s.lobes("Lump", 7, 38, broken, 9)
-    s.streaks("Dust", 18, 14, 4, spark(LILAC, .4, .8), 7)
-    s.add("Glow", ellipsoid((92,) * 3), light(LILAC, .3, .6), 9, ball=True)
+    longs = (100, 58, 78, 50, 88, 66, 108, 54, 74, 94, 46)
+    speed = (1.0, 1.3, .86, 1.4, 1.1, .92, 1.15, 1.4, 1.0, .85, 1.5)
+    for i, long in enumerate(longs):
+        s.add(f"Tip{i:02}", thorn(long, 10 + long * .10, (-1) ** i * long * (.10 + .2 * (i * .618 % 1)), 40 + i), broken, 2.4, .35, ball=True)
+        s.add(f"Tail{i:02}", loft_tail(long), fire(PALE, .7, 1.0), 3.0, .3, ball=True)
+    s.ways |= {"Lump": A([unit(w) for w in ((-1, .35, -.3), (.9, .1, .3), (.15, 1, -.5), (-.3, -1, .2), (.5, -.7, -.8))])}
+    for i, size in enumerate((50, 45, 28, 25, 22)):
+        s.add(f"Lump{i:02}", chunk(size, 60 + i), broken, 2.8, .3, ball=True)
+    s.streaks("Dust", 14, 24, 4.5, spark(LILAC, .4, .8), 7)
     s.add("Star", star(140), Material(LILAC, kit.level(pale(140), .05, .55), glow=1, gloss=.3, relief=0), 5, .2, ball=True)
     s.ready()
 
     def fly(n, ticks):
         return [s.pose(**{n: (turn(20 * np.sin(2 * np.pi * t / ticks), 25 * np.sin(2 * np.pi * t / ticks + 1), 90 * t / ticks), HERE), n + "C": (np.eye(3), HERE)}) for t in range(ticks + 1)]
 
-    def burst(end, wide):
+    def burst(end, wide, some):
+        """It flies to pieces: the points shoot outward, fast at first, and burn away as they go."""
         out = []
         for t in range(end + 1):
-            shown = {f"Tip{i:02}": (w * wide * (50 + 70 * eased(t, end)), 1 - .9 * smooth(end * .35, end * .95, t), w) for i, w in enumerate(points)}
-            shown |= s.fling("Lump", wide * (12 + 50 * eased(t, end)), 1 - .92 * smooth(1, end * .85, t))
-            out.append(s.pose(Glow=(HERE, smooth(end * .4, 0, t)), **shown, **s.fling("Dust", wide * (40 + 85 * eased(t, end)), 1 if t < end * .8 else 0)))
+            shown = {}
+            for i in range(0, len(points), some):
+                far = wide * (62 + 100 * speed[i] * (1 - (1 - t / end) ** 1.6))
+                left = 1 - .95 * smooth(end * .45, end * (.8 + .2 * (i * .382 % 1)), t)
+                shown[f"Tip{i:02}"] = (points[i] * far, left, points[i])
+                shown[f"Tail{i:02}"] = (points[i] * far, left * smooth(0, 2, t) * smooth(end * .9, end * .5, t), points[i])
+            shown |= s.fling("Lump", wide * (18 + 46 * eased(t, end)), 1 - .95 * smooth(end * .3, end * .9, t))
+            out.append(s.pose(**shown, **s.fling("Dust", wide * (70 + 115 * eased(t, end)), 1 if t < end * .75 else 0)))
         return out
     trail = [s.pose(Star=(HERE, 1 - .75 * smooth(0, 8, t), (0, 0, 1))) for t in range(10)]
-    return "The first game's fusion pistol's shots", 1, s, {17: ("small shot", fly("Minor", 4)), 21: ("charged shot", fly("Major", 12)), 22: ("burst of the small shot", burst(12, 1)), 23: ("burst of the charged shot", burst(12, 1.5)), 24: ("trail of the charged shot", trail)}
+    return "The first game's fusion pistol's shots", 1, s, {17: ("small shot", fly("Minor", 4)), 21: ("charged shot", fly("Major", 12)), 22: ("burst of the small shot", burst(12, 1, 2)), 23: ("burst of the charged shot", burst(12, 1.35, 1)), 24: ("trail of the charged shot", trail)}
 
 
 SHOTS = {f"shot-{f.__name__}": f for f in (fighter, hunter, trooper, wasp, rocket, fusion)}
