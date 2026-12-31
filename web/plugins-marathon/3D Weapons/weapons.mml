@@ -29,20 +29,20 @@
       <key sequence="10" part="all" frame="3.8" pitch="29" y="-46" z="-20"/>
       <key sequence="10" part="all" frame="4"/>
       <key sequence="0" part="all" frame="0" y="-54"/>
-      <key sequence="0" part="all" frame="0.3" x="-120" y="-30" z="-230" pitch="42" yaw="8"/>
-      <key sequence="0" part="all" frame="0.75" x="-120" y="-30" z="-230" pitch="42" yaw="8"/>
-      <key sequence="0" part="all" frame="1.1" y="-20" z="-230" pitch="54" yaw="1"/>
-      <key sequence="0" part="all" frame="1.55" y="-26" z="-230" pitch="52" yaw="1"/>
+      <key sequence="0" part="all" frame="0.3" x="120" y="-30" z="-230" pitch="42" roll="2"/>
+      <key sequence="0" part="all" frame="0.75" x="120" y="-30" z="-230" pitch="42" roll="2"/>
+      <key sequence="0" part="all" frame="1.1" y="-20" z="-230" pitch="54" yaw="14" roll="2"/>
+      <key sequence="0" part="all" frame="1.55" y="-26" z="-230" pitch="52" yaw="14" roll="2"/>
       <key sequence="0" part="all" frame="2" y="-54"/>
-      <key sequence="0" part="loader" frame="0" x="265" y="-132" z="131" pitch="8" yaw="74" roll="29"/>
-      <key sequence="0" part="loader" frame="0.32" x="176" y="310" z="172" pitch="-9" yaw="67" roll="-4"/>
-      <key sequence="0" part="loader" frame="0.6" x="168" y="317" z="164" pitch="-9" yaw="67" roll="-4"/>
+      <key sequence="0" part="loader" frame="0" x="-254" y="-132" z="127" pitch="8" yaw="-75" roll="-29"/>
+      <key sequence="0" part="loader" frame="0.32" x="-197" y="297" z="150" pitch="-6" yaw="-74" roll="6"/>
+      <key sequence="0" part="loader" frame="0.6" x="-189" y="305" z="143" pitch="-6" yaw="-74" roll="6"/>
       <key sequence="0" part="loader" frame="0.85" y="-206" z="53" pitch="-14"/>
       <key sequence="0" part="loader" frame="1.05" y="-22" z="7" pitch="-14"/>
-      <key sequence="0" part="palm" frame="1.05" x="52" y="26" z="-15" pitch="-53" yaw="-4" roll="3"/>
-      <key sequence="0" part="palm" frame="1.15" x="35" y="45" z="-50" pitch="-55" yaw="-2" roll="2"/>
-      <key sequence="0" part="palm" frame="1.5" x="35" y="51" z="-50" pitch="-53" yaw="-2" roll="2"/>
-      <key sequence="0" part="palm" frame="1.8" x="164" y="-168" z="108" pitch="-24" yaw="-1"/>
+      <key sequence="0" part="palm" frame="1.05" x="-39" y="19" z="-22" pitch="-52" yaw="-18" roll="13"/>
+      <key sequence="0" part="palm" frame="1.15" x="-21" y="41" z="-54" pitch="-53" yaw="-22" roll="16"/>
+      <key sequence="0" part="palm" frame="1.5" x="-21" y="46" z="-54" pitch="-52" yaw="-21" roll="15"/>
+      <key sequence="0" part="palm" frame="1.8" x="-151" y="-174" z="89" pitch="-24" yaw="-7" roll="2"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/m1_fusion.a1w" sequences="12,16" x="0" y="188" z="0" pitch="-9" scale="1.86">

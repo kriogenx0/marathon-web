@@ -519,8 +519,8 @@ def m1_magnum():
     muzzle, over a rounded brown foregrip wider than it (Alex); a bright fluted
     cylinder bulging out on both sides (Alex) in front of a dark round shield;
     a long scope (Alex) with clear glass (Alex); the hammer low on the shield
-    (Alex); a grey trigger guard and a maroon grip flaring back at the bottom.
-    Held in the LEFT hand (Alex), the index finger on the trigger.
+    where Alex put it; a grey trigger guard and a maroon grip flaring back at the bottom.
+    Held in the right hand (Alex, 2026-12-31, as in Bungie's reload), the index finger on the trigger.
     Origin = middle of the grip; -z = muzzle."""
     def at(col, row):               # a pixel of the drawing, in (z, y)
         return (col - 65) * 7.2, (42 - row) * 7.2
@@ -539,6 +539,7 @@ def m1_magnum():
                                      (60, 52), (60.5, 48), (58, 44), (58.5, 41), (57, 37), (59, 33), (58, 28))])
     handle = slab(grip, [], lambda p: np.where(p[:, 1] < at(0, 52)[1], 27, 25).astype(np.float32), r=12)
     tang = at(0, 28)[1]
+    hook = [(53.4, 22.5), (54.4, 24.8), (54.8, 27.2), (54.2, 29.6), (52.8, 31.4), (50.8, 32.4)]
     body = [
         Piece(cut(housing, *[box((8, 3.4, (h1 - h0) * .235), (side * 34, y, (at(11, 0)[0] + at(38, 0)[0]) / 2), r=1.5) for side in (-1, 1) for y in (axis - 9, axis + 4, axis + 17)]),
               DARK.painted(shine), 2.6, .25),                                       # barrel housing with its vents
@@ -556,29 +557,29 @@ def m1_magnum():
         Piece(cut(cyl(57, c0, c1, (0, axis), r=9), *[cyl(11, c0 - 40, c1 - 34, (62 * np.sin(q), axis + 62 * np.cos(q)), r=5) for q in np.radians(np.arange(30, 390, 60))]), BRIGHT, 2.4, .3),
         # The round shield behind it, narrowing to the back, with the hammer's slot.
         Piece(cut(union(cyl(54, c1 + 3, c1 + 38, (0, axis - 2), r=16), box((24, 40, 20), (0, axis + 58, c1 + 20), r=12),
-                        ellipsoid((46, 50, 44), (0, axis - 4, c1 + 24)), k=20), box((8, 34, 40), (0, axis - 12, at(67, 0)[0] + 18), r=3)), DARK.painted(shine), 2.6, .25),
-        Piece(union(cone((0, axis - 26, at(64, 0)[0]), (0, axis + 6, at(68, 0)[0]), 6.5, 6), box((7, 17, 5), (0, axis + 1, at(69.5, 0)[0]), r=3), box((7, 5, 12), (0, axis + 15, at(70, 0)[0]), r=3), k=5), M1_GREY, 1.8, .3),  # hammer (Alex: a little lower)
+                        ellipsoid((46, 50, 44), (0, axis - 4, c1 + 24)), k=20), box((8, 34, 40), (0, axis, at(67, 0)[0] + 18), r=3)), DARK.painted(shine), 2.6, .25),
+        Piece(union(cone((0, axis - 26, at(64, 0)[0]), (0, axis + 18, at(68, 0)[0]), 6.5, 6), box((7, 21, 6), (0, axis + 9, at(69, 0)[0]), r=3), box((7, 5, 12), (0, axis + 27, at(70, 0)[0]), r=3), k=5), M1_GREY, 1.8, .3),  # hammer (Alex)
         Piece(cut(handle, lambda p: tang - p[:, 1] - .5 * p[:, 2]), M1_BROWN, 2.6, .25),
         Piece(both(handle, lambda p: tang - p[:, 1] - .5 * p[:, 2]), DARK.painted(shine), 2.6, .25),   # the dark frame above the hand, as seen from behind
         Piece(union(*[cut(cyl(17, a, b, (yz(67, 45)), r=2, axis=0), box((3, 2.5, 13), (c, *yz(67, 45)), r=.5)) for a, b, c in ((-26, 0, -26), (0, 26, 26))]), BRIGHT, 1.8, .3),  # screw
         Piece(cut(box((8, 47, 50), (0, *yz(50.5, 29.5)), r=7), box((30, 38, 41), (0, *yz(50.5, 29.5)), r=22)), M1_GREY, 2.2, .3),   # trigger guard
-        Piece(union(cone((0, *yz(53, 23)), (0, *yz(51.5, 27)), 6, 5), cone((0, *yz(51.5, 27)), (0, *yz(52.5, 31.5)), 5, 4), k=2), BRIGHT, 1.8, .4),  # trigger
+        Piece(union(*[cone((0, *yz(*p)), (0, *yz(*q)), a, b) for p, q, a, b in zip(hook, hook[1:], (6.5, 6, 5.5, 5, 4.5), (6, 5.5, 5, 4.5, 3.5))], k=2), BRIGHT, 1.6, .4),  # trigger, hooked forward (Alex)
     ]
-    hands = held((.3, -.4, 1), size=HAND / 1.27, seed=3, at=(0, *yz(64, 33.5)), rx=tilt, radius=33, mirror=True, trigger=(0, *yz(51, 28)))
+    hands = held((-.3, -.4, 1), size=HAND / 1.27, seed=3, at=(0, *yz(65, 39)), rx=tilt, radius=33, trigger=(0, *yz(51, 28)))
     # Reloading: the other hand brings a steel magazine with a brass round at
     # its top and a red dot, then pushes it home with an open palm.
     magazine = [
         Piece(cut(box((14, 72, 27), r=5), box((9, 20, 21), (0, 72, 0), r=2), *[box((3, 46, 2.5), (side * 14, -8, z), r=1) for side in (-1, 1) for z in (-12, 12)]), BRIGHT, 2, .3),
         Piece(union(cyl(8.5, -20, 10, (0, 64)), cone((0, 64, -22), (0, 64, -9), 3, 8)), BRASS, 1.4, .4),
-        Piece(ellipsoid((3, 5, 5), (14, 52, 0)), M((190, 16, 12), gloss=.6, kind=M.PLAIN), 1.2),
+        Piece(ellipsoid((3, 5, 5), (-14, 52, 0)), M((190, 16, 12), gloss=.6, kind=M.PLAIN), 1.2),
     ]
-    loader = magazine + held((.1, -.7, .8), size=HAND / 1.27, seed=5, at=(0, -62, 0), radius=22)
+    loader = magazine + held((-.1, -.7, .8), size=HAND / 1.27, seed=5, at=(0, -62, 0), radius=22, mirror=True)
     pieces, hand = suit_hand((6, 9, 7, 13), ((-22, 44, -60), (-30, 62, -78)), seed=6)
     push = np.array([.5, -.85, .15])
     push /= np.linalg.norm(push)
     back_of = np.array([0, 0, -1.0]) + push * push[2]
     back_of /= np.linalg.norm(back_of)
-    palm = from_hand(pieces, np.stack([back_of, np.cross(push, back_of), push], axis=1), (-14, 0, -60), HAND / 1.27)
+    palm = from_hand(pieces, np.stack([back_of, np.cross(push, back_of), push], axis=1) * [[-1], [1], [1]], (-14, 0, -60), HAND / 1.27)
     return {"body": body, "hands": hands, "loader": loader, "palm": palm, "flash": flash(260, (0, axis, at(-5, 0)[0]))}
 
 
