@@ -5,7 +5,7 @@
 <marathon>
   <opengl>
     <model coll="4" type="dim3" file="models/shot-rocket.dim3" file1="models/shot-rocket-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="4696" glass="true">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="4783" glass="true">
       <seq_map seq="0" model_seq="0"/>  <!-- rocket -->
       <seq_map seq="1" model_seq="1" solid="false"/>  <!-- its explosion -->
       <seq_map seq="3" model_seq="2"/>  <!-- grenade -->

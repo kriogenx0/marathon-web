@@ -3,7 +3,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 import kit
-from kit import A, Creature, Material, chain, noise, smooth, tube
+from kit import A, MARATHON, Collection, Creature, Material, chain, noise, smooth, tube
+from human import Human
 from people import Figure, Poses, leather
 from rig import Part, turn
 from sdf import both, box, bump, cut, cyl, ellipsoid, loft, place, union
@@ -19,8 +20,10 @@ class Man(Figure):
     """His hands are bare and empty."""
     CURL = {s: {1: (0, 14, 20), 2: (38, 52, 30), 3: (46, 60, 34), 4: (50, 64, 36), 5: (54, 66, 36)} for s in "LR"} | {"thumb" + s: (.75, .1, .65) for s in "LR"}
 
+    FRAME = .78, .89, 4, .80
+
     def __init__(self):
-        joint = Figure().human.joint
+        joint = Human(810, self.CURL, self.FRAME).joint
         super().__init__({n: (None, tuple(joint[own])) for n, own in LOOSE.items()} | {n: (None, (0, 0, 0)) for n in BLEEDS})
 
 
@@ -28,6 +31,7 @@ WHO = Man()
 RIG = WHO.rig
 LEG, ELBOW, WRIST = WHO.human.joint["ShinL"][0], WHO.E, (WHO.W - WHO.E) @ WHO.arm
 BELT = 470
+ARMPIT = WHO.human.joint["UArmL"][0] + 7, 600
 
 
 def trunk(p):
@@ -55,6 +59,7 @@ def cloth_shape(p):
     """The jumpsuit without its folds: full over the belt, straight in the legs, wide in the sleeves."""
     q = side(p)
     puff = 4 + 10 * np.exp(-((p[:, 1] - 528) / 26) ** 2) * smooth(118, 96, q[:, 0]) + 5 * np.exp(-((p[:, 1] - 610) / 42) ** 2) * smooth(100, 60, q[:, 0])
+    puff += 7 * np.exp(-((p[:, 1] - 572) / 34) ** 2) * smooth(78, 40, q[:, 0]) * smooth(10, 40, p[:, 2])  # it hangs straight down from the chest
     reach = WHO.reach(p)
     puff += np.where(q[:, 0] > 104, 1 + 3 * np.exp(-((reach - 78) / 34) ** 2) - 4 * smooth(WRIST - 22, WRIST - 8, reach), 0)
     body = trunk(p) - puff
@@ -80,7 +85,15 @@ def creases(p):
     out += 3.6 * np.exp(-((p[:, 1] - 520) / 30) ** 2) * ridge(np.arctan2(p[:, 0], p[:, 2] - 15) * 5 + p[:, 1] * .02 + warp) * (q[:, 0] < 112)
     out += 3.0 * smooth(6, -14, p[:, 2]) * np.exp(-((p[:, 1] - 600) / 52) ** 2) * ridge((p[:, 1] - .62 * q[:, 0]) * .062 + warp) * (q[:, 0] < 100)
     out += 2.4 * smooth(20, 40, p[:, 2]) * np.exp(-((p[:, 1] - 596) / 46) ** 2) * ridge(q[:, 0] * .05 - p[:, 1] * .022 + warp) * (q[:, 0] < 92)
-    return out + 3.0 * (noise(p * [.022, .013, .022], 33) - .5)
+    return out + 3.0 * (noise(p * [.022, .013, .022], 33) - .5) - 12 * armhole(p)
+
+
+def armhole(p):
+    """1 where the sleeve folds against the chest and the back: from the armpit up over the shoulder."""
+    q = side(p)
+    before = smooth(4, 26, p[:, 2])  # farther in on the chest, where the hanging arm pushes the cloth together
+    way = q[:, 0] - (ARMPIT[0] - 20 * before - (.30 - .18 * before) * (q[:, 1] - ARMPIT[1]))
+    return np.exp(-(way / (7 + .05 * np.clip(670 - q[:, 1], 0, 80))) ** 2) * smooth(ARMPIT[1] - 34, ARMPIT[1] - 6, q[:, 1]) * smooth(686, 628, q[:, 1])
 
 
 def flap(p):
@@ -93,7 +106,6 @@ def seams(p):
     q = side(p)
     line = lambda d, wide=1.7: np.exp(-(d / wide) ** 2)
     out = line(p[:, 1] - 604 - .5 * q[:, 0]) * (p[:, 2] < 2) * (q[:, 0] < 84)
-    out += line(p[:, 1] - 652 + .10 * q[:, 0]) * (p[:, 2] > 14) * (q[:, 0] < 84)
     out += line(q[:, 0] - 98 + .12 * (650 - p[:, 1])) * (p[:, 1] > 590)
     out += line(p[:, 2] - 2) * (p[:, 1] < 440) * (q[:, 0] > LEG)
     out += line(flap(p) - 11, 1.5) * (p[:, 2] > 14) * (p[:, 1] > 486) * (p[:, 1] < 690)
@@ -232,10 +244,10 @@ def stump(bone):
     if bone == "Pelvis":
         shape = ellipsoid((50, 15, 34), (0, BELT + 8, 12))
     elif bone == "Head":
-        shape = ellipsoid((21, 9, 15), (0, 699, 5))
+        shape = ellipsoid((17, 8, 13), (0, 694, 7))
     else:
         k = 1 if bone[-1] == "L" else -1
-        shape = ellipsoid((17, 24, 17), WHO.human.joint["UArm" + bone[-1]] + WHO.arm * [k, 1, 1] * 60)
+        shape = ellipsoid((13, 22, 13), WHO.human.joint["UArm" + bone[-1]] + WHO.arm * [k, 1, 1] * 60)
     return bump(shape, lambda p: 4 * (noise(p * .11, 12) - .5))
 
 
@@ -249,10 +261,13 @@ def coil(seed, long=5, fat=18):
 
 # ---- the parts ----
 
+FIRM = 1.25  # his arms hang down, apart from the chest
+
+
 def own(names):
     """The body's bones, but for what bursts its copies."""
     to = {b: n for n, b in LOOSE.items()} if names == "torso" else {}
-    hang = {"torso": WHO.hang, "legs": WHO.human.hang("Pelvis", "ThighL", "ThighR", "ShinL", "ShinR", "FootL", "FootR"), "arm": WHO.human.hang("UArmL", "LArmL", "HandL", "UArmR", "LArmR", "HandR")}[names]
+    hang = {"torso": WHO.human.hang(firm=FIRM), "legs": WHO.human.hang("Pelvis", "ThighL", "ThighR", "ShinL", "ShinR", "FootL", "FootR"), "arm": WHO.human.hang("UArmL", "LArmL", "HandL", "UArmR", "LArmR", "HandR", firm=FIRM)}[names]
 
     def bones(p):
         one, two, share = hang(p)
@@ -273,13 +288,13 @@ def split(p):
 
 def parts():
     return [
-        Part(jumpsuit(), [CLOTH] * 3, [own("torso"), own("legs"), own("arm")], voxel=3.0, keep=.2, split=split),
+        Part(jumpsuit(), [CLOTH] * 3, [own("torso"), own("legs"), own("arm")], voxel=3.0, keep=.165, split=split),
         Part(pockets(), CLOTH, WHO.human.hang("ThighL", "ThighR"), voxel=2.8, keep=.24),
         Part(shoes(), LEATHER, own("legs"), voxel=2.8, keep=.24),
         Part(belt(), LEATHER, "Pelvis", voxel=2.8, keep=.18),
         Part(patch(), PATCH, "UArmL", voxel=2.0, keep=.3, fine=1.8),
         *[Part(hand(s), SKIN, own("arm"), voxel=1.5, keep=.2, fine=1.3) for s in "LR"],
-        Part(WHO.head(), SKIN, "Head", voxel=1.5, keep=.2, fine=2.2),
+        Part(both(WHO.head(), lambda p: np.where(p[:, 1] < 704, 704 - .9 * np.clip(p[:, 2] - 4, 0, 28) - p[:, 1], -9)), SKIN, "Head", voxel=1.5, keep=.2, fine=2.2),
         Part(WHO.eyes(), EYE, "Head", voxel=1.2, keep=.3, fine=3.5),
         Part(hair(), HAIR, "Head", voxel=2.0, keep=.25),
         Part(soaked(), WOUND, "Soak", voxel=3.0, keep=.25, scene=False),
@@ -309,7 +324,7 @@ def pose(gores=None, **body):
 
 
 STAND = dict(pelvis=(0, 432, -26), hips=turn(0, 3), chest=turn(1, -3), head=turn(2, 3), foot_l=(50, 0, -14), foot_r=(-48, 0, 8), toes_l=turn(0, 16), toes_r=turn(0, -14),
-             knee_l=(.15, 0, 1), knee_r=(-.15, 0, 1), hand_l=(103, 402, 34), hand_r=(-105, 398, 40), elbow_l=(.04, -.1, -1), elbow_r=(-.04, -.1, -1))
+             knee_l=(.15, 0, 1), knee_r=(-.15, 0, 1), hand_l=(97, 374, 16), hand_r=(-99, 370, 22), elbow_l=(.10, -.1, -1), elbow_r=(-.10, -.1, -1))
 
 
 def run():
@@ -406,7 +421,8 @@ def sequences():
 def hollows(p, n):
     """Darker in the depth of the folds and on what faces down, as the sprite shades it."""
     deep = creases(p) if len(p) else 0
-    return (1 - .55 * smooth(.5, -3.5, deep)) * (1 - .30 * smooth(-.1, -.8, n[:, 1]))
+    beside = np.clip(armhole(p), 0, 1) if len(p) else 0  # in the shade of the arm
+    return (1 - .55 * smooth(.5, -3.5, deep)) * (1 - .30 * smooth(-.1, -.8, n[:, 1])) * (1 - .6 * beside)
 
 
 def weave(p, n, ao, edge):
@@ -447,16 +463,24 @@ def opened(p, n, ao, edge):
     return (.42 + .4 * (noise(p * .09, 2) - .5)) * (.18 + .82 * smooth(.7, 1.5, hole + .5 * (noise(p * .12, 5) - .5)))
 
 
+def muted(ramp, less=.2, dim=.92):
+    """The uniforms' colours are pure in the original's palette; as cloth they are a little greyer."""
+    c = A(ramp, float)
+    grey = (c @ A([.30, .55, .15]))[:, None]
+    return [tuple(q) for q in (grey + (c - grey) * (1 - less)) * dim]
+
+
+UNIFORMS = [muted(ramps[0]) for ramps in map(Collection(12, MARATHON).ramps, range(5))]
 SKIN_TONES = [[(12, 6, 4), (46, 23, 14), (90, 48, 29), (130, 74, 46), (168, 104, 70), (206, 146, 108)]] * 5
 HAIRS = [[(6, 4, 3), (26, 16, 12), (48, 30, 22), (84, 56, 42)]] * 5
 
 MATERIALS = [
-    Material(0, weave, gloss=.12, relief=.2, grain=.05),
+    Material(UNIFORMS, weave, gloss=.12, relief=.2, grain=.05),
     Material(3, kit.level(leather, .02, .62), gloss=.42, relief=.4, grain=.22),
     Material(SKIN_TONES, bearded, gloss=.3, relief=.3, grain=.2),
     Material(HAIRS, lambda p, n, ao, edge: (.22 + .5 * (noise(p * [.7, .2, .22], 6) - .3)) * (.4 + .6 * ao), gloss=.24, grain=.3),
     Material(3, WHO.iris, gloss=.95, relief=0),
-    Material(0, emblem, gloss=.14, relief=.3, grain=.05),
+    Material(UNIFORMS, emblem, gloss=.14, relief=.3, grain=.05),
     Material([kit.BLOOD["red"]] * 4 + [kit.BLOOD["yellow"]], kit.level(kit.wet, .1, .9), gloss=.72, relief=.4),
     Material(4, kit.level(kit.wet, .30, .92), gloss=.6, relief=.4),
     Material(5, opened, gloss=.72, relief=.4),

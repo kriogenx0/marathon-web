@@ -40,8 +40,10 @@ class Figure:
     CURL = {"R": {1: (0, 16, 22), 2: (28, 44, 30), 3: (62, 82, 48), 4: (66, 84, 50), 5: (70, 84, 50)}, "thumbR": (.75, .1, .65),
             "L": {1: (0, 12, 18), 2: (46, 58, 34), 3: (48, 62, 36), 4: (52, 64, 36), 5: (56, 64, 36)}, "thumbL": (.75, .1, .65)}
 
+    FRAME = None  # a lighter build than the body has, for Human
+
     def __init__(self, more=None, prop="Gun", at=(560.0, 420, 0)):
-        self.human = h = Human(810, self.CURL)
+        self.human = h = Human(810, self.CURL, self.FRAME)
         j = h.joint
         length = lambda a, b: np.linalg.norm(j[b] - j[a])
         self.at = A(at)

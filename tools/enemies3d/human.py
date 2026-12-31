@@ -92,9 +92,11 @@ def prepare(folder):
 class Human:
     """The body, scaled to a height and brought into the rest pose that kit.Biped
     wants: legs straight down, the arms along one line. curl: how far the fingers
-    of a hand close, as degrees for the knuckles, middle and end joints."""
+    of a hand close, as degrees for the knuckles, middle and end joints. frame: a
+    lighter build: (how wide the chest is, how far apart the shoulders are, how far they
+    drop, how thick the arms are), 1, 1, 0, 1 being the body as it is."""
 
-    def __init__(self, tall=810.0, curl=None):
+    def __init__(self, tall=810.0, curl=None, frame=None):
         d = np.load(os.path.join(HERE, "body.npz"))
         self.t, self.uv, self.c = d["t"].astype(int), d["uv"], d["c"].astype(int)
         v, share = d["v"].astype(float), d["share"].astype(float)
@@ -163,14 +165,46 @@ class Human:
         # Fingers count as their hand from here on.
         self.bones = sorted({self.whole(n) for n in self.names})
         self.weight = np.stack([self.share[:, [i for i, n in enumerate(self.names) if self.whole(n) == b]].sum(1) for b in self.bones], 1)
+        if frame:
+            self.lighten(*frame)
         self.near = cKDTree(self.v[:BODY])
+
+    def lighten(self, wide, broad, drop, thick):
+        """Narrows the chest and the shoulders, lets these slope, and thins the arms."""
+        shoulder = self.joint["UArmL"].copy()
+        step = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+        inwards = A([-(1 - broad) * shoulder[0], -drop, 0])
+        limb = lambda s: [self.bones.index(b + s) for b in ("UArm", "LArm", "Hand")]
+        v = self.v[:BODY].copy()
+        held = np.maximum(self.weight[:BODY][:, limb("L")].sum(1), self.weight[:BODY][:, limb("R")].sum(1))[:, None]
+        mirror = np.where(v[:, :1] < 0, A([-1.0, 1, 1]), A([1.0, 1, 1]))
+        q = v * mirror
+        # The arms: thinner about their middle line, but for the hands.
+        line = q - shoulder
+        along = line @ self.arm
+        middle = shoulder + along[:, None] * self.arm
+        thin = 1 - (1 - thick) * held[:, 0] * step(-45, 10, along) * (1 - step(150, 220, along))
+        arm = middle + (q - middle) * thin[:, None] + inwards
+        # The trunk: by how high it is, and the shoulders' slope by how far out.
+        high = .6 * step(385, 450, q[:, 1]) + .4 * step(480, 560, q[:, 1])
+        high *= 1 - step(684, 712, q[:, 1])
+        flat = np.where(q[:, 2] > 0, .75, .3) * (1 - wide) * q[:, 2] * step(540, 600, q[:, 1]) * (1 - step(660, 700, q[:, 1]))  # less of a chest
+        at_top = (1 - wide) + (wide - broad) * step(610, 655, q[:, 1]) * step(20, 60, q[:, 0])
+        trunk = q + np.stack([-at_top * q[:, 0] * high, -drop * step(24, shoulder[0], q[:, 0]) * step(580, 640, q[:, 1]) * (1 - step(712, 730, q[:, 1])), -flat], 1)
+        self.v[:BODY] = (arm * held + trunk * (1 - held)) * mirror
+        for n in list(self.joint):
+            if n[:-1] in ("UArm", "LArm", "Hand") or n[0].isdigit():
+                self.joint[n] = self.joint[n] + inwards * [1 if n[-1] == "L" else -1, 1, 1]
+        for n in self.tips:
+            self.tips[n] = self.tips[n] + inwards * [1 if n[-1] == "L" else -1, 1, 1]
 
     @staticmethod
     def whole(name):
         return "Hand" + name[-1] if name[0].isdigit() else name
 
-    def hang(self, *only):
-        """How a shape on the body hangs on the bones, like the body under it. only: the bones it may use."""
+    def hang(self, *only, firm=1.0):
+        """How a shape on the body hangs on the bones, like the body under it. only: the bones it may use.
+        firm: above 1 the bones share less, so that an arm at the side folds against the chest."""
         cols = [i for i, b in enumerate(self.bones) if not only or b in only]
         names = [self.bones[i] for i in cols]
 
@@ -180,6 +214,7 @@ class Human:
             w = np.einsum("nk,nkb->nb", w / w.sum(1, keepdims=True), self.weight[ix][:, :, cols]) + 1e-9
             order = np.argsort(-w, axis=1)[:, :2]
             two = np.take_along_axis(w, order, 1)
+            two = two ** firm
             return [names[i] for i in order[:, 0]], [names[i] for i in order[:, 1]], two[:, 1] / two.sum(1)
         return bones
 

@@ -6,7 +6,7 @@
 <marathon>
   <opengl>
     <model coll="12" type="dim3" file="models/crew1.dim3" file1="models/crew1-poses.dim3"
-           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1933">
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1940">
       <seq_map seq="0" model_seq="0"/>  <!-- running -->
       <seq_map seq="1" model_seq="1"/>  <!-- dying -->
       <seq_map seq="2" model_seq="2"/>  <!-- dead -->

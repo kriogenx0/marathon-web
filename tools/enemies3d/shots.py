@@ -83,16 +83,16 @@ class Shot:
             self.materials.append(m)
         return self.materials.index(m)
 
-    def add(self, name, shape, m, voxel, keep=.3, ball=False, hard=0):
+    def add(self, name, shape, m, voxel, keep=.3, ball=False, hard=0, fine=1):
         """ball: it can be sized (kit.swell) and is thinnest across the way it points."""
         clear = m.gloss in (kit.GLASS, kit.CLOUD)
         self.bones += [name, name + "2"] if ball else [name]
-        part = Part(shape, self.material(m), twins(name) if ball else name, voxel=voxel, keep=keep, scene=not clear, hard=hard)
+        part = Part(shape, self.material(m), twins(name) if ball else name, voxel=voxel, keep=keep, scene=not clear, hard=hard, fine=fine)
         (self.clear if clear else self.solid).append(part)
 
-    def more(self, name, shape, m, voxel, keep=.3, hard=0):
+    def more(self, name, shape, m, voxel, keep=.3, hard=0, fine=1):
         """Another piece on a bone that is there already."""
-        self.solid.append(Part(shape, self.material(m), name, voxel=voxel, keep=keep, hard=hard))
+        self.solid.append(Part(shape, self.material(m), name, voxel=voxel, keep=keep, hard=hard, fine=fine))
 
     def ready(self):
         assert len(set(self.bones)) == len(self.bones), "a twin has the name of another bone"
@@ -402,22 +402,25 @@ def fireballs(s, kept=.8):
     own way and draws the flames on them (varied, in lit_model.frag), of the skin's hue.
     kept: share of their triangles."""
     for name, r in FIREBALLS:
-        s.add(name, flame(r, r), Material(FLAME, lambda p, n, ao, edge: np.full(len(p), .5), glow=LASTING, gloss=kit.CLOUD, relief=0), r / 15, kept, ball=True)
+        s.add(name, flame(r, r), Material(FLAME, lambda p, n, ao, edge: np.full(len(p), .5), glow=LASTING, gloss=kit.CLOUD, relief=0), r / 15, kept, ball=True, fine=.35)
     s.varied = (6,)
+
+
+STEEL = 4  # a rocket is small beside its fire, and is looked at from close by: its share of the skin
 
 
 def rocket():
     """The player's rockets and grenades, the juggernaut's rockets, and their fire."""
     s = Shot()
     red, steel, dark = shell(SCARLET, .1, .9), shell(SILVER, .3, 1, .7), shell(SILVER, 0, .25)
-    s.add("Rocket", union(ellipsoid((36, 36, 74), (0, 0, 306)), cyl(35, 268, 308, r=3)), red, 4)
-    s.more("Rocket", union(cyl(35, 146, 262, r=3), cyl(33, 40, 130, r=3)), steel, 4)
-    s.more("Rocket", union(cyl(28, 30, 275, r=2), cyl(24, 2, 40, r=3)), dark, 4)
-    s.more("Rocket", union(cyl(36.5, 122, 148, r=3), *[place_roll(_outline([(150, 28), (112, 62), (24, 66), (8, 56), (40, 28)], 4), 45 + 90 * k) for k in range(4)]), red, 3)
-    s.add("Grenade", union(ellipsoid((40, 40, 46), (0, 0, 118)), cyl(40, 78, 120, r=2), cyl(36, 58, 82, r=3)), shell(SILVER, .1, .75, .7), 3.4)
-    s.more("Grenade", union(*[cyl(39, z, z + 9, r=3) for z in (2, 17, 32, 47)]), shell(SILVER, 0, .45, .7), 3)
-    s.more("Grenade", cyl(34, 6, 60, r=3), dark, 3.4)
-    s.more("Grenade", cyl(26, -4, 8, r=3), spark(SUNNY, .2, .6), 3)
+    s.add("Rocket", union(ellipsoid((36, 36, 74), (0, 0, 306)), cyl(35, 268, 308, r=3)), red, 4, fine=STEEL)
+    s.more("Rocket", union(cyl(35, 146, 262, r=3), cyl(33, 40, 130, r=3)), steel, 4, fine=STEEL)
+    s.more("Rocket", union(cyl(28, 30, 275, r=2), cyl(24, 2, 40, r=3)), dark, 4, fine=STEEL)
+    s.more("Rocket", union(cyl(36.5, 122, 148, r=3), *[place_roll(_outline([(150, 28), (112, 62), (24, 66), (8, 56), (40, 28)], 4), 45 + 90 * k) for k in range(4)]), red, 3, fine=STEEL)
+    s.add("Grenade", union(ellipsoid((40, 40, 46), (0, 0, 118)), cyl(40, 78, 120, r=2), cyl(36, 58, 82, r=3)), shell(SILVER, .1, .75, .7), 3.4, fine=STEEL)
+    s.more("Grenade", union(*[cyl(39, z, z + 9, r=3) for z in (2, 17, 32, 47)]), shell(SILVER, 0, .45, .7), 3, fine=STEEL)
+    s.more("Grenade", cyl(34, 6, 60, r=3), dark, 3.4, fine=STEEL)
+    s.more("Grenade", cyl(26, -4, 8, r=3), spark(SUNNY, .2, .6), 3, fine=STEEL)
     jet = lambda r, back: union(ellipsoid((r, r, r)), cone((0, 0, 0), (0, 0, -back), r * .8, r * .15), k=r * .3)
     s.add("Jet", jet(27, 95), light(SUNNY, .7), 4)
     s.add("Haze", jet(40, 125), light(FLAMES, .45, .75), 5)

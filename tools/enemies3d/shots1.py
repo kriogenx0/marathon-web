@@ -11,7 +11,7 @@ import kit
 from kit import A, Creature, LASTING, Material, chain, smooth, tube
 from rig import noise, turn, unit
 from sdf import bump, cone, cut, cyl, ellipsoid, loft, place, torus, union
-from shots import EMBER, FLAMES, HERE, LILAC, SILVER, SUNNY, WHITE, Shot, burning, comet, eased, evenly, fire, fireballs, flying, light, patches, rolling, shell, spark, thrown
+from shots import EMBER, FLAMES, HERE, LILAC, SILVER, STEEL, SUNNY, WHITE, Shot, burning, comet, eased, evenly, fire, fireballs, flying, light, patches, rolling, shell, spark, thrown
 
 YELLOW = [(60, 50, 4), (150, 134, 12), (226, 204, 20), (255, 234, 60)]
 TEAL = [(0, 30, 34), (0, 78, 90), (0, 128, 146), (0, 170, 194)]
@@ -165,17 +165,17 @@ def rocket():
 
     def tail(name, r, z, fins):
         """Black grooves, the checkered engine and the glow in it; z is where the body ends."""
-        s.more(name, union(cyl(r * .86, 6, z + 4, r=2), *[cyl(r * .98, a, a + 5, r=1.5) for a in np.linspace(34, z - 9, 3)]), dark, 3)
-        s.more(name, union(cut(cyl(r * .88, -14, 30, r=3), cyl(r * .66, -40, 0)), *[place(cyl(4.5, -13, 27, center=(r * .86, 0), r=2), rz=30 * k) for k in range(12)]), shell(SILVER, .05, .55), 2.8)
+        s.more(name, union(cyl(r * .86, 6, z + 4, r=2), *[cyl(r * .98, a, a + 5, r=1.5) for a in np.linspace(34, z - 9, 3)]), dark, 3, fine=STEEL)
+        s.more(name, union(cut(cyl(r * .88, -14, 30, r=3), cyl(r * .66, -40, 0)), *[place(cyl(4.5, -13, 27, center=(r * .86, 0), r=2), rz=30 * k) for k in range(12)]), shell(SILVER, .05, .55), 2.8, fine=STEEL)
         if fins:
-            s.more(name, union(*[place(loft_fin(r), rz=45 + 90 * k) for k in range(4)]), shell(SILVER, .25, .6), 3)
-        s.more(name, cyl(r * .68, -9, -4, r=2), spark(SUNNY, .2, .9), 3)
+            s.more(name, union(*[place(loft_fin(r), rz=45 + 90 * k) for k in range(4)]), shell(SILVER, .25, .6), 3, fine=STEEL)
+        s.more(name, cyl(r * .68, -9, -4, r=2), spark(SUNNY, .2, .9), 3, fine=STEEL)
 
     loft_fin = lambda r: chain([(r * .9, 0, 34), (r * 1.38, 0, 6), (r * 1.42, 0, -40)], [4, 5, 4], 2)
-    s.add("Rocket", union(nose(232, 328, 47), cyl(47, 96, 240, r=4)), steel, 3.6)
-    s.more("Rocket", union(cyl(48.5, 66, 98, r=4), *[place(cyl(3, 100, 226, center=(46, 0), r=2), rz=60 * k) for k in range(6)]), rim, 3)
+    s.add("Rocket", union(nose(232, 328, 47), cyl(47, 96, 240, r=4)), steel, 3.6, fine=STEEL)
+    s.more("Rocket", union(cyl(48.5, 66, 98, r=4), *[place(cyl(3, 100, 226, center=(46, 0), r=2), rz=60 * k) for k in range(6)]), rim, 3, fine=STEEL)
     tail("Rocket", 47, 66, True)
-    s.add("Grenade", union(nose(86, 166, 40), cyl(40, 66, 92, r=4)), steel, 3.2)
+    s.add("Grenade", union(nose(86, 166, 40), cyl(40, 66, 92, r=4)), steel, 3.2, fine=STEEL)
     tail("Grenade", 40, 66, False)
     jet = lambda r, back: union(ellipsoid((r, r, r * .7)), cone((0, 0, 0), (0, 0, -back), r * .8, r * .15), k=r * .3)
     s.add("Jet", jet(27, 80), light(SUNNY, .7), 4)

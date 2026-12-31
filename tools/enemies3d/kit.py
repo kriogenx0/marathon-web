@@ -1066,7 +1066,8 @@ class Creature:
             own_ramps = self.sprite.ramps(i)
             ramps = [m.ramp[i] if isinstance(m.ramp, list) else blend([own_ramps[r] for r in np.atleast_1d(m.ramp)]) for m in self.materials]
             skins.append(colour(value, material, ramps))
-            skins[-1].save(os.path.join(models, f"{self.name}{i}.jpg"), quality=86)
+            # On a small skin, fire would tinge the steel beside it.
+            skins[-1].save(os.path.join(models, f"{self.name}{i}.jpg"), quality=86, subsampling=0 if self.size < 1024 else 2)
         # Red: what shines in the dark. Green: gloss. Blue: how high the surface stands.
         of = lambda x: x(value) if callable(x) else np.full(value.shape, x, float)
         surface = np.zeros(value.shape + (3,))
