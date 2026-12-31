@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="137.4,2148.5,547" offset="1.9,1343.6,433.3"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-alien-ship.a1m"/></Model>

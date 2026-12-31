@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="397.4,1400.8,926.7" offset="46.8,698.1,1062.4"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-marathon.a1m"/></Model>

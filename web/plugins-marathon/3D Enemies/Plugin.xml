@@ -48,6 +48,11 @@
   <mml file="scenery-crate.mml"/>
   <mml file="scenery-drum.mml"/>
   <mml file="scenery-orb.mml"/>
+  <mml file="scenery-marathon.mml"/>
+  <mml file="scenery-alien-ship.mml"/>
+  <mml file="scenery-man.mml"/>
+  <mml file="scenery-armor.mml"/>
+  <mml file="scenery-egg.mml"/>
   <mml file="scenery-electrosynth.mml"/>
   <mml file="scenery-pod.mml"/>
   <mml file="scenery-dish.mml"/>

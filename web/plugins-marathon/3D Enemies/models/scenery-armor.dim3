@@ -1,0 +1,31 @@
+<Model>
+<Bound_Box size="314.6,476,898.6" offset="20.6,235.4,528.9"/>
+<Bones>
+<Bone tag="Pelvis" c3="0,0,530"/>
+<Bone tag="Chest" c3="-6,0,580" parent="Pelvis"/>
+<Bone tag="Head" c3="28,0,790" parent="Chest"/>
+<Bone tag="ThighL" c3="0,-69,496" parent="Pelvis"/>
+<Bone tag="ShinL" c3="0,-69,284" parent="ThighL"/>
+<Bone tag="FootL" c3="0,-69,70" parent="ShinL"/>
+<Bone tag="UArmL" c3="-14,-135,742" parent="Chest"/>
+<Bone tag="LArmL" c3="-4,-175,581.2" parent="UArmL"/>
+<Bone tag="HandL" c3="5,-211.1,435.9" parent="LArmL"/>
+<Bone tag="ThighR" c3="0,69,496" parent="Pelvis"/>
+<Bone tag="ShinR" c3="0,69,284" parent="ThighR"/>
+<Bone tag="FootR" c3="0,69,70" parent="ShinR"/>
+<Bone tag="UArmR" c3="-14,135,742" parent="Chest"/>
+<Bone tag="LArmR" c3="-4,175,581.2" parent="UArmR"/>
+<Bone tag="HandR" c3="5,211.1,435.9" parent="LArmR"/>
+<Bone tag="Shot" c3="90,95,792"/>
+<Bone tag="Shot2" c3="90,95,792"/>
+<Bone tag="Gore0" c3="-20,0,650"/>
+<Bone tag="Gore1" c3="-20,0,650"/>
+<Bone tag="Gore2" c3="-20,0,650"/>
+<Bone tag="Gore3" c3="-20,0,650"/>
+<Bone tag="Gore4" c3="-20,0,650"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
+<Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
+<Bone tag="Cable" c3="0,0,0"/>
+</Bones><Packed file="scenery-armor.a1m"/></Model>

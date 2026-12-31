@@ -1,0 +1,60 @@
+<Model><Poses>
+<Pose name="0.0"><Bones>
+<Bone tag="Pelvis" xrot="-90.00" yrot="45.00" zrot="45.00" move="26.5,-10,-374.7"/>
+<Bone tag="Chest" xrot="-0.00" yrot="1.00" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="Head" xrot="25.85" yrot="-7.67" zrot="-2.92" move="0,0,0"/>
+<Bone tag="Gun" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-999440,999580"/>
+<Bone tag="ThighL" xrot="-3.35" yrot="-0.62" zrot="5.74" move="-0,0,0"/>
+<Bone tag="ShinL" xrot="-0.00" yrot="-8.43" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="FootL" xrot="-11.97" yrot="-14.32" zrot="-0.96" move="0,0,-0"/>
+<Bone tag="UArmL" xrot="10.99" yrot="-9.10" zrot="11.34" move="0,0,0"/>
+<Bone tag="LArmL" xrot="6.31" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="ThighR" xrot="43.08" yrot="33.37" zrot="-14.03" move="-0,0,0"/>
+<Bone tag="ShinR" xrot="-0.00" yrot="-66.68" zrot="-0.00" move="0,0,0"/>
+<Bone tag="FootR" xrot="27.50" yrot="15.95" zrot="25.37" move="-0,-0,0"/>
+<Bone tag="UArmR" xrot="-0.71" yrot="-10.01" zrot="-11.17" move="0,0,0"/>
+<Bone tag="LArmR" xrot="-5.13" yrot="-0.00" zrot="-0.00" move="-0,-0,0"/>
+<Bone tag="HandR" xrot="0.00" yrot="-0.00" zrot="0.00" move="0,0,-0"/>
+<Bone tag="Ribs" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+<Pose name="0.1"><Bones>
+<Bone tag="Pelvis" xrot="-90.00" yrot="45.00" zrot="45.00" move="26.5,-10,-374.7"/>
+<Bone tag="Chest" xrot="-0.00" yrot="1.00" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="Head" xrot="25.85" yrot="-7.67" zrot="-2.92" move="0,0,0"/>
+<Bone tag="Gun" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-999440,999580"/>
+<Bone tag="ThighL" xrot="-3.35" yrot="-0.62" zrot="5.74" move="-0,0,0"/>
+<Bone tag="ShinL" xrot="-0.00" yrot="-8.43" zrot="-0.00" move="-0,0,0"/>
+<Bone tag="FootL" xrot="-11.97" yrot="-14.32" zrot="-0.96" move="0,0,-0"/>
+<Bone tag="UArmL" xrot="10.99" yrot="-9.10" zrot="11.34" move="0,0,0"/>
+<Bone tag="LArmL" xrot="6.31" yrot="0.00" zrot="-0.00" move="0,0,0"/>
+<Bone tag="HandL" xrot="-0.00" yrot="0.00" zrot="-0.00" move="0,-0,0"/>
+<Bone tag="ThighR" xrot="43.08" yrot="33.37" zrot="-14.03" move="-0,0,0"/>
+<Bone tag="ShinR" xrot="-0.00" yrot="-66.68" zrot="-0.00" move="0,0,0"/>
+<Bone tag="FootR" xrot="27.50" yrot="15.95" zrot="25.37" move="-0,-0,0"/>
+<Bone tag="UArmR" xrot="-0.71" yrot="-10.01" zrot="-11.17" move="0,0,0"/>
+<Bone tag="LArmR" xrot="-5.13" yrot="-0.00" zrot="-0.00" move="-0,-0,0"/>
+<Bone tag="HandR" xrot="0.00" yrot="-0.00" zrot="0.00" move="0,0,-0"/>
+<Bone tag="Ribs" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Gore0" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Gore1" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Gore2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Gore3" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Gore4" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="999990,-1000000,999410"/>
+<Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+<Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
+</Bones></Pose>
+</Poses><Animations>
+<Animation name="0"><Poses><Pose name="0.0"/><Pose name="0.1"/></Poses></Animation>
+</Animations></Model>

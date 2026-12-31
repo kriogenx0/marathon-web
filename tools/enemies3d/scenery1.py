@@ -7,16 +7,19 @@ python3 scenery1.py drum paper      only these; --out, --look and --close as for
 import sys
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
+from scipy.spatial import cKDTree
 
 import items1
 import kit
 import sdf
 from items import HAZARD, IRON, SILVER, STEEL, WAX, Side, _inside, inks, lying, paint, ramp, stamp
 from items1 import BLACK, GREY
-from kit import A, Creature, Material, noise, smooth
+from kit import A, Creature, Material, chain, noise, smooth
 from rig import Part, Skeleton, turn
-from scenery import curve, lathe, one_of
-from sdf import box, bump, cone, cut, cyl, ellipsoid, place, torus, union
+from scenery import VERMILION, curve, flat, lathe, one_of
+from sdf import both, box, bump, cone, cut, cyl, ellipsoid, place, torus, union
 
 ENAMEL = ramp((10, 10, 10), (48, 47, 46), (112, 111, 109), (172, 171, 169), (222, 221, 219), (244, 243, 241))
 STAIN = ramp((22, 12, 10), (76, 56, 50), (134, 106, 98), (186, 158, 148), (222, 202, 194))
@@ -297,12 +300,13 @@ def orb():
     s = Side(8, 21.5, 42.4)
     c = tuple(s.at(21.5, 21.4))
     ball = cut(ellipsoid((21.2 * 8,) * 3, c), place(torus(21.4 * 8, 1.05 * 8, axis=1), at=tuple(s.at(21.5, 23.0))), k=1.5)
-    band = lathe(s, 21.5, [(20.6, 22.45), (21.15, 22.55), (21.15, 23.45), (20.6, 23.55)], r=.2)
+    band = lathe(s, 21.5, [(20.4, 22.5), (21.2, 22.55), (21.2, 23.4), (20.4, 23.45)], r=.1)
 
     def steel(p, n, ao, edge):
-        return (.10 + .74 * smooth(-.05, 1.0, n[:, 1]) ** 1.7 + .05 * (noise(p * .012, 111) - .5)) * (.2 + .8 * ao)
+        lit = n @ np.float32([-.45, .85, .28])                    # a wide soft light from the upper left
+        return (.10 + .86 * smooth(.0, .95, lit) ** 1.25 + .05 * (noise(p * .012, 111) - .5)) * (.2 + .8 * ao)
     return s, [(ball, SHEEN, steel, dict(gloss=.88, relief=0, grain=.04)),
-               (band, SILVER, kit.level(paint, .4, 1.1), dict(gloss=.8, glow=.25, relief=0, grain=0))]
+               (band, SILVER, kit.level(paint, .4, 1.1), dict(gloss=.8, glow=.25, relief=0, grain=0, voxel=2.6, keep=.16))]
 
 
 # ---- the satellite dish, the escape pod ----
@@ -569,6 +573,278 @@ def pod():
                   (hose, GREY, kit.level(paint, .1, .8), dict(gloss=.4, relief=0, grain=.1))]
 
 
+# ---- what hangs and lies in the Pfhor's laboratory ----
+
+SHELL = ramp((2, 8, 3), (10, 24, 12), (26, 48, 30), (54, 78, 58), (110, 130, 112), (190, 200, 190))
+EMBRYO = ramp((36, 34, 22), (74, 70, 46), (120, 114, 78), (164, 158, 114), (206, 200, 156))
+VEIN = ramp((60, 20, 8), (120, 46, 22), (190, 84, 48), (236, 136, 92), (255, 196, 160))
+HEART = ramp((60, 0, 0), (120, 0, 0), (176, 8, 8), (226, 40, 32), (255, 130, 110))
+
+
+def egg():
+    """An unborn Pfhor in an egg of dark green glass."""
+    s = Side(8, 27, 105)
+    inside = lambda *q: tuple(s.at(*q))
+    limb = lambda points, radii, k=5: chain([inside(*q) for q in points], [r * 8 for r in radii], k)
+    body = union(limb([(29.5, 35, 2), (28, 40, 0), (25, 45, -2), (24, 52, -1), (24.5, 58, 2), (25, 65, 6)], [6.6, 4.4, 5.0, 4.8, 3.9, 1.8], 16),
+                 limb([(25, 45, -1), (18, 44, 2), (12.6, 44.6, 5)], [2.6, 1.9, 1.3]), limb([(12.6, 44.6, 5), (15.5, 48, 9), (20, 51, 10)], [1.3, 1.2, .8]),
+                 limb([(25, 45, -1), (33, 44, 1), (42, 45.4, 3)], [2.7, 2.1, 1.5]), limb([(42, 45.4, 3), (44, 50, 6), (43, 55.4, 9)], [1.6, 1.4, .8]),
+                 limb([(23.4, 53, 0), (18, 54.5, 5), (15.5, 57, 8), (13.5, 63, 6)], [3.0, 2.3, 1.9, .9]), limb([(25, 54, 0), (30, 56, 6), (30, 61, 8), (27.6, 66, 6)], [2.9, 2.2, 1.8, .9]),
+                 s.ball(33, 33, 4.4, 3.6, 4.6, z=-1), s.ball(27, 31.4, 3.2, 2.2, 3.4, z=2), k=7)
+    heart = union(s.ball(25.4, 37.2, 2.4, 2.2, 2.2, z=4.6), s.ball(28.2, 37.6, 1.9, 2.0, 2.0, z=5.0), s.ball(26.6, 39.8, 1.6, 1.6, 1.8, z=4.4), k=6)
+    cord = kit.tube([inside(*q) for q in ((24.4, 27, 1), (22, 29.4, 4), (17.6, 33, 6), (14, 37, 5), (14.4, 41, 3), (17.4, 41.6, 1), (21, 43, 0))], [11, 13, 14, 13, 13, 11, 8])
+    bubbles = union(*[s.ball(x, y, r, r, r, z=z) for x, y, r, z in ((32, 18, 1.4, 8), (33.4, 25.4, 1.5, 9), (28, 30, .9, 9), (37.4, 35, 1.4, 9), (23, 40.6, 1.2, 9), (30.4, 50.4, 1.5, 9), (18, 24, .9, -6), (40, 28, .8, -4), (20, 62, 1.0, -8), (35, 63, .9, -6), (26, 72, .8, 2), (38, 52, 1.0, -7))], k=0)
+    shell = ellipsoid((27 * 8, 45.6 * 8, 27 * 8), inside(27, 46))
+    middle = inside(27, 46)
+
+    def moss(p):
+        """A dark growth on the inside of the glass: closed at the bottom, in rags further up."""
+        rise = (p[:, 1] - middle[1]) / 365
+        rag = noise(p * [.013, .008, .013], 156) + .35 * noise(p * .05, 157)
+        d = np.maximum(shell(p) + 5, -shell(p) - 15)
+        return np.maximum(d, (.30 + .95 * smooth(-1.0, .55, rise) - rag) * 70)
+    moss.bounds = tuple(A(middle) - [220, 370, 220]), tuple(A(middle) + [220, 370, 220])
+    wet = lambda p, n, ao, edge: (.46 + .24 * n[:, 1] + .16 * (noise(p * .05, 151) - .5) + .8 * np.clip(edge - .5, 0, 1)) * (.3 + .7 * ao)
+
+    def yolk(p, n, ao, edge):
+        """Clear in the middle, with dark veins that climb up from the bottom."""
+        low = smooth(0, -260, p[:, 1] - inside(27, 46)[1])
+        vein = np.abs(noise(p * [.016, .007, .016], 152) - .5) < .022 + .02 * low
+        glare = smooth(1.15, .25, np.linalg.norm((p - inside(15, 18, 12)) / [96, 128, 130], axis=1))  # a lamp's, on the upper left
+        return .84 * glare + .16 - .10 * low + .16 * vein * smooth(120, -120, p[:, 1] - inside(27, 46)[1]) + .10 * smooth(.2, .9, n[:, 1])
+    return s, [(body, EMBRYO, wet, dict(gloss=.55, glow=.12, relief=.3, grain=.1, voxel=3.4, keep=.3)),
+               (heart, HEART, wet, dict(gloss=.7, glow=.5, relief=0, grain=0, voxel=3.0, keep=.3)),
+               (cord, VEIN, lambda p, n, ao, edge: .36 + .4 * (np.sin(p[:, 0] * .16 + p[:, 1] * .16) > 0) * .5 + .2 * n[:, 1], dict(gloss=.6, glow=.15, relief=0, grain=0, voxel=3.4, keep=.3)),
+               (bubbles, SILVER, lambda p, n, ao, edge: np.full(len(p), .7), dict(gloss=.9, glow=.3, relief=0, grain=0, voxel=2.6, keep=.3)),
+               (moss, SHELL, lambda p, n, ao, edge: .12 + .22 * (noise(p * .06, 158) - .4), dict(gloss=.5, relief=.3, grain=.2, voxel=6.0, keep=.16)),
+               (shell, SHELL, yolk, dict(gloss=kit.GLASS, relief=0, voxel=9.0, keep=.5))]
+
+
+CABLE = ramp((70, 26, 12), (150, 62, 32), (216, 110, 70), (246, 164, 126), (255, 228, 206), (255, 255, 250))
+SLIME = ramp((10, 34, 18), (32, 74, 44), (62, 116, 74), (104, 160, 112), (190, 230, 190))
+
+
+def armor():
+    """A hunter's armor, empty and hung up, with loose cables: the shapes are the hunter's own."""
+    import hunter1 as h
+    from rig import Skeleton as Bones
+    size = 1.11
+    at = lambda x, y, z: A([(x - 34) * 8, (135 - y) * 8, z * 8], float) / size
+    bones = Bones(h.BODY.bones | {"Cable": (None, (0, 0, 0))})
+    loops = [((40, 3.4, 2), (44.6, 3.6, 9), (46.4, 8, 13), (45, 13, 15), (42, 17.4, 16), (36.4, 18.2, 12)), ((52, 13, 4), (55.6, 13.8, 11), (57.6, 18.6, 14), (56.4, 23, 16), (52, 26.6, 17), (46.6, 26.4, 12)),
+             ((20.6, 32.6, 12), (18.2, 36, 16), (20, 40, 18), (24.6, 41, 18), (29, 38.6, 17), (31.4, 34, 12)), ((36.6, 47, 9), (38.4, 50.6, 14), (42, 54.4, 17), (47, 57, 18), (52, 57, 16), (57, 54.4, 9))]
+    cables = union(*[kit.tube([tuple(at(*q)) for q in loop], [9.4] * 6) for loop in loops], k=0)
+    slime = union(ellipsoid((50, 27, 52), tuple(at(33, 117, 6))), ellipsoid((18, 38, 22), tuple(at(38, 112, 8))), ellipsoid((22, 13, 26), tuple(at(29.6, 119, 7))), ellipsoid((9, 22, 9), tuple(at(30, 122, 8))), k=14)
+    own = {h.SHELL: h.SHELL, h.BELLOWS: h.BELLOWS, h.CUFF: h.CUFF, h.EYE: h.EYE, h.DARK: h.DARK}
+    kept = [q for q in h.parts() if q.material in own]
+
+    def parts():
+        return kept + [Part(cables, 5, "Cable", voxel=3.2, keep=.24, scene=False), Part(slime, 6, "Cable", voxel=4.4, keep=.24, scene=False)]
+
+    def striped(p, n, ao, edge):
+        """Bright bands along the cable, some brighter than others."""
+        t = noise(p * .075, 153)
+        return .34 + .5 * smooth(.50, .66, t) + .10 * n[:, 1]
+
+    def empty(p, n, ao, edge):
+        """What is left of the hide, dried up and dark."""
+        v = h.folded(p, n, ao, edge)
+        return np.where(v > .5, .5 + .45 * (v - .5), .4 * v)
+    hang = dict(pelvis=(0, 612, 0), hips=turn(2), chest=turn(5), head=turn(20, 8), foot_l=(34, 156, -4), foot_r=(-30, 154, -8), toes_l=turn(58, 4), toes_r=turn(62, -4),
+                knee_l=(.1, 0, 1), knee_r=(-.1, 0, 1), hand_l=(178, 470, 14), hand_r=(-172, 480, 8), elbow_l=(1, 0, -.25), elbow_r=(-1, 0, -.25))
+    w = h.BODY.pose(bones, **hang)
+    w["Cable"] = (np.eye(3), np.zeros(3))
+    for n in bones.names:
+        w.setdefault(n, kit.AWAY)
+    turned = {n: (turn(yaw=24) @ m, turn(yaw=24) @ t) if kit.there((m, t)) else (m, t) for n, (m, t) in w.items()}
+    materials = [Material([h.BROWN], h.armour, gloss=lambda v: .36 + .2 * v, grain=.4, even=True), Material([np.vstack([h.GREEN, h.OLIVE])], empty, gloss=.3, relief=.5, grain=.35), Material([h.BROWN], kit.level(h.cupped, 0, .7), gloss=.4, relief=.4, grain=.5),
+                 Material([h.RED], kit.level(kit.eye, .2, .55), glow=.3, gloss=.8, relief=0), Material([h.BROWN], kit.level(kit.plate, 0, .2), gloss=.3),
+                 Material(CABLE, striped, gloss=.6, glow=.2, relief=0, grain=0), Material(SLIME, kit.level(kit.wet, .3, .8), gloss=.8, relief=.2, grain=0)]
+    return Creature("scenery-armor", "Empty hunter's armor", 25, bones, parts, {2: ("hanging", [w, turned])}, materials, scale=size, first=True)
+
+
+TAN = ramp((26, 10, 5), (74, 34, 19), (128, 66, 40), (178, 100, 64), (214, 140, 98), (240, 190, 156))
+
+
+def man():
+    """A crewman the Pfhor have laid out on their table, flat on his back in his shorts."""
+    from people import Figure, hairs
+    who = Figure()
+    h = who.human
+    wrist = who.reach(A([who.W]))[0]
+    feet = h.field((-150, -12, -120), (150, 114, 150), 1.3, soft=.6)
+    ankle = 74
+    arm = lambda p: np.where(np.abs(p[:, 0]) > 150, who.reach(p) - wrist - 4, -99)
+    body = both(lambda p: who.loose(p) - .2 + 2.4 * smooth(ankle + 26, ankle + 8, p[:, 1]), lambda p: ankle - p[:, 1], arm, lambda p: p[:, 1] - 690)
+    foot = both(lambda p: feet(p) + 2.4 * smooth(ankle + 8, ankle + 26, p[:, 1]), lambda p: p[:, 1] - ankle - 34)
+    hand = lambda s: both(who.hands[s], lambda p: wrist - 6 - who.reach(p))
+    shorts = both(bump(lambda p: who.loose(p) - 4.5, lambda p: 1.6 * (noise(p * [.05, .016, .05], 154) - .5) * 2), lambda p: 318 + .10 * np.abs(p[:, 0]) - p[:, 1], lambda p: p[:, 1] - 456, lambda p: np.abs(p[:, 0]) - 135)
+    SKIN, CLOTH, HAIR, EYE = range(4)
+
+    def parts():
+        return [Part(body, SKIN, who.hang, voxel=3.2, keep=.24), Part(foot, SKIN, who.hang, voxel=1.9, keep=.2), *[Part(hand(s), SKIN, who.hang, voxel=1.6, keep=.2) for s in "LR"], Part(who.head(), SKIN, who.hang, voxel=1.6, keep=.2, fine=2.2),
+                Part(shorts, CLOTH, h.hang("Pelvis", "ThighL", "ThighR", "Chest"), voxel=3.0, keep=.24), Part(who.hair(), HAIR, "Head", voxel=2.4, keep=.25), Part(who.eyes(), EYE, "Head", voxel=1.4, keep=.3, fine=3.5)]
+
+    def posed(yaw, other=1):
+        flat = turn(yaw=yaw)
+        at = lambda x, y, z: tuple(flat @ A([x, y, z], float))
+        w = who.pose(held=False, pelvis=at(0, 62, 10), hips=flat @ turn(-90), chest=flat @ turn(-91), head=flat @ turn(-84, -26), foot_l=at(74, 40, 440), foot_r=at(-218, 40, 330), toes_l=flat @ turn(-66, 14), toes_r=flat @ turn(-58, -44),
+                     knee_l=at(.1, 1, 0), knee_r=at(-.8, 1, 0), hand_l=at(206, 30, 40), hand_r=at(-262, 26, 26), elbow_l=at(1, -.2, 0), elbow_r=at(-1, -.2, 0), prop=(0, 0, 0))
+        for n in who.rig.names:
+            if n not in w or n in ("Gun", "Ribs"):
+                w[n] = kit.AWAY
+        return w
+    sheet_ = lambda p, n, ao, edge: (.74 + .10 * (noise(p * .03, 155) - .5) + .18 * n[:, 2]) * (.25 + .75 * ao)
+    materials = [Material(TAN, lambda *q: .78 * who.skin(*q), gloss=.35, relief=.3, grain=.2), Material(PORCELAIN, sheet_, gloss=.2, relief=.3, grain=.2), Material(ramp((8, 5, 4), (24, 16, 12), (50, 34, 26), (90, 64, 50)), hairs, gloss=.25, relief=.6, grain=.4),
+                 Material(ramp((10, 6, 4), (60, 36, 20), (150, 140, 132), (235, 230, 224)), who.iris, gloss=.9, relief=0)]
+    return Creature("scenery-man", "Crewman on a Pfhor table", 25, who.rig, parts, {3: ("lying", [posed(90), posed(90)])}, materials, scale=.86, first=True)
+
+
+# ---- the ships that hang in space ----
+
+ROCKY = ramp((3, 3, 3), (24, 25, 24), (62, 64, 62), (126, 128, 126), (208, 208, 208), (250, 250, 250))
+BRONZE = ramp((1, 1, 0), (20, 12, 5), (50, 34, 17), (108, 84, 62), (200, 190, 176), (250, 246, 240))
+SPACE = .45   # how deep they are for their width
+
+
+class Painted:
+    """What the sprite shows of a ship, for the sides that face the viewer: its light and dark, its small lights, and signs of one color."""
+
+    def __init__(self, s, collection, sequence, soft=.9):
+        c = kit.Collection(collection, kit.MARATHON)
+        picture = np.asarray(c.picture(c.sequence(sequence)[0][0])[0], float)
+        self.s, self.there, self.rgb = s, picture[..., 3] > 0, picture[..., :3]
+        light = self.rgb.mean(2)
+        around = self.blur(light, 2.0)
+        self.lamps = [(x + .5, y + .5) for y, x in zip(*np.nonzero(self.there & (light > around + 42) & (light > 88) & (maximum_filter(light, 3) == light)))]
+        for x, y in self.lamps:  # they go on sharply, as lights, not into the shading
+            light[int(y), int(x)] = np.median(light[max(int(y) - 1, 0):int(y) + 2, max(int(x) - 1, 0):int(x) + 2])
+        self.light = self.blur(light, soft)
+
+    def blur(self, x, soft):
+        return gaussian_filter(np.where(self.there, x, 0.0), soft) / np.maximum(gaussian_filter(self.there.astype(float), soft), .05)
+
+    def tone(self, p, colours):
+        """Which shade of these colours the picture has there."""
+        x, y, _ = self.s.pixels(p)
+        v = map_coordinates(self.light, [y - .5, x - .5], order=1, mode="nearest")
+        return np.interp(v, [np.mean(q) for q in colours[0]], np.linspace(0, 1, len(colours[0])))
+
+    def lit(self, p, size=.55):
+        x, y, _ = self.s.pixels(p)
+        return cKDTree(self.lamps).query(np.stack([x, y], 1))[0] < size
+
+    def sign(self, body, which, lift=1.0):
+        """The part of a body under the pixels of one color, a little raised."""
+        mask = gaussian_filter((which(*np.moveaxis(self.rgb, 2, 0)) & self.there).astype(float), .55)
+        rows, columns = np.nonzero(mask > .1)
+
+        def f(p):
+            x, y, z = self.s.pixels(p)
+            inside = map_coordinates(mask, [y - .5, x - .5], order=1, mode="nearest")
+            return np.maximum(np.maximum(body(p) - lift * self.s.px, (.42 - inside) * 2.2 * self.s.px), -z * self.s.px)
+        low, high = self.s.at(columns.min() - 1, rows.max() + 2, 0), self.s.at(columns.max() + 2, rows.min() - 1, 40)
+        f.bounds = low, high
+        return f
+
+
+def spindle(s, rows):
+    """A long body along the picture, from rows of x, its top, its bottom, half its depth and how far it lies to the front."""
+    x, top, bottom, half, front = A(rows, float).T
+    rounded = [PchipInterpolator(x, q) for q in ((top + bottom) / 2, (bottom - top) / 2, half, front)]
+
+    def f(p):
+        X, Y, Z = s.pixels(p)
+        middle, h, w, z = (g(np.clip(X, x[0], x[-1])) for g in rounded)
+        d = (np.hypot((Y - middle) / h, (Z - z) / w) - 1) * np.minimum(h, w)
+        return np.maximum(d, np.maximum(x[0] - X, X - x[-1])) * s.px
+    f.bounds = s.at(x[0] - 1, bottom.max() + 1, (front - half).min() - 1), s.at(x[-1] + 1, top.min() - 1, (front + half).max() + 1)
+    f.haste = 1.5
+    return f
+
+
+def seen(art, colours, extra, side, light=1.0):
+    """Painted as the sprite where it faces the viewer; round the edge and behind, a plain dark shade."""
+    def surface(p, n, ao, edge):
+        p, n = p * [1, 1, 1 / SPACE], n * [1, 1, SPACE]
+        n = n / np.linalg.norm(n, axis=1, keepdims=True)
+        front = smooth(-.05, .3, n[:, 2])
+        tone = light * art.tone(p, colours)
+        v = front * (tone + extra(p) * (.25 + tone)) + (1 - front) * side * (.6 + .8 * noise(p * .02, 171))
+        return np.where((front > .5) & art.lit(p), .97, np.clip(v, .01, .93))
+    return surface
+
+
+GLINT = dict(gloss=.2, glow=lambda v: .7 * smooth(.94, .97, v), relief=.12, grain=.03)
+
+
+def alien_ship():
+    """A long brown ship with a sharp bow and a red sign, on three dark pods of rock."""
+    s = Side(7, 192, 101)
+    art = Painted(s, 23, 8)
+    hull = spindle(s, [(0, 33, 36, 2, 0), (10, 27, 36, 6, 0), (20, 21, 36, 9, 0), (30, 14, 36, 12, 0), (40, 10, 37.5, 14, 0), (50, 7.5, 39, 16, 0), (62, 5, 39.7, 18, 0), (78, 5, 40.6, 19, 0),
+                       (90, 7, 41.2, 20, 0), (120, 14, 42, 20, 0), (140, 17, 42, 19, 0), (160, 19, 42, 17, 0), (180, 24, 41.5, 14, 0), (200, 24.6, 41, 11, 0), (210, 27, 40.5, 8, 0), (222, 34, 39, 3, 0)])
+    belly = spindle(s, [(76.5, 38, 42, 4, 0), (90, 37, 48, 9, 2), (103, 36, 52, 12, 4), (118, 36, 58, 15, 6), (135, 36, 60, 16, 7), (150, 36, 57, 16, 7), (165, 36, 53, 16, 6), (180, 36, 50.5, 14, 5), (200, 37, 48, 11, 4), (229, 40, 44, 5, 3)])
+    upper = spindle(s, [(84, 6, 11, 3, -10), (95, 3.4, 14, 6, -10), (110, 1, 18, 9, -10), (125, 0, 19, 11, -10), (145, .8, 18.4, 11, -10), (157, 4, 17, 9, -10), (165, 7.6, 15, 5, -10), (168.4, 10.4, 12.6, 2, -10)])
+    lower = spindle(s, [(70, 62, 64.6, 2, 2), (78, 57, 67, 5, 2), (90, 54, 68, 8, 2), (110, 53, 70, 11, 2), (130, 52, 74, 14, 2), (150, 51, 78, 16, 2), (170, 50, 78, 17, 2), (195, 48.6, 77.6, 17, 2),
+                        (215, 49, 76.4, 15, 2), (230, 50, 75, 13, 2), (250, 53, 71.4, 9, 2), (268, 57.6, 68.8, 5, 2), (280.4, 62, 65, 2, 2)])
+    rear = spindle(s, [(197, 25, 40, 4, -3), (205, 22.6, 46, 9, -3), (220, 18.4, 51, 14, -3), (235, 17, 54, 17, -3), (250, 17, 55, 18, -3), (265, 21, 55, 17, -3), (280, 26, 54.4, 14, -3), (295, 30, 52, 10, -3), (303, 34, 49, 6, -3), (307.8, 39.6, 43, 2, -3)])
+    rock = bump(union(upper, lower, rear), lambda p: 9 * (noise(p * .018, 172) - .5) + 5 * (noise(p * .05, 173) - .5))
+    rock.haste = hull.haste = belly.haste = 1.5
+    grit = lambda p: .30 * (noise(p * .05, 174) - .5) + .34 * (noise(p * .13, 175) - .5)
+    plates = lambda p: .22 * (noise(np.floor(p / [90, 46, 200]) * 7.3 + .5, 176) - .5) + .22 * (noise(p * .09, 177) - .5) - .22 * smooth(.06, .02, np.abs((p[:, 1] + .1 * p[:, 0]) / 46 % 1 - .5))
+    sign = art.sign(hull, lambda r, g, b: r > 2.2 * g + 30)
+    lamp = ellipsoid((9.4 * 7, 2.3 * 7, 5 * 7), tuple(s.at(273, 43.4, 13)))
+    return s, [(flat(rock, SPACE), ROCKY, seen(art, ROCKY, grit, .10), GLINT),
+               (flat(belly, SPACE), ROCKY, seen(art, ROCKY, plates, .12), GLINT),
+               (flat(hull, SPACE), BRONZE, seen(art, BRONZE, plates, .16), GLINT),
+               (flat(sign, SPACE), VERMILION, lambda p, n, ao, edge: np.full(len(p), .72), dict(gloss=.2, glow=.35, relief=0, grain=0)),
+               (flat(lamp, SPACE), PORCELAIN, lambda p, n, ao, edge: smooth(1.05, .1, np.hypot((s.pixels(p)[0] - 273) / 9.4, (s.pixels(p)[1] - 43.4) / 2.3)), dict(gloss=.2, glow=.8, relief=0, grain=0))]
+
+
+def marathon():
+    """The Marathon: a small moon made into a ship, with a lit crater in its side and its engine at the stern."""
+    s = Side(10, 72, 153)
+    art = Painted(s, 25, 6, .75)
+    outline = [(60, 0), (68, 1.6), (77, 3), (107, 8), (121, 12.6), (126, 24), (139, 37), (142.6, 45), (141, 58), (133, 66), (118, 82), (104, 88.6), (75, 93.4), (66, 91), (44, 80.6), (29, 73), (26, 48), (29, 22), (38, 10), (50, 6)]
+    dome = lambda x, y: 34 * np.sqrt(np.clip(1 - ((x - 80) / 64) ** 2 - ((y - 47) / 50) ** 2, .02, 1))
+    moon = s.slab(outline, dome, r=3)
+    on = lambda x, y, up=0.0: s.at(x, y, float(dome(x, y)) + up)
+    bowl = ellipsoid((17 * 10, 25 * 10, 15 * 10), tuple(on(66, 48, 3)))
+    ridges = union(chain([on(47, 21), on(50, 42), on(54, 60), on(64, 75), on(73, 84)], [13, 17, 17, 17, 14]), chain([on(63, 13), on(72, 18), on(86, 21), on(88, 40), on(91, 56)], [14, 18, 20, 20, 13]),
+                   chain([on(33, 20), on(40, 44), on(47, 58), on(62, 70)], [13, 16, 18, 14]), k=8)
+    solid = bump(union(cut(moon, bowl, k=22), ridges, k=16), lambda p: 26 * (noise(p * .009, 181) - .5) + 11 * (noise(p * .03, 182) - .5) + 5 * (noise(p * .08, 183) - .5))
+    solid.haste = 1.5
+    grit = lambda p: .12 * (noise(p * .035, 184) - .5) + .20 * (noise(p * .1, 185) - .5)
+    ball = ellipsoid((3.9 * 10,) * 3, tuple(on(67.3, 45.7, -7)))
+    # The engine looks past the viewer to the right, half turned away.
+    aside, hub = 49, s.at(30, 47.8, 40)
+    out = lambda f: place(f, at=tuple(hub), ry=aside)
+    drum = out(union(ellipsoid((272, 272, 80), (0, 0, -126)), cyl(204, -120, -44, r=8, axis=2), k=10))
+    face = out(cut(cyl(194, -100, 10, r=4, axis=2), ellipsoid((180, 180, 32), (0, 0, 14)), k=6))
+    core = out(ellipsoid((46, 46, 26), (0, 0, -10)))
+    axes = sdf.rot(0, aside, 0)
+
+    def own(p):
+        a, b, _ = ((p * [1, 1, 1 / SPACE] - hub) @ axes).T
+        return np.hypot(a, b), np.arctan2(b, a), a, b
+
+    def ringed(p, n, ao, edge):
+        r, _, a, b = own(p)
+        lines = np.max([smooth(9, 4, np.abs(r - at)) * deep for at, deep in ((74, .9), (112, .62), (126, .45))], axis=0)
+        ticks = (np.minimum(np.abs(a), np.abs(b)) < 5) & (r > 118) & (r < 152)
+        return np.clip(.80 - .10 * smooth(120, 190, r) - .82 * lines - .6 * ticks - .1 * (noise(p * .05, 186) - .5) - .6 * smooth(189, 193, r), .02, 1)
+
+    def finned(p, n, ao, edge):
+        r, turned, _, _ = own(p)
+        return np.clip(.20 + .10 * np.sin(turned * 44) * smooth(150, 210, r) + .12 * (noise(p * .06, 187) - .5) + .16 * smooth(212, 196, r), .03, .6)
+    return s, [(flat(solid, SPACE), ROCKY, seen(art, ROCKY, grit, .10, 1.15), GLINT),
+               (flat(drum, SPACE), ROCKY, finned, dict(gloss=.25, relief=.1, grain=.03)),
+               (flat(face, SPACE), PORCELAIN, ringed, dict(gloss=.3, glow=.12, relief=0, grain=0, voxel=6.5, keep=.3)),
+               (flat(core, SPACE), VERMILION, lambda p, n, ao, edge: np.full(len(p), .66), dict(gloss=.5, glow=.35, relief=0, grain=0, voxel=5.0, keep=.4)),
+               (flat(ball, SPACE), PORCELAIN, lambda p, n, ao, edge: .30 + .45 * smooth(0, .9, n[:, 1] - .4 * n[:, 0] + .4), dict(gloss=.2, glow=.2, relief=0, grain=0, voxel=6.5, keep=.5))]
+
+
 STILL = {"Item": (np.eye(3), np.zeros(3))}
 lifted = lambda up, yaw=0: [{"Item": (turn(yaw=yaw), A([0.0, up, 0]))}]
 # Tipped over so that what was on top looks at the viewer, then turned to the left.
@@ -587,24 +863,34 @@ SCENERY = {
     "dish": (23, "Communications dish", dish, {5: ("dish", [STILL] + lying(-86))}, 4.6, .13, 2048, 1),
     "pod": (23, "Escape pod", pod, {6: ("pod", lying(-20.7) + lying(20.7))}, 4.6, .105, 2048, 1),
     "orb": (25, "Steel orb", orb, {5: ("orb", [STILL])}, 4.4, .4, 512, 1),
+    "egg": (25, "Unborn Pfhor in its egg", egg, {1: ("egg", [STILL] + lying(150))}, 4.4, .3, 1024, 1),
     "electrosynth": (25, "Electrosynth on a ship", items1.electrosynth, {4: ("electrosynth", lifted(104 * 6 / 8))}, 1.8, .2, 1024, 8 / 6),
+    "alien-ship": (23, "Alien ship in space", alien_ship, {8: ("ship", [STILL])}, 14.0, .4, 2048, 1),
+    "marathon": (25, "The Marathon in space", marathon, {6: ("ship", [STILL])}, 13.0, .4, 2048, 1),
 }
+
+BACKDROPS = ("alien-ship", "marathon")
+
+
+WHOLE = {"armor": armor, "man": man}      # these have a body to pose
 
 
 def make(name):
+    if name in WHOLE:
+        return WHOLE[name]()
     collection, title, shape, sequences, voxel, keep, size, scale = SCENERY[name]
-    sdf.REACH = 1340 if name in ("dish", "pod") else 1240
+    sdf.REACH = 3200 if name in BACKDROPS else 1340 if name in ("dish", "pod") else 1240
     pieces = shape()[1]
     bones = ["Item"] + sorted({bone for _, _, _, _, *own in pieces for bone in own})
     rig = Skeleton({b: (None, (0, 0, 0)) for b in bones})
     parts = lambda: [Part(f, k, *bone or ["Item"], voxel=how.get("voxel", voxel), keep=how.get("keep", keep), hard=38, flat=True, scene=how.get("gloss") != kit.GLASS)
                      for k, (f, _, _, how, *bone) in enumerate(pieces)]
     materials = [Material(colours, surface, **{a: b for a, b in how.items() if a not in ("voxel", "keep")}) for _, colours, surface, how, *_ in pieces]
-    return Creature("scenery-" + name, title, collection, rig, parts, sequences, materials, scale=scale, size=size, fineness=0, first=True)
+    return Creature("scenery-" + name, title, collection, rig, parts, sequences, materials, scale=scale, size=size, fineness=0, first=True, backdrop=name in BACKDROPS)
 
 
 if __name__ == "__main__":
-    names = [a for a in sys.argv[1:] if a in SCENERY]
-    sys.argv[1:] = [a for a in sys.argv[1:] if a not in SCENERY]
-    for name in names or SCENERY:
+    names = [a for a in sys.argv[1:] if a in SCENERY or a in WHOLE]
+    sys.argv[1:] = [a for a in sys.argv[1:] if a not in SCENERY and a not in WHOLE]
+    for name in names or [*SCENERY, *WHOLE]:
         make(name).main()

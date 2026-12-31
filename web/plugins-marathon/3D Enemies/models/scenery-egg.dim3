@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="425.2,425.7,719.3" offset="-0.2,213,472.2"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-egg.a1m"/></Model>
