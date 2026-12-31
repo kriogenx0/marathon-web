@@ -12,8 +12,6 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref")  # Bungie's in-hand pictures traced by relief.py
-
 import m1_launcher_whole
 from hand import FINGERS, LEATHER, Hand
 from scipy import ndimage
@@ -111,10 +109,11 @@ def fingers(chains, k=5.0):
     return union(*per, k=k)
 
 
-def suit_hand(handle, thumb, seed=0.0, length=330, trigger=None):
+def suit_hand(handle, thumb, seed=0.0, length=330, trigger=None, palm=False):
     """A right hand and forearm in the player's suit, closed on
     handle (see hand.py), in hand.py's axes. The arm always carries straight on from
     the hand (Alex: "keep wrist straight"). Every gun has this same hand.
+    palm: the player sees the palm, not the back of the hand.
     Returns the pieces and the posed Hand."""
     hand = Hand(handle, thumb, trigger)
     # One suit from the fingertips to the elbow (Alex), so hand and arm are a
@@ -130,13 +129,15 @@ def suit_hand(handle, thumb, seed=0.0, length=330, trigger=None):
         x, y, z = p.T
         fold = 1 - .3 * y - .15 * x + 2 * np.sin(y * .13) - z
         brown = np.maximum(np.maximum(np.abs(x - 16 - 2 * np.sin(z * .06)) - 30 + z * .03, -22 - y), z - 170)
-        return np.maximum(fold, -brown)
+        return fold if palm else np.maximum(fold, -brown)
     strip = cone(tuple(hand.joints["thumb-metacarpal"] + [-20, -2, -4]), (-30, 8, 42), 19, 19)
     def thumb_edge(p):      # only the thumb's outer edge: what the player sees of it from behind is brown (Alex's pin)
         a, b = (hand.joints[n].astype(np.float32) for n in ("thumb-phalanx-proximal", "thumb-tip"))
         t = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), -.6, 1)
-        return np.maximum(hand.thumb(p), p[:, 0] - (a[0] + t * (b[0] - a[0])) + 3)
-    green = union(lambda p: np.maximum(hand.back(p), p[:, 1] - 13), thumb_edge, strip, k=14)
+        side = p[:, 0] - (a[0] + t * (b[0] - a[0]))
+        return np.maximum(hand.thumb(p), 4 - side if palm else side + 3)
+    back = lambda p: np.maximum(hand.back(p), p[:, 1] - 13)
+    green = union(back, thumb_edge, k=14) if palm else union(back, thumb_edge, strip, k=14)
 
     def panels(p):          # the hand's are drawn in a little: more of it is brown (Alex)
         return union(lambda q: green(q) + 5, wrist, k=8)(p)
@@ -478,31 +479,60 @@ def _largest(m, n=1):
 
 
 def m1_fist():
-    """Marathon 1's fist: the player's LEFT hand, palm and fingers toward the
-    player, closed round a rod (Alex: "rod in hand"), after the three in-hand
-    pictures. A studded steel bar over the knuckles is joined to the rod; from
-    the rod's ball a dark metal strip runs down the inside of the wrist, held
-    by a brown strap, and a pale band goes round the forearm."""
-    pieces, hand = suit_hand((78, 98, 62), ((-70, 13, -74), (-72, -4, -76)), seed=2, length=460)
-    rod = np.array([-(PALM + 14), 0, -78.0])
-    # The bar lies across the front of the closed fist, just past the knuckles.
-    knuckles = [.72 * hand.joints[f + "-phalanx-proximal"] + .28 * hand.joints[f + "-phalanx-intermediate"] for f in FINGERS]
-    out = np.array([.3, 0, -.95])
-    bar = [k + out * 15 for k in knuckles]
-    bar = [bar[0] + [-14, 13, 2]] + bar + [bar[-1] + [-12, -12, 4]]
-    ball = np.array([rod[0] - 3, 47, rod[2] + 2])
+    """Marathon 1's fist: the player's LEFT hand, after its three in-hand
+    pictures. A curved steel plate with four studs lies over the front of the
+    fist; at the index finger it narrows to a ball joint, from which a flat steel
+    strap runs down past the thumb to a band round the forearm. Brown straps
+    cross at the wrist. Modelled in hand axes: -x palm, y thumb, z elbow."""
+    pieces, hand = suit_hand((78, 98, 62), ((-70, 13, -74), (-72, -4, -76)), seed=2, length=460, palm=True)
+    # Front of the closed fist at each finger, and past its ends.
+    ys, front = [-56], []
+    for f in FINGERS[::-1]:
+        a, b = (hand.joints[f"{f}-phalanx-{j}"] for j in ("proximal", "intermediate"))
+        ys.append(a[1])
+        front.append(min(a[2], b[2]) - 13.5)
+    front = PchipInterpolator(ys + [38], [front[0] + 17] + front + [front[-1] + 9])
+    slope = front.derivative()
+    MIDDLE, HALF = -26, 33          # the plate reaches from the knuckles to the second joints
+
+    def plate(p):
+        x, y, z = p.T
+        y_ = np.clip(y, -56, 38)
+        across = (x - MIDDLE) / HALF
+        d = (z - front(y_) - 13 * np.abs(across) ** 3) / np.hypot(np.hypot(1, slope(y_)), 1.2 * across ** 2)
+        out = np.stack([np.abs(x - MIDDLE) - HALF + 4 * np.cos(np.clip((y + 8) / 44, -1, 1) * np.pi / 2), np.abs(y + 8) - 44], 1) + 4     # its corners flare out
+        edge = np.linalg.norm(np.maximum(out, 0), axis=1) + np.minimum(out.max(1), 0) - 4
+        q = np.stack([edge, np.abs(d) - 2.4], 1) + 1.2
+        return (np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - 1.2).astype(np.float32)
+
+    def strap(points, thick=1.9):
+        """A flat strap through (z, x, y, half its width) points, lying on the thumb's side."""
+        z, x, y, w = np.array(points, float).T
+        x, y, w = (PchipInterpolator(z, v) for v in (x, y, w))
+        slope = y.derivative()
+
+        def f(p):
+            t = np.clip(p[:, 2], z[0], z[-1])
+            q = np.stack([np.abs(p[:, 0] - x(t)) - w(t), np.abs(p[:, 1] - y(t)) / np.hypot(1, slope(t)) - thick,
+                          np.abs(p[:, 2] - t)], 1) + [1, 1, 0]
+            return (np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q[:, :2].max(1), 0) - 1).astype(np.float32)
+        return f
+    steel = M((56, 58, 62), metal=.85, gloss=.7, kind=M.METAL)
+    ball = (-24, 41, -70)
+    knuckles = [(MIDDLE + 6, y, float(front(y)) - 3) for y in ys[1:]]
+    loop = lambda at, tilt, turn: place(cut(cyl(32, -4.2, 4.2, r=2.5), cyl(27.5, -10, 10)), at=at, rx=tilt, ry=turn)
     pieces += [
-        Piece(union(*[cone(bar[i], bar[i + 1], 6.5, 6.5) for i in range(len(bar) - 1)], k=4), M1_STEEL, 1.6),
-        Piece(union(*[ellipsoid((5.5, 5.5, 5.5), tuple(k + out * 21)) for k in knuckles]), BRIGHT, 1.3, .4),
-        Piece(union(cyl(8, -52, 46, (rod[0], rod[2]), axis=1), ellipsoid((11, 11, 11), tuple(ball)),
-                    cone(ball, bar[0], 6, 6), k=4), M1_STEEL, 1.6),
-        Piece(union(cone(ball + [4, -2, 6], (-34, 24, -34), 4.5, 4.5), cone((-34, 24, -34), (-27, 14, 10), 4.5, 5),
-                    cone((-27, 14, 10), (-31, 10, 70), 5, 5), k=5), M1_GUNMETAL, 1.6),
-        Piece(place(cut(cyl(31.5, -6, 6, r=3), cyl(26, -10, 10)), at=(-3, 0, 30), rx=16), STRAP, 1.8),
-        Piece(place(cut(cyl(40, -9, 9, r=3), cyl(32, -14, 14)), at=(-3, 0, 112), rx=-6), M1_GREY, 2.2),
+        Piece(union(plate, strap([(-101, MIDDLE, 38, 17), (-92, MIDDLE, 39, 9), (-80, -24, 40, 6), (-70, -24, 41, 6)], 2.3), k=5), steel, 1.2, .35),
+        Piece(union(*[union(cyl(8, k[2] - 3, k[2] + 2, k[:2], r=1), ellipsoid((6.3, 6.3, 7.5), (k[0], k[1], k[2] - 4)), k=1.5) for k in knuckles]), BRIGHT, 1.2, .5),
+        Piece(place(torus(9.5, 2.6, (0, 0, 0), axis=1), at=ball), M1_GUNMETAL, 1.2, .5),
+        Piece(ellipsoid((8, 8, 8), ball), BRIGHT, 1.2, .5),
+        Piece(strap([(-66, -24, 41, 4.5), (-52, -23, 46, 5), (-34, -20, 49, 5.5), (-12, -15, 45, 5.5), (12, -10, 37, 6), (40, -8, 33.5, 8), (64, -7, 34, 9)]), steel, 1.3, .5),
+        Piece(union(loop((-3, 0, 27), 15, 6), loop((-3, 0, 29), -13, -8)), STRAP, 1.7, .4),
+        Piece(place(cut(cyl(36, -8, 8, r=2), cyl(30.5, -14, 14)), at=(-3, 0, 66), rx=-5), M1_GREY, 1.8, .4),
+        Piece(union(*[ellipsoid((4, 4, 4), (-3 + 36 * np.cos(a), 36 * np.sin(a), 66 + 3 * np.sin(a))) for a in np.radians((95, 180, 265, 0))]), BRIGHT, 1.2, .5),
     ]
     # Seen from the player: the arm rises nearly upright, the palm faces us and
-    # the thumb is on the left.
+    # the thumb is on the left. weapons.mml turns it for the punch.
     z = np.array([-.06, -1, .35])
     z /= np.linalg.norm(z)
     x = np.array([-.25, 0, -1.0])

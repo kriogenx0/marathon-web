@@ -6,10 +6,11 @@
 -->
 <marathon>
   <opengl>
-    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="126" y="330" z="0" scale="2.45">
-      <key sequence="1" part="all" frame="0"/>
-      <key sequence="1" part="all" frame="1" x="90" y="110" z="-300" roll="-28" pitch="-28"/>
-      <key sequence="1" part="all" frame="2"/>
+    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="120" y="298" z="0" scale="2.45">
+      <key sequence="1" part="all" frame="0" x="-15" y="-1" z="0" yaw="58" pitch="32" roll="-49"/>
+      <key sequence="1" part="all" frame="0.9" x="88" y="73" z="0" yaw="141" pitch="52" roll="20"/>
+      <key sequence="1" part="all" frame="1.7" x="88" y="73" z="0" yaw="141" pitch="52" roll="20"/>
+      <key sequence="1" part="all" frame="2.4" x="-15" y="1" z="0" yaw="58" pitch="32" roll="-49"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/m1_magnum.a1w" sequences="5,10,0" x="-8" y="78" pitch="1" yaw="0.4" scale="1.27">
