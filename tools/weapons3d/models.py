@@ -39,6 +39,9 @@ MAGNUM_FRAME = M((26, 27, 36), metal=.6, gloss=.5, kind=M.METAL)
 MAGNUM_GREY = M((66, 69, 84), metal=.65, gloss=.55, kind=M.METAL)   # its hammer, tang and safety
 MAGNUM_GRIP = M((50, 24, 19), metal=.1, gloss=.4, kind=M.LEATHER)
 MAGNUM_SCOPE = M((17, 19, 24), metal=.25, gloss=.35, kind=M.PLAIN)
+SHOTGUN_STEEL = M((45, 48, 63), metal=.7, gloss=.6, kind=M.METAL)
+CHROME = M((132, 136, 146), metal=.85, gloss=.75, kind=M.METAL)
+SHOTGUN_WOOD = M((47, 18, 10), gloss=.42, kind=M.WOOD)
 SCOPE_DARK = M((42, 18, 15), metal=.3, gloss=.4, kind=M.PLAIN)      # the scope's reddish-brown rim and knob
 SCOPE_RING = M((74, 20, 18), metal=.3, gloss=.45, kind=M.PLAIN)   # red eyepiece ring of the original magnum
 # Alex: the player wears "an entire suit", with no separate glove or sleeve:
@@ -317,25 +320,79 @@ def magnum():
 
 
 def shotgun():
-    barrels = union(cyl(39, -640, -20, (-41, 128), r=4), cyl(39, -640, -20, (41, 128), r=4))
-    bores = union(cyl(30, -700, -560, (-41, 128), r=1), cyl(30, -700, -560, (41, 128), r=1))
+    """Marathon 2's and Infinity's shotgun, one gun that fits all of its
+    pictures: idle and firing (from behind, then its long top as it kicks), the
+    reload that spins it round its ring lever, the pickup, and the side drawing
+    in the weapon display (Shapes collection 0, frame 47). Two barrels side by
+    side that run into one broad steel dome, a flat plate over the right one's
+    back half, a chrome loading port on each side, a ribbed wooden foreend wrapped round
+    the barrels, a big ring lever for the fingers and a wooden grip with a steel cap.
+    Held like the magnum. Origin = middle of the grip; -z = muzzle."""
+    def at(col, row):               # a pixel of the drawing, in (z, y)
+        return (col - 98) * 5, (20 - row) * 5
+
+    def yz(col, row):
+        return at(col, row)[::-1]
+
+    def side(points, rounds=2):
+        return slab(_smooth([at(*p) for p in points], rounds), [], lambda p: np.full(len(p), 200, np.float32), r=1)
+
+    def fit(shape, outline, k=9):
+        return cut(shape, lambda p: -outline(p), k=k)
+    bore = at(0, 7)[1]
+    muzzle, back = at(0, 0)[0], at(76, 0)[0]
+    barrels = union(*[cyl(34, muzzle, back, (x, bore), r=2.5) for x in (-38, 38)])
+    bores = union(*[cyl(28, muzzle - 40, at(12, 0)[0], (x, bore), r=1) for x in (-38, 38)])
+    dome = cut(ellipsoid((73, 42.5, 64), (0, at(0, 8.4)[1], at(77, 0)[0])), lambda p: p[:, 2] - at(75.5, 0)[0], k=5)
+    wood = fit(box((86, 62, 140), (0, at(0, 15.5)[1], at(30.5, 0)[0]), r=50),
+               side([(4, 7), (13, 6), (14.5, 4), (43, 4), (47.5, 9), (56, 10), (57.2, 12), (57.2, 26), (45, 26.4), (43, 27.6), (21, 27.6), (18, 24.4), (12, 22.6), (7, 19), (4, 15)], 1), 8)
+    grooves = union(*[(lambda z: lambda p: np.maximum(np.abs(p[:, 2] - z) - 4.5, np.maximum(-(wood(p) + 5), p[:, 1] - at(0, 14)[1])))(at(c, 0)[0]) for c in (22, 27, 32, 37, 42)], k=0)
+    channel = union(box((72, 60, 400), (0, bore + 60, -300), r=2), box((30, 20, 400), (0, bore - 8, -300), r=2), *[cyl(35.5, -900, 400, (x, bore)) for x in (-38, 38)])
+    def wide(p):                    # the grip: broad where it meets the steel, slim in the hand, wider at its end
+        down = p[:, 2] * .5 - p[:, 1] * .86
+        neck = np.clip((14 - down) / 70, 0, 1)
+        return 27 + 24 * neck * neck * (3 - 2 * neck) + 9 * np.clip((down - 40) / 110, 0, 1)
+    grip = fit(lambda p: np.abs(p[:, 0]) - wide(p),
+               side([(83, 10), (90, 10.5), (96, 12), (101, 15.5), (105.5, 21), (109, 28), (112.5, 35), (115.5, 42), (116.5, 47), (113.5, 51), (106, 51), (104, 46), (100.5, 39), (96.5, 32), (93, 26), (89, 22), (83, 21.5)]), 15)
+    cap = side([(109.6, 27), (120, 25), (125, 55), (103, 55), (107, 48.6), (111.4, 45), (112, 40)])
+
+    def grain(p):                   # runs down the grip, not along the gun
+        x, down, across = p[:, 0], p[:, 2] * .5 - p[:, 1] * .86, p[:, 2] * .86 + p[:, 1] * .5
+        lines = .6 * np.sin(.4 * x + .26 * across + 1.7 * np.sin(.02 * down + .04 * x)) + .4 * np.sin(.9 * x - .5 * across + 2 * np.sin(.028 * down + 1))
+        return np.array([SHOTGUN_WOOD.rgb]) * (1 + .2 * lines[:, None])
+    guard = cut(cyl(37, -9, 9, yz(75.6, 24.5), r=2.5, axis=0), cyl(31.5, -30, 30, yz(75.6, 24.5), r=1, axis=0))
+    ring = cut(cyl(70, -14, 14, yz(88, 38), r=2.5, axis=0), cyl(63, -30, 30, yz(88, 38), r=1, axis=0))
+    hook = [(79.7, 21), (80.3, 24.5), (80.1, 27), (78.9, 29.2), (77.3, 30.6)]
     gun = [
-        Piece(cut(barrels, bores), STEEL, 3.2, .22),
-        Piece(union(cyl(30.5, -600, -560, (-41, 128)), cyl(30.5, -600, -560, (41, 128))), BLACK),
-        Piece(box((11, 9, 300), (0, 160, -330), r=4), DARK),
-        Piece(union(torus(39, 5, (-41, 128, -632)), torus(39, 5, (41, 128, -632))), BRIGHT, 2.4),
-        Piece(union(box((50, 26, 130), (22, 150, -170), r=8)), STEEL),                 # loading block
-        Piece(union(loft([(-120, 84, 70, 172), (0, 86, 62, 178), (20, 82, 66, 172)], power=2.6),
-                    ellipsoid((85, 57, 72), (0, 120, 16)), k=12), STEEL, 3, .25),      # receiver
-        Piece(cut(union(box((88, 40, 165), (0, 92, -330), r=22)), box((60, 60, 200), (0, 158, -330), r=4)), WOOD),
-        Piece(union(cone((0, 80, 30), (0, -6, 58), 34, 31), cone((0, -6, 58), (0, -110, 92), 31, 40), k=14), REDWOOD),
-        Piece(union(cone((0, 60, -40), (0, 4, -66), 7, 7), cone((0, 4, -66), (0, -74, -62), 7, 7),
-                    cone((0, -74, -62), (0, -96, -20), 7, 7), k=5), BRIGHT, 2.4),      # lever
-        Piece(union(cone((-86, 124, -30), (-98, 112, 6), 9, 7), ellipsoid((12, 12, 14), (-100, 112, 12))), BRIGHT, 2.4),
-        Piece(union(box((9, 9, 34), (0, 176, -6), r=4), cone((0, 172, 34), (0, 186, 62), 8, 7), k=5), DARK, 2.4),   # hammer
+        Piece(cut(barrels, bores), SHOTGUN_STEEL, 2.2, .3),
+        Piece(union(*[cyl(28.5, at(9, 0)[0], at(12, 0)[0], (x, bore)) for x in (-38, 38)]), BLACK, 3),
+        Piece(box((9, 9, 186), (0, bore + 4, at(37, 0)[0]), r=3), BLACK, 3),                                             # deep between the barrels
+        Piece(box((32, 20, (back - at(36, 0)[0]) / 2), (31, bore + 18, (back + at(36, 0)[0]) / 2), r=4), SHOTGUN_STEEL, 2, .3),   # the flat plate over the right one
+        Piece(dome, SHOTGUN_STEEL, 2, .35),
+        # The steel below: a box with two rods along each side.
+        Piece(union(box((60, 24, (at(84.5, 0)[0] - at(56, 0)[0]) / 2), (0, at(0, 15)[1], at(70.2, 0)[0]), r=10), *[cyl(6.5, at(56, 0)[0], at(82, 0)[0], (x, at(0, row)[1]), r=3) for x in (-58, 58) for row in (16.6, 20)]), MAGNUM_FRAME, 2.4, .3),
+        Piece(union(*[fit(box((6, 19, 46), (x, at(0, 6)[1], at(69, 0)[0]), r=3), side([(60, 2), (78, 2), (78, 10), (60, 10)], 2), 3) for x in (-68.5, 68.5)]), CHROME, 1.8, .35),      # chrome loading ports
+        Piece(cut(wood, channel, grooves), SHOTGUN_WOOD, 2.2, .3),
+        Piece(fit(grip, lambda p: -cap(p) - 1, 1.5), M(SHOTGUN_WOOD.rgb, gloss=.42).painted(grain), 1.8, .6),
+        Piece(cut(bump(grip, lambda p: np.full(len(p), 1.5, np.float32)), lambda p: -cap(p)), MAGNUM_GREY, 2, .35),            # steel cap
+        Piece(ring, MAGNUM_GREY, 1.4, .5),
+        Piece(union(cone((0, *yz(84.5, 21)), (0, *yz(84.5, 26)), 8, 7), box((12, 7, 11), (0, *yz(84.5, 22.5)), r=3), k=5), MAGNUM_GREY, 2, .35),    # where the lever turns
+        Piece(guard, MAGNUM_FRAME, 1.6, .35),
+        Piece(union(*[cone((0, *yz(*p)), (0, *yz(*q)), a, b) for p, q, a, b in zip(hook, hook[1:], (6, 5.5, 5, 4.3), (5.5, 5, 4.3, 3.2))], k=2), BRIGHT, 1.5, .4),   # trigger, hooked forward (Alex)
     ]
-    return {"gun": gun, "hand": held((.12, -.42, 1), size=HAND / 1.71, radius=32, seed=1, at=(0, -8, 52), rx=-14),
-            "flash": flash(330, (0, 128, -700))}
+    # A part of its own, so that weapons.mml can swing it back and forward.
+    hammer = [Piece(union(cone((0, *yz(89, 13)), (0, *yz(91.5, 7.5)), 7, 6), cone((0, *yz(91.5, 7.5)), (0, *yz(95.4, 6.6)), 6, 4.5), cone((0, *yz(91, 8)), (0, *yz(88, 6.5)), 5, 4), k=5), MAGNUM_GREY, 1.4, .4)]
+    size = HAND / 2
+    hands = held((.5, -.6, 1), size=size, seed=1, at=(0, *yz(100, 25.6)), rx=-28, radius=25, long=6, deep=-4,
+                 thumb=((-18, 62, 40), (-46, 76, 20)), trigger=(-3, *yz(79.2, 27)), palm=True)
+    # The reload: the gun turns on the fingers of an open hand, palm to the player.
+    pieces, _ = suit_hand((24, 30, 18, 7), ((-14, 63, -56), (-18, 88, -80)), seed=6, palm=True)
+    fingers_, up = np.array([-.8, .5, -.33]), np.array([0, 1., 0])
+    elbow = -fingers_ / np.linalg.norm(fingers_)
+    up = up - elbow * (up @ elbow)
+    up /= np.linalg.norm(up)
+    spin = from_hand(pieces, np.stack([np.cross(up, elbow), up, elbow], axis=1), (-24, 0, -100), size)
+    return {"gun": gun, "hammer": hammer, "hands": hands, "spin": spin, "flash": flash(400, (0, bore, muzzle - 20))}
 
 
 def rifle():

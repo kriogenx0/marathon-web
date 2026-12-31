@@ -171,25 +171,65 @@
       <key sequence="22" part="all" frame="2" z="20" pitch="1"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/shotgun.a1w" sequences="5,6,7" x="34" y="-98" z="0" pitch="8" scale="1.71">
-      <part name="all" pivot_y="-60" pivot_z="80"/>
-      <part name="gun" pivot_y="0" pivot_z="50"/>
-      <part name="flash" hidden="true"/>
-      <key sequence="6" part="flash" frame="0" glow="1"/>
-      <key sequence="6" part="flash" frame="0.7" glow="1" scale="1.15"/>
-      <key sequence="6" part="flash" frame="1.6" glow="0" scale="1.4"/>
+    <weapon_model collection="1" file="models/shotgun.a1w" sequences="5,6,7" x="11" y="90" z="0" pitch="-8" scale="2">
+      <part name="all" pivot_y="-90" pivot_z="-50"/>
+      <part name="gun" pivot_y="-90" pivot_z="-50"/>
+      <part name="hammer" pivot_y="-90" pivot_z="-50"/>
+      <part name="hands" pivot_y="-90" pivot_z="-50"/>
+      <part name="spin" hidden="true" y="-90" z="-50"/>
+      <part name="flash" hidden="true" red="1" green="0.5" blue="0.12"/>
+      <key sequence="6" part="flash" frame="0" glow="1" scale="1"/>
+      <key sequence="6" part="flash" frame="0.8" glow="1" scale="1.2"/>
+      <key sequence="6" part="flash" frame="1.6" glow="0" scale="1.35"/>
+      <!-- the hammer falls back, and the gun kicks up until its long top shows, as in the original -->
+      <key sequence="6" part="hammer" frame="0"/>
+      <key sequence="6" part="hammer" frame="0.5" pitch="40" y="32" z="-79"/>
+      <key sequence="6" part="hammer" frame="2.2" pitch="40" y="32" z="-79"/>
+      <key sequence="6" part="hammer" frame="2.8"/>
       <key sequence="6" part="all" frame="0"/>
-      <key sequence="6" part="all" frame="1" pitch="12" z="70" y="10"/>
-      <key sequence="6" part="all" frame="2.2" pitch="26" z="60" y="60"/>
-      <key sequence="6" part="all" frame="3" pitch="24" z="40" y="90"/>
-      <key sequence="7" part="all" frame="0" pitch="24" z="40" y="90"/>
-      <key sequence="7" part="all" frame="1.2" pitch="12" z="-420" y="230"/>
-      <key sequence="7" part="all" frame="3.2" pitch="8" z="-420" y="230"/>
+      <key sequence="6" part="all" frame="0.6"/>
+      <key sequence="6" part="all" frame="1.3" y="11" z="-110" pitch="19"/>
+      <key sequence="6" part="all" frame="2.2" x="-6" y="113" z="-98" pitch="57"/>
+      <key sequence="6" part="all" frame="2.6" x="-6" y="113" z="-98" pitch="57"/>
+      <key sequence="6" part="all" frame="3"/>
+      <!-- reload: the gun turns once round its ring lever on the fingers of the open hand -->
+      <key sequence="7" part="all" frame="0"/>
+      <key sequence="7" part="all" frame="0.5" x="8" y="-53" z="32"/>
+      <key sequence="7" part="all" frame="1.5" x="8" y="-103" z="60"/>
+      <key sequence="7" part="all" frame="2.5" x="14" y="247" z="-330"/>
+      <key sequence="7" part="all" frame="3.5" x="-4" y="153"/>
+      <key sequence="7" part="all" frame="4.4" x="5" y="22" z="60"/>
       <key sequence="7" part="all" frame="5"/>
       <key sequence="7" part="gun" frame="0"/>
-      <key sequence="7" part="gun" frame="1" pitch="70"/>
-      <key sequence="7" part="gun" frame="4" pitch="320"/>
+      <key sequence="7" part="gun" frame="0.5" pitch="79"/>
+      <key sequence="7" part="gun" frame="1.1" pitch="86"/>
+      <key sequence="7" part="gun" frame="1.6" pitch="93"/>
+      <key sequence="7" part="gun" frame="2.5" pitch="175"/>
+      <key sequence="7" part="gun" frame="3.4" pitch="264"/>
+      <key sequence="7" part="gun" frame="3.8" pitch="273"/>
+      <key sequence="7" part="gun" frame="4.4" pitch="300"/>
       <key sequence="7" part="gun" frame="5" pitch="360"/>
+      <key sequence="7" part="hammer" frame="0"/>
+      <key sequence="7" part="hammer" frame="0.5" pitch="79"/>
+      <key sequence="7" part="hammer" frame="1.1" pitch="86"/>
+      <key sequence="7" part="hammer" frame="1.6" pitch="93"/>
+      <key sequence="7" part="hammer" frame="2.5" pitch="175"/>
+      <key sequence="7" part="hammer" frame="3.4" pitch="264"/>
+      <key sequence="7" part="hammer" frame="3.8" pitch="273"/>
+      <key sequence="7" part="hammer" frame="4.4" pitch="300"/>
+      <key sequence="7" part="hammer" frame="5" pitch="360"/>
+      <key sequence="7" part="hands" frame="0"/>
+      <key sequence="7" part="hands" frame="0.5" pitch="79"/>
+      <key sequence="7" part="hands" frame="1.1" pitch="86" scale="1"/>
+      <key sequence="7" part="hands" frame="1.11" pitch="86" scale="0.001"/>
+      <key sequence="7" part="hands" frame="4.9" pitch="0" scale="0.001"/>
+      <key sequence="7" part="hands" frame="4.91" pitch="0" scale="1"/>
+      <key sequence="7" part="hands" frame="5" pitch="0" scale="1"/>
+      <key sequence="7" part="spin" frame="1.1" scale="1.1"/>
+      <key sequence="7" part="spin" frame="1.6" scale="1.1"/>
+      <key sequence="7" part="spin" frame="2.5" scale="1.4"/>
+      <key sequence="7" part="spin" frame="3.4" scale="1.1"/>
+      <key sequence="7" part="spin" frame="4.9" scale="1.1"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/smg.a1w" sequences="23,24,25" x="5" y="-17" z="0" pitch="7" scale="2.01">
