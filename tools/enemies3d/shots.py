@@ -41,6 +41,7 @@ def paint(p, n, ao, edge):
 
 
 FLAMES = [[(20, 0, 0), (120, 6, 0), (230, 40, 0), (255, 140, 10), (255, 226, 60)]]
+BLAZE = [[(24, 0, 0), (96, 8, 0), (176, 40, 0), (228, 92, 0), (255, 176, 24)]]
 EMBER = [[(12, 0, 0), (70, 2, 0), (150, 14, 0), (240, 90, 6), (255, 170, 20)]]
 SUNNY = [[(200, 60, 0), (255, 130, 10), (255, 200, 60), (255, 245, 150)]]
 LILAC = [[(40, 40, 70), (104, 104, 160), (170, 170, 226), (238, 238, 255)]]
@@ -382,7 +383,7 @@ def rocket():
     s.lobes("Big", 9, 250, fire(FLAMES, .25, 1, True), 3)
     s.lobes("Mid", 6, 150, fire(FLAMES, .3, 1, True), 13)
     s.lobes("Dim", 4, 160, fire(EMBER, .15, .85, True), 23)
-    s.lobes("Burn", 9, 215, fire(FLAMES, .02, .62, True), 31)
+    s.lobes("Burn", 9, 215, fire(BLAZE, .02, .8, True), 31)
     s.add("Flash", ellipsoid((330,) * 3), light(SUNNY, .7), 26, ball=True)
     s.add("Pop", ellipsoid((170,) * 3), light(SUNNY, .7), 14, ball=True)
     s.ready()
