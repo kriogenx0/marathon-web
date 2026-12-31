@@ -138,7 +138,7 @@ def parts():
         Part(later.shaft(), SHAFT, "Staff", voxel=4, keep=.28),
         Part(later.collar(), CLAW, "Staff", voxel=3.4, keep=.22),
         Part(blade(), BLADE, "Staff", voxel=3.4, keep=.16),
-        *kit.lumps((0, 672, -22), .8, GORE),
+        *[Part(gush(i), GORE, f"Gore{i}", voxel=7, keep=.22, scene=False) for i in range(5)],
         Part(jets(), GORE, kit.twins("Splash"), voxel=6, keep=.3, scene=False),
         Part(pool(), STAIN, kit.twins("Puddle"), voxel=7, keep=.1, scene=False),
         *[Part(guts(i), GUTS, f"Gore{i}", voxel=6, keep=.3, scene=False) for i in range(5)],
@@ -178,14 +178,27 @@ def jets():
     return union(*out, k=6)
 
 
+def gush(seed):
+    """What bursts out in a violent death: a ragged clot of blood that throws out thick tongues."""
+    r = np.random.RandomState(40 + seed)
+    at = np.array([0, 672, -22.0])
+    out = [ellipsoid(r.uniform(26, 48, 3), at + r.uniform(-40, 40, 3)) for _ in range(5)]
+    for i, z in enumerate(np.linspace(-.9, .9, 11)):
+        way = np.array([np.cos(i * 2.4 + seed) * np.sqrt(1 - z * z), .55 * np.sin(i * 2.4 + seed) * np.sqrt(1 - z * z), z])
+        far = r.uniform(90, 205)
+        end = at + way * far
+        out += [tube([at + way * 20, at + way * far * .55 + r.uniform(-20, 20, 3), end], [24, 11, 5], 6), ellipsoid((r.uniform(7, 14),) * 3, end)]
+    return bump(union(*out, k=14), lambda p: 5 * (noise(p * .05, 3) - .5))
+
+
 def guts(seed):
     """A loop of gut that a violent death throws out."""
     r = np.random.RandomState(20 + seed)
     at = np.array([0, 672, -22.0])
     turns = np.linspace(0, 1, 11)
     a, b = r.uniform(0, 6.28, 2)
-    line = [at + [150 * (t - .5) + 34 * np.sin(9 * t + a), 26 * np.sin(12 * t + b), 58 * np.cos(9 * t + a)] for t in turns]
-    return bump(tube(line, [13 + 3 * np.sin(5 * t + b) for t in turns], 6), lambda p: 1.6 * np.sin(p[:, 0] * .5))
+    line = [at + [250 * (t - .5) + 46 * np.sin(9 * t + a), 40 + 40 * np.sin(12 * t + b), 84 * np.cos(9 * t + a)] for t in turns]
+    return bump(tube(line, [18 + 3 * np.sin(5 * t + b) for t in turns], 6), lambda p: 1.6 * np.sin(p[:, 0] * .5))
 
 
 def spit():
@@ -205,6 +218,42 @@ later.GUARD.update(pelvis=(0, 412, -34), foot_l=(98, 0, 96), foot_r=(-112, 0, -7
 later.RUN.update(hips=turn(5), chest=turn(7), head=turn(2), prop_way=(.62, .77, .08))
 for moved in (later.RAISED, later.STRUCK):
     moved.update({k: v for k, v in later.GUARD.items() if k in ("toes_l", "toes_r")})
+
+
+def dying_hard():
+    """It bursts: blood and guts fly to all sides, and the body comes apart."""
+    out = [later.pose(**later.REEL)]
+    for t, y, lean in ((.25, 440, -14), (.5, 350, -22), (.75, 200, -40)):
+        up = 1 - t
+        gores = [np.array([x * (.55 + t), 520 * up + h * up + 24, z * (.55 + t) - 40]) for x, h, z in ((210, 90, 60), (-200, 130, 40), (10, 260, -70), (80, -60, 170), (-110, 20, -170))]
+        gores.append(np.array([0, 600 * up + 40, -50 - 40 * t]))
+        apart = [("Chest", (-70 * t, 90 * t, -60 * t), turn(-30 * t, 40 * t, 25 * t)),
+                 ("Head", (110 * t, 190 * t * up, 80 * t), turn(-110 * t, 60 * t, 40 * t)),
+                 ("UArmL", (190 * t, 130 * t - 200 * t * t, 60 * t), turn(40 * t, 90 * t, -60 * t)),
+                 ("UArmR", (-170 * t, 170 * t - 240 * t * t, 30 * t), turn(-60 * t, 10, 70 * t)),
+                 ("ShinL", (90 * t, 110 * t - 150 * t * t, 90 * t), turn(70 * t, 20 * t)),
+                 ("ThighR", (-120 * t, 60 * t - 60 * t * t, -20 * t), turn(-40 * t, -30 * t, -40 * t))]
+        out.append(later.pose(pelvis=(0, y, -60), hips=turn(lean), chest=turn(lean - 14), head=turn(-30), foot_l=(110, 0, 50), foot_r=(-110, 0, -30),
+                              prop=(-300 - 120 * t, 560 * up + 30, 60), prop_way=(-.9, .7 * (1 - 1.2 * t), .2), hand_l=(290, 640 * up + 40, 20), hand_r=(-270, 640 * up + 40, 20),
+                              gores=gores, apart=[(n, np.array(m, float), a) for n, m, a in apart]))
+    return out + [remains()]
+
+
+def remains(yaw=0.0):
+    """What is left: the trunk in two halves and the limbs, strewn over blood and guts."""
+    w = later.pose(**kit.lying(yaw, .3))
+    q = turn(yaw=yaw)
+    for name, r, at in (("Pelvis", turn(-84, 50), (60, 58, 90)), ("Chest", turn(-70, -40, 20), (-90, 66, -90)), ("Head", turn(-20, 30, 15), (-20, 70, 60)),
+                        ("UArmL", turn(80, 30, 60), (240, 30, -60)), ("UArmR", turn(80, -60, 0), (-260, 30, -60)),
+                        ("ThighL", turn(-60, 80), (120, 44, 20)), ("ShinL", turn(-88, 60), (250, 28, 170)), ("ThighR", turn(-86, -70), (-110, 40, 130)), ("ShinR", turn(-88, 40), (-300, 28, 60))):
+        w[name] = (q @ r, q @ np.array(at, float))
+        for n in kit.family(RIG, name)[1:]:
+            kit.carry(RIG, w, n)
+    w["Staff"] = (q @ turn(0, 0, 86), q @ np.array([-60, 26, -210.0]))
+    for i, at in enumerate(((90, 26, -90), (-110, 24, 40), (20, 30, 120), (190, 22, 60), (-200, 22, -110))):
+        w[f"Gore{i}"] = (turn(0, 70 * i), q @ np.array(at, float))
+    w["Puddle"] = w["Puddle2"] = (q, np.zeros(3))
+    return w
 
 
 # ---- skin ----
@@ -244,13 +293,16 @@ def materials():
     out[EYE] = Material([later.RED] * 4, kit.level(kit.eye, .18, .5), glow=.4, gloss=.65, relief=0)
     out[SPARK] = Material([SPIT] * 4, kit.level(later.crackle, .3, .8), glow=.8, gloss=.2, relief=0)
     out[HAZE] = Material([LIGHT] * 4, kit.level(later.crackle, .42, .78), glow=1, gloss=kit.GLASS, relief=0)
-    out.append(Material([GUT] * 4, kit.wet, gloss=.6))
+    out.append(Material([GUT] * 4, kit.level(kit.wet, .12, .62), gloss=.5, relief=.3, grain=.2))
     out[SMOKE] = Material([CHARGE] * 4, kit.level(later.crackle, .2, .6), glow=kit.LASTING, gloss=kit.CLOUD, relief=0)
     return out
 
 
 def sequences():
-    return {k: v for k, v in later.sequences().items() if k != 12}
+    out = {k: v for k, v in later.sequences().items() if k != 12}
+    out[1] = ("dying (hard)", kit.play(RIG, later.pose(**later.GUARD), dying_hard(), 3))
+    out[6] = ("dead (hard)", [remains()] * 2)
+    return out
 
 
 if __name__ == "__main__":
