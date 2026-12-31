@@ -183,6 +183,11 @@ def shoulder():
     return union(*out)
 
 
+def beside_gun(f):
+    """The right pauldron makes room for the gun, or its cap would swing into the mouth with the arm."""
+    return lambda p: np.maximum(f(p), np.linalg.norm((p - A(S)) * [0, 1, 1] + np.maximum(110 - p[:, :1], 0) * [2.2, 0, 0], axis=1) - 44 - 1.2 * np.maximum(p[:, 0] - 116, 0)).astype(np.float32)
+
+
 def arm():
     """A bare arm: biceps, triceps, the knob of the elbow and a strong forearm, the skin in soft folds over the sinews."""
     ahead = A([0, 0, 1.0])
@@ -335,7 +340,8 @@ def parts():
         *two(cuff(), CUFF, "Foot", voxel=4, keep=.22),
         *two(foot(), SHELL, "Foot", voxel=4.6, keep=.22),
         Part(flank(), BELLOWS, "Pelvis", voxel=4.8, keep=.18),
-        *two(shoulder(), SHELL, "UArm", voxel=4, keep=.2),
+        Part(shoulder(), SHELL, "UArmL", voxel=4, keep=.2),
+        Part(kit.mirrored(beside_gun(shoulder())), SHELL, "UArmR", voxel=4, keep=.2),
         *two(arm(), BELLOWS, arm_bones, voxel=4.2, keep=.3),
         *two(fist(), BELLOWS, "Hand", voxel=3.2, keep=.2),
         *two(leaf(), SHELL, "LArm", voxel=3.8, keep=.19),
@@ -613,7 +619,7 @@ def sizzling(p, n, ao, edge):
 
 
 MATERIALS = [
-    Material([BROWN, MOSS], armour, gloss=lambda v: .58 + .30 * v, relief=.05, grain=.08),
+    Material([BROWN, MOSS], armour, gloss=lambda v: .58 + .30 * v, grain=.3, even=True),
     Material([np.vstack([GREEN, OLIVE]), np.vstack([GOLD, OLIVE])], folded, gloss=.34, relief=.5, grain=.35),
     Material([GREEN, GOLD], cupped, gloss=.45, relief=.4, grain=.5),
     Material([RED] * 2, kit.level(kit.eye, .25, .62), glow=.35, gloss=.8, relief=0),

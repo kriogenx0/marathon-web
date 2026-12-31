@@ -763,13 +763,14 @@ class Material:
     see-through, and with a glow of 1 a soft ball of light or gas; parts of glass come
     last, with scene=False. CLOUD is a ball of smoke or fire that billows and thins
     out in the course of its sequence. grain: how worn, creased and scuffed it is.
-    inks: for a ramp that joins several, where each begins and ends (0 to 1)."""
+    inks: for a ramp that joins several, where each begins and ends (0 to 1).
+    even: the pattern only colours it and nothing stands out, as on polished metal."""
 
-    def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0, grain=1.0, inks=None):
+    def __init__(self, ramp, surface, glow=0.0, gloss=.3, relief=1.0, grain=1.0, inks=None, even=False):
         steady = lambda x: float(np.mean(x(np.array([.3, .6])))) if callable(x) else x
         self.polish = float(smooth(.25, .5, steady(gloss))) if gloss not in (GLASS, CLOUD) else 0
         # Glass, gas, light and eyes are clean.
-        self.inks = inks
+        self.inks, self.even = inks, even
         self.grain = 0 if gloss in (GLASS, CLOUD) or relief == 0 else grain * max(1 - 1.5 * steady(glow), 0)
         self.ramp, self.surface, self.glow, self.gloss, self.relief = ramp, surface, glow, gloss, relief
 
@@ -857,6 +858,8 @@ class Creature:
             m = self.materials[material]
             v = m.surface(p, n, ao, edge)
             dent, stain = worn(p, m.polish)
+            if height and m.even:
+                return np.full_like(v, .5)
             if height:  # relief is for the pattern alone, so undo it here
                 return v + m.grain * (.21 - .13 * m.polish) * dent / max(m.relief, .1)
             wear = 1 + m.grain * (.30 * dent + .26 * stain)

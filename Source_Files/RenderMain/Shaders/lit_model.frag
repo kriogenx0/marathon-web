@@ -50,23 +50,26 @@ float speck(vec2 p) {
 	return mix(mix(scatter(vec3(i, 1.0)), scatter(vec3(i + o.yx, 1.0)), f.x),
 		mix(scatter(vec3(i + o.xy, 1.0)), scatter(vec3(i + o.yy, 1.0)), f.x), f.y);
 }
-float grained(vec2 p, float polish) {
+// wide: grains to a pixel. A scratch thinner than a pixel is drawn wider and fainter,
+// else it falls apart into rows of glinting dots.
+float grained(vec2 p, float polish, float wide) {
 	float pores = 0.6 * speck(p) + 0.4 * speck(p * 2.3 + 5.0);
 	float line = abs(speck(vec2(p.x * 0.09 + p.y * 0.05, p.y * 1.1 - p.x * 0.3)) - 0.5);
-	float scratch = (1.0 - smoothstep(0.0, 0.05, line)) * smoothstep(0.45, 0.75, speck(p * 0.13 + 2.0));
+	float soft = max(0.05, wide);
+	float scratch = (1.0 - smoothstep(0.0, soft, line)) * (0.05 / soft) * smoothstep(0.45, 0.75, speck(p * 0.13 + 2.0));
 	return mix(pores, 0.55 - 0.5 * scratch, polish);
 }
 
 // grain: x how strong, y how polished, zw where on the skin, in grains
-vec3 rough(vec3 n, vec2 uv, vec4 grain) {
+vec3 rough(vec3 n, vec2 uv, vec4 grain, float wide) {
 	vec3 across = dFdx(eyePos), along = dFdy(eyePos);
 	vec2 h;
 	float here = texture2D(texture1, uv).b;
 	h.x = texture2D(texture1, uv + dFdx(uv)).b - here;
 	h.y = texture2D(texture1, uv + dFdy(uv)).b - here;
 	if (grain.x > 0.0) {
-		float g = grained(grain.zw, grain.y);
-		h += 0.11 * grain.x * vec2(grained(grain.zw + dFdx(grain.zw), grain.y) - g, grained(grain.zw + dFdy(grain.zw), grain.y) - g);
+		float g = grained(grain.zw, grain.y, wide);
+		h += 0.11 * grain.x * vec2(grained(grain.zw + dFdx(grain.zw), grain.y, wide) - g, grained(grain.zw + dFdy(grain.zw), grain.y, wide) - g);
 	}
 	vec3 r1 = cross(along, n), r2 = cross(n, across);
 	float area = dot(across, r1);
@@ -99,12 +102,12 @@ void main(void) {
 	// Too far away to see, or on glass, gas and light: no grain.
 	vec2 at = gl_TexCoord[0].xy * tint.b / GRAIN;
 	vec2 apart = max(abs(dFdx(at)), abs(dFdy(at)));
-	float near = 0.0;
-	if (effect < 0.5 && surface.g < 0.97) near = (1.0 - smoothstep(0.35, 1.1, max(apart.x, apart.y))) * (1.0 - surface.r) * step(1.0, tint.b);
+	float wide = max(apart.x, apart.y), near = 0.0;
+	if (effect < 0.5 && surface.g < 0.97) near = (1.0 - smoothstep(0.35, 1.1, wide)) * (1.0 - surface.r) * step(1.0, tint.b);
 	float polish = smoothstep(0.25, 0.5, surface.g);
-	vec3 n = rough(normalize(eyeNormal), gl_TexCoord[0].xy, vec4(near, polish, at));
+	vec3 n = rough(normalize(eyeNormal), gl_TexCoord[0].xy, vec4(near, polish, at), wide);
 	if (near > 0.0) {
-		float g = grained(at, polish) - 0.5;
+		float g = grained(at, polish, wide) - 0.5;
 		float smudge = speck(at * 0.045 + 7.0) - 0.5;
 		skin *= 1.0 + near * (0.34 * g + 0.10 * smudge);
 		surface.g = clamp(surface.g + near * (0.25 * g + 0.22 * smudge), 0.0, 0.92);
