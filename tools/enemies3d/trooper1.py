@@ -9,7 +9,7 @@ import fighter1
 import hunter1
 import kit
 from fighter import ramp
-from kit import A, Biped, Creature, Glow, Material, chain, fold, loft_y, mirrored, noise, put_away, scatter, sides, smooth, tube
+from kit import A, Biped, Creature, Glow, Material, chain, fold, loft_y, noise, put_away, scatter, sides, smooth, tube
 from rig import Part, Skeleton, turn, unit
 from sdf import both, box, bump, cone, cut, ellipsoid, place, union
 
@@ -196,7 +196,7 @@ def loincloth():
 
 # ---- the head in its bubble ----
 
-FACE_AT, SMALL = A([3, 331, 15]), .58  # the fighter's head, at this size and place
+FACE_AT, SMALL = A([3, 268, 20]), .655  # the fighter's head, at this size and place
 small = lambda f: place(f, at=FACE_AT, scale=SMALL)
 
 
@@ -205,18 +205,16 @@ def skull():
 
 
 def neck():
-    return tube([(3, 806, 4), (3, 764, 6), (2, 716, 16)], [17, 13, 19])
+    return tube([(3, 806, 0), (3, 764, 8), (2, 738, 30), (2, 712, 48)], [20, 15, 15, 18])
 
 
 def mask():
-    """The breathing mask, with two hoses that go down into the collar."""
-    left = tube([(15, 778, 38), (28, 766, 38), (32, 742, 38), (24, 712, 46)], [5] * 4, 6)
-    ringed = bump(left, lambda p: 1.2 * np.sin(p[:, 1] * .8))
-    return union(small(fighter1.mask()), ringed, mirrored(ringed), k=2)
+    """The breathing mask over its mouth."""
+    return small(fighter1.mask())
 
 
 def wall(thick):
-    return lambda p: np.abs(BUBBLE(p) + 5 + thick) - thick
+    return lambda p: np.abs(BUBBLE(p) + 1.5 + thick) - thick
 
 
 def lining():
@@ -275,7 +273,6 @@ def gun():
     lamp = ellipsoid((9, 14, 14), LAMP)
     seam = both(lambda p: np.abs(p[:, 1] - GUN_AT[1] - 32) - 1.8, lambda p: -(GUN_FORM(p) + 4), lambda p: GUN_AT[2] + 16 - p[:, 2])
     line = both(lambda p: np.abs(p[:, 2] - GUN_AT[2] + 6 + .10 * (p[:, 1] - GUN_AT[1])) - 1.6, lambda p: -(GUN_FORM(p) + 3), lambda p: p[:, 0] - GUN_AT[0])
-    mouth = lambda p: -plane(p)
     whole = cut(GUN_FORM, lambda p: plane(p), k=5)
     whole = cut(whole, cavity(), place(ellipsoid((74, 50, 40)), at=BELLY), cone(SOCKET[0], SOCKET[1], 36, 30), scoop, lamp, seam, line, k=3)
     # A bar sticks out for the other hand.
@@ -359,7 +356,7 @@ def parts():
         Part(streaks(), HALO, kit.twins("Shot"), voxel=5, keep=.24, scene=False),
         Part(ellipsoid((56, 56, 56), MOUTH + [0, 10, 0]), HALO, kit.twins("Shot"), voxel=9, keep=.5, scene=False),
         Part(ellipsoid((38, 38, 38), MOUTH + [0, 12, 0]), CORE, kit.twins("Shot"), voxel=7, keep=.5, scene=False),  # drawn over it
-        Part(BUBBLE, GLASS, "Glass", voxel=6, keep=.4, scene=False),
+        Part(BUBBLE, GLASS, "Glass", voxel=9, keep=.95, scene=False),
     ]
 
 
@@ -512,13 +509,13 @@ def bared(p, n, ao, edge):
     """The face: seen through smoky glass, so painted light, with dark hollows round the eyes."""
     q = (p - FACE_AT) / SMALL
     around = np.minimum(np.linalg.norm((np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], 1) - [18, 831, 48]) / [17, 14, 26], axis=1), np.linalg.norm((q - [0, 809, 50]) / [15, 11, 26], axis=1))
-    v = .62 + .24 * (noise(p * .06, 1) - .5) + .12 * n[:, 1]
-    return np.clip(v, 0, 1) * (.25 + .75 * smooth(.7, 1.25, around)) * (.25 + .75 * ao)
+    v = .52 + .24 * (noise(p * .06, 1) - .5) + .08 * n[:, 1]
+    return np.clip(v, 0, 1) * (.10 + .90 * smooth(.75, 1.45, around)) * (.25 + .75 * ao)
 
 
 def dusk(p, n, ao, edge):
     """Smoky grey, darker inside."""
-    return .60 + .08 * (noise(p * .03, 2) - .5) + .10 * n[:, 1]
+    return .72 + .06 * (noise(p * .03, 2) - .5) + .16 * n[:, 1] - .10 * n[:, 0]
 
 
 def torn(p, n, ao, edge):
@@ -529,7 +526,7 @@ def torn(p, n, ao, edge):
 def sheen(p, n, ao, edge):
     """The room mirrored in the bubble: a soft pale patch in front, on its right."""
     q = p - A([-20, 812, 60])
-    return .50 + .50 * smooth(1.8, .6, np.hypot(q[:, 0] / 34, q[:, 1] / 46)) * smooth(-10, 30, p[:, 2])
+    return .68 + .32 * smooth(1.8, .6, np.hypot(q[:, 0] / 34, q[:, 1] / 46)) * smooth(-10, 30, p[:, 2])
 
 
 MATERIALS = [
