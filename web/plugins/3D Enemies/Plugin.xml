@@ -83,6 +83,9 @@
   <mml file="scenery-nub-hung.mml"/>
   <mml file="scenery-whip.mml"/>
   <mml file="scenery-whip-hung.mml"/>
+  <mml file="scenery-warship.mml"/>
+  <mml file="scenery-far-sun.mml"/>
+  <mml file="scenery-night-planet.mml"/>
   <mml file="scenery-lantern.mml"/>
   <mml file="scenery-lantern-broken.mml"/>
   <mml file="scenery-tube-lamp.mml"/>

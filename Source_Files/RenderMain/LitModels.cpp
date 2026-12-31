@@ -281,14 +281,34 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 	}
 	s->setVector4(Shader::U_Tint, tint);
 	s->setFloat(Shader::U_Time, float(machine_tick_count() % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
-	model.Poses->draw(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
-	if (glass)
+	const auto draw = [&] { model.Poses->draw(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac); };
+	if (model.Backdrop)
+	{
+		// It covers what was drawn before it, near or far, as a sprite does: walls of
+		// its own room would cut it otherwise. First its glow, which is behind the rest,
+		// then what is solid, each as if it were as far away as can be.
+		s->setFloat(Shader::U_Depth, 1);
+		glDepthFunc(GL_ALWAYS);
+		if (glass)
+		{
+			tint[0] = 1;
+			s->setVector4(Shader::U_Tint, tint);
+			draw();
+			tint[0] = 0;
+			s->setVector4(Shader::U_Tint, tint);
+		}
+		draw();
+		glDepthFunc(GL_LEQUAL);
+	}
+	s->setFloat(Shader::U_Depth, 0);
+	draw();
+	if (glass && !model.Backdrop)
 	{
 		// Then what is see-through, which must not hide what is drawn behind it later.
 		tint[0] = 1;
 		s->setVector4(Shader::U_Tint, tint);
 		glDepthMask(GL_FALSE);
-		model.Poses->draw(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
+		draw();
 		glDepthMask(GL_TRUE);
 	}
 

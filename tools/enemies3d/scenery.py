@@ -15,6 +15,7 @@ from scipy.ndimage import binary_closing, distance_transform_edt, gaussian_filte
 import fighter
 import hunter
 import kit
+import sdf  # found by kit
 from kit import A, Creature, Material, chain, noise, smooth, tube
 from items import (BRASS, CERAMIC, IRON, SILVER, Side, _inside, inks, lying, magnum, paint, ramp)
 from rig import Part, Skeleton, turn
@@ -1879,6 +1880,107 @@ def whip():
     return s, [(mast, NIGHT, shade, NIGHT_STEEL)]
 
 
+WARSHIP = ramp((2, 3, 3), (24, 30, 28), (62, 78, 66), (118, 128, 118), (200, 202, 202))
+SUNLIGHT = ramp((40, 36, 20), (120, 110, 74), (190, 180, 132), (240, 236, 206), (255, 255, 250))
+CORONA = ramp((8, 9, 6), (52, 48, 30), (112, 102, 66), (176, 164, 114), (222, 212, 160))
+DUSK = ramp((0, 0, 0), (26, 18, 4), (84, 66, 34), (186, 174, 146), (240, 234, 220))
+DEEP = .45
+SUNWARD = A([-.62, .50, .60]) / np.linalg.norm([-.62, .50, .60])
+
+
+def flat(f, share):
+    """A shape pressed flat from front to back. What always shows the viewer the same side
+    needs little depth, and with it a near viewer would see its near parts swell."""
+    pressed = lambda p: f(p * A([1, 1, 1 / share]).astype(p.dtype)) * share
+    pressed.haste = getattr(f, "haste", 1)
+    return pressed
+
+
+def warship():
+    """The Pfhor's great ship as it hangs in space: a heavy head with a slot in its nose, a middle and two pods, on jointed arms.
+    The sun lights it from the upper left; the far sides are black, with a few lit windows."""
+    s = Side(16, 115, 135)
+    part = lambda *points: hull([s.at(*q) for q in points])
+    head = part((169, 66, -16), (180, 56, -22), (222, 61, -26), (231, 82, -30), (228, 104, -14), (172, 88, -20), (187, 101, 36), (212, 106, 38), (218, 118, 40), (206, 133, 42), (184, 126, 36), (178, 103, 30))
+    nose = part((189, 104, 36), (211, 107.5, 38), (216, 118, 44), (205, 130, 45), (187, 122, 42), (189, 104, 30), (211, 108, 30), (205, 128, 30))
+    slot = place(box((7.4 * 16, 1.5 * 16, 14 * 16), r=6), at=tuple(s.at(200, 116, 46)), rz=-17)
+    cheek = part((178, 101, 44), (185.6, 98, 44), (187, 121, 48), (183, 124, 48), (179, 102, 28), (187, 99, 30), (187, 120, 34), (183, 123, 34))
+    middle = part((102, 58, 18), (112, 41, 8), (136, 33, 0), (118, 60, 26), (156, 48, -14), (152, 60, -10), (137, 68, 4), (128, 71, 8), (115, 66, 22), (140, 36, -26), (120, 44, -22))
+    lip = part((90, 60, 20), (97, 56, 10), (138, 65, 14), (132, 72, 14), (112, 71, 28), (104, 62, 0))
+    high = part((117, 6, 10), (121, 1, 4), (134, 0, 2), (137, 5, 12), (136, 19, 12), (121, 17, 14), (146, 9, -12), (143, 18, -14), (124, 3, -18), (124, 17, -16))
+    neck = union(part((136, 2, -2), (147, 9, -4), (156, 20, -6), (145, 21, 0), (138, 6, -20), (150, 12, -22), (156, 22, -22), (143, 20, -20)),
+                 part((144, 17, -2), (156, 19, -6), (158, 30, -8), (142, 38, -2), (136, 32, -4), (145, 18, -20), (157, 24, -22), (142, 37, -20)), k=8)
+    fins = union(part((138, 20, 4), (142.6, 21, 4), (143, 31, 4), (140, 26, 5), (141, 22, -8), (143, 30, -8)), part((129, 31, 6), (135, 24, 6), (136, 33, 6), (130, 35, 6), (134, 26, -8), (134, 34, -8)))
+    right = part((140, 36.6, 2), (157, 43, 6), (173, 35, 2), (156, 30, -4), (160, 28, -20), (176, 27, -20), (172, 36, -16), (150, 42, -14))
+    shoulder = part((168, 27, -2), (175, 22, -4), (184, 21, -4), (191, 25, 0), (190, 36, 4), (176, 35, 4), (172, 25, -22), (186, 22, -24), (194, 32, -22), (178, 36, -20))
+    upper = part((180, 34, 4), (190, 32, 6), (204, 59, 6), (186, 59, 8), (192, 26, -16), (212, 58, -18), (184, 32, -20), (190, 60, -18))
+    elbow = part((106, 14.6, 2), (109, 26, 6), (117, 38, 8), (124, 34, 2), (110, 17, -10), (124, 33, -12), (112, 30, -10))
+    fore = part((79, 38, 8), (103, 17, 4), (107, 15, 0), (109, 27, 6), (95, 43, 10), (82, 38, -10), (107, 17, -12), (108, 28, -8), (95, 44, -8))
+    pod = part((0, 69, 6), (32, 56, 10), (47, 57.6, 24), (81, 42, 14), (96, 44, 2), (93, 59, -4), (80, 70, 0), (40, 74, 8), (63, 37, -4), (70, 44, -24), (84, 60, -20), (30, 68, -10), (20, 62, 0))
+    solid = cut(union(head, middle, lip, high, neck, fins, right, shoulder, upper, elbow, fore, pod, cheek, cut(nose, slot, k=2), k=6), slot, k=2)
+    solid = bump(solid, lambda p: 5 * (noise(p * .006, 200) - .5))
+    solid.haste = 1.5
+
+    c = kit.Collection(25)
+    picture = np.asarray(c.picture(c.sequence(9)[0][0])[0], float)
+    solid_there = picture[..., 3:] > 0
+    blur = lambda x: gaussian_filter(x, 1.1)
+    light = blur(np.where(solid_there, picture[..., :3], 0).mean(2)) / np.maximum(blur(solid_there[..., 0].astype(float)), .05)
+    painted = np.interp(light, (3, 28, 68, 115, 198), (0, .25, .5, .75, 1))
+
+    def plated(p, n, ao, edge):
+        """Weathered plates with seams across them; the sides away from the sun are black but for the windows."""
+        p, n = p * [1, 1, 1 / DEEP], n * [1, 1, DEEP]
+        n = n / np.linalg.norm(n, axis=1, keepdims=True)
+        day = smooth(-.12, .5, n @ SUNWARD)
+        q = np.stack([p @ A([.98, .17, .1]), p @ A([-.17, .97, .15]), p[:, 2]], 1)
+        seams = smooth(.09, .03, np.abs(q[:, 1] / 74 % 1 - .5)) * smooth(.42, .56, noise(q * [.004, .02, .004], 205))
+        sheet = noise(np.floor(q / [330, 74, 260]) * 7.3 + .5, 201) - .5
+        fine = .16 * sheet + .16 * (noise(p * .012, 202) - .5) + .22 * (noise(p * .045, 203) - .5) - .22 * seams + .3 * np.clip(edge - .55, 0, 1)
+        # Which sides are light and which are dark, as painted on the sprite; behind, as the sun has it.
+        column, row, _ = s.pixels(p)
+        front = smooth(.0, .35, n[:, 2])
+        tone = map_coordinates(painted, [row, column], order=1, mode="nearest") ** 1.25
+        v = front * (tone + fine * smooth(.02, .2, tone)) + (1 - front) * (.42 + fine) * day * (.35 + .65 * ao)
+        v = v * (.08 + .92 * smooth(0, 14, slot(p.astype(np.float32))))
+        windows = (noise(p * .055, 204) > .925) & (v < .1)
+        return np.where(windows, .97, np.clip(v, .02, .86))
+    beacons = [ellipsoid((13, 13, 20), tuple(s.at(*q))) for q in ((127, .4, 2), (169, 66, -16), (222, 61, -24), (178.6, 103, 32), (213, 106, 39), (218, 118, 41), (206, 133, 42), (30, 57, 10), (79.6, 41, 13), (193.6, 114, 45), (206, 118, 45), (231, 80, -30))]
+    return s, [(flat(solid, DEEP), WARSHIP, plated, dict(gloss=.3, glow=lambda v: .6 * smooth(.9, .95, v), relief=.15, grain=.05)),
+               (flat(union(*beacons), DEEP), VERMILION, lambda p, n, ao, edge: np.full(len(p), .7), dict(gloss=.4, glow=.5, relief=0, grain=0))]
+
+
+def far_sun():
+    """A sun: a white ball in a ragged, dying glow."""
+    s = Side(16, 59, 119)
+    middle = tuple(s.at(57, 58))
+    ball = ellipsoid((48.5 * 16,) * 3, middle)
+    # The glow hangs behind the ball, so that only its fading edge shows around it.
+    glow = ellipsoid((82 * 16,) * 3, (middle[0], middle[1], -82 * 16))
+
+    def ragged(p, n, ao, edge):
+        # Where its skin is dark it is thin.
+        return np.clip(.72 + 1.5 * (noise(p * .0042, 215) - .5) + .3 * (noise(p * .013, 216) - .5), .05, 1)
+    return s, [(flat(ball, .3), SUNLIGHT, lambda p, n, ao, edge: np.full(len(p), 1.0), dict(gloss=.1, glow=.9, relief=0, grain=0)),
+               (glow, CORONA, ragged, dict(gloss=kit.GLASS, glow=1.0, relief=0, grain=0))]
+
+
+def night_planet():
+    """The planet Lh'owon from its night side: black, with a thin morning on its upper left."""
+    s = Side(20, 64, 127)
+    ball = ellipsoid((63.6 * 20,) * 3, tuple(s.at(64, 63.4)))
+    sun = A([-.62, .26, -.72])
+
+    def dawn(p, n, ao, edge):
+        n = n * [1, 1, .3]
+        n = n / np.linalg.norm(n, axis=1, keepdims=True)
+        q = p * .0016
+        q = q + .5 * np.stack([noise(q * 2, 210 + k) - .5 for k in range(3)], 1)
+        clouds = .55 + .9 * (noise(q * [1.4, 4, 1.4] * 2, 213) - .5) + .4 * (noise(q * 9, 214) - .5)
+        return np.clip(smooth(.03, .86, n @ (sun / np.linalg.norm(sun))) * (.6 + .5 * clouds), 0, 1)
+    return s, [(flat(ball, .3), DUSK, dawn, dict(gloss=.05, glow=lambda v: .85 * smooth(.05, .5, v), relief=0, grain=0))]
+
+
 def hung(build):
     """The same thing upside down, hanging from the ceiling."""
     return lambda: (None, [moved(piece, (0, 0, 0), 1.0, turn(roll=180)) for piece in build()[1]])
@@ -1954,6 +2056,9 @@ SCENERY = {
     "nub-hung": (25, 17, "Knob on the ceiling, Jjaro", hung(nub), 2.4, .3, 512),
     "whip": (25, 14, "Mast on the floor, Jjaro", whip, 4.0, .4, 512),
     "whip-hung": (25, 15, "Mast on the ceiling, Jjaro", hung(whip), 4.0, .4, 512),
+    "warship": (25, 9, "The Pfhor's great ship", warship, 15.0, .15, 1024),
+    "far-sun": (25, 10, "Sun", far_sun, 40.0, .3, 512),
+    "night-planet": (25, 12, "Lh'owon from space", night_planet, 50.0, .4, 1024),
     "pfhor-skeleton": (26, 9, "Skeleton of an alien", pfhor_skeleton, 3.4, .4, 1024),
     "pfhor-mask": (26, 10, "A fighter's mask", pfhor_mask, 2.8, .3, 1024),
     "green-stuff": (26, 11, "Green slime", green_stuff, 3.2, .16, 512),
@@ -1974,15 +2079,18 @@ MOVES = {"green-stuff": one_of(POOLS[:2], [POOLS[k // 2] for k in range(4)]), "a
          "junk": one_of(("JunkA", "JunkB"), ("JunkA", "JunkA", "JunkB", "JunkB")), "dark-dirt": one_of(("DirtA", "DirtB"), ("DirtA", "DirtB", "DirtA", "DirtB")),
          "bone-heap": one_of([f"Bones{k}" for k in range(3)], [f"Bones{k // 2}" for k in range(6)]), "blood-drops": one_of(POOLS[:2], [POOLS[k // 2] for k in range(4)])}
 
+BACKDROPS = ("warship", "far-sun", "night-planet")
+
 
 def make(name):
     collection, sequence, title, shape, voxel, keep, size = SCENERY[name]
+    sdf.REACH = 3200 if name in BACKDROPS else 1240  # how far out the shape goes
     pieces = shape()[1]
     bones = ["Item"] + sorted({bone for _, _, _, _, *own in pieces for bone in own})
     rig = Skeleton({b: (None, (0, 0, 0)) for b in bones})
-    parts = lambda: [Part(f, k, *bone or ["Item"], voxel=voxel, keep=keep, hard=38) for k, (f, _, _, _, *bone) in enumerate(pieces)]
+    parts = lambda: [Part(f, k, *bone or ["Item"], voxel=voxel, keep=keep, hard=38, scene=how.get("gloss") != kit.GLASS) for k, (f, _, _, how, *bone) in enumerate(pieces)]
     materials = [Material(colours, surface, **how) for _, colours, surface, how, *_ in pieces]
-    return Creature("scenery-" + name, title, collection, rig, parts, {sequence: (title, MOVES.get(name) or lying())}, materials, size=size, fineness=0)
+    return Creature("scenery-" + name, title, collection, rig, parts, {sequence: (title, MOVES.get(name) or lying())}, materials, size=size, fineness=0, backdrop=name in BACKDROPS)
 
 
 if __name__ == "__main__":

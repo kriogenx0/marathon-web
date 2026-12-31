@@ -717,9 +717,10 @@ class Creature:
     last the end."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
-                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1):
+                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1, backdrop=False):
         self.fineness = fineness  # how many times smaller than on a creature its scratches and pores are
         self.linger = linger
+        self.backdrop = backdrop  # hangs far off: always shows the viewer the same side and is not cut by walls, as its sprite
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
         self.parts, self.sequences, self.materials = parts, sequences, materials
         self.scale, self.size, self.stays = scale, size, stays
@@ -799,11 +800,12 @@ class Creature:
                  f"  Written by tools/enemies3d/{os.path.basename(sys.argv[0])}; see the README there for how it works."]
         lines += [f"  {self.stays}"] if self.stays else []
         glass = ' glass="true"' if any(m.gloss in (GLASS, CLOUD) for m in self.materials) else ""
+        backdrop = ' backdrop="true"' if self.backdrop else ""
         linger = f' linger_seq="{len(own)}" linger="{self.linger[0]}"' if self.linger else ""
         lines += ["-->", "<marathon>", "  <opengl>",
                   f'    <model coll="{self.collection}" type="dim3" file="models/{self.name}.dim3"'
                   f' file1="models/{self.name}-poses.dim3"',
-                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{mesh.span() * self.fineness:.0f}"{glass}{linger}>']
+                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{mesh.span() * self.fineness:.0f}"{glass}{backdrop}{linger}>']
         for k, (what, poses) in self.sequences.items():
             lines.append(f'      <seq_map seq="{k}" model_seq="{order[poses if isinstance(poses, int) else k]}"/>  <!-- {what} -->')
         if self.flash:

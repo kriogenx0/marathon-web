@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="761.3,2522.1,2524.4" offset="0,1261.1,1272"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-night-planet.a1m"/></Model>

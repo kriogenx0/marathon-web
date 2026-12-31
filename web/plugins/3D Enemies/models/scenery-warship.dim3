@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="562.8,3630.7,2109.1" offset="62.2,1777.8,1091.5"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-warship.a1m"/></Model>

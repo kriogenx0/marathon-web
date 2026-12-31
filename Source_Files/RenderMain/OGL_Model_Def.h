@@ -117,6 +117,7 @@ public:
 	bool  ForceSpriteDepth;			// Force sprites to be depth-sorted between model polys? (shader only)
 	bool  Lit;						// Shaded by its shape and drawn from vertex buffers? (shader only, see LitModels.h)
 	bool  Glass;					// Does a lit model have see-through parts? Its triangles must come last.
+	bool  Backdrop;					// Like a sprite: always shows the viewer the same side, and no wall cuts it (its glass is a glow behind it)
 	std::shared_ptr<ModelPoses> Poses;	// Of a lit model
 	float SkinSpan;					// How many model units the skin's width covers, for its finest grain; 0 for none
 	short LingerSequence;			// What stays behind in the air of a dying monster's trail,
@@ -134,7 +135,7 @@ public:
 	
 	OGL_ModelData():
 		Scale(1), XRot(0), YRot(0), ZRot(0), XShift(0), YShift(0), ZShift(0), Sidedness(1),
-			NormalType(1), NormalSplit(0.5), LightType(0), DepthType(0), ForceSpriteDepth(false), Lit(false), Glass(false), SkinSpan(0), LingerSequence(0), LingerTicks(0) {}
+			NormalType(1), NormalSplit(0.5), LightType(0), DepthType(0), ForceSpriteDepth(false), Lit(false), Glass(false), Backdrop(false), SkinSpan(0), LingerSequence(0), LingerTicks(0) {}
 };
 
 

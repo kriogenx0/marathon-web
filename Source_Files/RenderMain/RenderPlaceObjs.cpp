@@ -68,6 +68,7 @@ May 3, 2003 (Br'fin (Jeremy Parsons))
 #include <string.h>
 #include <limits.h>
 #include <algorithm>
+#include <cmath>
 #include <boost/container/small_vector.hpp>
 
 
@@ -310,6 +311,10 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 				GET_COLLECTION(data.collection_code),
 				GET_DESCRIPTOR_SHAPE(object->shape),
 				ModelSequence);
+			// A backdrop looks at the viewer from wherever that is, as its sprite does.
+			const angle facing = ModelPtr && ModelPtr->Backdrop
+				? normalize_angle(std::lround(std::atan2(float(view->origin.y - object->location.y), float(view->origin.x - object->location.x)) * FULL_CIRCLE / (2 * M_PI)))
+				: object->facing;
 #endif
 			shape_information= rescale_shape_information(
 				extended_get_shape_information(data.collection_code, data.low_level_shape_index),
@@ -336,7 +341,7 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 				}
 				
 				FindProjectedBoundingBox(ModelPtr->Model.BoundingBox,
-					transformed_origin, Scale, object->facing - view->yaw,
+					transformed_origin, Scale, facing - view->yaw,
 					model_shape_information, ModelPtr->DepthType,
 					Farthest, ProjDistance, DistanceRef, LightDepth, LightDirection);
 				
@@ -453,7 +458,7 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 						render_object->rectangle.NextModelFrame = std::min<short>(render_object->rectangle.ModelFrame + 1, last);
 						render_object->rectangle.MixFrac = at - render_object->rectangle.ModelFrame;
 					}
-					render_object->rectangle.Azimuth = object->facing;
+					render_object->rectangle.Azimuth = facing;
 					render_object->rectangle.LightDepth = LightDepth;
 					objlist_copy(render_object->rectangle.LightDirection,LightDirection,3);
 				}

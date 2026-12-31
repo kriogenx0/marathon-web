@@ -1,0 +1,5 @@
+<Model>
+<Bound_Box size="2833.8,2587.6,2578.9" offset="-1184.9,1323.9,977.7"/>
+<Bones>
+<Bone tag="Item" c3="0,0,0"/>
+</Bones><Packed file="scenery-far-sun.a1m"/></Model>
