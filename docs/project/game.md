@@ -11,8 +11,8 @@
 - Walls and sprites: 2x AI-upscaled from the game's own textures (web/plugins/HD Textures).
 - Walls of all three games: material maps (normal, roughness, scanned wear) from `tools/texture-upscale/make_material_maps.py`, drawn by `Source_Files/RenderMain/Shaders/bump.frag` with lighting that responds to view angle, a rough-metal highlight from the player's light, and slow variation that breaks up repeating tiles. `add_material_maps.py` adds them to a game's plugin; it keeps the lit screens of switches and terminals as drawn.
 - Skies: new pictures drawn by `tools/skies` (2048x1024, everything where Bungie's has it); Marathon 1's star tile too.
-- Liquids: `Source_Files/RenderMain/Shaders/liquid.frag` gives water, sewage, goo and Jjaro liquid moving waves, rings from splashes and waders, reflections of the sky or ceiling, and depth; lava has a cooling crust (`tools/liquids/lava.py`). Height, currents and swimming are untouched.
-- See-through walls: smooth outlines, rounded bars and material maps from `tools/texture-upscale/grilles.py`.
+- Liquids: `Source_Files/RenderMain/Shaders/liquid.frag` gives water, sewage, goo and Jjaro liquid moving waves, rings from splashes and waders, reflections of the sky or ceiling, kept soft (Alex, 2026-12-31: the highlight was too strong), and depth; lava has a cooling crust (`tools/liquids/lava.py`). Height, currents and swimming are untouched.
+- See-through walls: smooth outlines, rounded bars and material maps from `tools/texture-upscale/grilles.py`. Marathon 2's stone one (18:9) is redrawn as carved, open windows by `windows.py` (Alex, 2026-12-31).
 - On-screen display: a glass-fronted motion sensor and lit health and oxygen tubes, drawn by `tools/hud/hud.py`. The sensor sits in the bottom-left corner with the tubes beside it (Alex, 2026-12-31); same readings.
 - Guns and enemies: 3D models (web/plugins/3D Weapons, 3D enemies).
 

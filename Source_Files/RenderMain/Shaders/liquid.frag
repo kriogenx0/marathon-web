@@ -149,16 +149,20 @@ void main (void) {
 	if (side > 0.0) {
 		bounced.z = abs(bounced.z);
 		vec3 image = above(worldPos, bounced, 0.5 + min(3.0, footprint * 60.0)); // fine detail would flicker
-		float amount = clamp(fresnel * 1.6 + 0.05, 0.0, 0.85) * shine;
+		// A bright sky or lamp is toned down, so the liquid's own colour stays in front.
+		float shone = dot(image, vec3(0.3, 0.5, 0.2));
+		image = mix(image, body * body * shone, 0.55) / (1.0 + 1.1 * shone);
+		// Far off, the waves inside one pixel tilt every way and dull the mirror.
+		float amount = clamp(fresnel * 1.1 + 0.03, 0.0, mix(0.6, 0.38, clamp(footprint * 25.0, 0.0, 1.0))) * shine;
 		color = mix(color, image, amount);
 		alpha = max(alpha, amount);
 		// Glints of the lamps overhead, or of the sun.
 		vec3 lamp = normalize(vec3(0.35, 0.25, 0.9));
 		vec3 half_ = normalize(lamp - look);
-		float glint = pow(max(dot(n, half_), 0.0), 260.0) + 0.12 * pow(max(dot(n, half_), 0.0), 40.0);
+		float glint = pow(max(dot(n, half_), 0.0), 260.0);
 		float bright = repeat < 0.0 ? 1.0 : max(light, lit.r);
-		color += vec3(1.0, 0.97, 0.9) * glint * bright * bright * shine * 0.7;
-		alpha = clamp(alpha + glint, 0.0, 1.0);
+		color += vec3(1.0, 0.97, 0.9) * glint * bright * bright * shine * 0.22;
+		alpha = clamp(alpha + glint * 0.3, 0.0, 1.0);
 	} else {
 		// From below, the surface is a window overhead and a mirror beyond it.
 		// The engine draws nothing up there, so the ceiling or sky stands in.

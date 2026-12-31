@@ -111,7 +111,7 @@ def draw():
     # Colour: grey stone, warmer where Bungie's is stained, moss under the sill.
     tone = 1 + .10 * noise(rng, 26, 3) + .055 * rough
     warm = np.clip(.45 + .4 * noise(rng, 40, 2) + .5 * np.exp(-((X - 380) / 90) ** 2) * (Y > 100), 0, 1)[..., None]
-    rgb = (np.array([104, 103, 99]) * (1 - warm) + np.array([122, 103, 93]) * warm) * tone[..., None]
+    rgb = (np.array([90, 89, 85]) * (1 - warm) + np.array([106, 89, 80]) * warm) * tone[..., None]
     low = blur(h, 5)
     shade = np.clip(1 + (h - low) * .085, .35, 1.3) * np.clip(.62 + edge * .05, .62, 1)
     shade *= 1 - .5 * np.maximum(sunk, crack)
