@@ -54,6 +54,7 @@ Sep 2, 2000 (Loren Petrich):
 
 
 RenderRasterizerClass::RenderRasterizerClass():
+	liquid(NULL),
 	view(NULL),	// Idiot-proofing
 	RSPtr(NULL),
 	RasPtr(NULL)
@@ -96,6 +97,7 @@ void RenderRasterizerClass::render_node(
 	// LP change: moved this stuff out here because it only has to be calculated
 	// once per polygon.
 	horizontal_surface_data floor_surface, ceiling_surface;
+	horizontal_surface_data *media_surface= NULL; // the one that shows a liquid instead
 	short i;
 	
 	ceiling_surface.origin= polygon->ceiling_origin;
@@ -147,8 +149,7 @@ void RenderRasterizerClass::render_node(
 	{
 		// LP change: moved this get upwards
 		// struct media_data *media= get_media_data(polygon->media_index);
-		horizontal_surface_data *media_surface= NULL;
-				
+		
 		if (view->under_media_boundary)
 		{
 			// LP change: skip if high and dry
@@ -192,7 +193,9 @@ void RenderRasterizerClass::render_node(
 			if (ceiling_surface.height>view->origin.z)
 			{
 				// LP change: indicated that the void is on other side
+				liquid= media_surface == &ceiling_surface ? media : NULL;
 				render_node_floor_or_ceiling(window, polygon, &ceiling_surface, true, true, renderStep);
+				liquid= NULL;
 			}
 			
 			/* render visible sides */
@@ -290,7 +293,9 @@ void RenderRasterizerClass::render_node(
 			if (floor_surface.height<view->origin.z)
 			{
 				// LP change: indicated that the void is on other side
+				liquid= media_surface == &floor_surface ? media : NULL;
 				render_node_floor_or_ceiling(window, polygon, &floor_surface, true, false, renderStep);
+				liquid= NULL;
 			}
 		}
 	}
@@ -328,7 +333,9 @@ void RenderRasterizerClass::render_node(
 			
 			for (window= node->clipping_windows; window; window= window->next_window)
 			{
+				liquid= media;
 				render_node_floor_or_ceiling(window, polygon, &LiquidSurface, false, ceil, renderStep);
+				liquid= NULL;
 			}
 		}
 	}

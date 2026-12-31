@@ -100,6 +100,7 @@ public:
 		S_LandscapeSphereInfravision,
 		S_WeaponModel,
 		S_LitModel,
+		S_Liquid,
 		NUMBER_OF_SHADER_TYPES
 	};
 private:

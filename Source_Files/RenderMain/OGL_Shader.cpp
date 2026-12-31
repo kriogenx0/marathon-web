@@ -123,7 +123,8 @@ const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] =
 	"landscape_sphere_bloom",
 	"landscape_sphere_infravision",
 	"weapon_model",
-	"lit_model"
+	"lit_model",
+	"liquid"
 };
 
 
@@ -630,6 +631,12 @@ void initDefaultPrograms() {
 	;
 	defaultFragmentPrograms["lit_model"] =
 		#include "Shaders/lit_model.frag"
+	;
+	defaultVertexPrograms["liquid"] =
+		#include "Shaders/liquid.vert"
+	;
+	defaultFragmentPrograms["liquid"] =
+		#include "Shaders/liquid.frag"
 	;
 }
 
