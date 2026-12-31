@@ -8,12 +8,12 @@
 
 ### Realistic look so far
 
-- Walls and skies: 2x AI-upscaled from the game's own textures (web/plugins/HD Textures).
-- Level 1 walls (collection 20): material maps from `tools/texture-upscale/make_material_maps.py` (normal, roughness, height), drawn by `Source_Files/RenderMain/Shaders/bump.frag` with lighting that responds to view angle, a rough-metal highlight from the player's light, and slow variation that breaks up repeating tiles.
+- Walls and sprites: 2x AI-upscaled from the game's own textures (web/plugins/HD Textures).
+- Walls of all three games: material maps (normal, roughness, scanned wear) from `tools/texture-upscale/make_material_maps.py`, drawn by `Source_Files/RenderMain/Shaders/bump.frag` with lighting that responds to view angle, a rough-metal highlight from the player's light, and slow variation that breaks up repeating tiles. `add_material_maps.py` adds them to a game's plugin; it keeps the lit screens of switches and terminals as drawn.
 - Guns and enemies: 3D models (web/plugins/3D Weapons, 3D enemies).
 
 ### Known gaps against the realistic rules
 
 - Base textures still carry the original painted-in shading, and lights come from the engine's per-surface light levels, not placed lamps, so there are no cast shadows or bounced light.
 - Level geometry is the original blocky map geometry, kept on purpose.
-- Only level 1's walls have material maps so far.
+- Skies are the original pictures, and liquids the original patterns, upscaled.
