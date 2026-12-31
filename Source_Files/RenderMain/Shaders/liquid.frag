@@ -108,12 +108,12 @@ void main (void) {
 	float footprint = distance * 0.0016 / sqrt(slant);
 
 	// How each liquid moves and shines.
-	float height = 0.17, speed = 0.55, shine = 1.0, clear = 0.9;
+	float height = 0.17, speed = 0.55, shine = 1.0, clear = 0.9, bend = 0.16;
 	vec3 body = vec3(0.62, 0.80, 0.88);
 	if (effect > 3.5) { height = 0.15; speed = 0.45; clear = 1.6; body = vec3(1.0); }
 	else if (effect > 2.5) { height = 0.12; speed = 0.38; shine = 0.7; clear = 3.5; body = vec3(0.9, 0.92, 0.8); }
 	else if (effect > 1.5) { height = 0.14; speed = 0.22; shine = 0.9; clear = 4.0; body = vec3(1.0); }
-	else if (effect > 0.5) { height = 0.16; speed = 0.12; shine = 0.25; clear = 9.0; body = vec3(1.0); }
+	else if (effect > 0.5) { height = 0.16; speed = 0.12; shine = 0.25; clear = 9.0; bend = 0.05; body = vec3(1.0); } // plates of crust ride the swell whole
 	height *= 1.0 + tint.z * 0.6;
 	// Shallow water has no room for tall waves.
 	height *= mix(0.45, 1.0, clamp(visibility * 1.5, 0.0, 1.0));
@@ -129,7 +129,7 @@ void main (void) {
 	lit = clamp(lit, 0.0, 1.0);
 
 	// The liquid's own pattern, bent by the waves, crests brighter than troughs.
-	vec4 pattern = texture2D(texture0, gl_TexCoord[0].xy + n.yx * 0.16);
+	vec4 pattern = texture2D(texture0, gl_TexCoord[0].xy + n.yx * bend);
 	float crest = clamp(wave.z * 1.9, 0.0, 1.4);
 	vec3 color = pattern.rgb * body * lit * (0.62 + 0.6 * crest);
 
@@ -139,9 +139,9 @@ void main (void) {
 
 	if (effect > 0.5 && effect < 1.5) {
 		// Lava glows by itself, brightest in the cracks between slow swells.
-		float hot = smoothstep(0.25, 0.95, max(pattern.r, pattern.g));
-		vec3 glowing = pattern.rgb * (0.75 + hot * 0.9 * (1.25 - 0.5 * crest));
-		color = max(color, glowing * mix(0.75, 1.0, lit.r));
+		float hot = smoothstep(0.35, 0.85, pattern.r);
+		vec3 glowing = pattern.rgb * hot * (1.35 - 0.35 * crest);
+		color = pattern.rgb * lit * (0.55 + 0.6 * crest) * (1.0 - hot) + glowing;
 	}
 
 	float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
