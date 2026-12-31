@@ -1,0 +1,58 @@
+<Model>
+<Bound_Box size="899.4,1126.3,1458.8" offset="54.9,598.5,233.6"/>
+<Bones>
+<Bone tag="Pelvis" c3="-60,0,552"/>
+<Bone tag="Chest" c3="-40,0,642" parent="Pelvis"/>
+<Bone tag="Head" c3="120,0,927" parent="Chest"/>
+<Bone tag="ThighL" c3="-92,-108,552" parent="Pelvis"/>
+<Bone tag="ShinL" c3="-92,-108,290" parent="ThighL"/>
+<Bone tag="FootL" c3="-92,-108,66" parent="ShinL"/>
+<Bone tag="UArmL" c3="6,-292,903" parent="Chest"/>
+<Bone tag="LArmL" c3="17.3,-468.7,762.5" parent="UArmL"/>
+<Bone tag="HandL" c3="27.7,-629.8,634.5" parent="LArmL"/>
+<Bone tag="ThighR" c3="-92,108,552" parent="Pelvis"/>
+<Bone tag="ShinR" c3="-92,108,290" parent="ThighR"/>
+<Bone tag="FootR" c3="-92,108,66" parent="ShinR"/>
+<Bone tag="UArmR" c3="6,292,903" parent="Chest"/>
+<Bone tag="LArmR" c3="17.3,468.7,762.5" parent="UArmR"/>
+<Bone tag="HandR" c3="27.7,629.8,634.5" parent="LArmR"/>
+<Bone tag="Gore0" c3="150,0,737"/>
+<Bone tag="Gore1" c3="150,0,737"/>
+<Bone tag="Gore2" c3="150,0,737"/>
+<Bone tag="Gore3" c3="150,0,737"/>
+<Bone tag="Gore4" c3="150,0,737"/>
+<Bone tag="Splash" c3="0,0,0"/>
+<Bone tag="Splash2" c3="0,0,0"/>
+<Bone tag="Puddle" c3="0,0,0"/>
+<Bone tag="Puddle2" c3="0,0,0"/>
+<Bone tag="Flap" c3="96,0,537" parent="Pelvis"/>
+<Bone tag="Pour" c3="395.2,0,743.8"/>
+<Bone tag="Pour2" c3="395.2,0,743.8"/>
+<Bone tag="Drip00" c3="395.2,0,743.8"/>
+<Bone tag="Drip01" c3="395.2,0,743.8"/>
+<Bone tag="Drip02" c3="395.2,0,743.8"/>
+<Bone tag="Drip03" c3="395.2,0,743.8"/>
+<Bone tag="Drip04" c3="395.2,0,743.8"/>
+<Bone tag="Drip05" c3="395.2,0,743.8"/>
+<Bone tag="Drip06" c3="395.2,0,743.8"/>
+<Bone tag="Drip07" c3="395.2,0,743.8"/>
+<Bone tag="Drip08" c3="395.2,0,743.8"/>
+<Bone tag="Jet0" c3="0,0,0"/>
+<Bone tag="Jet1" c3="0,0,0"/>
+<Bone tag="Jet2" c3="0,0,0"/>
+<Bone tag="Jet3" c3="0,0,0"/>
+<Bone tag="Jet4" c3="0,0,0"/>
+<Bone tag="Jet5" c3="0,0,0"/>
+<Bone tag="Jet6" c3="0,0,0"/>
+<Bone tag="Jet7" c3="0,0,0"/>
+<Bone tag="Jet8" c3="0,0,0"/>
+<Bone tag="Jet9" c3="0,0,0"/>
+<Bone tag="Jet10" c3="0,0,0"/>
+<Bone tag="Jet11" c3="0,0,0"/>
+<Bone tag="Jet12" c3="0,0,0"/>
+<Bone tag="Jet13" c3="0,0,0"/>
+<Bone tag="Jet14" c3="0,0,0"/>
+<Bone tag="Jet15" c3="0,0,0"/>
+<Bone tag="Jet16" c3="0,0,0"/>
+<Bone tag="Jet17" c3="0,0,0"/>
+</Bones><Packed file="hulk.a1m"/></Model>

@@ -1,0 +1,19 @@
+<!--
+  The first game's hulk as a 3D model in place of its sprites, collection 15.
+  Written by tools/enemies3d/hulk1.py; see the README there for how it works.
+  The blood splash (5) stays a sprite.
+-->
+<marathon>
+  <opengl>
+    <model coll="15" type="dim3" file="models/hulk.dim3" file1="models/hulk-poses.dim3"
+           lit="true" scale="0.95" side="0" force_sprite_depth="true" skin_span="3176">
+      <seq_map seq="0" model_seq="0"/>  <!-- walking -->
+      <seq_map seq="1" model_seq="1"/>  <!-- striking -->
+      <seq_map seq="2" model_seq="2"/>  <!-- standing -->
+      <seq_map seq="3" model_seq="3"/>  <!-- dying -->
+      <seq_map seq="4" model_seq="4"/>  <!-- dead -->
+      <skin clut="0" normal_image="models/hulk0.jpg" glow_image="models/hulk-surface.jpg"/>
+      <skin clut="1" normal_image="models/hulk1.jpg" glow_image="models/hulk-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

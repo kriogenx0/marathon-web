@@ -5,4 +5,5 @@
   <mml file="looker.mml"/>
   <mml file="hunter.mml"/>
   <mml file="enforcer.mml"/>
+  <mml file="hulk.mml"/>
 </plugin>

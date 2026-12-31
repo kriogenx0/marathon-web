@@ -1046,5 +1046,5 @@ def _close(a):
     mesh, rig, world, skin, yaw, scale = a
     v = mesh.posed(rig, world)[0]
     v = v[np.abs(v).max(1) < 1e5]
-    fit = min(2, 1000 / max(np.ptp(v[:, 1]), 1.05 * np.ptp(v[:, 0]), 1.05 * np.ptp(v[:, 2])) / scale)
-    return draw(mesh, rig, world, skin, yaw, height=860, width=860, scale=.84 * scale * fit, up=(v[:, 1].min() + v[:, 1].max()) / 2 - 50 / scale / fit)
+    fit = min(2, 960 / max(np.ptp(v[:, 1]), 1.05 * np.ptp(v[:, 0]), 1.05 * np.ptp(v[:, 2])) / scale)
+    return draw(mesh, rig, world, skin, yaw, height=860, width=860, scale=.84 * scale * fit, up=(v[:, 1].min() + v[:, 1].max()) / 2 - 12 / scale / fit)
