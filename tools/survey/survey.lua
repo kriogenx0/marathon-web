@@ -79,6 +79,28 @@ local function pick(kind, count, score, pitch)
   end
 end
 
+-- A spot `away` from the middle of line `l`, on polygon `q`'s side of it. It is
+-- often outside a panel's own recess, so it says which polygon that is.
+local function in_front(q, l, away)
+  local e0, e1 = l.endpoints[0], l.endpoints[1]
+  local mx, my = (e0.x + e1.x) / 2, (e0.y + e1.y) / 2
+  local nx, ny = e0.y - e1.y, e1.x - e0.x
+  local len = math.sqrt(nx * nx + ny * ny)
+  if (q.x - mx) * nx + (q.y - my) * ny < 0 then len = -len end
+  nx, ny = nx / len, ny / len
+  local x0, y0, x, y = mx + nx * 0.03, my + ny * 0.03, mx + nx * away, my + ny * away
+  local at, clear = q, true
+  for _ = 1, 6 do
+    local cross = at:find_line_crossed_leaving(x0, y0, x, y)
+    if not cross then break end
+    local other = cross.clockwise_polygon
+    if other and other.index == at.index then other = cross.counterclockwise_polygon end
+    if cross.solid or not other then clear = false break end
+    at = other
+  end
+  return x, y, at, clear, math.deg(math.atan2(-ny, -nx)) % 360
+end
+
 local function plan()
   pick("room", 3, function(q)
     if q.media or landscape(q.ceiling) then return nil end
@@ -105,28 +127,23 @@ local function plan()
       for _, k in ipairs(kinds) do seen = seen or k == id end
       local q, l = s.polygon, s.line
       if not seen then
-        -- Stand 0.9 in front, which is often outside the panel's own recess.
-        local e0, e1 = l.endpoints[0], l.endpoints[1]
-        local mx, my = (e0.x + e1.x) / 2, (e0.y + e1.y) / 2
-        local nx, ny = e0.y - e1.y, e1.x - e0.x
-        local len = math.sqrt(nx * nx + ny * ny)
-        if (q.x - mx) * nx + (q.y - my) * ny < 0 then len = -len end
-        nx, ny = nx / len, ny / len
-        local x0, y0, x, y = mx + nx * 0.03, my + ny * 0.03, mx + nx * 0.9, my + ny * 0.9
-        local at, clear = q, true
-        for _ = 1, 6 do
-          local cross = at:find_line_crossed_leaving(x0, y0, x, y)
-          if not cross then break end
-          local other = cross.clockwise_polygon
-          if other and other.index == at.index then other = cross.counterclockwise_polygon end
-          if cross.solid or not other then clear = false break end
-          at = other
-        end
+        local x, y, at, clear, yaw = in_front(q, l, 0.9)
         if clear and at.ceiling.height - at.floor.height >= 0.8 then
           kinds[#kinds + 1] = id
           views[#views + 1] = { kind = "panel" .. #kinds, x = x, y = y, p = at,
-            yaw = math.deg(math.atan2(-ny, -nx)) % 360, pitch = 0 }
+            yaw = yaw, pitch = 0 }
         end
+      end
+    end
+  end
+  local grilles = {}
+  for s in Sides() do
+    if #grilles >= 2 then break end
+    if not s.transparent.empty and s.line.length > 0.7 then
+      local x, y, at, clear, yaw = in_front(s.polygon, s.line, 1.2)
+      if clear and at.ceiling.height - at.floor.height >= 0.8 and far(grilles, { x = x, y = y }) then
+        grilles[#grilles + 1] = { kind = "grille" .. (#grilles + 1), x = x, y = y, p = at, yaw = yaw, pitch = 0 }
+        views[#views + 1] = grilles[#grilles]
       end
     end
   end
