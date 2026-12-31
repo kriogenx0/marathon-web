@@ -133,8 +133,8 @@
     <weapon_model collection="1" file="models/m1_alien.a1w" sequences="18,15,19" x="0" y="0" z="0" scale="2">
       <part name="all" pivot_y="0" pivot_z="100"/>
       <part name="flash" hidden="true"/>
-      <key sequence="15" part="all" frame="0" x="3" y="-9"/>
-      <key sequence="15" part="all" frame="1" x="0" y="0"/>
+      <key sequence="15" part="all" frame="0" x="3" y="-9" glitch="1"/>
+      <key sequence="15" part="all" frame="1" x="0" y="0" glitch="1"/>
       <key sequence="19" part="all" frame="0" x="3" y="-42"/>
       <key sequence="15" part="flash" frame="0" glow="0"/>
       <key sequence="15" part="flash" frame="0.5" glow="1"/>

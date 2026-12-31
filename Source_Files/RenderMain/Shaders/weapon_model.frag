@@ -7,6 +7,9 @@ uniform float yaw;     // of the player, radians, so reflections move
 uniform float pitch;
 uniform float time;    // seconds
 uniform float effect;  // 0 none, 1 one flat colour, 2 static, 3 invisible
+uniform float wobble;  // how hard the weapon glitches, 0 to 1
+uniform float pulsate; // a number that changes each time the glitch jumps
+uniform float pass;    // 0 draws the bands that stay in place, 1 those that jump sideways
 uniform vec4 tint;     // flash or effect 1 colour; alpha is the opacity for 2 and 3
 varying vec3 eyePos;
 varying vec3 eyeNormal;
@@ -42,7 +45,16 @@ vec3 room(vec3 d, float blur) {
 	return col + vec3(1.15, 1.10, 1.0) * lamps * (1.0 - 0.55 * blur);
 }
 
+// Whether this height on the screen belongs to a band that has jumped: a few
+// broad ones and some thin tears.
+bool jumped(float up) {
+	return hash(vec3(floor(up * 27.0 + 40.0), pulsate, 1.0)) < 0.34 * wobble
+	    || hash(vec3(floor(up * 130.0 + 90.0), pulsate, 2.0)) < 0.10 * wobble;
+}
+
 void main(void) {
+	vec2 seen = eyePos.xy / -eyePos.z;
+	if (wobble > 0.0 && jumped(seen.y) != (pass > 0.5)) discard;
 	float kind = surface.w;
 	if (kind > 5.5) {
 		// A glow around the gun: a slightly larger copy of it, drawn behind it,
@@ -159,6 +171,15 @@ void main(void) {
 	// Filmic curve (ACES fit) so bright highlights roll off like a camera.
 	col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0);
 	col = sqrt(col);
+	if (wobble > 0.0) {
+		// Some bands that jumped have their colours mixed up; blocks drop out
+		// to the alien cyan, and fine lines run across.
+		float mixed = step(0.45, hash(vec3(floor(seen.y * 27.0 + 40.0), pulsate, 5.0)));
+		if (pass > 0.5) col = mix(col, col.brr * vec3(0.5, 1.0, 1.2), 0.65 * wobble * mixed);
+		float block = hash(vec3(floor(seen.x * 34.0 + 50.0), floor(seen.y * 75.0 + 70.0), pulsate + 3.0));
+		col = mix(col, vec3(0.05, 0.75, 0.85) * (0.4 + 0.8 * light), step(block, 0.045 * wobble));
+		col *= 1.0 - 0.22 * wobble * step(0.5, fract(seen.y * 110.0));
+	}
 	float alpha = 1.0;
 	if (effect > 2.5) {
 		col *= 0.45;

@@ -27,7 +27,9 @@ python3 models.py "../../web/plugins/3D Weapons/models" magnum    # one
   them needs no new models. A part's `ammo_roll` turns it with the ammo left in the
   magazine: Marathon's flamethrower has its dial's needle on it. A
   part's `charge_glow` is added to its glow as the weapon's charge goes from
-  `charge_from` to `charge_to` (0 to 1): the fusion pistol's red lights.
+  `charge_from` to `charge_to` (0 to 1): the fusion pistol's red lights. `glitch`
+  breaks the whole weapon's picture up for a moment: Marathon's alien weapon as it
+  fires. The page's "Reduce screen flashes" setting makes it slower and weaker.
 - A `flash` part is either `flash()` (a burst of fire) or `halo()` (a thin glow
   around the whole gun).
 - `preview.html` draws a model with the engine's own shaders and the MML, so a

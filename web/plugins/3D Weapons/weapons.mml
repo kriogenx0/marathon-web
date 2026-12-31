@@ -16,7 +16,9 @@
   key           The pose of a part at a frame of a sequence; poses in between
                 are interpolated. x, y, z, pitch, yaw, roll add to the rest
                 position, scale and glow (light) multiply. A hidden part shows
-                from its first to its last key.
+                from its first to its last key. glitch, on the part "all": 0 to
+                1, bands of the picture jump sideways and its colours come apart;
+                it dies down by itself after the last key that has it.
 -->
 <marathon>
   <opengl>

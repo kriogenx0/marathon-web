@@ -41,6 +41,9 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 #include "GLCapture.h" // browser: the three.js renderer records these draws
 
 extern GLdouble Screen_2_Clip[16];
@@ -105,12 +108,12 @@ Matrix rotation(double degrees, int axis)
 // ---- poses ----
 
 struct Pose {
-	enum { X, Y, Z, Pitch, Yaw, Roll, Scale, Glow, Count };
-	float v[Count] = {0, 0, 0, 0, 0, 0, 1, 1};
+	enum { X, Y, Z, Pitch, Yaw, Roll, Scale, Glow, Glitch, Count };
+	float v[Count] = {0, 0, 0, 0, 0, 0, 1, 1, 0};
 
 	void read(const InfoTree& tree)
 	{
-		static const char* names[Count] = {"x", "y", "z", "pitch", "yaw", "roll", "scale", "glow"};
+		static const char* names[Count] = {"x", "y", "z", "pitch", "yaw", "roll", "scale", "glow", "glitch"};
 		for (int i = 0; i < Count; ++i)
 			tree.read_attr(names[i], v[i]);
 	}
@@ -427,6 +430,26 @@ Matrix projection(const view_data& view)
 
 bool depth_cleared = false;
 
+// One drawing of the weapon. A glitching weapon takes several: the bands that
+// stay in place and those that jump, for red and for green and blue apart.
+struct Pass {
+	float jumped;
+	float pull; // sideways, for this pass's colours
+	bool red, green_blue;
+	bool clear_depth;
+};
+
+std::vector<Pass> passes(float glitch)
+{
+	if (glitch <= 0) return {{0, 0, true, true, false}};
+#ifdef __EMSCRIPTEN__
+	// The three.js renderer doesn't record colour masks.
+	if (GLCapture::Active()) return {{0, 0, true, true, false}, {1, 0, true, true, false}};
+#endif
+	return {{0, -1, true, false, false}, {1, -1, true, false, false},
+		{0, 1, false, true, true}, {1, 1, false, true, false}};
+}
+
 } // namespace
 
 void BeginWeaponModels()
@@ -454,6 +477,7 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 		f.parts.assign(model.parts.size(), Pose());
 		f.visible.assign(model.parts.size(), false);
 	}
+	const uint64_t before = f.last;
 	f.last = now;
 
 	auto pursue = [follow](Pose& pose, const Pose& target) {
@@ -466,7 +490,9 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	const PartDefinition& all = model.definition("all");
 	Pose target;
 	all.evaluate(display.shape_index, frame, target);
+	const float glitched = restart ? 0 : f.all.v[Pose::Glitch] * std::exp(-float(now - before) / (0.15f * MACHINE_TICKS_PER_SECOND));
 	pursue(f.all, target);
+	f.all.v[Pose::Glitch] = std::max(target.v[Pose::Glitch], glitched); // starts at once and dies down
 
 	const float charge = get_player_weapon_charge(current_player_index);
 	float fire = 0;
@@ -538,7 +564,21 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	s->setFloat(Shader::U_Pitch, float(wrap_degrees(view.virtual_pitch * DEGREES_PER_FIXED_ANGLE) * 3.14159265358979 / 180));
 	s->setFloat(Shader::U_Time, float(now % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
 	s->setFloat(Shader::U_Effect, effect);
-	s->setVector4(Shader::U_Tint, tint);
+
+	// Glitches jump some twenty times a second, at uneven strength.
+	float glitch = std::clamp(f.all.v[Pose::Glitch], 0.f, 1.f);
+	float jumps = 20;
+#ifdef __EMSCRIPTEN__
+	if (web_reduce_flashing())
+	{
+		glitch *= 0.4f;
+		jumps = 2.5f;
+	}
+#endif
+	if (glitch < 0.03f) glitch = 0;
+	const float jump = std::floor(float(now % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND * jumps);
+	s->setFloat(Shader::U_Wobble, glitch * (0.45f + 0.55f * std::fabs(std::sin(jump * 2.4f))));
+	s->setFloat(Shader::U_Pulsate, jump);
 
 	// The weapon is in front of everything, but its own parts hide each other.
 	glDepthMask(GL_TRUE);
@@ -562,37 +602,48 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_COLOR_ARRAY);
 
-	for (bool additive : {false, true})
+	for (const Pass& pass : passes(glitch))
 	{
-		if (additive)
-		{
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
-			glDepthMask(GL_FALSE);
-		}
-		else if (effect == 3)
-		{
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		}
-		else
-			glDisable(GL_BLEND);
+		s->setFloat(Shader::U_Pass, pass.jumped);
+		s->setFloat(Shader::U_OffsetX, pass.pull);
+		s->setVector4(Shader::U_Tint, tint);
+		glColorMask(pass.red, pass.green_blue, pass.green_blue, GL_TRUE);
+		glDepthMask(GL_TRUE);
+		if (pass.clear_depth) glClear(GL_DEPTH_BUFFER_BIT);
 
-		for (size_t i = 0; i < model.parts.size(); ++i)
+		for (bool additive : {false, true})
 		{
-			Part& part = model.parts[i];
-			if (part.additive != additive || !f.visible[i]) continue;
-			const PartDefinition& d = *part.definition;
-			glLoadMatrixd(apply(place, f.parts[i], d.rest, d.pivot).m);
-			s->setFloat(Shader::U_Glow, f.parts[i].v[Pose::Glow]);
 			if (additive)
 			{
-				const GLfloat color[4] = {d.tint[0], d.tint[1], d.tint[2], tint[3]};
-				s->setVector4(Shader::U_Tint, color);
+				glEnable(GL_BLEND);
+				glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
+				glDepthMask(GL_FALSE);
 			}
-			draw_part(part);
+			else if (effect == 3)
+			{
+				glEnable(GL_BLEND);
+				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			}
+			else
+				glDisable(GL_BLEND);
+
+			for (size_t i = 0; i < model.parts.size(); ++i)
+			{
+				Part& part = model.parts[i];
+				if (part.additive != additive || !f.visible[i]) continue;
+				const PartDefinition& d = *part.definition;
+				glLoadMatrixd(apply(place, f.parts[i], d.rest, d.pivot).m);
+				s->setFloat(Shader::U_Glow, f.parts[i].v[Pose::Glow]);
+				if (additive)
+				{
+					const GLfloat color[4] = {d.tint[0], d.tint[1], d.tint[2], tint[3]};
+					s->setVector4(Shader::U_Tint, color);
+				}
+				draw_part(part);
+			}
 		}
 	}
+	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
 	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
 	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, 0);
