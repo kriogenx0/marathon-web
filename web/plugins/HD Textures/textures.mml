@@ -1441,5 +1441,6 @@
     <texture coll="27" bitmap="0" normal_image="textures/c27_b000.jpg"/>
     <texture coll="28" bitmap="0" normal_image="textures/c28_b000.jpg"/>
     <texture coll="30" bitmap="0" normal_image="textures/c30_b000.jpg"/>
+    <texture coll="29" bitmap="0" normal_image="textures/c29_b000.jpg"/>
   </opengl>
 </marathon>

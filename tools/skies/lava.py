@@ -152,7 +152,7 @@ if NIGHT:
 else:
     sky = moon(sky, .110, .243, .124, rgb(232, 178, 112), rgb(150, 104, 58), (.55, .1, .8), 4, .85, .38)
     asp = view.w / view.h
-    d = np.hypot((view.u - .732) * asp, view.v - .30)
+    d = np.hypot(((view.u - .732 + .5) % 1 - .5) * asp, view.v - .30)
     sky += rgb(255, 236, 190) * (7 * smooth(.086, .080, d) + .9 * np.exp(-d / .07) + .28 * np.exp(-d / .3))[..., None]
 img = np.where(land[..., None], img, sky)
 
