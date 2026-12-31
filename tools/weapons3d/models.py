@@ -16,7 +16,6 @@ REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref")  # Bungie'
 
 import m1_launcher_whole
 from hand import FINGERS, LEATHER, Hand
-from relief import Picture, line2d, decal
 from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
 from sdf import (Material, Piece, both, box, build_part, bump, cone, cut, cyl, ellipsoid,
@@ -1178,40 +1177,135 @@ def m1_flamethrower():
 
 
 def m1_alien():
-    """Marathon 1's alien gun, traced from its in-hand picture (Alex: it wraps
-    the player's right side, the back of the glove shows through its inner
-    opening, and a row of cyan ribs sits at the lower front). The picture's
-    outline is the model's profile from the game camera, with rounded depth
-    behind it and deep creases where the original is darkest. The cyan oval
-    sits sunk in a dark socket, two thin ribs in a dark slot, and the glove
-    and green sleeve fill the opening at the left."""
-    pic = Picture(os.path.join(REF, "m1_alien.png"), cropped=("bottom",))
-    rows, cols = pic.grid()
-    cyan = pic.mask(lambda r, g, b: (b > r + 30) & (g > r + 10))
-    oval = _clean(pic, _largest(cyan & (rows < 55)), 1)
-    green = _clean(pic, pic.mask(lambda r, g, b: (g > r + 6) & (g >= b)) & (cols < 44), 3)
-    green |= pic.alpha & (rows >= pic.h0 - 2) & (cols > 5) & (cols < 30)          # the forearm runs on below the picture
-    brown = _clean(pic, pic.mask(lambda r, g, b: (r >= g) & (b <= g + 8) & (r < 110)) & (cols < 14) & (rows < pic.h0 - 2), 2) & ~green
-    lum = pic.rgb.mean(-1)
-    crease = (pic.alpha & ~green & ~brown & ~ndimage.binary_dilation(oval, iterations=3)
-              & (lum < ndimage.gaussian_filter(lum, 3) - 10) & (rows < pic.h0))
-    crease = ndimage.binary_opening(ndimage.gaussian_filter(crease.astype(np.float32), 1.2) > .45, iterations=1)
-    kw = dict(depth=300, detail=22)
+    """Marathon 1's alien weapon: a living thing that has swallowed the player's
+    right arm. Laid out in the pixels of its in-hand picture (c right, r down, d
+    towards the player), so weapons.mml adds no offset. A fat lobe arches over the
+    hand and runs down the right side to the muzzle, which the player never sees;
+    a tendon comes down from it to the swollen belly. Between them lie deep dark
+    folds and a long cyan eye, and at the lower right the first of a row of cyan
+    ribs. Through the opening on the left shows the hand, its green back up and
+    its brown thumb on the left, closed around a handle inside."""
+    SIZE, EYE, FAR = 2.0, np.array([0.0, (.5 - 1.04) * 1024]), 1200.0      # scale and place in weapons.mml, WEAPON_DISTANCE
+    UNIT = 6 / SIZE                                                        # one pixel of the picture
+    F32 = np.float32
+
+    def crd(p):
+        near = FAR / np.maximum(FAR - SIZE * p[:, 2], 400)
+        c = ((EYE[0] + SIZE * p[:, 0]) * near - EYE[0] + 204) / 6
+        r = (432 + EYE[1] - (EYE[1] + SIZE * p[:, 1]) * near) / 6
+        return np.stack([c, r, p[:, 2] / UNIT], 1).astype(F32)
+
+    def at(c, r, d):
+        far = (FAR - 6 * d) / FAR
+        return ((6 * c - 204 + EYE[0]) * far - EYE[0]) / SIZE, ((432 - 6 * r + EYE[1]) * far - EYE[1]) / SIZE, d * UNIT
+    S = lambda g: lambda p: (UNIT * g(crd(p))).astype(F32)
+    ease = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    carve = lambda a, b, k: (lambda h: b + (a - b) * h + k * h * (1 - h))(np.clip(.5 - .5 * (b - a) / k, 0, 1))   # smooth maximum
+
+    def strand(*points):
+        """A round strand through (c, r, d, radius) points, its bends rounded."""
+        a = np.array(points, float)
+        t = np.arange(len(a))
+        a = PchipInterpolator(t, a)(np.linspace(0, len(a) - 1, 4 * (len(a) - 1) + 1)).astype(F32)
+
+        def f(q):
+            best = np.full(len(q), 1e9, F32)
+            for s, e in zip(a[:-1], a[1:]):
+                along = e[:3] - s[:3]
+                k = np.clip((q - s[:3]) @ along / float(along @ along), 0, 1)
+                best = np.minimum(best, np.linalg.norm(q - s[:3] - k[:, None] * along, axis=1) - (s[3] + (e[3] - s[3]) * k))
+            return best
+        return f
+
+    def joined(k, *fs):
+        def f(q):
+            out = fs[0](q)
+            for g in fs[1:]:
+                b = g(q)
+                h = np.clip(.5 + .5 * (b - out) / k, 0, 1)
+                out = b + (out - b) * h - k * h * (1 - h)
+            return out
+        return f
+    ANGLE = np.radians(36.5)
+
+    def lens(c, r, d, long, wide, deep):
+        def f(q):
+            x, y = q[:, 0] - c, q[:, 1] - r
+            u, v = x * np.cos(ANGLE) + y * np.sin(ANGLE), y * np.cos(ANGLE) - x * np.sin(ANGLE)
+            v = v + .010 * u * u - .9                        # bent a little, as in the picture
+            k = np.sqrt((u / long) ** 2 + (v / wide) ** 2 + ((q[:, 2] - d) / deep) ** 2)
+            return (k - 1) * wide * .8
+        return f
+    lobe = strand((8.4, 20.6, -1, 5.0), (9.6, 14.6, 1, 6.2), (18, 10.8, 4, 7.9), (31, 9.2, 5, 8.7), (43, 9.8, 5, 8.7), (52.5, 14, 4, 8.2))
+    side = strand((52.5, 14, 4, 8.2), (59.6, 23.4, 3.4, 7.2), (67, 32.2, 3, 7.2), (74.8, 40.6, 3, 7.4), (83.4, 49.4, 3, 7.9), (89.4, 58, 2, 8), (94, 67, 1, 8), (98, 80, 0, 9))
+    tendon = strand((46, 13, 4, 7), (44.6, 23, 4, 5.0), (43.6, 32, 4, 4.2), (44.6, 41, 4, 5.4), (46.5, 50, 4, 8))
+    belly = strand((45, 50, 4, 6.5), (41, 61, 4, 9), (33, 74, 3, 10), (30, 84, 2, 10))
+    paunch = strand((48, 55, 4, 8), (60, 60, 5, 9.5), (70, 66, 4, 10), (74, 82, 3, 11))
+    floor = strand((13, 19.5, -8, 6.5), (24, 20, -5.5, 8.6), (36, 22, -4, 9.6), (48, 27, -8, 9), (61, 38, -9, 9.5), (73, 52, -8, 10), (86, 66, -8, 11), (90, 82, -8, 11))
+    bed = strand((44, 40, -9, 8), (54, 48, -9, 9), (66, 57, -9, 9.5), (78, 68, -8, 10))      # and under the eye
+    back = strand((9, 20, -10, 5), (11, 31, -16, 4.5), (8, 36, -14, 5.2), (7, 41, -13, 6.0), (9, 47, -15, 5.0))
+    lump = strand((55.4, 21, -1, 2.6), (56.6, 27, 0, 3.6), (59.6, 32, -1, 3.0))              # between the eye and the side
+    folds = [strand((56, 9.4, 13.2, .3), (48, 11.6, 13.6, 1.2), (40, 11.4, 14, 1.4), (33, 9.4, 14.6, .3)),            # creases on the lobe
+             strand((60, 15.4, 11, .7), (50, 17.8, 11.5, 1.1), (40, 16.6, 11, 1.0)),
+             strand((66.5, 24, 11, .3), (64.4, 29, 10.4, 1.0), (60.4, 33.6, 7, 1.4)),
+             strand((79, 35, 10.6, .3), (74, 38, 10.8, .8), (68, 38.6, 8, 1.4)),
+             strand((56, 55.5, 14, .5), (50.5, 59.5, 14, 1.3), (47.5, 64, 13.4, .6)),
+             strand((71, 60, 13.5, .5), (63, 66, 14, 1.4), (58, 74, 14, 1.2))]
+    gutter = strand((69, 50, 6, 1.6), (78, 55, 7, 2.6), (87, 63, 7, 3.4), (90, 78, 6, 4.2))        # from the eye down to the ribs
+    slot = strand((84, 66, 7, 3.0), (80, 80, 9, 4.2))
+
+    def swell(q):
+        """Lumps and wrinkles of the hide."""
+        c, r, d = q.T
+        a = np.sin(c * .33 + 1.6 * np.sin(r * .21 + d * .15)) * np.sin(r * .37 + 1.5 * np.sin(c * .17 - d * .11))
+        b = np.sin(c * .9 + 2.2 * np.sin(r * .5)) * np.sin(r * 1.1 + 1.8 * np.sin(c * .6 + d * .4))
+        return .30 * a + .05 * b
+
+    flesh = joined(6, joined(4, lobe, side, tendon), joined(5, belly, paunch), floor, bed, lump, back)
+
+    def hide(q):
+        h = flesh(q) + swell(q)
+        for g in folds:
+            h = carve(h, -g(q) - .35, 2.6)
+        h = carve(h, -gutter(q), 3)
+        h = carve(h, -slot(q), 1.6)
+        return carve(h, -lens(59.6, 42.0, 5.5, 15.2, 6.2, 8.5)(q), 1.2)
+
+    def paint(p):
+        """Bright on the swellings, nearly black in the folds, mottled all over."""
+        q = crd(p)
+        c, r, d = q.T
+        high = ease(d + 1.6 * np.sin(c * .4 + r * .3), -3, 9.5)
+        for g in folds + [gutter, slot]:
+            high = high * (.35 + .65 * ease(g(q), -.2, 1.6))
+        spots = np.sin(c * 1.3 + 2 * np.sin(r * .9)) * np.sin(r * 1.5 + 2 * np.sin(c * .7 + d)) + .5 * np.sin(c * .5 - r * .6 + 2 * np.sin(r * .3))
+        high = np.maximum(high, .85 * ease(-np.hypot(c - 3, .7 * (r - 41)), -7, -3.5))              # the lump beside the hand
+        high = np.clip(high * (1 + .08 * spots), 0, 1)[:, None]
+        under = (1 - .5 * ease(r, 14, 25) * ease(-c, -40, -34))[:, None]                      # the shadow below the lobe
+        col = np.array([24, 3, 18]) * (1 - high) + np.array([128, 2, 80]) * high
+        return np.clip(col * under, 0, 255).astype(np.uint8)
+
+    def shine(p):
+        """The eye: bright at its upper end, deep blue-green at the lower."""
+        q = crd(p)
+        u = (q[:, 0] - 59.2) * np.cos(ANGLE) + (q[:, 1] - 42.4) * np.sin(ANGLE)
+        v = (q[:, 1] - 42.4) * np.cos(ANGLE) - (q[:, 0] - 59.2) * np.sin(ANGLE)
+        k = np.clip(.52 - .042 * u - .105 * v, 0, 1)[:, None]
+        grain = 1 + .05 * np.sin(u * 2.3 + np.sin(v * 3))[:, None]
+        return np.clip((np.array([1, 20, 24]) * (1 - k) + np.array([10, 176, 205]) * k) * grain, 0, 255).astype(np.uint8)
+    HIDE_ = M((128, 2, 80), metal=.05, gloss=.34, kind=M.LEATHER)
     body = [
-        # the flesh darkens gradually into its folds, as the original's does
-        Piece(pic.relief(pic.alpha, **kw), M1_SHELL.painted(pic.paint((30, 2, 22), (150, 14, 104), blur=1.6, gamma=1.15)), 2.4, .3),
-        Piece(pic.relief(green, lift=6, bulge=5, smooth=2, **kw), SUIT_GREEN, 2.4),
-        Piece(pic.relief(brown, lift=4, bulge=4, smooth=2, **kw), SUIT, 2.4),
-        Piece(pic.relief(ndimage.binary_dilation(oval, iterations=2) & ~oval, lift=4, bulge=2, **kw), M1_SOCKET, 2),
-        Piece(pic.relief(oval, lift=.5, bulge=4, **kw), lamp((22, 100, 118), .2), 2),
+        Piece(S(hide), HIDE_.painted(paint), 2.2, .55),
+        Piece(S(lens(59.2, 42.4, 0, 14.4, 5.3, 6)), M((10, 150, 175), gloss=.95, glow=.03).painted(shine), 1.5, .6),
+        # the inside of the opening, behind the hand
+        Piece(S(strand((14, 32, -24, 9), (27, 40, -26, 14), (24, 60, -26, 12), (22, 84, -26, 12))), M((22, 4, 16), gloss=.3, kind=M.LEATHER), 3.5, .3),
+        Piece(cyl(11, at(10, 0, 0)[0], at(44, 0, 0)[0], (at(0, 37, -10)[1], at(0, 37, -10)[2]), axis=0, r=4), M1_SOCKET, 2.6, .4),
     ]
-    pic.relief(pic.alpha, **kw)
-    ribs = [[(69, 83), (75.5, 87.5)], [(74, 80.5), (78, 82.5)]]
-    body += [
-        Piece(decal(pic, union(*[line2d(pic, rb, 2.6) for rb in ribs]), lift=1), M1_SOCKET, 1.2),
-        Piece(decal(pic, union(*[line2d(pic, rb, .9) for rb in ribs]), lift=2.5, bulge=1.5, round_px=.9), lamp((40, 170, 190), .3), 1),
-    ]
-    return {"body": body, "flash": flash(300, (150, -40, -60))}
+    for c, r in ((83.4, 67.2), (80, 73), (77.4, 79.5)):       # the ribs, with pale tips
+        body += [Piece(S(strand((c, r, 5.5, .85), (c + 2.6, r + 4.6, 6.4, 1.0), (c + 4.6, r + 10, 5, .9))), lamp((12, 150, 176), .06), 1, .6),
+                 Piece(S(strand((c - .3, r - .6, 5.4, .95), (c + .5, r + .9, 5.8, .95))), lamp((205, 222, 226), .06), .9, .6)]
+    body += held((-.04, -1, .28), size=HAND / SIZE, seed=8, radius=11, at=at(19.4, 37, -10), ry=-14, rz=90)
+    return {"body": body, "flash": flash(210, at(74, 26, -50))}
 
 
 MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "launcher": launcher,
