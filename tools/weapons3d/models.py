@@ -51,6 +51,7 @@ RIFLE_DARK = M((27, 29, 30), metal=.5, gloss=.45, kind=M.METAL)
 RIFLE_EDGE = M((98, 100, 105), metal=.7, gloss=.55, kind=M.METAL)
 RIFLE_WOOD = M((50, 26, 6), gloss=.42, kind=M.WOOD)
 RIFLE_GRIP = M((44, 15, 8), gloss=.42, kind=M.WOOD)
+FUSION_VIOLET = M((88, 96, 150), metal=.2, gloss=.6, kind=M.PLAIN)   # the inlay of the later games' fusion pistol
 COPPER = M((134, 86, 60), metal=.9, gloss=.65, kind=M.METAL)
 SHOTGUN_WOOD = M((47, 18, 10), gloss=.42, kind=M.WOOD)
 SCOPE_DARK = M((42, 18, 15), metal=.3, gloss=.4, kind=M.PLAIN)      # the scope's reddish-brown rim and knob
@@ -520,25 +521,119 @@ def rifle():
 
 
 def fusion():
-    shell = cut(union(box((64, 52, 190), (0, 130, -130), r=16), box((56, 30, 24), (0, 122, 66), r=14), k=16),
-                box((2.4, 80, 260), (0, 182, -100), r=1),
-                box((80, 3, 3), (0, 180, 22), r=1), box((11, 16, 62), (26, 182, -92), r=4))
+    """Marathon 2's and Infinity's fusion pistol, one gun that fits all of its
+    pictures: idle, charged and firing (from behind, then more of its top as it
+    kicks), the pickup, and the side drawing in the weapon display (Shapes
+    collection 0, frame 39). White: a wide block with the magazine, hazard
+    stripes and a red label on its sides, a muzzle ahead of it, and a slimmer
+    back that ends in a sloping hood with a crease and a darker lip. A seam down
+    the middle, a violet inlay that runs along the sides, up and across the top
+    and down the hood to a small lamp, a white disc on either side, an open slot,
+    a tongue for the trigger and a dark brown grip in a white frame.
+    Held in the right hand. Origin = top of the grip; -z = muzzle."""
+    U = 4.05
+
+    def at(col, row):               # a pixel of the drawing, in (z, y)
+        return (col - 75) * U, (17 - row) * U
+
+    def yz(col, row):
+        return at(col, row)[::-1]
+
+    def colrow(p):
+        return p[:, 2] / U + 75, 17 - p[:, 1] / U
+
+    def side(points, half, r, holes=(), rounds=1):
+        width = half if callable(half) else lambda p: np.full(len(p), half, np.float32)
+        return slab(_smooth([at(*c) for c in points], rounds), [_smooth([at(*c) for c in h], 2) for h in holes], width, r=r)
+
+    def patch(c0, c1, r0, r1, r=2):     # a rounded rectangle of the drawing, endless in x
+        (z0, y1), (z1, y0) = at(c0, r0), at(c1, r1)
+
+        def f(p):
+            a, b = np.abs(p[:, 2] - (z0 + z1) / 2) - (z1 - z0) / 2 + r, np.abs(p[:, 1] - (y0 + y1) / 2) - (y1 - y0) / 2 + r
+            return (np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - r).astype(np.float32)
+        return f
+
+    # The front: the block with the magazine, and the muzzle.
+    block = side([(12.6, .4), (39.8, .4), (39.8, 58.8), (12.6, 58.8)], 56, 15, rounds=0)
+    muzzle = side([(0, 7), (1.5, 3.4), (5, 1.4), (11.2, 1.2), (11.2, 46.6), (6, 46.6), (2.5, 43.5), (0, 39)], 51, 7)
+    mouth = both(patch(-4, 2.4, 7, 40, 6), lambda p: np.abs(p[:, 0]) - 37)
+
+    # The back: wide above, narrowing to the tongue, the guard and the grip's frame.
+    def half(p):
+        c, r = colrow(p)
+        guard = np.clip(((61 - c) * 19 - (r - 33) * 16) / 160 + .5, 0, 1)
+        w = 15 + 22 * guard * guard * (3 - 2 * guard)
+        tongue = np.clip((c - 47) / 9, 0, 1) * np.clip((r - 22) / 4, 0, 1)
+        w = w + (np.minimum(w, 13) - w) * tongue
+        neck = np.clip((c - 67) / 3, 0, 1)
+        return (w + (np.interp(r, [16, 19, 27, 30], [33, 24, 21, 14]) - w) * neck).astype(np.float32)
+    opening = [(47.2, 20), (70, 19.6), (71, 25), (67, 26.6), (66.6, 31), (67.8, 38), (69, 45), (67.4, 49.4), (60, 49.4), (57, 46), (57.4, 41), (60.6, 36.6), (62.8, 33), (62.6, 28), (61, 26.2), (47.2, 26)]
+    frame = side([(37, .5), (64, .5), (72, 4), (76, 17), (80.4, 18.6), (80.8, 25), (83.4, 32), (85.6, 40), (88.6, 46), (92, 48.8), (91.6, 51.8), (87, 53), (74, 54), (62, 56), (37, 56)],
+                 half, 5, holes=[opening])
+    slope = [(64, .6), (70, 2.1), (75, 4), (80, 6.1), (84, 8.3), (88, 11.2)]
+    profile = side([(42, .4), *slope, (88.4, 13.4), (87.4, 17.2), (72, 18.6), (42, 18.6)], 300, 1.6, rounds=0)
+    hood = cut(profile, lambda p: 39 - np.abs(p[:, 0]), k=12)
+
+    # The inlay: along the sides, up, across the top, and down the hood on the right.
+    gutter = box((60, 8, 4.8), (0, yz(61, .6)[0], at(61, 0)[0]), r=1)
+    a, b = np.array(at(62.4, .7)), np.array(at(77.4, 5))
+    stripe = place(box((5.6, 3, np.hypot(*(b - a)) / 2), r=1), at=(19, *((a + b) / 2)[::-1]), rx=float(np.degrees(np.arctan2(a[1] - b[1], b[0] - a[0]))))
+    spot = np.array([19, *yz(80.4, 6.2)])
+    tilt = _aim((0, 1, .45))["rx"]
+    socket = place(cyl(3.4, -9, 20, r=.6), at=tuple(spot), rx=tilt)
+    seam = box((1.5, 200, 200), (0, 90, at(76, 0)[0] + 90), r=.5)
+    seam = both(seam, lambda p: -profile(p) - 2.6)
+    lines = [both(box((1.6, 200, 90), (x, 100, at(26, 0)[0]), r=.5), lambda p: at(0, .4)[1] - 2.6 - p[:, 1]) for x in (0, -9)]
+    channel = both(box((1.6, 200, 60), (0, 90, at(52, 0)[0]), r=.5), lambda p: at(0, 1.2)[1] - 2.6 - p[:, 1])
+    back = cut(union(frame, hood, k=2), gutter, stripe, socket, seam, channel)
+    front = cut(block, *lines)
+    along = [patch(18, 37.6, 7.8, 10.9, 1), union(patch(38, 62.6, 7.8, 10.9, 1), patch(59.4, 62.6, -4, 10.9, 1))]
+
+    def inlaid(shape, line):        # lies flush in the sides
+        return both(lambda p: shape(p) - .7, lambda p: 30 - np.abs(p[:, 0]), line)
+
+    def violet(p):                  # dark in the gutter, pale towards the lamp
+        c, _ = colrow(p)
+        t = np.clip((c - 61.4) / 12, 0, 1)[:, None] * (np.abs(p[:, :1] - 19) < 7) * (p[:, 1:2] > 40)
+        return (np.array([30, 32, 58]) * (1 - t) + np.array([128, 138, 212]) * t).astype(np.uint8)
+
+    def striped(p):                 # the black of the hazard stripes
+        c, r = colrow(p)
+        return (np.abs(np.mod(c + r * 1.02, 8.6) - 4.3) - 2.15) * U * .7
+
+    def sticker(area, thick):       # on both sides of the block
+        return both(lambda p: front(p) - thick, lambda p: 40 - np.abs(p[:, 0]), area)
+    label, tape = patch(18, 35.4, 12.3, 17.2, 1.2), patch(18, 35.4, 18.6, 56.8, 1.2)
+    letters = union(*[patch(c, c + w, r, r + .9, .2) for r, row in ((13.4, ((19.6, 4), (24.4, 6), (31.2, 2.4))), (15.3, ((19.6, 7), (27.4, 3)))) for c, w in row])
+    lip = lambda p: np.maximum(11.3 - colrow(p)[1], 79 - colrow(p)[0]) * U
+    WHITE_SHELL = M((116, 118, 122), metal=.12, gloss=.62, kind=M.METAL)
     body = [
-        Piece(shell, CERAMIC, 2.8, .24),
-        Piece(union(box((72, 28, 60), (0, 132, -60), r=12), box((70, 22, 46), (0, 132, -210), r=12)), CERAMIC, 3),
-        Piece(box((46, 34, 150), (0, 70, -120), r=12), CERAMIC_DARK),
-        Piece(union(cyl(44, -370, -300, (0, 128), r=10), cyl(34, -420, -350, (0, 128), r=8)), CERAMIC_DARK, 3),
-        Piece(union(*[torus(39, 7, (0, 128, z)) for z in (-338, -364, -390)]), BRIGHT, 2.6),
-        Piece(union(*[box((9, 9, 26), (s * 34, 184, -290), r=4) for s in (-1, 1)]), DARK, 2.6),
-        Piece(place(box((27, 98, 34), r=12), at=(0, -14, 20), rx=-10), CERAMIC),
-        Piece(torus(30, 6, (0, 40, -70), axis=0), CERAMIC_DARK),
-        Piece(box((9, 5, 58), (26, 178, -92), r=2), lamp((120, 150, 235), .5), 2.2),
-    ] + held((.12, -.42, 1), size=HAND / 1.85, seed=4)
-    return {"body": body,
-            "coil": [Piece(cyl(24, -432, -330, (0, 128), r=8), lamp((60, 200, 255), .8)),
-                     Piece(ellipsoid((8, 8, 8), (26, 184, 4)), lamp((90, 170, 255), .9), 1.6)],
-            "charge": [Piece(ellipsoid((9, 9, 9), (26, 186, 4)), lamp((255, 40, 20), 1), 1.6)],
-            "flash": flash(270, (0, 128, -450))}
+        Piece(cut(back, lip), WHITE_SHELL, 1.5, .4),
+        Piece(both(back, lip), M((80, 81, 84), metal=.12, gloss=.5, kind=M.METAL), 1.6, .35),      # darker under the hood's crease
+        Piece(front, WHITE_SHELL, 2.6, .3),
+        Piece(cut(muzzle, mouth), WHITE_SHELL, 2.6, .3),
+        Piece(side([(8, 3.4), (16, 3.4), (16, 44.4), (8, 44.4)], 46, 3, rounds=0), CERAMIC_DARK, 3, .3),       # the seam between them
+        Piece(union(*[both(patch(.6, 2.6, r, r + 1.7, .8), lambda p: np.abs(p[:, 0]) - 38) for r in (11, 16.4, 21.8, 27.2, 32.6)]), FUSION_VIOLET, 2, .4),   # bars across the mouth
+        Piece(union(inlaid(front, along[0]), inlaid(back, along[1])), FUSION_VIOLET, 1.3, .5),
+        Piece(union(cut(both(hood, lambda p: np.abs(p[:, 0]) - 37, box((60, 6, 4.6), (0, yz(61, .6)[0] - 5, at(61, 0)[0]), r=.5)), seam),
+                    both(lambda p: hood(p) + .9, lambda p: stripe(p) - .4)), FUSION_VIOLET.painted(violet), 1.1, .5),
+        Piece(cut(place(torus(5, 1.5), at=tuple(spot), rx=tilt), socket), BRIGHT, .9, .5),                       # the lamp's ring
+        Piece(place(cyl(3.6, -5, -2.6, r=.5), at=tuple(spot), rx=tilt), BLACK, .9, .5),
+        Piece(sticker(tape, .5), M((206, 172, 14), gloss=.45), 1.6, .4),
+        Piece(both(sticker(tape, .8), striped), M((16, 16, 15), gloss=.45), 1.6, .4),
+        Piece(sticker(label, .5), M((158, 24, 16), gloss=.45), 1.6, .4),
+        Piece(sticker(letters, .8), M((214, 204, 198), gloss=.45), 1.2, .5),
+        Piece(union(*[ellipsoid((11, 27, 30), (s * 38, *yz(74, 9.8))) for s in (-1, 1)]), M((160, 161, 165), metal=.1, gloss=.7, kind=M.METAL), 1.8, .35),
+        Piece(side([(66.6, 28.4), (72, 28), (81.4, 26.6), (82.6, 31), (84, 38), (86, 45), (87, 50.4), (68, 50.4), (69.4, 46), (68.2, 39), (66.6, 33)], 17.5, 9), MAGNUM_GRIP, 2.2, .3),
+        Piece(union(*[cut(cyl(9.5, s * 13 - 3, s * 13 + 3, yz(57.2, 30.8), r=1.5, axis=0), cyl(3.5, s * 16 - 2, s * 16 + 2, yz(57.2, 30.8), r=.5, axis=0)) for s in (-1, 1)]), CERAMIC_DARK, 1.3, .4),   # the round pivot on the tongue
+    ]
+    hands = held((.42, -.6, 1), size=HAND / 1.85, seed=4, at=(0, *yz(76, 28.8)), rx=-13, radius=18, long=16, deep=-8,
+                 thumb=((-58, 32, 34), (-86, 36, 6)), trigger=(-3, *yz(63.2, 30.4)), palm=True)
+    emitter = [Piece(both(patch(2, 3.2, 8, 39, 5), lambda p: np.abs(p[:, 0]) - 36), lamp((20, 120, 140), .15), 2.4, .3)]      # the charge glows behind the bars
+    return {"body": body, "hands": hands, "core": emitter,
+            "charge": [Piece(place(ellipsoid((4.4, 4.4, 3.4)), at=tuple(spot), rx=tilt), lamp((255, 34, 16), 1), .9, .4)],
+            "flash": flash(300, (0, yz(0, 22)[0], at(-6, 0)[0]))}
 
 
 def launcher():
