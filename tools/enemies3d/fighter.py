@@ -15,7 +15,7 @@ ARM = unit([0.5, -0.86, 0.06])
 STAFF_AT = A([430.0, 0, 0])
 SPARK_AT = STAFF_AT + [0, 660, 0]
 SHOCK = Glow("Shock", SPARK_AT)  # the charge round the blade
-TRAIL = [f"Wisp{i}" for i in range(22)]  # what it leaves behind in the air
+TRAIL = [f"Wi{i:02}" for i in range(22)]  # what it leaves behind in the air
 BODY = Biped(pelvis=(0, 520, 0), chest=(0, 575, -4), head=(0, 752, 6), hip=(35, 505, 0), thigh=THIGH, shin=SHIN,
              shoulder=(75, 712, -6), upper=UPPER_ARM, fore=FOREARM, fist=FIST, arm=ARM, prop=("Staff", STAFF_AT + [0, 400, 0]),
              more={name + twin: (None, tuple(SPARK_AT)) for name in ("Shock", *TRAIL) for twin in ("", "2")}

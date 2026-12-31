@@ -34,7 +34,8 @@ AT = [MIDDLE + A(c) * [58, 45, 75] for c in CHUNKS]
 BONES |= {f"Bit{i}": (None, tuple(at)) for i, at in enumerate(AT)}
 BONES |= {f"Goo{i}": (None, (0, 0, 0)) for i in range(7)}
 BONES |= {name + twin: (None, (0, 0, 0)) for name in ("Splash", "Web") for twin in ("", "2")}
-RIG = Skeleton(BONES)
+SPRAY = kit.Spray(26, 1.25, seed=5, far=.95, seconds=.6, round_=True)
+RIG = Skeleton(BONES | SPRAY.bones())
 
 # ---- shapes ----
 
@@ -125,11 +126,11 @@ def goo(i):
     """A rope of slime with lumps in it, that tears off as it flies."""
     r = np.random.RandomState(50 + i)
     path = [A([x, 0, 0]) + r.uniform(-34, 34, 3) for x in np.linspace(-130, 130, 6)]
-    fat = [8, 28, 17, 38, 21, 7]
-    out = [tube(path, fat, 5)] + [ellipsoid(r.uniform(22, 46, 3), path[k] + r.uniform(-8, 8, 3)) for k in (1, 3, 3)]
+    fat = [3, 12, 9, 19, 25, 12]  # drawn out: thin where it tore off, heavy in front
+    out = [tube(path, fat, 5)] + [ellipsoid(r.uniform(14, 27, 3) * [1.5, 1, 1], path[k] + r.uniform(-8, 8, 3)) for k in (3, 4)]
     for k in (1, 3, 4):
-        out.append(tube([path[k], path[k] + r.uniform(-50, 50, 3), path[k] + r.uniform(-95, 95, 3)], [19, 12, 5], 4))
-    return bump(union(*out, k=12), lambda p: 26 * (noise(p * .035, 70 + i) - .5) + 13 * (noise(p * .1, 80 + i) - .5))
+        out.append(tube([path[k], path[k] + r.uniform(-50, 50, 3), path[k] + r.uniform(-95, 95, 3)], [13, 8, 2.5], 4))
+    return bump(union(*out, k=9), lambda p: 14 * (noise(p * .035, 70 + i) - .5) + 13 * (noise(p * .1, 80 + i) - .5))
 
 
 def web():
@@ -154,13 +155,14 @@ def parts():
     out += [*sides(RIG, tail(0), HIDE, "Tail", voxel=4, keep=.35), *sides(RIG, tail(1), HIDE, "Tip", voxel=3, keep=.35)]
     out += [Part(chunk(i), TORN, f"Bit{i}", voxel=7, keep=.3, scene=False) for i in range(len(CHUNKS))]
     out += [Part(goo(i), SLIME, f"Goo{i}", voxel=6, keep=.3, scene=False) for i in range(7)]
+    out += SPRAY.parts(SLIME)
     return out + [Part(web(), SLIME, kit.twins("Web"), voxel=7, keep=.3, scene=False),
-                  Part(kit.splash(1.35), SLIME, kit.twins("Splash"), voxel=8, keep=.2, scene=False)]
+                  Part(kit.splat(1.7), SLIME, kit.twins("Splash"), voxel=8, keep=.2, scene=False)]
 
 
 # ---- poses ----
 
-SPARE = [*(f"Bit{i}" for i in range(len(CHUNKS))), *(f"Goo{i}" for i in range(7)), "Splash", "Splash2", "Web", "Web2"]
+SPARE = [*(f"Bit{i}" for i in range(len(CHUNKS))), *(f"Goo{i}" for i in range(7)), "Splash", "Splash2", "Web", "Web2", *SPRAY.names]
 
 
 def fly(t):
@@ -202,12 +204,13 @@ def burst(t):
         for i in range(7):
             a = i * 2.4 + .6
             way = A([np.cos(a), .35 * np.sin(2 * a), np.sin(a)])
-            w[f"Goo{i}"] = (turn(80 * u * (-1) ** i, np.degrees(-a), 40 * np.sin(a) + 50 * u), MIDDLE + way * (70 + 260 * out) + [0, 60 * u + fall, 0])
-    wide = 1.05 * np.sin(np.pi * min(.26 + .72 * u, 1)) ** .7
-    if u < .9:
+            w[f"Goo{i}"] = (turn(80 * u * (-1) ** i, np.degrees(-a), 40 * np.sin(a) + 50 * u), MIDDLE + way * (90 + 400 * out) + [0, 60 * u + fall, 0])
+    SPRAY.fly(w, u, [(np.eye(3), MIDDLE)] * SPRAY.count)
+    wide = 1.05 * np.sin(np.pi * min(.3 + 1.25 * u, 1)) ** .7
+    if u < .4:  # the clot in the middle has soon flown apart
         kit.swell(w, "Web", "Web2", MIDDLE + [0, 20 + fall, 0], (0, 0, 1), wide)
-    if u < .96:
-        kit.swell(w, "Splash", "Splash2", MIDDLE + [0, 30 + .8 * fall, 0], (.1, 1, .2), .45 + .55 * np.sin(np.pi * u))
+    if u < .4:
+        kit.swell(w, "Splash", "Splash2", MIDDLE + [0, 20 + .8 * fall, 60 * u], (0, 0, 1), .5 + 1.4 * u)
     if u > .62:  # only slime and scraps of shell are left at the end
         kit.put_away(RIG, w, *(name + s for i, name in enumerate(CLAWS) for s in "LR" if (i + (s == "L")) % 2 or u > .85))
     return w

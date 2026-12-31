@@ -23,7 +23,7 @@ from scipy.spatial.transform import Rotation
 
 from rig import TO_ENGINE, Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
 import sdf  # found by rig.py
-from sdf import bump, cone, ellipsoid, loft, place, union
+from sdf import bump, cone, cut, ellipsoid, loft, place, union
 from shapes import MARATHON, SHAPES, Collection
 
 A = np.array
@@ -408,6 +408,91 @@ class Burst:
         parent = rig.parent[f"{self.name}0"]
         r, at = world[parent]
         return at + r @ (self.at - rig.joint[parent])
+
+
+class Spray:
+    """Blood that shoots out of a wound: streaks and drops, each on a bone of its own, fly outward, bend down and land."""
+
+    def __init__(self, count=16, size=1.0, seed=3, far=1.0, seconds=.74, round_=False):
+        r = np.random.RandomState(seed)
+        self.count, self.size, self.seconds = count, size, seconds
+        self.names = [f"Jet{i}" for i in range(count)]
+        # All round the wound, more of them forward and up; the first ones are the fastest.
+        # round_: evenly to all sides instead, for what bursts in the air.
+        z = (np.arange(count) + .5) / count * (1.9 if round_ else 1.55) - (.95 if round_ else .55)
+        a = np.arange(count) * 2.4 + .5
+        side = np.sqrt(1 - z * z)
+        self.ways = [unit([np.cos(b) * q, np.sin(b) * q * (1 if round_ else .8) + (0 if round_ else .25), c]) for b, q, c in zip(a, side, z)]
+        order = r.permutation(count)
+        self.starts = .012 + .20 * order / count
+        self.speeds = r.uniform(1500, 3100, count) * (1.1 - .3 * order / count) * size * far
+
+    def bones(self):
+        return {n: (None, (0, 0, 0)) for n in self.names}
+
+    def parts(self, material, **kw):
+        """A streak with a heavy head and a torn tail, and loose drops around it. They point up at rest."""
+        out = []
+        for i, name in enumerate(self.names):
+            r = np.random.RandomState(70 + i)
+            fat, long = r.uniform(12, 25) * self.size, r.uniform(45, 115) * self.size
+            wave = r.uniform(-.8, .8, (2, 2)) * fat
+            line = [(0, 0, 0), (wave[0, 0], -.35 * long, wave[0, 1]), (wave[1, 0], -.7 * long, wave[1, 1]), (0, -long, 0)]
+            shape = [tube(line, [fat, fat * .72, fat * .4, 1.5], 4), ellipsoid((fat * 1.15, fat * 1.4, fat), (0, 4, 0))]
+            for _ in range(3):
+                d = r.uniform(.3, .62) * fat
+                shape.append(ellipsoid((d, d * 1.5, d), (r.uniform(-2.6, 2.6) * fat, r.uniform(-.9, .8) * long, r.uniform(-2.6, 2.6) * fat)))
+            out.append(Part(union(*shape, k=4), material, name, voxel=6, keep=.28, scene=False, **kw))
+        return out
+
+    def away(self, poses):
+        """For the moves in which nobody bleeds."""
+        for w in poses:
+            for n in self.names:
+                w.setdefault(n, AWAY)
+        return poses
+
+    def fly(self, w, now, from_, floor=None):
+        """Puts every drop where it is at this share of the death. from_: the turn and place of the wound for each, or None."""
+        for name, way, start, speed, wound in zip(self.names, self.ways, self.starts, self.speeds, from_):
+            w[name] = AWAY
+            t = (now - start) * self.seconds
+            if t <= 0 or wound is None:
+                continue
+            v = wound[0] @ way * speed
+            at = wound[1] + v * (1 - np.exp(-5 * t)) / 5 - A([0, 1900 * t * t, 0])  # the air slows it
+            if floor is None or at[1] > floor:
+                w[name] = (aim([0, 1, 0], [0, 0, 1], v * np.exp(-5 * t) - A([0, 1900 * t, 0]), [.3, .2, 1]), at)
+
+    def run(self, rig, poses, wound="Gore0"):
+        """Adds the flying blood to the poses of a death."""
+        chest = [w["Chest"] if there(w["Chest"]) else None for w in poses]
+        hole = rig.joint[wound] - rig.joint["Chest"] + [0, 0, 40 * self.size]
+        out = []
+        for k, w in enumerate(poses):
+            w = dict(w)
+            now = k / (len(poses) - 1)
+            last = k == len(poses) - 1
+            from_ = [None if last else chest[min(int(np.ceil(s * (len(poses) - 1))), len(poses) - 1)] for s in self.starts]
+            self.fly(w, now, [f and (f[0], f[1] + f[0] @ hole) for f in from_], 12)
+            out.append(w)
+        return out
+
+
+def splat(size=1.0, seed=4):
+    """Torn blood at a wound: a ragged sheet with holes and thick, uneven lobes, around the origin, thin along z."""
+    r = np.random.RandomState(seed)
+    out = [ellipsoid(r.uniform(28, 52, 3) * [1, 1, .6] * size, r.uniform(-46, 46, 3) * [1, 1, .5] * size) for _ in range(8)]
+    for i in range(13):
+        a = i * 2 * np.pi / 13 + r.uniform(-.2, .2)
+        way = A([np.cos(a), np.sin(a), r.uniform(-.2, .9)])
+        far = r.uniform(80, 185) * size
+        bend = r.uniform(-22, 22, 3) * size
+        out.append(tube([way * 20, way * far * .55 + bend, way * far], [30 * size, 15 * size, 5 * size], 4))
+        if i % 2:
+            out.append(ellipsoid((r.uniform(9, 16) * size,) * 3, way * far))
+    holes = [ellipsoid(r.uniform(9, 19, 3) * [1, 1, 4] * size, A([np.cos(b), np.sin(b), .2]) * r.uniform(45, 85) * size) for b in r.uniform(0, 6.28, 6)]
+    return bump(cut(union(*out, k=15 * size), *holes, k=5), lambda p: 9 * size * (noise(p * .045 / size, 3) - .5))
 
 
 class Glow:

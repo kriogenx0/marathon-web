@@ -128,7 +128,10 @@ void main(void) {
 	float gloss = surface.g;
 	// Glass, light and gas are drawn last. Where the skin of a thin wisp runs out,
 	// its edge is mixed with what lies beside it, and is still light.
-	bool gas = surface.r > 0.5 && (gloss > 0.94 || (tint.a > 0.5 && gloss > 0.4 && surface.b > 0.78));
+	// Seen edge-on a skin is read from a small, blurred copy, which mixes neighbours
+	// too: what a spot is made of is read from the sharp one.
+	vec3 made = texture2D(texture1, gl_TexCoord[0].xy, -8.0).rgb;
+	bool gas = made.r > 0.5 && (made.g > 0.94 || (tint.a > 0.5 && gloss > 0.4 && surface.b > 0.78));
 	if (effect < 0.5 && (gas || gloss > 0.97) != (tint.r > 0.5)) discard;
 	float shine = mirrored(max(dot(n, halfway), 0.0), 0.85 - 0.6 * gloss) * (0.05 + 0.25 * gloss);
 	float rim = pow(1.0 - facing, 3.0) * above * (0.12 + 0.5 * gloss);
@@ -169,7 +172,7 @@ void main(void) {
 			if (alpha < 0.02) discard;
 			vec3 smoke = skin * (0.25 + 1.3 * roll) * (0.7 + 0.3 * dot(n, up)) * amount;
 			float hot = smoothstep(0.35 + 0.5 * age, 0.85 + 0.4 * age, roll * 0.9 + 0.4 * facing);
-			vec3 fire = skin * (0.1 + 1.7 * roll) + mix(skin / max(most, 0.1), vec3(1.0), 0.4) * hot * 0.8;
+			vec3 fire = skin * (0.1 + 1.7 * roll) + mix(skin / max(most, 0.1), vec3(1.0), 0.4 * skin.g / max(most, 0.1)) * hot * 0.8; // red stays red, not pink
 			color = mix(fire, smoke, grey);
 		}
 	} else if (gloss > 0.97 && effect < 0.5) {

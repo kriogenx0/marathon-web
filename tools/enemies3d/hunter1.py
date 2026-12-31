@@ -24,7 +24,9 @@ SHOT = Glow("Shot", GUN_AT + [0, 0, 34])
 BODY = Biped(pelvis=(0, 530, 0), chest=(0, 580, -6), head=(0, 790, 62), hip=(74, 496, 0), thigh=212, shin=214,
              shoulder=(158, 738, -14), upper=166, fore=150, fist=30, arm=ARM,
              more=SHOT.bones() | {"Shot2": (None, tuple(SHOT.at))} | kit.gore_bones(WOUND))
-RIG = Skeleton(BODY.bones)
+SPRAY = kit.Spray(18, 1.25, seed=9)
+BASE = Skeleton(BODY.bones)
+RIG = Skeleton(BODY.bones | SPRAY.bones())
 J = RIG.joint
 H, K, F = J["ThighL"], J["ShinL"], J["FootL"]
 S, E, W = J["UArmL"], J["LArmL"], J["HandL"]
@@ -242,8 +244,8 @@ def parts():
         *[Part(place(clot(i) if i in LOW else spatter(i), at=WOUND), GORE, f"Gore{i}", voxel=7, keep=.2, scene=False) for i in range(5)],
         *[Part(place(string(i), at=WOUND), GUTS, f"Gore{i}", voxel=5, keep=.24, scene=False) for i in range(5)],
         *[Part(place(fighter1.guts(i), at=A(WOUND) - (0, 672, -22)), GUTS, f"Gore{i}", voxel=6, keep=.2, scene=False) for i in (2, 3)],
-        Part(fighter1.jets(), GORE, kit.twins("Splash"), voxel=6, keep=.25, scene=False),
-        Part(larger(place(fighter1.gush(7), at=(0, -672, 22)), 1.7), GORE, kit.twins("Splash"), voxel=7, keep=.2, scene=False),
+        Part(place(kit.splat(1.6), rx=-90), GORE, kit.twins("Splash"), voxel=7, keep=.2, scene=False),
+        *SPRAY.parts(GORE),
         Part(wide(fighter1.pool(), 1.45), GORE, kit.twins("Puddle"), voxel=7, keep=.14, scene=False),
         Part(ellipsoid((72, 72, 72), SHOT.at), FLASH, kit.twins("Shot"), voxel=9, keep=.5, scene=False),
     ]
@@ -424,9 +426,10 @@ def remains(yaw=0.0):
 
 def sequences():
     stand = pose(**STAND)
-    return {0: ("running", run()), 1: ("dying (soft)", kit.play(RIG, stand, dying_soft(), 5)), 2: ("dying (hard)", kit.play(RIG, stand, dying_hard(), 4)),
+    out = {0: ("running", run()), 1: ("dying (soft)", kit.play(BASE, stand, dying_soft(), 5)), 2: ("dying (hard)", kit.play(BASE, stand, dying_hard(), 4)),
             3: ("standing", [stand]), 4: ("firing", [fire(f, b) for f, b in ((.5, 0), (.8, .1), (.95, .3), (1, 1), (1, .9), (.7, .6), (.3, .3), (0, .1))]),
             8: ("dead (soft)", [lying()] * 4), 9: ("dead (hard)", [remains()] * 2)}
+    return {k: (name, SPRAY.run(RIG, poses) if k in (1, 2) else SPRAY.away(poses)) for k, (name, poses) in out.items()}
 
 
 # ---- skin ----

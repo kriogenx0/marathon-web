@@ -7,10 +7,14 @@ import numpy as np
 
 import fighter as later
 import kit
-from fighter import ACROSS, ARM, ARMOUR, BLADE, CLAW, EYE, GORE, HAZE, J, RIG, SHAFT, SKIN, SMOKE, SPARK, SPARK_AT, STAIN, TRAIL, TRUNK, ramp
+from fighter import ACROSS, ARM, ARMOUR, BLADE, BODY, CLAW, EYE, GORE, HAZE, J, SHAFT, SKIN, SMOKE, SPARK, SPARK_AT, STAIN, TRAIL, TRUNK, ramp
 from kit import Creature, Material, chain, gem, loft_y, mirrored, noise, sides, slim, smooth, tube
-from rig import Part, turn
+from rig import Part, Skeleton, turn
 from sdf import both, box, bump, cone, cut, ellipsoid, place, union
+
+
+SPRAY = kit.Spray()  # the blood that flies out when it dies
+RIG = Skeleton(BODY.bones | SPRAY.bones())
 
 
 def leg():
@@ -38,7 +42,9 @@ def torso():
     waist = loft_y([(500, 60, 44), (540, 46, 36), (590, 42, 33), (630, 60, 44)])
     cords = [cone((x * 40, 724, 26), (x * 11, 790, 22), 9, 7) for x in (-1, 1)]
     neck = union(cone((0, 715, -4), (0, 790, 6), 34, 23), *cords, k=8)
-    return union(slim(union(ribs, waist, ellipsoid((66, 42, 46), (0, 508, -2)), k=16), TRUNK), neck, k=14)
+    s = J["UArmL"]  # bare shoulders, that fill the caps
+    round_ = [ellipsoid((31, 38, 36), s * [x, 1, 1] + [-3 * x, -6, 0]) for x in (-1, 1)]
+    return union(slim(union(ribs, waist, ellipsoid((66, 42, 46), (0, 508, -2)), k=16), TRUNK), neck, *round_, k=14)
 
 
 def skull():
@@ -55,11 +61,10 @@ def eyes():
 
 
 def mask():
-    """A smooth wedge over the mouth, down to the throat, on a strap round the head."""
+    """A smooth wedge over the mouth, down to the throat, worn over the jaw."""
     wedge = tube([(0, 800, 40), (0, 774, 52), (0, 738, 50)], [31, 32, 17])
     keel = cone((0, 798, 66), (0, 742, 64), 9, 6)
-    strap = cut(place(ellipsoid((49, 8, 58)), at=(0, 789, -6)), ellipsoid((41, 20, 50), (0, 789, -6)), k=1)
-    return cut(union(wedge, keel, strap, k=8), ellipsoid((62, 15, 46), (0, 818, 60)), k=5)
+    return cut(union(wedge, keel, k=8), ellipsoid((62, 15, 46), (0, 818, 60)), ellipsoid((60, 90, 40), (0, 790, -10)), k=2)
 
 
 def tubes():
@@ -70,52 +75,59 @@ def tubes():
 
 
 def blade():
-    """Broad leaves of crystal, folded round a long point."""
+    """One large crystal, and four smaller ones that stand round it, each clear of the next."""
     at = later.on_staff
-    leaves = [gem(at(664 + 16 * (i % 2), 24 * np.cos(a), 19 * np.sin(a)), 84, 25, 18, -11 * np.cos(a)) for i, a in enumerate(np.arange(4) * np.pi / 2 + .5)]
-    return union(gem(at(702), 126, 38, 27), *leaves, k=2)
+    around = [place(gem((0, 28, 0), 86, 28, 19), rx=13 * np.sin(a), rz=-13 * np.cos(a), at=at(628, 25 * np.cos(a), 25 * np.sin(a))) for a in np.arange(4) * np.pi / 2 + np.pi / 4]
+    return union(gem(at(704), 134, 31, 31), *around, k=0)
 
 
 def cuirass():
-    """A breastplate cut deep at the throat and drawn to a point over the belly; behind, a round pack over a jointed spine."""
-    body = union(ellipsoid((106, 86, 72), (0, 672, -8)), ellipsoid((50, 60, 48), (0, 612, 8)), k=26)
-    hollow = union(ellipsoid((92, 76, 58), (0, 672, -10)), ellipsoid((42, 60, 38), (0, 610, 6)), k=20)
+    """Armour worn over the ribs: a breastplate cut deep at the throat and drawn to a point over the belly, and
+    a yoke across the shoulders with a round pack on it, drawn to a point too. Below both the body is bare."""
+    body = union(ellipsoid((108, 86, 74), (0, 672, -8)), ellipsoid((50, 60, 50), (0, 612, 8)), k=22)
+    hollow = union(ellipsoid((91, 80, 57), (0, 668, -10)), ellipsoid((40, 70, 36), (0, 606, 6)), k=16)
     throat = union(ellipsoid((58, 62, 80), (0, 742, 70)), cone((0, 700, -4), (0, 830, 8), 56, 62), k=10)
-    plate = cut(body, hollow, throat, lambda p: p[:, 1] - 574 - .42 * np.abs(p[:, 0]), k=6)
-    keel = tube([(0, 672, 74), (0, 630, 68), (0, 590, 54)], [5, 12, 7])
-    pack = union(ellipsoid((46, 62, 40), (0, 694, -72)), tube([(-22, 748, -84), (0, 762, -96), (22, 748, -92), (10, 732, -112), (-10, 736, -112)], [9, 10, 10, 8, 5]), k=7)
-    spine = union(*[ellipsoid((33 - i * 3, 13, 17), (0, 622 - i * 21, -66 + i * 4)) for i in range(4)])
-    return slim(union(plate, keel, pack, spine, k=7), TRUNK)
+    plate = cut(body, hollow, throat, lambda p: p[:, 1] - 588 - .50 * np.abs(p[:, 0]), k=1.5)
+    plate = cut(plate, lambda p: np.maximum(np.abs(p[:, 2] + 12) - 4.5, p[:, 1] - 690), k=1.5)  # front and back are two plates
+    keel = tube([(0, 672, 76), (0, 636, 70), (0, 606, 58)], [5, 11, 6])
+    yoke = both(ellipsoid((128, 46, 34), (0, 716, -52)), lambda p: 662 + .34 * np.abs(p[:, 0]) - p[:, 1])
+    yoke = cut(yoke, ellipsoid((86, 70, 44), (0, 690, -14)), k=2)
+    pack = union(ellipsoid((44, 60, 40), (0, 698, -78)), tube([(-22, 750, -88), (0, 762, -98), (22, 750, -94), (10, 734, -114), (-10, 738, -114)], [9, 10, 10, 8, 5]), k=4)
+    plug = union(*[ellipsoid((27 - i * 4, 11, 15), (0, 634 - i * 19, -70 + i * 5)) for i in range(2)])
+    return slim(union(plate, keel, yoke, pack, plug, k=2.5), TRUNK)
 
 
 def pauldron():
-    """A smooth round cap that slopes off the shoulder and flares at its rim."""
+    """A hard cap on the shoulder, open below, with a thick lip that stands off the arm."""
     s = J["UArmL"]
-    cap = cut(union(ellipsoid((46, 46, 52), s + [2, 0, 0]), ellipsoid((36, 15, 48), s + [36, -28, 0]), k=12), ellipsoid((38, 44, 42), s + [0, -18, 0]),
-              place(box((120, 60, 120), r=2), at=s + [0, -98, 0], rz=-14), k=5)
-    ridge = tube([s + [-24, 40, 34], s + [14, 40, 30], s + [44, 4, 26], s + [62, -22, 20]], [5, 7, 7, 4])
-    return union(cap, ridge, k=8)
+    cap = cut(union(ellipsoid((47, 47, 54), s + [2, 0, 0]), ellipsoid((40, 15, 52), s + [38, -27, 0]), k=9), ellipsoid((32, 42, 38), s + [-2, -22, 0]),
+              place(box((120, 60, 120), r=1), at=s + [0, -98, 0], rz=-14), k=1.5)
+    ridge = tube([s + [-24, 40, 34], s + [14, 40, 30], s + [44, 4, 26], s + [64, -22, 20]], [5, 7, 7, 4])
+    return union(cap, ridge, k=5)
 
 
 def bracer():
-    """A smooth drop, fattest at the elbow."""
+    """A hard drop strapped to the outside of the forearm, fattest at the elbow; the arm lies bare on the inside."""
     e, w = J["LArmL"], J["HandL"]
-    return union(tube([e - ARM * 44, e - ARM * 12, e + ARM * 34, w - ARM * 36, w - ARM * 4], [6, 25, 31, 24, 15]),
-                 tube([e - ARM * 30 + ACROSS * 20, e + ARM * 30 + ACROSS * 33, w - ARM * 20 + ACROSS * 20], [4, 7, 4]), k=9)
+    out = union(tube([e - ARM * 44, e - ARM * 12, e + ARM * 34, w - ARM * 36, w - ARM * 4], [7, 27, 33, 26, 16]),
+                tube([e - ARM * 30 + ACROSS * 21, e + ARM * 30 + ACROSS * 35, w - ARM * 20 + ACROSS * 21], [4, 7, 4]), k=6)
+    bed = tube([e - ARM * 60 - ACROSS * 24, e + ARM * 10 - ACROSS * 27, w + ARM * 20 - ACROSS * 20], [22, 25, 20])
+    return cut(out, bed, k=1.5)
 
 
 def loincloth():
-    """A smooth belt with a short point in front and a broad one behind."""
-    belt = both(ellipsoid((86, 76, 66), (0, 512, -4)), box((100, 32, 90), (0, 520, 0), r=8))
+    """A belt that stands off the hips, with a short point in front and a broad plate behind."""
+    belt = both(ellipsoid((90, 76, 70), (0, 506, -4)), box((104, 29, 94), (0, 513, 0), r=5))
+    belt = cut(belt, ellipsoid((66, 70, 46), (0, 528, -4)), k=1.5)
     front = loft_y([(372, 4, 5), (410, 17, 10), (460, 36, 14), (530, 62, 17)])
-    back = loft_y([(420, 16, 10), (442, 34, 15), (474, 46, 19), (530, 66, 20)])
-    return slim(union(belt, place(front, at=(0, 0, 46)), place(back, at=(0, 0, -50)), k=12), TRUNK)
+    back = loft_y([(410, 22, 10), (420, 34, 14), (474, 46, 18), (520, 58, 19)])
+    return slim(union(belt, place(front, at=(0, 0, 48)), place(back, at=(0, 0, -54)), k=4), TRUNK)
 
 
 def thigh_plate():
     """A long leaf down the outside of the thigh."""
     h = J["ThighL"]
-    return cut(ellipsoid((27, 92, 31), h + [20, -98, 10]), ellipsoid((34, 124, 41), h + [-5, -98, 10]), k=4)
+    return cut(ellipsoid((31, 92, 33), h + [20, -98, 10]), ellipsoid((34, 124, 41), h + [-5, -98, 10]), k=1.2)
 
 
 def parts():
@@ -124,14 +136,14 @@ def parts():
         *sides(RIG, later.foot(), SKIN, "Foot", voxel=4, keep=.24),
         *sides(RIG, later.claws(), SHAFT, "Foot", voxel=3.2, keep=.3),
         *sides(RIG, later.arm(), SKIN, later.arm_bones, voxel=5, keep=.32),
-        *sides(RIG, later.hand(), SKIN, "Hand", voxel=3.6, keep=.2),
+        *sides(RIG, hand(), SKIN, "Hand", voxel=2.4, keep=.2),
         Part(torso(), SKIN, later.torso_bones, voxel=5, keep=.34),
         Part(skull(), SKIN, "Head", voxel=3.4, keep=.24),
         Part(eyes(), EYE, "Head", voxel=2.4, keep=.35),
         Part(mask(), ARMOUR, "Head", voxel=3, keep=.18),
         Part(tubes(), ARMOUR, "Chest", voxel=3.2, keep=.36),
         Part(cuirass(), ARMOUR, "Chest", voxel=4.4, keep=.18),
-        *sides(RIG, pauldron(), ARMOUR, "Chest", voxel=4, keep=.18),
+        *sides(RIG, pauldron(), ARMOUR, "Chest", voxel=4, keep=.26),
         *sides(RIG, bracer(), ARMOUR, "LArm", voxel=4, keep=.24),
         Part(loincloth(), ARMOUR, "Pelvis", voxel=4.6, keep=.22),
         *sides(RIG, thigh_plate(), ARMOUR, "Thigh", voxel=4.4, keep=.34),
@@ -139,16 +151,21 @@ def parts():
         Part(later.collar(), CLAW, "Staff", voxel=3.4, keep=.22),
         Part(blade(), BLADE, "Staff", voxel=3.4, keep=.16),
         *[Part(gush(i), GORE, f"Gore{i}", voxel=7, keep=.22, scene=False) for i in range(5)],
-        Part(jets(), GORE, kit.twins("Splash"), voxel=6, keep=.3, scene=False),
+        Part(place(kit.splat(1.3), rx=-90), GORE, kit.twins("Splash"), voxel=6, keep=.22, scene=False),
+        *SPRAY.parts(GORE),
         Part(pool(), STAIN, kit.twins("Puddle"), voxel=7, keep=.1, scene=False),
         *[Part(guts(i), GUTS, f"Gore{i}", voxel=6, keep=.3, scene=False) for i in range(5)],
-        Part(spit(), SPARK, kit.twins("Shock"), voxel=3.4, keep=.5, scene=False),
-        Part(ellipsoid((70, 70, 70), SPARK_AT), HAZE, kit.twins("Shock"), voxel=9, keep=.5, scene=False),
-        *[Part(later.wisp(i), SMOKE, kit.twins(name), voxel=4, keep=.16, scene=False) for i, name in enumerate(TRAIL)],
+        # The charge is light, not a thing: a white heart, a warm glow round it and a green one round that.
+        Part(ellipsoid((74, 84, 74), SPARK_AT), HEART, kit.twins("Shock"), voxel=7, keep=.5, scene=False),
+        Part(ellipsoid((104, 110, 104), SPARK_AT), HAZE, kit.twins("Shock"), voxel=11, keep=.5, scene=False),
+        Part(spit(), SPARK, kit.twins("Shock"), voxel=3.4, keep=.4, scene=False),
+        Part(ellipsoid((138, 142, 138), SPARK_AT), AURA, kit.twins("Shock"), voxel=16, keep=.5, scene=False),
+        *[Part(flare(i), HEART if i < 3 else HAZE if i < 7 else AURA, kit.twins(name), voxel=9, keep=.4, scene=False) for i, name in enumerate(TRAIL[:12])],
+        *[Part(later.wisp(i), SMOKE, kit.twins(name), voxel=4, keep=.16, scene=False) for i, name in enumerate(TRAIL) if i % 2 or i > 11],
     ]
 
 
-GUTS = 11
+GUTS, HEART, AURA = 11, 12, 13
 
 
 def pool():
@@ -162,6 +179,22 @@ def pool():
         out.append(ellipsoid((fat * 1.6, 6, fat), np.array([np.cos(a) * r.uniform(300, 380), 3, np.sin(a) * r.uniform(170, 240)])))
     film = bump(union(*out, k=14), lambda p: 6 * np.sin(p[:, 0] * .05 + 1) * np.sin(p[:, 2] * .07))
     return lambda p: np.maximum(film(p), np.abs(p[:, 1] - 5) - 6)
+
+
+def hand():
+    """Three long, bony fingers and a thumb closed round the staff, with gaps between them."""
+    w, arm, up = later.J["HandL"], later.ARM, later.ACROSS
+    grip = w + arm * later.FIST
+    palm = union(ellipsoid((15, 15, 31), w + arm * 17 + up * 11), cone(w - arm * 10, w + arm * 12, 13, 15), k=8)
+    out = []
+    for i, z in enumerate((-25, 0, 25)):
+        far = 27 + 2 * (i == 1)
+        ring = [grip + arm * (far * np.cos(t)) + up * (far * np.sin(t)) + [0, 0, z * (1 - .10 * k)] for k, t in enumerate((2.35, 1.35, .25, -.85, -1.85))]
+        out.append(chain(ring, [8, 7.6, 7, 6.2, 3.2], 1))  # drawn to a claw
+        out += [ellipsoid((9.6,) * 3, ring[1]), ellipsoid((8.8,) * 3, ring[2]), ellipsoid((7.6,) * 3, ring[3])]  # knuckles
+        out.append(cone(w + arm * 10 + up * 12 + [0, 0, z * .5], ring[0], 7, 8))
+    thumb = chain([w + arm * 8 - up * 6 + [0, 0, 24], grip - arm * 14 - up * 29 + [0, 0, 33], grip + arm * 12 - up * 31 + [0, 0, 26], grip + arm * 27 - up * 17 + [0, 0, 20]], [10, 8.6, 7.4, 3.4], 2)
+    return union(palm, union(*out, k=1.2), thumb, k=3)
 
 
 def jets():
@@ -202,14 +235,22 @@ def guts(seed):
 
 
 def spit():
-    """Green and blue light that crawls off the charge in jagged arms."""
+    """Thin sparks that crawl out of the light, crooked, some of them forked."""
     r = np.random.RandomState(9)
     out = []
-    for i, z in enumerate(np.linspace(-.95, .95, 30)):
+    for i, z in enumerate(np.linspace(-.9, .9, 15)):
         way = np.array([np.cos(i * 2.4) * np.sqrt(1 - z * z), np.sin(i * 2.4) * np.sqrt(1 - z * z), z])
-        far = 88 + 60 * r.uniform() ** 1.5
-        out.append(tube([SPARK_AT + way * 40, SPARK_AT + way * far * .7 + r.uniform(-15, 15, 3), SPARK_AT + way * far + r.uniform(-12, 12, 3)], [11, 6, 2], 2))
+        far = 84 + 92 * r.uniform() ** 1.6
+        line = [SPARK_AT + way * 46] + [SPARK_AT + way * far * u + r.uniform(-17, 17, 3) for u in (.62, .8, 1)]
+        out.append(tube(line, [7, 6, 4.5, 2.5], 2))
+        if i % 2:
+            out.append(tube([line[2], line[2] + way * 24 + r.uniform(-32, 32, 3)], [4.5, 2.5], 2))
     return union(*out, k=2)
+
+
+def flare(i):
+    """What hangs in the air behind the blow: soft light, drawn out along its way, hot near the blade."""
+    return ellipsoid((40 - 1.4 * i, 66, 40 - 1.4 * i), SPARK_AT)
 
 
 # ---- moves: it holds the staff steeper and further forward, and leans less ----
@@ -263,6 +304,8 @@ CYAN = ramp("00161a", "00363e", "005f6c", "00879b", "009cb2", "00b0c9", "7fe8f6"
 BONE = ramp("16140f", "3d3b2d", "7a765a", "9c9673", "b7b087", "cfc99f", "dad5b4", "f6f3e4")
 CHARGE = ramp("001418", "00606c", "00a0b4", "f0c89a", "fff4e0")
 SPIT = ramp("00303a", "007f92", "1fb98c", "6fe8b8", "d8fff0")
+WARM = ramp("1c150b", "2a2012", "382b18", "44351f")  # thin too
+AIR = ramp("000806", "001611", "00241c", "003428")  # so dark that it is thin
 LIGHT = ramp("5a3414", "b8783c", "f0c890", "fff0d0", "ffffff")
 GUT = ramp("2a1408", "5c3118", "8f5630", "b87b4a", "d99e6c", "f0c096", "ffe2c4", "fff4e4")
 # The other ranks wear other colours; their blades glow green.
@@ -286,26 +329,33 @@ def shell(p, n, ao, edge):
 
 def materials():
     out = list(later.MATERIALS)
-    out[SKIN] = Material([BONE] * 4, hide, gloss=.26, relief=.5, grain=.4)
-    out[ARMOUR] = Material([c[0] for c in COLOURS], shell, gloss=lambda v: .34 + .30 * v, relief=.35, grain=.5)
+    out[SKIN] = Material([BONE] * 4, hide, gloss=.2, relief=.5, grain=.4)
+    out[ARMOUR] = Material([c[0] for c in COLOURS], shell, gloss=lambda v: .50 + .28 * v, relief=.2, grain=.25)
     out[BLADE] = Material([c[1] for c in COLOURS], kit.level(kit.crystal, 0, .72), glow=lambda v: .15 * v, gloss=.7)
     out[CLAW] = Material([c[0] for c in COLOURS], kit.level(kit.horn, .3, 1), gloss=lambda v: .30 + .30 * v)
     out[SHAFT] = Material([later.WOOD] * 4, kit.level(kit.grain, 0, .28), gloss=.25)
     out[EYE] = Material([later.RED] * 4, kit.level(kit.eye, .18, .5), glow=.4, gloss=.65, relief=0)
-    out[SPARK] = Material([SPIT] * 4, kit.level(later.crackle, .3, .8), glow=.8, gloss=.2, relief=0)
-    out[HAZE] = Material([LIGHT] * 4, kit.level(later.crackle, .42, .78), glow=1, gloss=kit.GLASS, relief=0)
+    out[SPARK] = Material([SPIT] * 4, kit.level(later.crackle, .45, .95), glow=1, gloss=kit.GLASS, relief=0)
+    out[HAZE] = Material([WARM] * 4, kit.level(later.crackle, .2, .9), glow=1, gloss=kit.GLASS, relief=0)
     out.append(Material([GUT] * 4, kit.level(kit.wet, .12, .62), gloss=.5, relief=.3, grain=.2))
+    out.append(Material([LIGHT] * 4, kit.level(later.crackle, .85, 1), glow=1, gloss=kit.GLASS, relief=0))
+    out.append(Material([AIR] * 4, kit.level(later.crackle, .2, .9), glow=1, gloss=kit.GLASS, relief=0))
     out[SMOKE] = Material([CHARGE] * 4, kit.level(later.crackle, .2, .6), glow=kit.LASTING, gloss=kit.CLOUD, relief=0)
     return out
 
 
 def sequences():
     out = {k: v for k, v in later.sequences().items() if k != 12}
-    out[1] = ("dying (hard)", kit.play(RIG, later.pose(**later.GUARD), dying_hard(), 3))
+    for t, w in enumerate(out[2][1]):  # the crystals start to glow, and the light grows until it strikes
+        up = w["Staff"][0] @ np.array([0, 1, 0])
+        kit.swell(w, "Shock", "Shock2", later.tip(w), up, .12 + .88 * float(smooth(0, 9, t)))
+        if t < 10:  # only the blow leaves a trail
+            kit.put_away(RIG, w, *(n + twin for n in TRAIL for twin in ("", "2")))
+    out[1] = ("dying (hard)", kit.play(later.RIG, later.pose(**later.GUARD), dying_hard(), 3))
     out[6] = ("dead (hard)", [remains()] * 2)
-    return out
+    return {k: v if k not in (1, 3) and isinstance(v[1], int) else (v[0], SPRAY.run(RIG, v[1]) if k in (1, 3) else SPRAY.away(v[1])) for k, v in out.items()}
 
 
 if __name__ == "__main__":
     Creature("fighter", "The first game's Pfhor fighter", 9, RIG, parts, sequences(), materials(), scale=.88, first=True,
-             stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.", detail=1.3, flash=(later.SHOCK, (.5, .48, .32), 300)).main()
+             stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.", detail=1.3, flash=(later.SHOCK, (.62, .56, .34), 420)).main()
