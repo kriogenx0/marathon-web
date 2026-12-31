@@ -304,7 +304,7 @@ FIRST = [
     Hit("the juggernaut", 21, (3,), 1.6, sparks=["iron"]),
     Hit("the defense drone", 22, (2,), .8, sparks=["iron"] * 2),
     Hit("the trooper", 26, (4,), 1, ["yellow"] * 4),
-    Hit("the wasp", 27, (6,), .85, ["violet"] * 3),
+    Hit("the wasp", 27, (6,), .85, ["pink"] * 3),
     Hit("the cyborg leader", 29, (4,), 1.2, ["yellow"]),
 ]
 GLINTS = 2 * KINDS + STAINS  # the first sequence of sparks

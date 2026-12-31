@@ -1709,8 +1709,8 @@
 <Bone tag="Bleed" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-90.00" zrot="70.56" move="30,0,120"/>
 <Bone tag="Splash2" xrot="-0.00" yrot="-90.00" zrot="176.82" move="30,0,120"/>
-<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="-28.87" move="0,0,4"/>
-<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="62.27" move="0,0,4"/>
+<Bone tag="Gush" xrot="-0.00" yrot="51.68" zrot="-0.00" move="0,0,4"/>
+<Bone tag="Gush2" xrot="-0.00" yrot="-51.68" zrot="-0.00" move="0,0,4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-43.30" move="0,0,0"/>
 <Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="76.70" move="0,0,0"/>
 </Bones></Pose>
@@ -1744,8 +1744,8 @@
 <Bone tag="Bleed" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-90.00" zrot="80.58" move="30,0,120"/>
 <Bone tag="Splash2" xrot="-0.00" yrot="-90.00" zrot="166.80" move="30,0,120"/>
-<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="-9.14" move="0,0,4"/>
-<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="42.54" move="0,0,4"/>
+<Bone tag="Gush" xrot="-0.00" yrot="23.61" zrot="-0.00" move="0,0,4"/>
+<Bone tag="Gush2" xrot="-0.00" yrot="-23.61" zrot="-0.00" move="0,0,4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-41.72" move="0,0,0"/>
 <Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="75.12" move="0,0,0"/>
 </Bones></Pose>
@@ -1779,8 +1779,8 @@
 <Bone tag="Bleed" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-90.00" zrot="93.01" move="30,0,120"/>
 <Bone tag="Splash2" xrot="-0.00" yrot="-90.00" zrot="154.37" move="30,0,120"/>
-<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,4"/>
-<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,4"/>
+<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,4"/>
+<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-37.43" move="0,0,0"/>
 <Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="70.83" move="0,0,0"/>
 </Bones></Pose>
@@ -1814,8 +1814,8 @@
 <Bone tag="Bleed" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,4"/>
-<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,4"/>
+<Bone tag="Gush" xrot="-0.00" yrot="12.44" zrot="-0.00" move="0,0,4"/>
+<Bone tag="Gush2" xrot="-0.00" yrot="-12.44" zrot="-0.00" move="0,0,4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-30.92" move="0,0,0"/>
 <Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="64.32" move="0,0,0"/>
 </Bones></Pose>
@@ -1849,8 +1849,8 @@
 <Bone tag="Bleed" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,-10.2"/>
-<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,-10.2"/>
+<Bone tag="Gush" xrot="-0.00" yrot="35.06" zrot="-0.00" move="0,0,4"/>
+<Bone tag="Gush2" xrot="-0.00" yrot="-35.06" zrot="-0.00" move="0,0,4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-22.50" move="0,0,0"/>
 <Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="55.89" move="0,0,0"/>
 </Bones></Pose>
@@ -1884,8 +1884,8 @@
 <Bone tag="Bleed" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,-100.4"/>
-<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,-100.4"/>
+<Bone tag="Gush" xrot="-0.00" yrot="58.48" zrot="-0.00" move="0,0,4"/>
+<Bone tag="Gush2" xrot="-0.00" yrot="-58.48" zrot="-0.00" move="0,0,4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="-12.14" move="0,0,0"/>
 <Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="45.54" move="0,0,0"/>
 </Bones></Pose>
@@ -1919,8 +1919,8 @@
 <Bone tag="Bleed" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,-221.6"/>
-<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,-221.6"/>
+<Bone tag="Gush" xrot="-0.00" yrot="78.63" zrot="-0.00" move="0,0,4"/>
+<Bone tag="Gush2" xrot="-0.00" yrot="-78.63" zrot="-0.00" move="0,0,4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="1.29" move="0,0,0"/>
 <Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="32.11" move="0,0,0"/>
 </Bones></Pose>
@@ -1954,8 +1954,8 @@
 <Bone tag="Bleed" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
 <Bone tag="Splash" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
 <Bone tag="Splash2" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="1000000,-1000000,1000000"/>
-<Bone tag="Gush" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,-311.8"/>
-<Bone tag="Gush2" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,-311.8"/>
+<Bone tag="Gush" xrot="-0.00" yrot="89.63" zrot="-0.00" move="0,0,4"/>
+<Bone tag="Gush2" xrot="-0.00" yrot="-89.63" zrot="-0.00" move="0,0,4"/>
 <Bone tag="Puddle" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
 <Bone tag="Puddle2" xrot="-0.00" yrot="-0.00" zrot="16.70" move="0,0,0"/>
 </Bones></Pose>

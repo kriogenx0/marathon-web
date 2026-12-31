@@ -92,9 +92,9 @@
       <splash model_seq="0" kinds="4" ticks="21"/>
       <burst model_seq="4" kinds="4" ticks="33"/>
       <stain model_seq="8" kinds="4" ticks="1200"/>
-      <skin clut="0" normal_image="models/blood-violet.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="1" normal_image="models/blood-violet.jpg" glow_image="models/blood-surface.jpg"/>
-      <skin clut="2" normal_image="models/blood-violet.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="0" normal_image="models/blood-pink.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="1" normal_image="models/blood-pink.jpg" glow_image="models/blood-surface.jpg"/>
+      <skin clut="2" normal_image="models/blood-pink.jpg" glow_image="models/blood-surface.jpg"/>
     </model>
     <model coll="29" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
            lit="true" scale="1.2" side="0" force_sprite_depth="true" skin_span="1117">  <!-- of the cyborg leader -->

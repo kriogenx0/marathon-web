@@ -196,21 +196,25 @@ def chunk(i):
 
 
 def gush():
-    """Blood thrown up where it hits the ground, as a mesh: long, thin threads that bend outwards, all from one place, and drops."""
+    """Blood thrown up where it hits the ground, as a mesh: tongues that are thick where they leave the pool, fan out all round,
+    bend over and run out into threads, with drops ahead of them."""
     r = np.random.RandomState(14)
     out = [kit.closed([np.stack([np.cos(q) * wide, np.full(16, y), np.sin(q) * wide], 1) for q in [np.arange(16) * np.pi / 8]
-                       for y, wide in ((-6, 60), (6, 74), (22, 46))], A([0, -8, 0]), A([0, 30, 0]))]
-    for i in range(24):
-        a, high = i * 2.4, r.uniform(110, 420)
-        way = A([np.cos(a), 0, np.sin(a)]) * r.uniform(110, 350) * (1.25 - high / 560)
-        u = np.linspace(.08, 1, 6)
-        line = way * u[:, None] + A([0, high, 0]) * (np.sin(u * 1.9) / np.sin(1.9 * min(1, .83)))[:, None] + np.outer(np.sin(u * 3), r.uniform(-16, 16, 3))
-        fat = r.uniform(6, 11) * np.linspace(1, .14, 6) + .8
-        fat[3:] *= r.uniform(.8, 2.1, 3)
-        out.append(kit.tongue(line, fat, 5))
+                       for y, wide in ((-6, 96), (5, 104), (16, 70))], A([0, -8, 0]), A([0, 22, 0]))]
+    for i in range(26):
+        a = i * 2.4
+        steep = r.uniform(.25, 1)
+        far, high = 330 - 210 * steep + r.uniform(-40, 40), 60 + 260 * steep * r.uniform(.6, 1)
+        way, side = A([np.cos(a), 0, np.sin(a)]), A([-np.sin(a), 0, np.cos(a)])
+        u = np.linspace(0, 1, 8)
+        line = way * (34 + 40 * (1 - steep) + far * u ** 1.25)[:, None] + side * (r.uniform(-34, 34) * np.sin(u * 2.6))[:, None]
+        line = line + A([0, high, 0]) * np.sin(u * r.uniform(1.7, 2.35))[:, None]
+        fat = r.uniform(15, 25) * (1 - u) ** 1.5 + r.uniform(3, 5.5) * (1 - .6 * u)
+        fat[4:7] *= r.uniform(.75, 1.7, 3)
+        out.append(kit.tongue(line, fat, 6))
         for _ in range(2):
             v, n, t = kit.bead(r, r.uniform(3, 8), r.uniform(8, 18))
-            out.append((v + line[-1] + (line[-1] - line[-2]) * r.uniform(.2, .8) + r.normal(size=3) * 16, n, t))
+            out.append((v + line[-1] + (line[-1] - line[-2]) * r.uniform(.3, 1.4) + r.normal(size=3) * 14, n, t))
     return kit.joined(out)
 
 
@@ -331,8 +335,9 @@ def crash(t):
         from scipy.spatial.transform import Rotation, Slerp
         both_ = Slerp([0, 1], Rotation.from_matrix(np.stack([from_[0], q])))(u).as_matrix()
         w[name] = (spin @ both_, spot)
-    if t < .75:
-        kit.swell(w, "Gush", "Gush2", (0, 4 - 330 * smooth(.35, .75, t), 0), (0, 1, 0), .7 + .4 * smooth(0, .2, t))
+    if t < .75:  # the two bones turned apart around x press it flat: it leaps up and falls back into the pool
+        flat = np.degrees(np.arccos(min(1, .62 + .4 * smooth(0, .15, t)) * (1 - smooth(.22, .72, t) ** 1.4)))
+        w["Gush"], w["Gush2"] = (turn(-flat), A([0, 4, 0.0])), (turn(flat), A([0, 4, 0.0]))
     if t < .3:
         kit.swell(w, "Splash", "Splash2", (0, 120, 30), (0, 0, 1), .6 + 1.3 * t)
     kit.swell(w, "Puddle", "Puddle2", (0, 0, 0), (0, 1, 0), .5 + .55 * smooth(0, .8, t))
@@ -400,14 +405,15 @@ def broken(p, n, ao, edge):
 
 OWN = [kit.Collection(27, kit.MARATHON).ramps(i) for i in range(3)]
 joined = lambda a, b: [np.vstack([r[a], r[b]]) for r in OWN]
+PINK = [kit.BLOOD["pink"]] * 3
 MATERIALS = [
     Material(0, bark, gloss=lambda v: .20 + .20 * v, relief=.7, grain=.7),
     Material(0, horny, gloss=lambda v: .24 + .22 * v, relief=.35, grain=.4),
     Material(1, gaze, glow=.12, gloss=.88, relief=0),
     Material(joined(2, 3), membrane, glow=.14, gloss=.3, relief=.35, grain=.1),
     Material(3, raw, gloss=.5, relief=.4, grain=.1),
-    Material(4, kit.level(kit.wet, .16, .74), gloss=.55, relief=.3, grain=0),
-    Material(joined(0, 4), broken, gloss=.4, relief=.5, grain=.3),
+    Material(PINK, kit.level(kit.wet, .1, .9), gloss=.55, relief=.3, grain=0),
+    Material([np.vstack([r[0], blood]) for r, blood in zip(OWN, PINK)], broken, gloss=.4, relief=.5, grain=.3),
 ]
 
 if __name__ == "__main__":

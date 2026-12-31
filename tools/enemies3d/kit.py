@@ -931,7 +931,7 @@ BLOOD = {  # by colour, from dark to light
     "sky": ramp("20232f", "3f425b", "5f638a", "8088b8", "a4adeb"),
     "sea": ramp("04301a", "0c5a34", "168a50", "26b86e", "4ce494"),
     "purple": ramp("10000a", "2c001c", "4e0034", "74004e", "9c0068"),
-    "violet": ramp("0c0008", "22001a", "3c002e", "560042", "700456"),
+    "pink": ramp("16000d", "3c0025", "690041", "8f0059", "b00a6c"),
     "teal": ramp("00262c", "00515d", "00748a", "0096b0", "3cc4d8"),
     "grey": ramp("1c1c1e", "4c4c50", "86868a", "bcbcc0", "f0f0f2"),
 }
