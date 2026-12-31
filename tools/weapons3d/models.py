@@ -533,7 +533,7 @@ def m1_magnum():
     (h0, y2), (h1, y3) = at(7, 21), at(63, 10)
     c0, c1 = at(43, 0)[0], at(57.5, 0)[0]
     shine = _sheen((23, 24, 27), (128, 131, 136), 0, 60)
-    housing = box((33, (y3 - y2) / 2, (h1 - h0) / 2), (0, (y2 + y3) / 2, (h0 + h1) / 2), r=15)
+    housing = box((33, (y3 - y2) / 2, (c0 - 3 - h0) / 2), (0, (y2 + y3) / 2, (h0 + c0 - 3) / 2), r=15)     # up to the cylinder, which only the rail crosses
     tilt = -14
     grip = _smooth([at(*p) for p in ((57, 23), (64, 16), (70, 18), (71.5, 23), (69.5, 30), (71, 38), (75, 44), (80, 48.5), (72, 52), (57, 58), (55.5, 56),
                                      (60, 52), (60.5, 48), (58, 44), (58.5, 41), (57, 37), (59, 33), (58, 28))])
@@ -543,7 +543,7 @@ def m1_magnum():
     def steel(v):                   # the cylinder: worn mid-grey steel, darker in its flutes and rings (Alex: it looked blank from above)
         out = np.hypot(v[:, 0], v[:, 1] - axis)
         k = np.clip((out - 49) / 7, 0, 1)[:, None]
-        streak = .92 + .08 * np.sin(np.arctan2(v[:, 0], v[:, 1] - axis) * 23)[:, None]
+        streak = .92 + .08 * np.sin(np.arctan2(v[:, 0], v[:, 1] - axis) * 24)[:, None]
         return ((np.array([26, 27, 30]) * (1 - k) + np.array([112, 115, 121]) * k) * streak).astype(np.uint8)
     hook = [(53.4, 22.5), (54.4, 24.8), (54.8, 27.2), (54.2, 29.6), (52.8, 31.4), (50.8, 32.4)]
     body = [
@@ -559,11 +559,10 @@ def m1_magnum():
                         *[box((11, 24, 16), (0, (sight + y3) / 2 - 8, at(c, 0)[0]), r=4) for c in (33, 44, 60)], k=3),
                   cyl(18.5, front - 40, back + 40, (0, sight), r=1)), DARK.painted(shine), 2.2, .3),
         Piece(union(*[cut(cyl(21, z - 2.5, z + 2.5, (0, sight), r=1), cyl(17, z - 20, z + 20, (0, sight), r=1)) for z in (back - 9, front + 9)]), BRIGHT, 1.4, .4),
-        # Cylinder, bright and fluted, bulging on both sides (Alex).
-        Piece(cut(cyl(57, c0, c1, (0, axis), r=7), *[cyl(14, c0 - 40, c1 - 30, (62 * np.sin(q), axis + 62 * np.cos(q)), r=6) for q in np.radians(np.arange(0, 360, 60))],
-                  *[cut(cyl(70, z - 1.6, z + 1.6, (0, axis)), cyl(54.5, z - 5, z + 5, (0, axis))) for z in (c1 - 9, c1 - 16)]), M1_STEEL.painted(steel), 1.6, .4),
+        Piece(box((15, 7, (c1 + 78 - c0) / 2), (0, y3 + 4, (c0 + c1 - 2) / 2), r=2.5), DARK.painted(shine), 1.8, .3),
         # The round shield behind it, narrowing to the back, with the hammer's slot.
-        Piece(cut(union(cyl(54, c1 + 3, c1 + 38, (0, axis - 2), r=16), box((24, 40, 20), (0, axis + 58, c1 + 20), r=12),
+        # It stops short of the scope, which stands on its own mounts on a flat rail (Alex).
+        Piece(cut(union(cyl(54, c1 + 3, c1 + 38, (0, axis - 2), r=16),
                         ellipsoid((46, 50, 44), (0, axis - 4, c1 + 24)), k=20), box((8, 34, 40), (0, axis, at(67, 0)[0] + 18), r=3)), DARK.painted(shine), 2.6, .25),
         Piece(cut(handle, lambda p: tang - p[:, 1] - .5 * p[:, 2]), M1_BROWN, 2.6, .25),
         Piece(both(handle, lambda p: tang - p[:, 1] - .5 * p[:, 2]), DARK.painted(shine), 2.6, .25),   # the dark frame above the hand, as seen from behind
@@ -586,9 +585,15 @@ def m1_magnum():
     back_of = np.array([0, 0, -1.0]) + push * push[2]
     back_of /= np.linalg.norm(back_of)
     palm = from_hand(pieces, np.stack([back_of, np.cross(push, back_of), push], axis=1) * [[-1], [1], [1]], (-14, 0, -60), HAND / 1.27)
+    # Cylinder, bright and fluted, bulging on both sides (Alex). It turns by one
+    # chamber with each shot (Alex). It looks the same after that turn, so the
+    # model has it twice: weapons.mml shows the one that turns during the turn
+    # and the still one the rest of the time, and nothing has to turn back.
+    cylinder = [Piece(cut(cyl(57, c0, c1, (0, axis), r=7), *[cyl(14, c0 - 40, c1 - 30, (62 * np.sin(q), axis + 62 * np.cos(q)), r=6) for q in np.radians(np.arange(0, 360, 60))],
+                  *[cut(cyl(70, z - 1.6, z + 1.6, (0, axis)), cyl(54.5, z - 5, z + 5, (0, axis))) for z in (c1 - 9, c1 - 16)]), M1_STEEL.painted(steel), 1.6, .4)]
     # A part of its own, so weapons.mml can swing it back and forward (Alex).
     hammer = [Piece(union(cone((0, axis - 26, at(64, 0)[0]), (0, axis + 18, at(68, 0)[0]), 6.5, 6), box((7, 21, 6), (0, axis + 9, at(69, 0)[0]), r=3), box((7, 5, 12), (0, axis + 27, at(70, 0)[0]), r=3), k=5), M1_GREY, 1.8, .3)]
-    return {"body": body, "hammer": hammer, "hands": hands, "loader": loader, "palm": palm, "flash": flash(260, (0, axis, at(-5, 0)[0]))}
+    return {"body": body, "cylinder": cylinder, "cylinder_turn": cylinder, "hammer": hammer, "hands": hands, "loader": loader, "palm": palm, "flash": flash(260, (0, axis, at(-5, 0)[0]))}
 
 
 def _sheen(dark, light, x0=10, x1=150):
@@ -739,7 +744,7 @@ def m1_fusion():
         (52, 42), (50.5, 39), (45, 37.5), (41, 33.5))]
 
     behind = PchipInterpolator([-30, -20, -6, 16, 38, 64, 80, 90], [12, 12.5, 16, 36, 50, 51, 45, 36])
-    ahead = PchipInterpolator([-30, -13, -4.5, 36, 64, 80, 90], [16, 17, 42, 50, 51, 45, 36])   # the step lies between the block's rectangles
+    ahead = PchipInterpolator([-30, -14, 4, 36, 64, 80, 90], [16, 17, 42, 50, 51, 45, 36])
 
     def half(p):
         # Wide above, and behind it narrowing below the lights towards the stud.
@@ -770,11 +775,9 @@ def m1_fusion():
         t = np.clip((p[:, 1:2] + 50) / 125, 0, 1) ** .8
         return np.array([18, 132, 154]) * (1 - t) + np.array([8, 66, 82]) * t
 
-    # The sides' markings, from the drawing (Alex: "this part should be there"),
-    # all made the same way: white rectangles on a dark plate that lies just
-    # proud of the side, with even gaps. On the front block a tall one and two
-    # low ones, and a column of four small ones above them up to the top; at the
-    # back a row of six behind two dots.
+    # White markings, lying just proud of the sides (Alex, from the pickup): a
+    # strip on the block that goes all the way up, and a stripe towards the
+    # back with two dots ahead of it.
     def marked(shape, out=1.2):
         return both(lambda p: whole(p) - out, lambda p: np.where(p[:, 1] > 20, 28, 8) - np.abs(p[:, 0]), shape)
 
@@ -788,36 +791,31 @@ def m1_fusion():
     def dot(col):
         z, y = at(col, 14.5)
         return lambda p: np.hypot(p[:, 2] - z, p[:, 1] - y) - 5.5
-    muzzle = at(8.5, 0)[0]
-
-    def tile(col0, col1, row0, row1):
-        (z0, y1), (z1, y0) = at(col0, row0), at(col1, row1)
-        return patch(z0, z1, y0, y1, 1.5)
-    tiles = [tile(13.7, 28.7, *rows) for rows in ((21.7, 25.3), (26.5, 30.1), (31.5, 47.7))] \
-        + [tile(12, 15, row, row + 2) for row in (7, 10, 13, 16)] \
-        + [tile(52.2 + 4.5 * i, 55.7 + 4.5 * i, 13.2, 15.8) for i in range(6)]
-    plates = [tile(12.7, 29.7, 20.7, 48.7), tile(11, 16, 6, 19), tile(51.2, 79.7, 12.2, 16.8)]
+    front, muzzle = at(21, 0)[0], at(8.5, 0)[0]
     lights = [(x, 34) for x in (-27, 0, 27)]
+    bore = cyl(20, -400, muzzle + 34, (0, 44), r=1)
     body = [
-        Piece(cut(both(shaped, steel), *[cyl(8.6, 49, 80, spot, r=1) for spot in lights]), FUSION_STEEL, 1.8, .3),
-        Piece(cut(both(whole, blue), cyl(20, -400, muzzle + 6, (0, 46), r=1)), M1_TEAL.painted(fade), 1.8, .3),
+        Piece(cut(both(shaped, steel), bore, *[cyl(8.6, 49, 80, spot, r=1) for spot in lights]), FUSION_STEEL, 1.8, .3),
+        Piece(cut(both(whole, blue), bore), M1_TEAL.painted(fade), 1.8, .3),
         Piece(both(lambda p: whole(p) - .5, lambda p: np.abs(p[:, 1] - seam) - 1.3, lambda p: p[:, 2] - 42, lambda p: at(30, 0)[0] - p[:, 2]), BLACK, 1.3, .4),  # seam
         Piece(both(whole, dark), DARK, 1.8, .3),                                                     # the dark back, narrowing to the stud
-        Piece(both(cut(whole, valley, k=12), lambda p: groove(p) - 2.5, lambda p: -groove(p) - .6, lambda p: p[:, 2] - 20), DARK, 1.5, .3),  # the groove's dark floor
+        Piece(cut(both(cut(whole, valley, k=12), lambda p: groove(p) - 2.5, lambda p: -groove(p) - .6, lambda p: p[:, 2] - 20), bore), DARK, 1.5, .3),  # the groove's dark floor
         Piece(both(lambda p: whole(p) - .5, lambda p: np.abs(p[:, 1] - 49) - .8, lambda p: np.abs(p[:, 0]) - 30, lambda p: 40 - p[:, 2]), BLACK, .9, .6),   # thin line over the lights
         Piece(union(*[cyl(9, 44, 50, spot, r=1) for spot in lights]), BLACK, 1.2),                     # the bottoms of the lights' holes
         Piece(ellipsoid((5.5, 5.5, 4), (0, -9, 49)), BRIGHT, 1.3, .4),                               # small stud above the hand
         Piece(union(ellipsoid((13, 13, 13), (0, 79, at(25, 0)[0])), cyl(5, 50, 80, (at(25, 0)[0], 0)[::-1], axis=1, r=1), k=3), BRIGHT, 1.4, .4),   # iron sight, a round bead in the groove (Alex)
-        Piece(union(*[cyl(r, z - 3, z + 3, (0, 44), r=2) for r, z in ((30, muzzle), (25, muzzle - 6), (19, muzzle - 12))], k=3), DARK, 2),  # muzzle
-        Piece(marked(union(*plates), .7), BLACK, 1.3, .4),
-        Piece(marked(union(*tiles, *[dot(c) for c in (41, 47)]), 1.9), WHITE, 1.1, .9),
+        Piece(cut(union(cyl(30, muzzle - 3, muzzle + 8, (0, 44), r=2), cyl(26, muzzle - 16, muzzle, (0, 44), r=4), k=2), cyl(18, -400, muzzle + 60, (0, 44), r=1)), DARK, 1.6, .4),  # muzzle, open: the charge comes from there (Alex)
+        Piece(cut(cyl(19.5, muzzle - 9, muzzle - 5, (0, 44), r=1), cyl(15, -400, 0, (0, 44), r=1)), BRIGHT, 1.2, .5),   # a steel ring inside it
+        Piece(marked(patch(front - 21, front + 21, at(0, 46.5)[1], 68, 3), 1.6), WHITE, 1.4, .4),   # the strip
+        Piece(union(marked(patch(at(52, 0)[0], 36, at(0, 14.5)[1] - 4.5, at(0, 14.5)[1] + 4.5, 2)), *[marked(dot(c)) for c in (41, 47)]), WHITE, 1.4, .4),
         Piece(cone((0, 2, at(62, 0)[0]), (0, -18, at(60, 0)[0]), 5, 4), BRIGHT, 1.6),                # trigger
     ]
     body += held((.2, -1, 1), size=HAND / 1.86, seed=4, at=(0, -47, at(72, 0)[0]), radius=19, rx=-4, mirror=True, trigger=(0, -8, -33))
     # The red lights are set into the steel, and subtle (Alex); a part each, so
     # weapons.mml can brighten them one by one as the pistol charges (Alex).
     lamps = {f"light{i + 1}": [Piece(ellipsoid((6.4, 6.4, 4), (x, y, 50)), lamp((104, 11, 9), .1), 1, .3)] for i, (x, y) in enumerate(lights)}
-    return {"body": body, **lamps, "flash": flash(210, (0, 44, muzzle - 40))}   # a blue flash, not an outline (Alex)
+    core = [Piece(union(ellipsoid((14, 14, 9), (0, 44, muzzle + 8)), cyl(20, muzzle + 8, muzzle + 30, (0, 44))), lamp((14, 58, 112), .12), 1.4, .4)]   # glows as the pistol charges
+    return {"body": body, **lamps, "core": core, "flash": flash(210, (0, 44, muzzle - 40))}   # a blue flash, not an outline (Alex)
 
 
 def m1_launcher():

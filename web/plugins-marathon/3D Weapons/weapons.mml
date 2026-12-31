@@ -15,6 +15,8 @@
     <weapon_model collection="1" file="models/m1_magnum.a1w" sequences="5,10,0" x="-8" y="78" pitch="1" yaw="0.4" scale="1.27">
       <part name="all" pivot_y="-60" pivot_z="60"/>
       <part name="hammer" pivot_y="150" pivot_z="-7"/>
+      <part name="cylinder" hidden="true"/>
+      <part name="cylinder_turn" hidden="true" pivot_y="176.4"/>
       <part name="loader" hidden="true"/>
       <part name="palm" hidden="true"/>
       <part name="flash" hidden="true" red="1" green="0.5" blue="0.12"/>
@@ -26,6 +28,17 @@
       <key sequence="10" part="hammer" frame="0.8" pitch="48"/>
       <key sequence="10" part="hammer" frame="2.6" pitch="48"/>
       <key sequence="10" part="hammer" frame="3.3"/>
+      <!-- the cylinder turns by one of its six chambers while the hammer is back.
+           It looks the same after that, so the still one takes over again -->
+      <key sequence="5" part="cylinder" frame="0"/>
+      <key sequence="5" part="cylinder" frame="99"/>
+      <key sequence="0" part="cylinder" frame="0"/>
+      <key sequence="0" part="cylinder" frame="99"/>
+      <key sequence="10" part="cylinder" frame="0"/>
+      <key sequence="10" part="cylinder" frame="1"/>
+      <key sequence="10" part="cylinder_turn" frame="1"/>
+      <key sequence="10" part="cylinder_turn" frame="3.2" roll="60"/>
+      <key sequence="10" part="cylinder_turn" frame="99" roll="60"/>
       <key sequence="10" part="all" frame="0"/>
       <key sequence="10" part="all" frame="1" y="-8" z="30"/>
       <key sequence="10" part="all" frame="1.6" y="-14" z="30"/>
@@ -53,10 +66,11 @@
 
     <weapon_model collection="1" file="models/m1_fusion.a1w" sequences="12,16" x="0" y="188" z="0" pitch="-9" scale="1.86">
       <part name="all" pivot_y="60" pivot_z="-30"/>
-      <!-- the red lights come on one by one as it charges -->
+      <!-- the red lights come on one by one as it charges, and the muzzle glows -->
       <part name="light1" charge_glow="45" charge_from="0" charge_to="0.33"/>
       <part name="light2" charge_glow="45" charge_from="0.33" charge_to="0.66"/>
       <part name="light3" charge_glow="45" charge_from="0.66" charge_to="1"/>
+      <part name="core" charge_glow="14"/>
       <!-- a blue flash (Alex), then the original's kick: the muzzle swings up until the top shows -->
       <part name="flash" hidden="true" red="0.1" green="0.5" blue="1"/>
       <key sequence="16" part="flash" frame="0" glow="1" scale="0.9"/>
