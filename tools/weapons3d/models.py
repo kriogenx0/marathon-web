@@ -40,6 +40,11 @@ MAGNUM_GREY = M((66, 69, 84), metal=.65, gloss=.55, kind=M.METAL)   # its hammer
 MAGNUM_GRIP = M((50, 24, 19), metal=.1, gloss=.4, kind=M.LEATHER)
 MAGNUM_SCOPE = M((17, 19, 24), metal=.25, gloss=.35, kind=M.PLAIN)
 SHOTGUN_STEEL = M((45, 48, 63), metal=.7, gloss=.6, kind=M.METAL)
+SMG_STEEL = M((70, 76, 89), metal=.7, gloss=.62, kind=M.METAL)
+SMG_CAP = M((50, 55, 64), metal=.6, gloss=.42, kind=M.METAL)
+SMG_SHROUD = M((31, 31, 27), metal=.1, gloss=.32, kind=M.PLAIN)
+SMG_GRIP = M((24, 27, 24), metal=.05, gloss=.35, kind=M.LEATHER)
+SMG_DARK = M((17, 15, 16), metal=.3, gloss=.4, kind=M.PLAIN)
 CHROME = M((132, 136, 146), metal=.85, gloss=.75, kind=M.METAL)
 SHOTGUN_WOOD = M((47, 18, 10), gloss=.42, kind=M.WOOD)
 SCOPE_DARK = M((42, 18, 15), metal=.3, gloss=.4, kind=M.PLAIN)      # the scope's reddish-brown rim and knob
@@ -532,28 +537,78 @@ def alien():
 
 
 def smg():
-    ring = union(torus(50, 6, (0, 304, -300)), cone((0, 262, -300), (0, 296, -300), 5, 4))
+    """Infinity's submachine gun, one gun that fits all of its pictures: idle
+    and firing (from behind), reloading (rolled to its right, from above), the
+    pickup, and the side drawing in the weapon display (Shapes collection 0,
+    frame 56). A steel receiver tube with a slimmer tube on top, both closed by
+    flat caps; a ring sight with a post in front and a stub sight at the back;
+    a wide olive shroud round the barrel; flared steel sides that hold the drum;
+    and a black pistol grip. Origin = the receiver tube's axis at its back;
+    -z = muzzle."""
+    def at(col, row):               # a pixel of the drawing, in (z, y)
+        return (col - 100) * 7.8, (20.9 - row) * 11
+
+    def yz(col, row):
+        return at(col, row)[::-1]
+
+    def side(points, rounds=2):
+        return slab(_smooth([at(*p) for p in points], rounds), [], lambda p: np.full(len(p), 300, np.float32), r=1)
+
+    def fit(shape, outline, k=9):
+        return cut(shape, lambda p: -outline(p), k=k)
+    front, back = at(53.5, 0)[0], at(104.5, 0)[0]
+    top, slim = 73, 45                                      # the upper tube's axis and radius
+    axis = 14                                               # the shroud's
+    s0, s1, s2 = (at(c, 0)[0] for c in (-7, 25, 52))
+    shroud = cut(union(cone((0, axis, s0 + 26), (0, axis, s1 + 20), 88, 118), cyl(118, s1 - 14, s2, (0, axis), r=12), k=16),
+                 cyl(40, s0 - 100, s0 + 120, (0, axis), r=3), lambda p: p[:, 2] - s0 - 4, k=6)
+
+    def flare(p):                   # steel sides that run down and out from the receiver
+        half = np.interp(p[:, 1], (-76, -40, 0, 40), (90, 81, 69, 60)).astype(np.float32)
+        return (np.abs(p[:, 0]) - half) * .9
+    z0, z1 = at(56.5, 0)[0], at(78, 0)[0]
+    sides = cut(flare, lambda p: 38 - p[:, 1], lambda p: p[:, 1] + 74, lambda p: p[:, 2] - front - 12, lambda p: back - 44 - p[:, 2], k=26)
+    drum_hole = cyl(101, z0 - 4, z1 + 30, (0, -106), r=4)
+    ring = cut(cyl(58, at(54, 0)[0], at(57.4, 0)[0], (0, top + slim + 54), r=3), cyl(50, -900, 0, (0, top + slim + 54), r=1))
+    grip = fit(box((40, 220, 160), (0, *yz(95, 44)), r=26),
+               side([(77, 27), (101, 27), (101, 32), (97, 34.5), (95, 37.5), (97, 40.5), (101, 45), (104.5, 51), (106, 57), (105, 60.5), (94, 60.5), (93, 54), (90, 48), (86, 43), (83.5, 40), (82, 36), (81, 32.5), (77, 32)]), 14)
+    guard = cut(box((9, 54, 42), (0, *yz(80.4, 37.3)), r=8), box((30, 47, 35), (0, *yz(80.4, 37.3)), r=7))
+    hook = [(79.4, 32), (80.4, 35), (80.5, 37.5), (79.6, 40), (78.2, 41)]
+    # Parts of their own: weapons.mml draws them larger in the view from behind,
+    # where Bungie's picture has less perspective than the game.
+    shroud = [Piece(shroud, SMG_SHROUD, 3.4, .3), Piece(cyl(38, s0 + 90, s0 + 130, (0, axis)), BLACK, 5)]
+    ring = [Piece(ring, SMG_CAP, 1.6, .45),
+            Piece(cone((0, top + slim - 6, at(55.7, 0)[0]), (0, top + slim + 52, at(55.7, 0)[0]), 6, 3.6), BLACK, 1.8, .4),
+            Piece(box((16, 9, 15), (0, top + slim - 3, at(55.8, 0)[0]), r=4), SMG_CAP, 2.4)]
     body = [
-        Piece(ring, DARK, 2.4, .25),
-        Piece(union(cyl(34, -330, -140, (0, 214), r=8), cyl(42, -300, -262, (0, 222), r=8), k=8), TEAL, 3),
-        Piece(union(loft([(-560, 62, 60, 176), (-480, 84, 46, 206), (-330, 88, 40, 212)], r=6, power=2.1)), DARK, 4),   # shroud
-        Piece(cut(cyl(30, -640, -500, (0, 126), r=4), cyl(17, -700, -600, (0, 126), r=1)), STEEL, 3),
-        Piece(union(cyl(80, -350, 40, (0, 140), r=16)), TEAL, 4, .2),                 # upper cylinder
-        Piece(torus(68, 4, (0, 140, 40)), DARK, 3),
-        Piece(cyl(14, 34, 48, (0, 140), r=4), BRIGHT, 2.8),
-        Piece(box((34, 40, 130), (22, 40, -110), r=12), BLACK, 4),                    # cradle the drum slides over
-        Piece(union(cone((-60, 60, -80), (-150, -70, 70), 34, 40), cone((-150, -70, 70), (-190, -220, 150), 40, 46), k=16), DARK, 4),
-        Piece(cone((-88, 150, -120), (-128, 168, -84), 12, 12), BRIGHT, 2.6),
-        Piece(place(box((27, 80, 32), r=13), at=(20, -140, 40), rx=-10), BLACK),
-    ] + held((.12, -.42, 1), size=HAND / 2.01, seed=8, at=(20, -130, 40), rx=-10)
-    drum = [Piece(cyl(112, -300, 96, r=20), TEAL, 4.2, .2),
-            Piece(torus(96, 4, (0, 0, 96)), DARK, 3),
-            Piece(cyl(18, 90, 106, r=5), BRIGHT, 2.8),
-            Piece(union(*[box((5, 6, 170), (113 * np.cos(a), 113 * np.sin(a), -110), r=2.5)
-                          for a in np.radians((-20, 5, 30, 150, 175, 200))]), STEEL, 3)]
-    return {"body": body, "drum": drum,
-            "offhand": held((-.3, -.7, .7), size=HAND / 2.01, radius=44, seed=9, at=(-66, -62, -60), rx=80, rz=-20, mirror=True),
-            "flash": flash(300, (0, 126, -690))}
+        Piece(union(cyl(67, front, back - 34, r=4), cyl(slim, front, back - 34, (0, top), r=4), k=5), SMG_STEEL, 2.6, .35),
+        # The collars at the back, and the caps in them.
+        Piece(cut(union(cyl(71, back - 38, back, r=5), cyl(slim + 3, back - 38, back - 2, (0, top), r=5), k=4), cyl(63, back - 5, back + 20, r=2)), SMG_STEEL, 2.2, .4),
+        Piece(cyl(63.5, back - 12, back - 4), SMG_CAP, 3),
+        Piece(union(*[cone((x, y, front + 30), (x, y, back - 46), 4, 4) for x, y in ((68, 10), (-68, 10), (66, -8), (-66, -8))]), SMG_STEEL, 2, .4),   # rails along it
+        Piece(cut(sides, drum_hole, cyl(66, -900, 200)), SMG_STEEL, 3, .3),
+        # The stub sight: a short round post with a hollow top and a screw at its side.
+        Piece(cut(union(cone((0, 92, at(93, 0)[0]), (0, 132, at(93, 0)[0]), 40, 31), cone((0, 122, at(93, 0)[0]), (0, 150, at(93.3, 0)[0]), 31, 31), k=10), lambda p: 159 - p[:, 1], k=5), SMG_STEEL, 2, .4),
+        Piece(place(cyl(21, -5, 5, r=2), at=(0, 157, at(93.2, 0)[0]), rx=90), BLACK, 2.4),
+        Piece(place(cyl(13, -8, 10, r=3), at=(33, 134, at(93, 0)[0]), ry=90), SMG_CAP, 2),
+        Piece(grip, SMG_GRIP, 3, .3),
+        Piece(guard, SMG_GRIP, 2.2, .35),
+        Piece(union(*[cone((0, *yz(*p)), (0, *yz(*q)), a, b) for p, q, a, b in zip(hook, hook[1:], (10, 9, 8, 7), (9, 8, 7, 5))], k=2), BRIGHT, 2.2, .4),
+    ]
+    size = 1.6
+    hands = held((.3, -.5, 1), size=size, seed=1, at=(0, *yz(95, 45)), rx=-20, radius=38, long=16, deep=-4,
+                 thumb=((-52, 70, 30), (-58, 78, -20)), trigger=(-4, *yz(80.8, 38)), palm=True)
+    drum = [Piece(cyl(99, z0, z1 - 14, r=9), SMG_STEEL, 3, .3),
+            Piece(cut(cyl(99, z1 - 16, z1, r=5), cyl(90, z1 - 5, z1 + 20, r=2)), SMG_STEEL, 2.6, .35),
+            Piece(cyl(90.5, z1 - 12, z1 - 4), SMG_DARK, 4),
+            # Its mouth, with the first cartridges showing.
+            Piece(cut(box((30, 26, 62), (6, 94, (z0 + z1) / 2 + 26), r=6), box((14, 40, 50), (14, 116, (z0 + z1) / 2 + 26), r=3)), SMG_CAP, 2.4, .35),
+            Piece(cone((14, 100, (z0 + z1) / 2 - 14), (14, 100, (z0 + z1) / 2 + 62), 12, 12), BRIGHT, 2.4, .4)]
+    # The other hand carries the drum from below: palm up, fingers forward, thumb out.
+    pieces, _ = suit_hand((16, 20, 12, 6), ((-30, 58, -40), (-44, 74, -66)), seed=9, palm=True)
+    offhand = moved(from_hand(pieces, [[0, -1, 0], [-1, 0, 0], [0, 0, 1]], (-27, 0, -78), size), at=(0, -99, (z0 + z1) / 2 + 80), rx=-6)
+    offhand = moved(offhand, rz=-24)
+    return {"body": body, "shroud": shroud, "ring": ring, "hands": hands, "drum": drum, "offhand": offhand}
 
 
 def casing(length, radius):

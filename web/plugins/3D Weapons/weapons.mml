@@ -232,30 +232,55 @@
       <key sequence="7" part="spin" frame="4.9" scale="1.1"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/smg.a1w" sequences="23,24,25" x="5" y="-17" z="0" pitch="7" scale="2.01">
-      <part name="all" pivot_y="-60" pivot_z="80"/>
-      <part name="drum" x="26" y="30"/>
-      <part name="offhand" hidden="true" x="26" y="30" z="-40"/>
-      <part name="flash" hidden="true"/>
-      <key sequence="24" part="flash" frame="0" glow="1"/>
-      <key sequence="24" part="flash" frame="0.99" glow="1" scale="1.15"/>
-      <key sequence="24" part="all" frame="0" z="20" pitch="1"/>
-      <key sequence="24" part="all" frame="1" z="20" pitch="1"/>
+    <weapon_model collection="1" file="models/smg.a1w" sequences="23,24,25" x="13" y="30" z="-453" pitch="-6" scale="3">
+      <part name="shroud" pivot_y="14" pivot_z="-374"/>
+      <part name="ring" pivot_y="118" pivot_z="-346"/>
+      <part name="drum" y="-106" pivot_z="-257"/>
+      <part name="offhand" hidden="true" y="-106" pivot_z="-257"/>
+      <!-- seen from behind, the front is drawn larger, as Bungie's picture has less perspective -->
+      <key sequence="23" part="shroud" frame="0" scale="1.25"/>
+      <key sequence="23" part="ring" frame="0" scale="1.35" y="18"/>
+      <key sequence="24" part="shroud" frame="0" scale="1.25"/>
+      <key sequence="24" part="ring" frame="0" scale="1.35" y="18"/>
+      <key sequence="25" part="shroud" frame="0" scale="1.25"/>
+      <key sequence="25" part="ring" frame="0" scale="1.35" y="18"/>
+      <key sequence="25" part="shroud" frame="0.5" scale="1"/>
+      <key sequence="25" part="ring" frame="0.5" scale="1"/>
+      <key sequence="25" part="shroud" frame="2.5" scale="1"/>
+      <key sequence="25" part="ring" frame="2.5" scale="1"/>
+      <key sequence="25" part="shroud" frame="3" scale="1.25"/>
+      <key sequence="25" part="ring" frame="3" scale="1.35" y="18"/>
+      <!-- firing shakes the gun back a little, as in the original -->
+      <key sequence="24" part="all" frame="0"/>
+      <key sequence="24" part="all" frame="0.25" z="16" pitch="1"/>
+      <key sequence="24" part="all" frame="1" z="5"/>
+      <key sequence="24" part="all" frame="1.25" z="16" pitch="1"/>
       <key sequence="24" part="all" frame="2"/>
-      <key sequence="25" part="all" frame="0" pitch="12" yaw="8" roll="-10"/>
-      <key sequence="25" part="all" frame="1" pitch="26" yaw="18" roll="-24" x="90" y="-60"/>
-      <key sequence="25" part="all" frame="2" pitch="28" yaw="18" roll="-24" x="90" y="-50"/>
+      <!-- reload: the gun turns its left side up, the empty drum drops out, the other hand pushes a full one in -->
+      <key sequence="25" part="all" frame="0"/>
+      <key sequence="25" part="all" frame="0.45" x="191" y="-137" z="-22" yaw="1" pitch="45" roll="-19"/>
+      <key sequence="25" part="all" frame="0.6" x="191" y="-137" z="-22" yaw="1" pitch="45" roll="-19"/>
+      <key sequence="25" part="all" frame="1.35" x="117" y="-67" z="31" yaw="-24" pitch="73" roll="-45"/>
+      <key sequence="25" part="all" frame="1.65" x="117" y="-67" z="31" yaw="-24" pitch="73" roll="-45"/>
+      <key sequence="25" part="all" frame="2.35" x="61" y="-204" z="47" yaw="8" pitch="30" roll="-16"/>
+      <key sequence="25" part="all" frame="2.55" x="61" y="-204" z="47" yaw="8" pitch="30" roll="-16"/>
       <key sequence="25" part="all" frame="3"/>
       <key sequence="25" part="drum" frame="0"/>
-      <key sequence="25" part="drum" frame="0.4" y="-420" z="120"/>
-      <key sequence="25" part="drum" frame="0.41" x="-420" y="-340" z="160" roll="-30"/>
-      <key sequence="25" part="drum" frame="1.1" x="-230" y="-120" z="60" roll="-15"/>
-      <key sequence="25" part="drum" frame="1.7"/>
-      <key sequence="25" part="offhand" frame="0.41" x="-420" y="-340" z="160" roll="-30"/>
-      <key sequence="25" part="offhand" frame="1.1" x="-230" y="-120" z="60" roll="-15"/>
-      <key sequence="25" part="offhand" frame="1.7"/>
-      <key sequence="25" part="offhand" frame="1.95" x="-10"/>
-      <key sequence="25" part="offhand" frame="2.7" x="-420" y="-420" z="160" roll="-30"/>
+      <key sequence="25" part="drum" frame="0.3" y="-420" z="60"/>
+      <key sequence="25" part="drum" frame="0.31" x="-308" y="-609" z="184" pitch="-30"/>
+      <key sequence="25" part="drum" frame="0.55" x="-308" y="-359" z="184" pitch="-30"/>
+      <key sequence="25" part="drum" frame="0.65" x="-308" y="-359" z="184" pitch="-30"/>
+      <key sequence="25" part="drum" frame="1.35" x="-135" y="-37" z="117" pitch="-32" yaw="6"/>
+      <key sequence="25" part="drum" frame="1.6" x="-135" y="-37" z="117" pitch="-32" yaw="6"/>
+      <key sequence="25" part="drum" frame="2"/>
+      <key sequence="25" part="offhand" frame="0.31" x="-308" y="-609" z="184" pitch="-30"/>
+      <key sequence="25" part="offhand" frame="0.55" x="-308" y="-359" z="184" pitch="-30"/>
+      <key sequence="25" part="offhand" frame="0.65" x="-308" y="-359" z="184" pitch="-30"/>
+      <key sequence="25" part="offhand" frame="1.35" x="-135" y="-37" z="117" pitch="-32" yaw="6"/>
+      <key sequence="25" part="offhand" frame="1.6" x="-135" y="-37" z="117" pitch="-32" yaw="6"/>
+      <key sequence="25" part="offhand" frame="2"/>
+      <key sequence="25" part="offhand" frame="2.2"/>
+      <key sequence="25" part="offhand" frame="2.7" x="-60" y="-420" z="200"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/magnum_casing.a1w" sequences="18">
