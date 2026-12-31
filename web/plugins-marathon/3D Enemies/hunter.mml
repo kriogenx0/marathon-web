@@ -14,13 +14,13 @@
       <seq_map seq="4" model_seq="4"/>  <!-- firing -->
       <seq_map seq="8" model_seq="5"/>  <!-- dead (soft) -->
       <seq_map seq="9" model_seq="6"/>  <!-- dead (hard) -->
-      <flash model_seq="4" frame="0" x="112" y="95" z="760" reach="260" red="0.1" green="1.1" blue="0.12"/>
-      <flash model_seq="4" frame="1" x="109" y="94" z="762" reach="260" red="0.1" green="1.1" blue="0.12"/>
-      <flash model_seq="4" frame="2" x="103" y="92" z="766" reach="260" red="0.1" green="1.1" blue="0.12"/>
-      <flash model_seq="4" frame="3" x="80" y="86" z="776" reach="260" red="0.1" green="1.1" blue="0.12"/>
-      <flash model_seq="4" frame="4" x="83" y="87" z="775" reach="260" red="0.1" green="1.1" blue="0.12"/>
-      <flash model_seq="4" frame="5" x="93" y="89" z="770" reach="260" red="0.1" green="1.1" blue="0.12"/>
-      <flash model_seq="4" frame="6" x="103" y="92" z="766" reach="260" red="0.1" green="1.1" blue="0.12"/>
+      <flash model_seq="4" frame="0" x="112" y="95" z="760" reach="180" red="0.06" green="0.8" blue="0.08"/>
+      <flash model_seq="4" frame="1" x="109" y="94" z="762" reach="180" red="0.06" green="0.8" blue="0.08"/>
+      <flash model_seq="4" frame="2" x="103" y="92" z="766" reach="180" red="0.06" green="0.8" blue="0.08"/>
+      <flash model_seq="4" frame="3" x="80" y="86" z="776" reach="180" red="0.06" green="0.8" blue="0.08"/>
+      <flash model_seq="4" frame="4" x="83" y="87" z="775" reach="180" red="0.06" green="0.8" blue="0.08"/>
+      <flash model_seq="4" frame="5" x="93" y="89" z="770" reach="180" red="0.06" green="0.8" blue="0.08"/>
+      <flash model_seq="4" frame="6" x="103" y="92" z="766" reach="180" red="0.06" green="0.8" blue="0.08"/>
       <skin clut="0" normal_image="models/hunter0.jpg" glow_image="models/hunter-surface.jpg"/>
       <skin clut="1" normal_image="models/hunter1.jpg" glow_image="models/hunter-surface.jpg"/>
     </model>

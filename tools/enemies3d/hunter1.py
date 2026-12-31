@@ -632,4 +632,4 @@ MATERIALS = [
 
 if __name__ == "__main__":
     Creature("hunter", "The first game's Pfhor hunter", 5, RIG, parts, sequences(), MATERIALS, first=True,
-             stays="The spark (5), the bolt (6) and its explosion (7) stay sprites.", detail=1.0, flash=(SHOT, (.10, 1.1, .12), 260)).main()
+             stays="The spark (5), the bolt (6) and its explosion (7) stay sprites.", detail=1.0, flash=(SHOT, (.06, .8, .08), 180)).main()
