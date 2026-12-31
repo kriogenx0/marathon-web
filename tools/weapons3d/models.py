@@ -571,7 +571,7 @@ def m1_magnum():
         Piece(cut(box((8, 47, 50), (0, *yz(50.5, 29.5)), r=7), box((30, 38, 41), (0, *yz(50.5, 29.5)), r=22)), M1_GREY, 2.2, .3),   # trigger guard
         Piece(union(*[cone((0, *yz(*p)), (0, *yz(*q)), a, b) for p, q, a, b in zip(hook, hook[1:], (6.5, 6, 5.5, 5, 4.5), (6, 5.5, 5, 4.5, 3.5))], k=2), BRIGHT, 1.6, .4),  # trigger, hooked forward (Alex)
     ]
-    hands = held((-.3, -.4, 1), size=HAND / 1.27, seed=3, at=(0, *yz(65, 39)), rx=tilt, radius=33, trigger=(0, *yz(51, 28)))
+    hands = held((-.15, -.7, 1), size=HAND / 1.27, seed=3, at=(0, *yz(65, 39)), rx=tilt, radius=33, trigger=(0, *yz(51, 28)))
     # Reloading: the other hand brings a steel magazine with a brass round at
     # its top and a red dot, then pushes it home with an open palm.
     magazine = [
@@ -739,7 +739,7 @@ def m1_fusion():
         (52, 42), (50.5, 39), (45, 37.5), (41, 33.5))]
 
     behind = PchipInterpolator([-30, -20, -6, 16, 38, 64, 80, 90], [12, 12.5, 16, 36, 50, 51, 45, 36])
-    ahead = PchipInterpolator([-30, -14, 4, 36, 64, 80, 90], [16, 17, 42, 50, 51, 45, 36])
+    ahead = PchipInterpolator([-30, -13, -4.5, 36, 64, 80, 90], [16, 17, 42, 50, 51, 45, 36])   # the step lies between the block's rectangles
 
     def half(p):
         # Wide above, and behind it narrowing below the lights towards the stud.
@@ -770,9 +770,11 @@ def m1_fusion():
         t = np.clip((p[:, 1:2] + 50) / 125, 0, 1) ** .8
         return np.array([18, 132, 154]) * (1 - t) + np.array([8, 66, 82]) * t
 
-    # White markings, lying just proud of the sides (Alex, from the pickup): a
-    # strip on the block that goes all the way up, and a stripe towards the
-    # back with two dots ahead of it.
+    # The sides' markings, from the drawing (Alex: "this part should be there"),
+    # all made the same way: white rectangles on a dark plate that lies just
+    # proud of the side, with even gaps. On the front block a tall one and two
+    # low ones, and a column of four small ones above them up to the top; at the
+    # back a row of six behind two dots.
     def marked(shape, out=1.2):
         return both(lambda p: whole(p) - out, lambda p: np.where(p[:, 1] > 20, 28, 8) - np.abs(p[:, 0]), shape)
 
@@ -786,7 +788,15 @@ def m1_fusion():
     def dot(col):
         z, y = at(col, 14.5)
         return lambda p: np.hypot(p[:, 2] - z, p[:, 1] - y) - 5.5
-    front, muzzle = at(21, 0)[0], at(8.5, 0)[0]
+    muzzle = at(8.5, 0)[0]
+
+    def tile(col0, col1, row0, row1):
+        (z0, y1), (z1, y0) = at(col0, row0), at(col1, row1)
+        return patch(z0, z1, y0, y1, 1.5)
+    tiles = [tile(13.7, 28.7, *rows) for rows in ((21.7, 25.3), (26.5, 30.1), (31.5, 47.7))] \
+        + [tile(12, 15, row, row + 2) for row in (7, 10, 13, 16)] \
+        + [tile(52.2 + 4.5 * i, 55.7 + 4.5 * i, 13.2, 15.8) for i in range(6)]
+    plates = [tile(12.7, 29.7, 20.7, 48.7), tile(11, 16, 6, 19), tile(51.2, 79.7, 12.2, 16.8)]
     lights = [(x, 34) for x in (-27, 0, 27)]
     body = [
         Piece(cut(both(shaped, steel), *[cyl(8.6, 49, 80, spot, r=1) for spot in lights]), FUSION_STEEL, 1.8, .3),
@@ -794,16 +804,16 @@ def m1_fusion():
         Piece(both(lambda p: whole(p) - .5, lambda p: np.abs(p[:, 1] - seam) - 1.3, lambda p: p[:, 2] - 42, lambda p: at(30, 0)[0] - p[:, 2]), BLACK, 1.3, .4),  # seam
         Piece(both(whole, dark), DARK, 1.8, .3),                                                     # the dark back, narrowing to the stud
         Piece(both(cut(whole, valley, k=12), lambda p: groove(p) - 2.5, lambda p: -groove(p) - .6, lambda p: p[:, 2] - 20), DARK, 1.5, .3),  # the groove's dark floor
-        Piece(box((30, .8, 1.6), (0, 49, 59.6), r=.6), BLACK, .9, .6),                                 # thin line over the lights
+        Piece(both(lambda p: whole(p) - .5, lambda p: np.abs(p[:, 1] - 49) - .8, lambda p: np.abs(p[:, 0]) - 30, lambda p: 40 - p[:, 2]), BLACK, .9, .6),   # thin line over the lights
         Piece(union(*[cyl(9, 44, 50, spot, r=1) for spot in lights]), BLACK, 1.2),                     # the bottoms of the lights' holes
         Piece(ellipsoid((5.5, 5.5, 4), (0, -9, 49)), BRIGHT, 1.3, .4),                               # small stud above the hand
         Piece(union(ellipsoid((13, 13, 13), (0, 79, at(25, 0)[0])), cyl(5, 50, 80, (at(25, 0)[0], 0)[::-1], axis=1, r=1), k=3), BRIGHT, 1.4, .4),   # iron sight, a round bead in the groove (Alex)
         Piece(union(*[cyl(r, z - 3, z + 3, (0, 44), r=2) for r, z in ((30, muzzle), (25, muzzle - 6), (19, muzzle - 12))], k=3), DARK, 2),  # muzzle
-        Piece(marked(patch(front - 21, front + 21, at(0, 46.5)[1], 68, 3), 1.6), WHITE, 1.4, .4),   # the strip
-        Piece(union(marked(patch(at(52, 0)[0], 36, at(0, 14.5)[1] - 4.5, at(0, 14.5)[1] + 4.5, 2)), *[marked(dot(c)) for c in (41, 47)]), WHITE, 1.4, .4),
+        Piece(marked(union(*plates), .7), BLACK, 1.3, .4),
+        Piece(marked(union(*tiles, *[dot(c) for c in (41, 47)]), 1.9), WHITE, 1.1, .9),
         Piece(cone((0, 2, at(62, 0)[0]), (0, -18, at(60, 0)[0]), 5, 4), BRIGHT, 1.6),                # trigger
     ]
-    body += held((.28, -.4, 1), size=HAND / 1.86, seed=4, at=(0, -47, at(72, 0)[0]), radius=19, rx=-4, mirror=True)
+    body += held((.2, -1, 1), size=HAND / 1.86, seed=4, at=(0, -47, at(72, 0)[0]), radius=19, rx=-4, mirror=True, trigger=(0, -8, -33))
     # The red lights are set into the steel, and subtle (Alex); a part each, so
     # weapons.mml can brighten them one by one as the pistol charges (Alex).
     lamps = {f"light{i + 1}": [Piece(ellipsoid((6.4, 6.4, 4), (x, y, 50)), lamp((104, 11, 9), .1), 1, .3)] for i, (x, y) in enumerate(lights)}
@@ -894,9 +904,9 @@ def m1_flamethrower():
     ]
     # The right hand is closed round the grip inside the sleeve, right below
     # the dial.
-    body += held((-.2, -.5, 1), size=HAND / 1.9, seed=6, at=(14, -14, 20), rx=-12)
+    body += held((-.05, -.7, 1), size=HAND / 1.9, seed=6, at=(14, -14, 20), rx=-12)
     # left arm comes in at a slant from the lower left, its fingers against the housing
-    body += held((-.15, -.5, 1), size=HAND / 1.9, seed=7, at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
+    body += held((-.1, -.7, 1), size=HAND / 1.9, seed=7, at=(-74, 10, -30), rx=-10, rz=18, mirror=True)
     return {"body": body,
             # The dial's needle, straight up; weapons.mml puts it on the dial,
             # tilted like it, and turns it with the ammo left (Alex).
