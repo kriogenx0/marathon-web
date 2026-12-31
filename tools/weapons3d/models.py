@@ -728,7 +728,7 @@ def m1_fusion():
     The upper body is wide, with two rounded ridges and a groove between
     them (Alex: "groove down the middle"). The back has a thin line over three
     small red lights and narrows below them to a point with a bright stud.
-    Held in the left hand like the magnum. Origin = grip; -z = muzzle."""
+    Held in the left hand. Origin = grip; -z = muzzle."""
     def at(col, row):               # a pixel of the drawing, in (z, y)
         return 62 - (87 - col) * 3.1, 87 - (row - 3.5) * 3.4 - max(row - 24, 0) * .1
     outline = [at(*c) for c in (
