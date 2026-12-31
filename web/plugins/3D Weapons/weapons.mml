@@ -154,14 +154,10 @@
       <key sequence="10" part="push" frame="2.9" x="-296" y="38" z="-180" pitch="2" roll="-38"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/launcher.a1w" sequences="13,14" x="-189" y="0" z="0" pitch="-10" yaw="20" scale="1.17">
-      <part name="all" pivot_y="0" pivot_z="100"/>
-      <part name="flash" hidden="true"/>
-      <key sequence="14" part="flash" frame="0" glow="1"/>
-      <key sequence="14" part="flash" frame="0.25" glow="1" scale="1.1"/>
-      <key sequence="14" part="flash" frame="0.6" glow="0" scale="1.5"/>
+    <weapon_model collection="1" file="models/launcher.a1w" sequences="13,14" x="-88" y="332.6" z="-25" yaw="-2.5" pitch="2.9" scale="2.2">
       <key sequence="14" part="all" frame="0"/>
-      <key sequence="14" part="all" frame="0.25" z="90" pitch="4"/>
+      <key sequence="14" part="all" frame="0.25" x="-11" z="14" pitch="1.2"/>
+      <key sequence="14" part="all" frame="0.7" x="-10"/>
       <key sequence="14" part="all" frame="1"/>
     </weapon_model>
 

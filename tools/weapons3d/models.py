@@ -637,28 +637,87 @@ def fusion():
 
 
 def launcher():
-    tube = cut(cyl(150, -760, 330, (0, 190), r=8), cyl(126, 180, 400, (0, 190), r=2),
-               cyl(126, -900, -640, (0, 190), r=2))
+    """Marathon 2's and Infinity's rocket launcher, seen over the player's left
+    shoulder. Laid out in the pixels of the side drawing in the weapon display
+    (Shapes collection 0, frame 41), but shorter than drawn there: Bungie's
+    in-hand picture was made with much less perspective than the game has, and
+    only a tube of a third of the length looks the same from the player's eyes.
+    A wide oval tube with a keel below, two raised bands that run down to the
+    keel, an open back with a dark cap in it, a big padded block on the
+    shoulder stock, and ahead of it the bright trigger unit with the right hand.
+    Origin = the drawing's column 60, the tube's middle; -z = muzzle."""
+    S, WIDE, LONG = 2.2, 1.4, .32
+    U = 13.9 / S                    # one pixel of the drawing; the scale is in weapons.mml
+
+    def pt(x, col, row):
+        return x * U, (11 - row) * U, (col - 60) * U * LONG
+
+    def along(outline, c0, c1, r=3.0):      # a cross-section (x, row) drawn out from column c0 to c1
+        z0, z1 = pt(0, c0, 0)[2], pt(0, c1, 0)[2]
+        flat = slab([(x * U, (11 - row) * U) for x, row in outline], [], lambda p: np.full(len(p), (z1 - z0) / 2, np.float32), r=r)
+        return place(flat, at=(0, 0, (z0 + z1) / 2), ry=90)
+
+    def oval(radius, keel=None):    # round, or drawn in to a keel through its right side's points (x, row)
+        t = np.linspace(0, np.pi, 40)
+        ring = [(radius * WIDE * np.cos(a), 11 - radius * np.sin(a)) for a in t]
+        if keel is None:
+            return ring + [(x, 22 - r) for x, r in reversed(ring[1:-1])]
+        side = PchipInterpolator([11] + [r for x, r in keel], [radius * WIDE] + [x for x, r in keel])
+        rows = np.linspace(11, keel[-1][1], 24)[1:]
+        return ring + [(-float(side(r)), r) for r in rows] + [(float(side(r)), r) for r in reversed(rows)]
+
+    def band(c0, c1, radius, keel, hollow):    # wide on top, thinner on its way down to the keel, its edges rounded
+        ring = cut(along(oval(radius, keel), c0, c1, 5), along(hollow, c0 - 60, c1 + 60, 2.5))
+        front = lambda p: pt(0, c1 - 4, 0)[2] - p[:, 2] - np.clip(p[:, 1] + 9 * U, 0, 999) * .5 * LONG
+        return lambda p: np.hypot(np.maximum(ring(p) + 3, 0), np.maximum(front(p) + 3, 0)) + np.minimum(np.maximum(ring(p), front(p)) + 3, 0) - 3
+
+    def block(x0, x1, c0, c1, r0, r1, r):
+        a, b = np.array(pt(x0, c0, r1)), np.array(pt(x1, c1, r0))
+        return box(tuple((b - a) / 2), tuple((a + b) / 2), r=r)
+
+    def chain(points, radius):
+        return union(*[cone(pt(*p), pt(*q), radius * U, radius * U) for p, q in zip(points, points[1:])])
+
+    TUBE = M((29, 31, 35), metal=.4, gloss=.45, kind=M.METAL)
+    BAND = M((78, 80, 82), metal=.35, gloss=.55, kind=M.METAL)
+    PAD = M((47, 48, 52), metal=.1, gloss=.42, kind=M.PLAIN)
+    STOCK = M((96, 94, 90), metal=.1, gloss=.5, kind=M.METAL)
+    PLATE = M((104, 104, 104), metal=.3, gloss=.5, kind=M.METAL)
+    SHINE = M((158, 160, 162), metal=.55, gloss=.75, kind=M.METAL)
+    KEEL = [(14.2, 14), (11.4, 17.2), (8.7, 20.2), (6, 23.2), (1.4, 27.4)]
+    NEAR = [(14.6, 13.4), (12.7, 15.5), (6.9, 20.4), (1.2, 25)]
+    inside = lambda outline, k: [(x * k, 11 + (r - 11) * k) for x, r in outline]
+    under = [(x * .94, r - .6) for x, r in NEAR]
+    opening = [(x * k, 11 + (r - 11) * k) for x, r in oval(11.2, NEAR) for k in [np.interp(r, (11, 16), (.86, .9))]]
+    seams = union(*[block(s * 14.4 - 2.4, s * 14.4 + 2.4, 2, 134, 10.8, 11.05, .3) for s in (-1, 1)])
+    knob = lambda c, r, size, x: ellipsoid((3 * U, size * U, size * U), pt(x, c, r))
     body = [
-        Piece(tube, LAUNCHER, 6, .16),
-        Piece(union(cyl(127, 170, 190, (0, 190)), cyl(127, -660, -640, (0, 190))), BLACK, 6, .2),
-        Piece(union(torus(152, 20, (0, 190, 318)), torus(152, 15, (0, 190, 60)), torus(152, 15, (0, 190, -240)),
-                    torus(150, 20, (0, 190, -745))), COWL, 4.5, .16),
-        # Two rockets' rear ends in the breech.
-        Piece(union(cyl(54, 160, 214, (-58, 222), r=10), cyl(54, 160, 214, (58, 158), r=10)), DARK, 4),
-        Piece(union(torus(38, 6, (-58, 222, 214)), torus(38, 6, (58, 158, 214))), BRIGHT, 3),
-        Piece(union(box((30, 24, 460), (0, 340, -200), r=8)), DARK, 4.5),
-        Piece(loft([(-250, 78, -70, 60), (-120, 96, -90, 70), (120, 100, -96, 70), (170, 84, -76, 60)], r=10, power=4),
-              LAUNCHER, 4.5, .2),
-        Piece(union(*[box((104, 5, 90), (0, y, 0), r=2) for y in (-58, -30, -2)]), DARK, 3.5),
-        Piece(union(box((26, 34, 34), (118, -30, 40), r=7), box((16, 48, 14), (138, -34, 40), r=5)), BRIGHT, 3),
-        Piece(cone((-20, -80, 60), (-60, -420, 180), 52, 46), COWL, 4.5),              # shoulder rest
-        Piece(place(box((28, 90, 34), r=13), at=(120, -140, 40), rx=-8), BLACK),
-        # Sight.
-        Piece(cut(box((44, 38, 60), (138, 330, -160), r=8), box((32, 26, 90), (138, 330, -160), r=4)), DARK, 3),
-        Piece(box((33, 27, 3), (138, 330, -190), r=1), GLASS, 2.6),
-    ] + held((.12, -.42, 1), size=HAND / 1.17, seed=5, at=(120, -120, 40), rx=-8)
-    return {"body": body, "flash": flash(520, (0, 190, -840))}
+        Piece(cut(along(oval(10.2), -1, 64, 5), along(oval(8.2), -30, 20, 2), seams), TUBE, 2.2, .35),
+        Piece(cut(along(oval(10, under), 58, 145, 4), along(inside(opening, .9), 112, 190, 2), seams), TUBE, 2.2, .35),
+        Piece(band(55, 67, 11.2, KEEL, inside(oval(11.2, KEEL), .7)), BAND, 1.6, .55),
+        Piece(band(139, 151, 11.2, NEAR, opening), BAND, 1.6, .55),
+        # the cap inside the open back, with a rim round it
+        Piece(both(ellipsoid((9 * WIDE * U, 9 * U, 9 * U * LONG), pt(0, 122, 11)), along(inside(opening, .92), 90, 190, 1)), M((26, 28, 29), metal=.4, gloss=.62, kind=M.METAL), 2.2, .35),
+        Piece(cut(along(inside(opening, .92), 122, 128, 2), along(inside(opening, .74), 90, 190, 1)), BLACK, 1.8, .4),
+        # below: the housing with the trigger unit, the pad and its end plate, the shoulder stock
+        Piece(union(block(-6.4, 4.7, 30, 90, 18, 31, 20), block(-6, 5, 70, 118, 19, 29, 8), block(-5, 4, 100, 146, 25, 29, 8), k=8), TUBE, 2.4, .35),
+        Piece(block(-11, 10.6, 101, 157, 25.2, 37.4, 21), PAD, 2.2, .35),
+        Piece(cut(block(-9.4, 9, 150, 163, 26, 36, 10), *[block(-7, 7, 160.5, 170, r, r + .6, .5) for r in (28, 29.6, 31.2)]), STOCK, 1.8, .4),
+        # its two prongs are round, with a hollow between them
+        Piece(cut(union(cone(pt(0, 104, 31), pt(-1, 122, 68), 5.4 * U, 3.4 * U), cone(pt(-1, 143, 31), pt(-2, 150, 68), 5.4 * U, 4.2 * U),
+                        block(-5.5, 5, 98, 152, 28, 45, 20), k=16),
+                  cone(pt(0, 128, 52), pt(-2, 134, 80), 1.2 * U, 5.4 * U)), STOCK, 2.4, .35),
+        # the trigger unit: a grey plate, its bright knobs and guard
+        Piece(place(slab(_smooth([pt(0, c, r)[2:0:-1] for c, r in ((52, 29), (82, 29), (86, 44), (74, 48), (58, 46))], 1), [], lambda p: np.full(len(p), 3.9 * U, np.float32), r=6),
+                    at=(-2.7 * U, 0, 0)), PLATE, 2, .4),
+        Piece(union(knob(66, 33.9, 2.6, 2), block(-3, 3, 60, 82, 36.4, 38.2, 4)), SHINE, 1.3, .5),
+        Piece(chain([(1.6, 78, 30.6), (1.9, 50, 31.9), (1.9, 37, 32.8), (1.9, 32, 33.8), (1.9, 30, 35.4), (1.9, 31, 39), (1.8, 34, 42.6), (1.7, 39, 44.7), (1.5, 46, 45.5), (1.4, 60, 45.6)], 1.2), SHINE, 1.5, .5),   # the guard
+        Piece(chain([(.4, 52, 33), (.4, 48, 37), (.4, 52, 41), (.4, 50, 43)], 1.1), PLATE, 1.4, .5),    # the trigger
+        Piece(chain([(2.4, 62, 49.5), (2.6, 68, 60), (2.6, 74, 76)], 3.2), SHOTGUN_WOOD, 2.4, .35),
+    ]
+    hands = held((.9, -.62, .6), size=HAND / S, seed=6, at=pt(3.6, 66, 49.6), ry=2, radius=3.4 * U, palm=True,
+                 thumb=((-3.4 * U / (HAND / S) - 9, 12, 6), (-3.4 * U / (HAND / S) - 5, 6, -22)))
+    return {"body": body, "hands": hands}       # no flash: Bungie's has none, the rocket leaves smoke
 
 
 def flamethrower():
