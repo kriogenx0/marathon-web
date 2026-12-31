@@ -17,9 +17,11 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// No sound device: the engine keeps time by the sound it plays, and a Mac whose
+// screen is off stops its sound devices, which would stop the game.
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
-  args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist'],
+  args: ['--autoplay-policy=no-user-gesture-required', '--disable-audio-output', '--enable-gpu', '--ignore-gpu-blocklist'],
 });
 const page = await browser.newPage({ viewport: { width: +process.env.W || 1280, height: +process.env.H || 800 } });
 const wanted = [];
