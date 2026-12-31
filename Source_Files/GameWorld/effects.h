@@ -161,7 +161,8 @@ extern std::vector<effect_data> EffectList;
 short new_effect(world_point3d *origin, short polygon_index, short type, angle facing);
 /* the trail of a dying monster; its 3D model, if it has one that lingers, replaces the effect's */
 void new_trail_effect(world_point3d *origin, short polygon_index, short type, angle facing);
-void new_impact_effect(world_point3d *origin, short polygon_index, short type, angle facing);
+/* victim: the object that was hit, or NONE */
+void new_impact_effect(world_point3d *origin, short polygon_index, short type, angle facing, angle elevation, short victim);
 void bleed_to_death(world_point3d *wound, short polygon_index, short type, angle facing);
 void update_effects(void); /* assumes ∂t==1 tick */
 

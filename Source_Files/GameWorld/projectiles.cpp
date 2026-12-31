@@ -513,7 +513,8 @@ void move_projectiles(
 									if (flags&_projectile_hit_landscape) detonation_effect = NONE;
 								}
 								
-								if (detonation_effect!=NONE) new_impact_effect(&new_location, new_polygon_index, detonation_effect, object->facing);
+								if (detonation_effect!=NONE) new_impact_effect(&new_location, new_polygon_index, detonation_effect, object->facing, projectile->elevation,
+									(flags&_projectile_hit_monster) ? obstruction_index : NONE);
 								L_Call_Projectile_Detonated(projectile->type, projectile->owner_index, new_polygon_index, new_location, flags, obstruction_index, line_index);
 								
 								if (!film_profile.infinity_smg || (!(definition->flags&_penetrates_media_boundary) || !(flags&_projectile_hit_media)))

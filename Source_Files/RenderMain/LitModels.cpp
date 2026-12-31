@@ -35,6 +35,7 @@
 #include "scottish_textures.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include "GLCapture.h" // browser: the three.js renderer records these draws
 
@@ -43,6 +44,10 @@ namespace {
 // Moments kept from one frame of the sprite to the next. Bones turn between
 // them; in between vertices move straight, which over so little doesn't show.
 constexpr short STEPS = 2;
+
+constexpr float BEFORE = 600; // how far before the spot where the game says it hits, a shot can meet the model
+
+static_assert(MOST_WOUNDS == Shader::MOST_WOUNDS);
 
 struct PosedVertex {
 	GLshort position[3];
@@ -66,11 +71,11 @@ GLuint fill_buffer(GLenum target, const void* data, size_t bytes)
 } // namespace
 
 // The model has every triangle's corners apart; most share a vertex.
-void ModelPoses::weld(const Model3D& model)
+void ModelPoses::weld(Model3D& model)
 {
 	std::map<std::tuple<GLushort, GLfloat, GLfloat>, GLushort> vertices;
 	std::vector<GLushort> indices;
-	std::vector<GLfloat> coordinates;
+	std::vector<std::array<GLfloat, 4>> coordinates; // and where the vertex is at rest
 	_corners.clear();
 	for (GLushort corner : model.VertIndices)
 	{
@@ -79,21 +84,86 @@ void ModelPoses::weld(const Model3D& model)
 		if (added.second)
 		{
 			_corners.push_back(corner);
-			coordinates.push_back(u);
-			coordinates.push_back(v);
+			coordinates.push_back({u, v});
 		}
 		indices.push_back(added.first->second);
 	}
 	_index_count = GLsizei(indices.size());
 	_index_buffer = fill_buffer(GL_ELEMENT_ARRAY_BUFFER_ARB, indices.data(), indices.size() * sizeof(GLushort));
-	_texture_buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, coordinates.data(), coordinates.size() * sizeof(GLfloat));
-
 	// Positions are kept in 16 bits. Limbs can reach past the box around the model.
 	float furthest = 1;
 	for (int i = 0; i < 2; ++i)
 		for (int c = 0; c < 3; ++c)
 			furthest = std::max(furthest, std::fabs(model.BoundingBox[i][c]));
 	_scale = furthest * 2 / 32767;
+
+	// Two of the numbers share one, 12 bits each.
+	model.FindPositions_Neutral(true);
+	const auto share = [&](size_t i, int c) { return std::clamp(model.Positions[_corners[i] * 3 + c] / extent(), -1.f, 1.f) * 2047.5f + 2047.5f; };
+	for (size_t i = 0; i < _corners.size(); ++i)
+	{
+		coordinates[i][2] = std::round(share(i, 0)) * 4096 + std::round(share(i, 1));
+		coordinates[i][3] = share(i, 2);
+	}
+	_texture_buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, coordinates.data(), coordinates.size() * sizeof(coordinates[0]));
+}
+
+bool ModelPoses::find_place(Model3D& model, short sequence, short frame, short next_frame, float mix, const float (&from)[3], const float (&way)[3], float reach, float (&place)[3], float (&behind)[3]) const
+{
+	if (!model.FindPositions_Sequence(true, sequence, frame, mix, next_frame)) model.FindPositions_Neutral(true);
+	const auto& points = model.Positions;
+	const auto hidden = [&](const GLfloat* p) { return std::max({std::fabs(p[0]), std::fabs(p[1]), std::fabs(p[2])}) >= extent(); };
+	const auto dot = [](const float* a, const float* b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+
+	// The first triangle on its way, from well before the creature on.
+	float first = 1e9f, share[3] = {1, 0, 0};
+	size_t corners[3] = {0, 0, 0};
+	for (size_t t = 0; t + 2 < model.VertIndices.size(); t += 3)
+	{
+		const GLfloat *a = &points[model.VertIndices[t] * 3], *b = &points[model.VertIndices[t + 1] * 3], *c = &points[model.VertIndices[t + 2] * 3];
+		const float ab[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]}, ac[3] = {c[0] - a[0], c[1] - a[1], c[2] - a[2]};
+		const float across[3] = {way[1] * ac[2] - way[2] * ac[1], way[2] * ac[0] - way[0] * ac[2], way[0] * ac[1] - way[1] * ac[0]};
+		const float area = dot(ab, across);
+		if (std::fabs(area) < 1e-6f || hidden(a) || hidden(b) || hidden(c)) continue;
+		const float to[3] = {from[0] - a[0], from[1] - a[1], from[2] - a[2]};
+		const float v = dot(to, across) / area;
+		const float turned[3] = {to[1] * ab[2] - to[2] * ab[1], to[2] * ab[0] - to[0] * ab[2], to[0] * ab[1] - to[1] * ab[0]};
+		const float w = dot(way, turned) / area, far = dot(ac, turned) / area;
+		if (v < 0 || w < 0 || v + w > 1 || far < -BEFORE || far >= first) continue;
+		first = far;
+		share[0] = 1 - v - w, share[1] = v, share[2] = w;
+		for (int k = 0; k < 3; ++k) corners[k] = model.VertIndices[t + k];
+	}
+	if (first == 1e9f)
+	{
+		float least = 1e18f;
+		for (GLushort corner : _corners)
+		{
+			const GLfloat* p = &points[corner * 3];
+			if (hidden(p)) continue;
+			const float to[3] = {p[0] - from[0], p[1] - from[1], p[2] - from[2]};
+			const float along = dot(to, way), apart = dot(to, to) - along * along + 0.1f * std::max(along, 0.f);
+			if (apart < least) least = apart, corners[0] = corner;
+		}
+	}
+	const auto middle = [&](float (&out)[3]) {
+		for (int c = 0; c < 3; ++c)
+			out[c] = share[0] * points[corners[0] * 3 + c] + share[1] * points[corners[1] * 3 + c] + share[2] * points[corners[2] * 3 + c];
+	};
+	const auto apart = [](const float* a, const float* b) { return std::hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+
+	float hit[3];
+	middle(hit);
+	std::vector<std::pair<float, GLushort>> near_by;
+	for (GLushort corner : _corners)
+		if (const float far = apart(&points[corner * 3], hit); far < reach) near_by.push_back({far, corner});
+	model.FindPositions_Neutral(true);
+	middle(place);
+	float least = reach;
+	for (const auto& [far, corner] : near_by)
+		if (far < least && apart(&points[corner * 3], place) > 2 * reach)
+			least = far, std::copy_n(&points[corner * 3], 3, behind);
+	return least < reach;
 }
 
 GLuint ModelPoses::pose(Model3D& model, Moment moment)
@@ -174,7 +244,7 @@ void ModelPoses::draw(Shader& shader, Model3D& model, short sequence, short fram
 	glTexCoordPointer(3, GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, normal)));
 	glClientActiveTextureARB(GL_TEXTURE0_ARB);
 	glBindBufferARB(GL_ARRAY_BUFFER_ARB, _texture_buffer);
-	glTexCoordPointer(2, GL_FLOAT, 0, nullptr);
+	glTexCoordPointer(4, GL_FLOAT, 0, nullptr);
 	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, _index_buffer);
 
 	shader.setFloat(Shader::U_PoseMix, mix - step);
@@ -236,6 +306,77 @@ static bool use_skin(OGL_ModelData& model, short collection, short clut)
 	if (load) skin->Unload();
 	return true;
 }
+
+namespace {
+
+using Color = std::array<GLfloat, 3>;
+std::map<std::pair<OGL_ModelData*, short>, std::array<Color, 2>> blood_colors; // thin and thick, of a model and one of its colour sets
+
+const std::array<Color, 2>& blood_of(OGL_ModelData& model, short clut)
+{
+	const auto known = blood_colors.find({&model, clut});
+	if (known != blood_colors.end()) return known->second;
+	std::array<Color, 2> colors{};
+	if (OGL_SkinData* skin = model.GetSkin(clut))
+	{
+		// The skin has them in a strip, from thick, dark blood to thin, light blood (tools/enemies3d/blood.py).
+		skin->Load();
+		auto& image = skin->NormalImg;
+		if (image.IsPresent() && image.GetFormat() == ImageDescriptor::RGBA8)
+			for (int k = 0; k < 2; ++k)
+			{
+				const auto pixel = reinterpret_cast<const uint8*>(&image.GetPixel(int(image.GetWidth() * (k ? 0.12f : 0.74f)), int(image.GetHeight() * 0.9f)));
+				for (int c = 0; c < 3; ++c) colors[k][c] = pixel[c] / 255.f;
+			}
+		skin->Unload();
+	}
+	return blood_colors[{&model, clut}] = colors;
+}
+
+// Tells the shader where the creature's wounds are on its skin, and the colour of its blood.
+void show_wounds(Shader& shader, const rectangle_definition& rect, OGL_ModelData& model)
+{
+	GLfloat thin[4] = {0, 0, 0, 0}, thick[4] = {0, 0, 0, 0}, places[MOST_WOUNDS][4] = {};
+	if (auto wounds = rect.Creature ? wounds_of(rect.Creature) : nullptr)
+	{
+		for (size_t i = 0; i < wounds->size(); ++i)
+		{
+			Wound& wound = (*wounds)[i];
+			if (wound.model == &model) continue;
+			wound.model = &model;
+			Wound second = wound;
+			if (model.Poses->find_place(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac, wound.from, wound.way, wound.reach, wound.place, second.place))
+				wounds->push_back(second), settle_wound(*wounds, wounds->size() - 1);
+			const size_t before = wounds->size();
+			settle_wound(*wounds, i);
+			if (wounds->size() < before) --i;
+		}
+		size_t count = 0;
+		for (const auto& wound : *wounds)
+		{
+			if (count == MOST_WOUNDS) break;
+			// It wells up at once, and then runs down ever more slowly.
+			const float age = wound_age(wound), wells = 1 - 0.6f * std::exp(-14 * age), runs = 1 - std::exp(-0.9f * age);
+			std::copy(wound.place, wound.place + 3, places[count]);
+			places[count++][3] = std::floor(wound.reach * wells) + 0.99f * runs;
+		}
+		const short full = GET_DESCRIPTOR_COLLECTION(wounds->front().blood);
+		short sequence;
+		if (const auto blood = OGL_GetModelData(GET_COLLECTION(full), GET_DESCRIPTOR_SHAPE(wounds->front().blood), sequence))
+		{
+			const auto& colors = blood_of(*blood, GET_COLLECTION_CLUT(full));
+			std::copy(colors[0].begin(), colors[0].end(), thin);
+			std::copy(colors[1].begin(), colors[1].end(), thick);
+			thin[3] = model.Poses->extent();
+			thick[3] = count;
+		}
+	}
+	shader.setVector4(Shader::U_WoundThin, thin);
+	shader.setVector4(Shader::U_WoundThick, thick);
+	if (thick[3] > 0) shader.setWounds(places[0]);
+}
+
+} // namespace
 
 bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, short collection,
 	float flare, float self_luminosity, bool glow_pass)
@@ -304,6 +445,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		s->setVector4(Shader::U_Tint, tint);
 		s->setFloat(Shader::U_Time, float(machine_tick_count() % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
 		s->setFloat(Shader::U_Depth, depth);
+		show_wounds(*s, rect, model);
 		model.Poses->draw(*s, model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
 	};
 	if (model.Backdrop)
@@ -378,6 +520,7 @@ void ForgetBlood(bool delete_buffers)
 	if (delete_buffers)
 		for (const auto& kept : blood_on_card) take_off_card(kept.second);
 	blood_on_card.clear();
+	blood_colors.clear();
 }
 
 void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_luminosity, bool landed, bool glow_pass)
@@ -411,6 +554,7 @@ void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_lum
 	s->setFloat(Shader::U_PoseMix, 0);
 	s->setVector4(Shader::U_FlashAt, nothing);
 	s->setVector4(Shader::U_FlashColor, nothing);
+	s->setVector4(Shader::U_WoundThick, nothing);
 
 	glPushMatrix();
 	glTranslatef(0, 0, rises);

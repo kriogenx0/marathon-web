@@ -97,7 +97,10 @@ const char* Shader::_uniform_names[NUMBER_OF_UNIFORM_LOCATIONS] =
 	"tint",
 	"poseMix",
 	"flashAt",
-	"flashColor"
+	"flashColor",
+	"woundThin",
+	"woundThick",
+	"wounds"
 };
 
 const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] = 
@@ -293,6 +296,7 @@ void Shader::init() {
 #ifdef __EMSCRIPTEN__
 	std::fill_n(&_cached_vec4s[0][0], 4 * static_cast<int>(NUMBER_OF_UNIFORM_LOCATIONS), 0.0f);
 	std::fill_n(_cached_mat4, 16, 0.0f);
+	std::fill_n(_cached_wounds, 4 * MOST_WOUNDS, 0.0f);
 	_source_vert = _vert;
 	_source_frag = _frag;
 #endif
@@ -375,6 +379,14 @@ void Shader::setVector4(UniformName name, const float *f) {
 #endif
 
 	glUniform4fvARB(getUniformLocation(name), 1, f);
+}
+
+void Shader::setWounds(const float *f) {
+#ifdef __EMSCRIPTEN__
+	std::copy(f, f + 4 * MOST_WOUNDS, _cached_wounds);
+#endif
+
+	glUniform4fvARB(getUniformLocation(U_Wounds), MOST_WOUNDS, f);
 }
 
 Shader::~Shader() {

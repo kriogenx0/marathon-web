@@ -57,6 +57,11 @@ says how many strands leave a hit and the shot that kills. It also makes the `<s
 hit on armour, a small model in a few kinds; the engine (`spill_blood()` in
 `Source_Files/GameWorld/ephemera.cpp`) picks one at random. A new creature needs a line in
 the tables `LATER` or `FIRST`.
+Where a shot lands it leaves a splat on the body (`struct Wound` in `blood.h`). The
+renderer looks for the place on the model in the pose it is in (`ModelPoses::find_place()`)
+and keeps it as a place on the model at rest, so the splat moves with the skin, also when
+the body falls. `bled()` in `lit_model.frag` paints it, in the thin and thick colours of the
+creature's strip of blood. Armour that sparks gets its splat from the shot that kills.
 `kit.play()` turns a few key poses into a moving death, one pose for each tick, with
 flying drops and a spreading puddle. The game picks any of the sprite's corpses for
 the body that stays, so every corpse pose has to equal the one the death ends in.

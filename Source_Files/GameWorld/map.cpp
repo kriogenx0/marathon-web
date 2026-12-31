@@ -105,6 +105,7 @@ find_line_crossed leaving polygon could be sped up considerable by reversing the
 #include "FilmProfile.h"
 #include "interface.h"
 #include "monsters.h"
+#include "blood.h"
 #include "preferences.h"
 #include "projectiles.h"
 #include "effects.h"
@@ -824,6 +825,7 @@ void remove_map_object(
 	}
 
 	L_Invalidate_Object(object_index);
+	forget_wounds(object);
 	*next_object= object->next_object;
 	MARK_SLOT_AS_FREE(object);
 }

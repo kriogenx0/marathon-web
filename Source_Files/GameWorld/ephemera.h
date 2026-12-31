@@ -40,6 +40,8 @@ int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_inde
 // The blood or sparks of a hit, or the blood of the one that kills, if the 3D model of the hit's
 // effect has any. facing: the way the shot flew. False if it has none, for the sprite to show.
 bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying);
+// And its splat on the creature that was hit, if that bleeds.
+void leave_wound(int16_t object_index, const world_point3d& at, shape_descriptor shape, angle facing, angle elevation);
 void remove_ephemera(int16_t ephemera_index);
 
 object_data* get_ephemera_data(int16_t ephemera_index);

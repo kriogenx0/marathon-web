@@ -74,6 +74,9 @@ public:
 		U_PoseMix,
 		U_FlashAt,
 		U_FlashColor,
+		U_WoundThin,
+		U_WoundThick,
+		U_Wounds,
 		NUMBER_OF_UNIFORM_LOCATIONS
 	};
 
@@ -105,6 +108,8 @@ public:
 		S_LitClear,
 		NUMBER_OF_SHADER_TYPES
 	};
+
+	static constexpr int MOST_WOUNDS = 12; // that show on one creature, as in lit_model.frag
 private:
 
 	GLhandleARB _programObj;
@@ -125,6 +130,7 @@ private:
 	// not only the ones sent to OpenGL.
 	float _cached_vec4s[NUMBER_OF_UNIFORM_LOCATIONS][4];
 	float _cached_mat4[16];
+	float _cached_wounds[4 * MOST_WOUNDS];
 	std::string _source_vert;
 	std::string _source_frag;
 	static Shader* _current;
@@ -155,6 +161,7 @@ public:
 	void setFloat(UniformName name, float); // shader must be enabled
 	void setMatrix4(UniformName name, float *f);
 	void setVector4(UniformName name, const float *f);
+	void setWounds(const float *f); // that many vectors of 4
 
 	int16 passes();
 
@@ -166,6 +173,7 @@ public:
 	const float* cachedFloats() const { return _cached_floats; }
 	const float* cachedVec4(UniformName name) const { return _cached_vec4s[name]; }
 	const float* cachedMat4() const { return _cached_mat4; }
+	const float* cachedWounds() const { return _cached_wounds; }
 	const std::string& sourceVert() const { return _source_vert; }
 	const std::string& sourceFrag() const { return _source_frag; }
 	static const char* uniformName(int i) { return _uniform_names[i]; }

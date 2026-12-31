@@ -30,6 +30,7 @@
 #include "interface.h"
 #include "lua_script.h"
 #include "map.h"
+#include "monsters.h"
 #include "Random.h"
 
 class ObjectDataPool {
@@ -209,6 +210,19 @@ bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descr
 	return true;
 #else
 	return false;
+#endif
+}
+
+void leave_wound(int16_t object_index, const world_point3d& at, shape_descriptor shape, angle facing, angle elevation)
+{
+#ifdef HAVE_OPENGL
+	const auto object = get_object_data(object_index);
+	if (GET_OBJECT_OWNER(object) != _object_is_monster) return;
+	const auto monster = get_monster_data(object->permutation);
+	const auto model = get_shape_model(shape);
+	// Armour holds until the shot that kills.
+	if (MONSTER_IS_PLAYER(monster) || !model || !model->Blood.Hit || (model->Sparks.Ticks && !MONSTER_IS_DYING(monster))) return;
+	wound_creature(object, {shape, model->Scale, model->Blood.Stays}, at, facing, elevation);
 #endif
 }
 

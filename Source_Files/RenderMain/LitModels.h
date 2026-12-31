@@ -58,6 +58,14 @@ public:
 	// Draws the model with this shader, the current one, between two frames of a sequence.
 	void draw(Shader& shader, Model3D& model, short sequence, short frame, short next_frame, float mix);
 
+	// Where a shot meets the model in this pose, as a place on the model at rest. A shot
+	// that passes it counts for what it comes nearest to. True if within reach of that is
+	// something else, such as the chest behind a hand: behind is where on it.
+	bool find_place(Model3D& model, short sequence, short frame, short next_frame, float mix, const float (&from)[3], const float (&way)[3], float reach, float (&place)[3], float (&behind)[3]) const;
+
+	// How far the places on the model at rest can reach.
+	float extent() const { return _scale * 32767; }
+
 	// Forgets the buffers; delete_buffers if the OpenGL context they are in lives.
 	void clear(bool delete_buffers);
 
@@ -68,7 +76,7 @@ public:
 private:
 	using Moment = std::tuple<short, short, short, short>; // sequence, frame, next frame, step
 
-	void weld(const Model3D& model);
+	void weld(Model3D& model);
 	GLuint pose(Model3D& model, Moment moment);
 	void light_flash(Shader& shader, const Model3D& model, short sequence, short frame, short next_frame, float mix) const;
 

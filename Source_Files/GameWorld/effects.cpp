@@ -180,7 +180,9 @@ void new_impact_effect(
 	world_point3d *origin,
 	short polygon_index,
 	short type,
-	angle facing)
+	angle facing,
+	angle elevation,
+	short victim)
 {
 	/* here too, the effect itself always exists */
 	const short effect_index= new_effect(origin, polygon_index, type, facing);
@@ -190,6 +192,7 @@ void new_impact_effect(
 		spill_blood(*origin, polygon_index, BUILD_DESCRIPTOR(definition->collection, definition->shape), facing, false))
 	{
 		SET_OBJECT_INVISIBILITY(get_object_data(get_effect_data(effect_index)->object_index), true);
+		if (victim!=NONE) leave_wound(victim, *origin, BUILD_DESCRIPTOR(definition->collection, definition->shape), facing, elevation);
 	}
 }
 

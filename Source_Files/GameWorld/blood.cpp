@@ -36,6 +36,7 @@ constexpr size_t MOST_SPLATS = 800; // then the oldest dry
 constexpr int32_t STAY = 40 * TICKS_PER_SECOND, DRY = 2 * TICKS_PER_SECOND;
 constexpr float LIFT = 2;          // off the surface that a splat lies on
 constexpr float LARGEST = 95;      // that a splat grows when more falls into it
+constexpr float WIDEST = 110;      // that the splat of a wound grows
 constexpr float SKIN_ROW = 0.9f;   // where a skin has its strip of blood, from dark to light (tools/enemies3d/blood.py)
 constexpr float TAU = 6.2831853f;
 
@@ -800,10 +801,70 @@ void tear_threads()
 	}
 }
 
+std::unordered_map<const object_data*, std::vector<Wound>> wounds;
+
 } // namespace
+
+void wound_creature(const object_data* creature, const BloodKind& kind, const world_point3d& at, angle facing, angle elevation)
+{
+	auto& all = wounds[creature];
+	if (all.size() >= MOST_WOUNDS * 2) return; // it is out of sight, or its wounds would have become one
+
+	const float turned = creature->facing * TAU / FULL_CIRCLE, ahead = std::cos(turned), aside = std::sin(turned);
+	const auto seen = [&](float (&out)[3], float x, float y, float z) {
+		out[0] = x * ahead + y * aside;
+		out[1] = y * ahead - x * aside;
+		out[2] = z;
+	};
+	const float yaw = facing * TAU / FULL_CIRCLE, pitch = elevation * TAU / FULL_CIRCLE;
+	const auto& stands = creature->location;
+	Dice dice(new_seed());
+	Wound wound{};
+	wound.blood = kind.shape;
+	seen(wound.from, at.x - stands.x, at.y - stands.y, at.z - stands.z);
+	seen(wound.way, std::cos(yaw) * std::cos(pitch), std::sin(yaw) * std::cos(pitch), std::sin(pitch));
+	wound.reach = dice(32, 54) * kind.size;
+	wound.born = now;
+	all.push_back(wound);
+}
+
+std::vector<Wound>* wounds_of(const object_data* creature)
+{
+	const auto it = wounds.find(creature);
+	return it != wounds.end() ? &it->second : nullptr;
+}
+
+void settle_wound(std::vector<Wound>& all, size_t index)
+{
+	const Wound& wound = all[index];
+	size_t settled = 0, nearest = index;
+	float least = 0;
+	for (size_t i = 0; i < all.size(); ++i)
+	{
+		if (i == index || all[i].model != wound.model) continue;
+		++settled;
+		const Vec apart{all[i].place[0] - wound.place[0], all[i].place[1] - wound.place[1], all[i].place[2] - wound.place[2]};
+		const float far = apart.length() / all[i].reach;
+		if (nearest == index || far < least) nearest = i, least = far;
+	}
+	if (nearest == index || (least > 0.6f && settled < MOST_WOUNDS)) return;
+	all[nearest].reach = std::max(all[nearest].reach, std::min(std::hypot(all[nearest].reach, wound.reach * 0.7f), WIDEST));
+	all.erase(all.begin() + index);
+}
+
+float wound_age(const Wound& wound)
+{
+	return (now - wound.born) * TICK;
+}
+
+void forget_wounds(const object_data* creature)
+{
+	wounds.erase(creature);
+}
 
 void init_blood()
 {
+	wounds.clear();
 	kinds.clear();
 	drops.clear();
 	sprayed.clear();

@@ -47,7 +47,7 @@ namespace {
 
 enum { kCmdDraw = 1, kCmdClear = 2 };
 enum { kKindTriangles = 0, kKindBuffers = 1 };
-enum { kHeaderWords = 170, kVertexFloats = 22 };
+enum { kHeaderWords = 229, kVertexFloats = 22 };
 enum { kArrayVertex, kArrayNormal, kArrayColor, kArrayTex0, kArrayTex1, kArrayTex2, kArrayCount };
 
 struct ArrayState {
@@ -197,12 +197,15 @@ void put_header(int kind, GLenum mode, int count) {
 	putf(fog_end);
 	putf(fog_density);
 
-	static const float zeros[16] = {0};
+	static const float zeros[4 * Shader::MOST_WOUNDS] = {0};
 	putfs(s ? s->cachedFloats() : zeros, Shader::NUMBER_OF_UNIFORM_LOCATIONS);
 	putfs(s ? s->cachedMat4() : zeros, 16);
 	putfs(s ? s->cachedVec4(Shader::U_Tint) : zeros, 4);
 	putfs(s ? s->cachedVec4(Shader::U_FlashAt) : zeros, 4);
 	putfs(s ? s->cachedVec4(Shader::U_FlashColor) : zeros, 4);
+	putfs(s ? s->cachedVec4(Shader::U_WoundThin) : zeros, 4);
+	putfs(s ? s->cachedVec4(Shader::U_WoundThick) : zeros, 4);
+	putfs(s ? s->cachedWounds() : zeros, 4 * Shader::MOST_WOUNDS);
 
 	put(mode);
 	put(count);

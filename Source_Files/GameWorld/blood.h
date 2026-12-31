@@ -21,7 +21,8 @@
 
 	They leave a wound in strands that draw out and tear, fall, and splatter on
 	the wall, floor or ceiling they come to: longer the flatter they hit it. On a
-	wall the larger ones run down. All of it is only there to be seen: nothing in
+	wall the larger ones run down. A splat stays on the creature where the shot went
+	in, for as long as its body is there. All of it is only there to be seen: nothing in
 	the game knows of it, it is not saved, and it draws from local_random alone, so
 	films and network games stay the same.
 */
@@ -57,6 +58,25 @@ struct BloodMesh {
 	std::vector<BloodVertex> vertices;
 	std::vector<uint16_t> triangles;
 };
+
+// Where a shot opened a creature's skin. The renderer finds the place on its 3D model
+// when it first draws the wound, and paints the blood there.
+struct Wound {
+	shape_descriptor blood; // as in BloodKind
+	float from[3], way[3];  // the shot, as the creature sees it: ahead, to its side and up
+	float reach;            // of the splat, in world units
+	int32_t born;
+	const void* model;      // that the place is on; null until it is found
+	float place[3];         // on that model at rest
+};
+constexpr size_t MOST_WOUNDS = 12; // on one creature; then they grow
+
+struct object_data;
+void wound_creature(const object_data* creature, const BloodKind& kind, const world_point3d& at, angle facing, angle elevation);
+std::vector<Wound>* wounds_of(const object_data* creature); // null for none
+void settle_wound(std::vector<Wound>& wounds, size_t index); // once its place is found: one next to another becomes part of it
+float wound_age(const Wound& wound); // in seconds
+void forget_wounds(const object_data* creature);
 
 void init_blood();
 void update_blood(); // once a tick

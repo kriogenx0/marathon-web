@@ -163,6 +163,7 @@ struct rectangle_definition
 	short ModelSequence, ModelFrame, NextModelFrame;	// For model animation
 	float MixFrac;				// Mixture between current and next frame
 	float Variety;				// Tells the object from others of its kind, 0 to 1
+	const struct object_data* Creature;	// Whose wounds show on the model
 	world_point3d Position;		// In overall world coordinates
 	short ProjDistance;			// Of centroid, from view plane
 	short Azimuth;				// Facing angle
@@ -176,7 +177,7 @@ struct rectangle_definition
 
 	// Constructor required defaults
 	rectangle_definition() :
-		LowLevelShape(0), Variety(0) {}
+		LowLevelShape(0), Variety(0), Creature(nullptr) {}
 };
 
 struct polygon_definition

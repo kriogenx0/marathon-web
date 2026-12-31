@@ -13,12 +13,16 @@ uniform float effect;       // 0 none, 1 one flat colour, 2 static, 3 invisible
 uniform vec4 tint;          // effect 0: green: how far its sequence has come, blue: how many world units the skin spans, alpha: is any of it clear? CLEAR: is it varied?; 1: colour; 2 and 3: strength
 uniform vec4 flashAt;       // w: how far the creature's own shot reaches, 0 for none
 uniform vec4 flashColor;
+uniform vec4 woundThin;     // the colour of blood where it is thin
+uniform vec4 woundThick;    // and where it is thick; w: how many wounds there are
+uniform vec4 wounds[12];    // where on the model at rest; w: how far the splat reaches, and after the point how far it has run
 uniform float fogMode;
 varying vec3 eyePos;
 varying vec3 place;         // on the model
 varying vec3 eyeFlash;
 varying vec3 eyeNormal;
 varying vec3 eyeUp;
+varying vec3 rest;          // on the model at rest
 varying float classicDepth;
 #ifdef CLEAR
 varying vec3 fromMiddle;    // of the model, as eyePos
@@ -44,6 +48,43 @@ vec2 spread(float i) {
 vec4 scatter(vec2 x, vec2 y, float z) {
 	vec4 a = x.xyxy, b = y.xxyy;
 	return fract(a * b * z * (a + b + z));
+}
+
+float haze(vec3 p) {
+	vec3 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	vec2 x = spread(i.x), y = spread(i.y), z = spread(i.z);
+	vec4 corner = mix(scatter(x, y, z.x), scatter(x, y, z.y), f.z);
+	vec2 side = mix(corner.xz, corner.yw, f.x);
+	return mix(side.x, side.y, f.y);
+}
+
+// How thick the blood of its wounds lies at a place on the model at rest, 0 to 1. A splat
+// is flung out from its middle in fingers and drops, no two alike, and runs down from there.
+float bled(vec3 p) {
+	float most = 0.0;
+	for (int i = 0; i < 12; ++i) {
+		if (float(i) + 0.5 > woundThick.w) break;
+		float reach = floor(wounds[i].w), runs = fract(wounds[i].w);
+		vec3 d = (p - wounds[i].xyz) / reach, own = wounds[i].xyz * 0.37;
+		if (max(max(abs(d.x), abs(d.y)), d.z) > 1.9 || d.z < -4.5) continue;
+		float far = max(length(d), 0.001);
+		float fine = haze(d * 6.0 + own.yzx);
+		float finger = smoothstep(0.58, 0.85, haze(d / far * 5.6 + own)) * (0.25 + 1.1 * haze(d * 3.6 + own.zxy));
+		float edge = 0.75 * haze(d * 2.3 + own) + 0.17 + 0.62 * finger + 0.40 * (fine - 0.5);
+		float here = smoothstep(0.0, 0.40, edge - far);
+		// The drops it threw lie apart, smaller the farther they came.
+		float drop = haze(d * mix(5.5, 9.0, min(far * 0.6, 1.0)) + own.zxy);
+		here = max(here, 0.6 * smoothstep(0.70 + 0.07 * far, 0.80 + 0.07 * far, drop));
+		// It runs in a few lanes, each as far as its own blood lasts.
+		float side = length(d.xy);
+		float lane = haze(vec3(d.xy * 4.2, own.z)), long_ = runs * (0.8 + 3.2 * haze(vec3(d.xy * 1.6, own.x)));
+		float down = -d.z / max(long_, 0.01);
+		float lies = step(0.0, -d.z) * (1.0 - smoothstep(0.85, 1.0, down)) * (1.0 - smoothstep(0.55, 0.8, side));
+		here = max(here, 0.75 * lies * smoothstep(0.59 + 0.10 * down, 0.66 + 0.10 * down, lane));
+		most = max(most, here);
+	}
+	return most;
 }
 
 // Tilts the normal by the slope of the surface map's heights, across the screen
@@ -95,14 +136,6 @@ void show(vec4 color, float fog) { // fog: how much of it hides what lies behind
 }
 
 #ifdef CLEAR
-float haze(vec3 p) {
-	vec3 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	vec2 x = spread(i.x), y = spread(i.y), z = spread(i.z);
-	vec4 corner = mix(scatter(x, y, z.x), scatter(x, y, z.y), f.z);
-	vec2 side = mix(corner.xz, corner.yw, f.x);
-	return mix(side.x, side.y, f.y);
-}
 float billows(vec3 p) {
 	return 0.5 * haze(p) + 0.27 * haze(p * 2.1 + 3.7) + 0.15 * haze(p * 4.3 + 9.1) + 0.08 * haze(p * 8.9 + 5.3);
 }
@@ -205,6 +238,10 @@ void main(void) {
 	bool gas = made.r > 0.5 && (made.g > 0.94 || (surface.g > 0.4 && surface.b > 0.78));
 	vec3 v = normalize(-eyePos);
 	vec3 n = normalize(eyeNormal);
+	float blood = bled(rest);
+	vec3 restAcross = dFdx(rest), restAlong = dFdy(rest);
+	float bloody = smoothstep(0.04, 0.22, blood);
+	vec3 shed = mix(woundThin.rgb, woundThick.rgb, smoothstep(0.25, 1.0, blood));
 #ifdef CLEAR
 	if (!gas && surface.g <= 0.97) discard;
 	if (dot(eyeNormal, eyePos) > 0.0) discard; // the far side
@@ -217,7 +254,7 @@ void main(void) {
 		show(fire, fire.a);
 	}
 	else if (gas) show(glowing(skin, surface, n, facing, amount), 1.0);
-	else show(glazed(skin, n, v, facing, amount), 1.0);
+	else show(mix(glazed(skin, n, v, facing, amount), vec4(shed * amount * (0.35 + 0.75 * facing), 1.0), bloody), 1.0);
 }
 #else
 	if (effect < 0.5 && (surface.g > 0.97 || (gas && (tint.a > 0.5 || made.g > 0.94)))) discard;
@@ -236,6 +273,9 @@ void main(void) {
 		skin *= 1.0 + near * (0.34 * g + 0.10 * smudge);
 		surface.g = clamp(surface.g + near * (0.25 * g + 0.22 * smudge), 0.0, 0.92);
 	}
+	skin = mix(skin, shed, bloody);
+	surface = mix(surface, vec3(0.0, 0.62, surface.b), bloody);
+	if (blood > 0.01) h = mix(h, 0.22 * (vec2(bled(rest + restAcross), bled(rest + restAlong)) - blood), bloody);
 	n = rough(n, across, along, h);
 	vec3 up = normalize(eyeUp);
 

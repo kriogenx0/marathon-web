@@ -460,6 +460,7 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 					}
 					render_object->rectangle.Azimuth = facing;
 					render_object->rectangle.Variety = object->variety / 65536.f;
+					render_object->rectangle.Creature = object;
 					render_object->rectangle.LightDepth = LightDepth;
 					objlist_copy(render_object->rectangle.LightDirection,LightDirection,3);
 				}
