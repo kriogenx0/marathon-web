@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="1101.6,1064,1153.5" offset="-48.5,495.9,-39.7"/>
+<Bound_Box size="1101.6,1064,1153.5" offset="-48.6,495.9,-39.7"/>
 <Bones>
 <Bone tag="Rocket" c3="0,0,0"/>
 <Bone tag="Grenade" c3="0,0,0"/>
@@ -43,6 +43,24 @@
 <Bone tag="Dim22" c3="0,0,0"/>
 <Bone tag="Dim3" c3="0,0,0"/>
 <Bone tag="Dim32" c3="0,0,0"/>
+<Bone tag="Burn0" c3="0,0,0"/>
+<Bone tag="Burn02" c3="0,0,0"/>
+<Bone tag="Burn1" c3="0,0,0"/>
+<Bone tag="Burn12" c3="0,0,0"/>
+<Bone tag="Burn2" c3="0,0,0"/>
+<Bone tag="Burn22" c3="0,0,0"/>
+<Bone tag="Burn3" c3="0,0,0"/>
+<Bone tag="Burn32" c3="0,0,0"/>
+<Bone tag="Burn4" c3="0,0,0"/>
+<Bone tag="Burn42" c3="0,0,0"/>
+<Bone tag="Burn5" c3="0,0,0"/>
+<Bone tag="Burn52" c3="0,0,0"/>
+<Bone tag="Burn6" c3="0,0,0"/>
+<Bone tag="Burn62" c3="0,0,0"/>
+<Bone tag="Burn7" c3="0,0,0"/>
+<Bone tag="Burn72" c3="0,0,0"/>
+<Bone tag="Burn8" c3="0,0,0"/>
+<Bone tag="Burn82" c3="0,0,0"/>
 <Bone tag="Flash" c3="0,0,0"/>
 <Bone tag="Flash2" c3="0,0,0"/>
 <Bone tag="Pop" c3="0,0,0"/>

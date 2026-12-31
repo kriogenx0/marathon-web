@@ -266,7 +266,8 @@ SPIT = ramp("00303a", "007f92", "1fb98c", "6fe8b8", "d8fff0")
 LIGHT = ramp("5a3414", "b8783c", "f0c890", "fff0d0", "ffffff")
 GUT = ramp("2a1408", "5c3118", "8f5630", "b87b4a", "d99e6c", "f0c096", "ffe2c4", "fff4e4")
 # The other ranks wear other colours; their blades glow green.
-COLOURS = [(GREEN, CYAN)] + later.VARIANTS[1:4]
+RUST = ramp("100100", "340600", "5a0d02", "801302", "a41a03", "c82205", "f03a10", "ffb49c")
+COLOURS = [(GREEN, CYAN), later.VARIANTS[1], (RUST, later.MINT), later.VARIANTS[3]]
 
 
 def hide(p, n, ao, edge):

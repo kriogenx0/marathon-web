@@ -382,6 +382,7 @@ def rocket():
     s.lobes("Big", 9, 250, fire(FLAMES, .25, 1, True), 3)
     s.lobes("Mid", 6, 150, fire(FLAMES, .3, 1, True), 13)
     s.lobes("Dim", 4, 160, fire(EMBER, .15, .85, True), 23)
+    s.lobes("Burn", 9, 215, fire(FLAMES, .02, .62, True), 31)
     s.add("Flash", ellipsoid((330,) * 3), light(SUNNY, .7), 26, ball=True)
     s.add("Pop", ellipsoid((170,) * 3), light(SUNNY, .7), 14, ball=True)
     s.ready()
@@ -389,7 +390,7 @@ def rocket():
     flies = [s.pose(Rocket=turning(t), Jet=(turn(roll=60 * t), A([0, 0, 8 * (t % 2)])), Haze=(turn(roll=-40 * t), A([0, 0, -8 * (t % 2)]))) for t in range(11)]
     blast = [s.pose(Flash=(HERE, 1.05 * smooth(9, 1, t)), **s.fling("Big", 130 + 400 * eased(t, 20), .75 + .25 * smooth(0, 6, t) - .55 * smooth(11, 20, t)), **s.fling("Mid", 60 + 150 * eased(t, 20), 1 - .55 * smooth(9, 20, t))) for t in range(21)]
     pop = [s.pose(Pop=(HERE, 1.0 * smooth(10, 1, t)), **s.fling("Mid", 45 + 190 * eased(t, 18), .7 + .3 * smooth(0, 6, t) - .5 * smooth(10, 18, t)), **s.fling("Dim", 20 + 150 * eased(t, 18), 1 - .5 * smooth(10, 18, t))) for t in range(19)]
-    flame = [s.pose(**s.fling("Mid", 10 + 260 * t / 7, .45 + .55 * t / 7)) for t in range(8)]
+    flame = [s.pose(**s.fling("Burn", 8 + 185 * t / 7, .28 + .72 * t / 7)) for t in range(8)]
     trail = [s.pose(**s.fling("Dim", 18 + 105 * eased(t, 16), .7 + .3 * smooth(0, 6, t) - .5 * smooth(10, 16, t)), Pop=(HERE, .4 * smooth(4, 0, t))) for t in range(17)]
     return "Rockets, grenades and their fire", 4, s, {0: ("rocket", flies), 1: ("its explosion", blast), 3: ("grenade", [s.pose(Grenade=turning(t)) for t in range(11)]), 9: ("its explosion", pop),
                                                       6: ("flame of the flamethrower", flame), 24: ("trail of a juggernaut's missile", trail)}
