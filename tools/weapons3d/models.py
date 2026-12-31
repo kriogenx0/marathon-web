@@ -815,26 +815,112 @@ def flamethrower():
 
 
 def alien():
-    def ridges(p):
-        return 7 * np.sin(p[:, 2] * .12 + .02 * np.abs(p[:, 0])) * np.clip((p[:, 1] - 60) / 80, 0, 1)
+    """Marathon 2's and Infinity's alien weapon, seen from behind over its butt.
+    Laid out in the pixels of its picture on the ground (Shapes collection 7,
+    frame 15), x across, c along (0 = muzzle) and r down, but less than half as
+    long as there: Bungie's in-hand picture has much less perspective than the
+    game. A living thing: a soft magenta body with a fat lobe on either side, five
+    horny plates that overlap along its back up to a spike over the muzzle, and
+    from under the last one a smooth yellow shell that runs back over the butt.
+    The player's hands never show, as in the original."""
+    U, LONG = 12.0, .45             # the scale is in weapons.mml
+    F32 = np.float32
+    ease = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
-    def scales(p):
-        return 3.5 * np.sin(p[:, 2] * .06 + p[:, 1] * .05) * np.sin(p[:, 1] * .08)
-    side = loft([(-420, 26, 20, 120), (-340, 56, -20, 190), (-160, 78, -70, 214), (60, 86, -130, 196),
-                 (240, 80, -170, 120)], r=8, power=2.5)
+    def pix(p):                     # x, c and r of points, all in drawing pixels
+        return p[:, 0] / U, p[:, 2] / (U * LONG) + 60, 8 - p[:, 1] / U
+
+    def pt(x, c, r):
+        return x * U, (8 - r) * U, (c - 60) * U * LONG
+
+    def strand(points, sides=1.0):  # round, through (x, c, r, radius) points; sides squeezes it sideways
+        a = np.array(points, float)
+        t = np.arange(len(a))
+        a = PchipInterpolator(t, a)(np.linspace(0, len(a) - 1, 5 * (len(a) - 1) + 1))
+        return union(*[cone(pt(*s[:3]), pt(*e[:3]), s[3] * U, e[3] * U) for s, e in zip(a, a[1:])], k=6)
+
+    def shell(half, top, base, power=2.0):    # an arch over the back: half its width, its top row and the row it stands on, all along c
+        def f(p):
+            x, c, r = pix(p)
+            w, t = half(c), top(c)
+            k = (np.abs(x / w) ** power + np.abs(np.minimum(r - base, 0) / (base - t)) ** power) ** (1 / power)
+            return (np.maximum((k - 1) * np.minimum(w, base - t) * .8, (r - base - 3) * .9) * U).astype(F32)
+        return f
+
+    def span(a, b):                 # between two places along the gun
+        return lambda p: np.maximum(pt(0, a, 0)[2] - p[:, 2], p[:, 2] - pt(0, b, 0)[2])
+    PLATES = ((10.5, 20.5), (22, 33.5), (35, 46), (47.5, 58.5), (60, 71.5))
+
+    def lift(c):                    # each plate stands up at its front edge and slopes down towards the player
+        out = np.zeros_like(c)
+        for a, b in PLATES:
+            out = np.maximum(out, ease(c, a, a + 2.6) * (1 - .92 * ease(c, a + 3, b + 1.5)))
+        return out
+    back = shell(lambda c: 5.3 + 1.2 * lift(c) + .9 * ease(-c, -16, -8), lambda c: 3.9 - 1.1 * ease(-c, -16, -8) - 2.2 * lift(c), 9)
+    lobes = union(*[strand([(s * 10.6, 3, 9.4, 3.7), (s * 11.6, 12, 9.3, 4.3), (s * 11.6, 40, 9.2, 4.6), (s * 11.4, 72, 9.0, 4.9), (s * 10.6, 88, 9.6, 4.6),
+                            (s * 9.6, 97, 10.6, 4.4), (s * 11, 105, 11, 5), (s * 12.5, 116, 11.6, 5.6), (s * 12.6, 126, 12, 5.6)]) for s in (-1, 1)],
+                  *[strand([(s * 12.6, 3.5, 8.6, 3.3), (s * 13.2, 20, 8.6, 3.5), (s * 13, 50, 8.8, 3.5), (s * 12.4, 84, 9.4, 3.2)]) for s in (-1, 1)], k=10)
+    trunk = loft([(pt(0, 1, 0)[2], 9 * U, pt(0, 0, 17)[1], pt(0, 0, 6.6)[1]), (pt(0, 40, 0)[2], 10 * U, pt(0, 0, 15.5)[1], pt(0, 0, 6.6)[1]),
+                  (pt(0, 90, 0)[2], 9 * U, pt(0, 0, 15.5)[1], pt(0, 0, 7)[1]), (pt(0, 126, 0)[2], 11 * U, pt(0, 0, 21)[1], pt(0, 0, 8)[1])], r=6, power=2.6)
+    skin = union(lobes, trunk, k=16)
+
+    def veins(p):                   # 1 along thin branching lines in the skin
+        x, c, r = pix(p)
+        d, y = c * LONG, r + .6 * np.abs(x)
+        a = np.sin(x * .55 + 1.5 * np.sin(d * .33 + .4 * y) + .9 * np.sin(y * 1.1 - d * .5)) + .4 * np.sin(d * .9 + 1.7 * np.sin(x * .8))
+        b = np.sin(d * .8 + 1.8 * np.sin(x * .6 + .5 * y) + .8 * np.sin(y * .9)) + .35 * np.sin(x * 2 - d * .6)
+        return np.maximum(np.exp(-(a / .24) ** 2), .7 * np.exp(-(b / .22) ** 2))
+
+    def hide(p):                    # the living skin: soft swellings, veins, and creases that run round the lobes
+        x, c, r = pix(p)
+        s = np.sign(x)
+        swell = .20 * np.sin(c * .16 + 1.3 * s) * np.sin(r * .9 + c * .05) + .10 * np.sin(c * .55 + 2 * np.sin(r * .8 + s)) * np.sin(x * 1.1) + .035 * grain(p)[:, 0]
+        crease = -.42 * np.exp(-((c - 84 - 1.6 * (r - 6) - 2 * s) / 1.7) ** 2) - .3 * np.exp(-((c - 101 + 1.2 * (r - 6)) / 1.6) ** 2)
+        return (skin(p) - (swell + crease + .11 * veins(p)) * U * ease(np.abs(x), 5, 9)).astype(F32)
+
+    def grain(p):
+        x, c, r = pix(p)
+        d = c * LONG
+        return (np.sin(x * 2.1 + 2 * np.sin(d * 1.7 + r)) * np.sin(d * 2.3 + 2 * np.sin(x * 1.3)) + .6 * np.sin(x * .8 - d * 1.1 + 2 * np.sin(r * .7)))[:, None]
+
+    def flesh(p):                   # deep in the folds beside the back, dusky on the flanks
+        x, c, r = pix(p)
+        a = np.abs(x)
+        high = .66 * ease(a, 6.6, 11) * (1 - .8 * ease(r, 7, 12)) + .08
+        high = high * (1 - .55 * np.exp(-((c - 84 - 1.6 * (r - 6) - 2 * np.sign(x)) / 3.0) ** 2))
+        high = np.clip(high * (1 + .14 * grain(p)[:, 0]) * (1 - .38 * veins(p)) + .10 * np.exp(-((c - 40) / 26) ** 2 - ((a - 12) / 2.4) ** 2), 0, 1)[:, None]
+        return np.clip(np.array([42, 0, 29]) * (1 - high) + np.array([96, 0, 60]) * high, 0, 255).astype(np.uint8)
+
+    def horn(p):                    # the plates: bright lips, dark where one goes under the next
+        x, c, r = pix(p)
+        up = lift(c) * (1 - .6 * ease(np.abs(x), 3.4, 6.6))
+        fine = .5 + .5 * np.sin(np.arctan2(8 - r, x) * 46 + 3 * np.sin(c * .5))
+        high = np.clip(.05 + .85 * up ** 1.8 * (.72 + .28 * fine) + .05 * grain(p)[:, 0], 0, 1)[:, None]
+        return np.clip(np.array([40, 0, 27]) * (1 - high) + np.array([130, 0, 76]) * high, 0, 255).astype(np.uint8)
+
+    def amber(p):                   # the shell: long streaks from front to back, olive down its sides
+        x, c, r = pix(p)
+        streak = np.sin(x * 2.4 + .5 * np.sin(c * .09) + .05 * c) * .5 + .5 * np.sin(x * 5.3 + 1.7 * np.sin(c * .06 + x))
+        high = np.clip(.93 - .75 * ease(np.abs(x + .5), 2.8, 6.2) + .16 * streak + .05 * grain(p)[:, 0], 0, 1)[:, None]
+        return np.clip(np.array([36, 29, 3]) * (1 - high) + np.array([152, 136, 8]) * high, 0, 255).astype(np.uint8)
+    HIDE_ = M((104, 0, 64), metal=.03, gloss=.2, kind=M.LEATHER)
+    HORN = M((116, 0, 68), metal=.03, gloss=.5, kind=M.PLAIN)
+    AMBER = M((150, 134, 10), metal=.03, gloss=.52, kind=M.PLAIN)
+    dome = lambda c: np.sqrt(np.clip(1 - ((80 - c) / 9.5) ** 2 * (c < 80), .0025, 1))      # its round front end
+    hump = shell(lambda c: (5.1 + 1.5 * ease(c, 74, 122)) * dome(c), lambda c: 9 - 6.0 * dome(c), 9, 2.3)
+    muzzle = cyl(4.6 * U, pt(0, -12, 0)[2], pt(0, 16, 0)[2], (0, pt(0, 0, 11)[1]), r=4)
     body = [
-        Piece(bump(union(place(side, at=(-122, 20, 0), ry=-7), place(side, at=(122, 20, 0), ry=7)), scales), SHELL, 5, .2),
-        Piece(bump(loft([(-560, 16, 120, 176), (-480, 48, 70, 214), (-300, 84, 40, 250), (-120, 92, 30, 250),
-                         (20, 84, 30, 226)], power=2.1), ridges), SHELL, 4, .3),
-        Piece(loft([(-150, 40, 110, 238), (-90, 84, 60, 256), (40, 104, 0, 240), (200, 118, -80, 190),
-                    (300, 112, -120, 130)], r=8, power=2.4), HIDE, 4.5, .2),
-        Piece(box((150, 60, 180), (0, -40, 40), r=30), SHELL_DARK, 6),
-        Piece(union(cone((-60, 60, -380), (-34, 110, -600), 26, 8), cone((60, 60, -380), (34, 110, -600), 26, 8)), SHELL_DARK, 3.4),
-        Piece(union(*[ellipsoid((13, 13, 18), (s * 122, 226, z)) for s in (-1, 1) for z in (-180, -110, -40)]), HIDE, 3),
+        Piece(cut(hide, muzzle), HIDE_.painted(flesh), 2.8, .5),
+        Piece(cut(both(back, span(4, 76)), muzzle), HORN.painted(horn), 2.0, .5),
+        # over the muzzle: a thin collar and the spike
+        Piece(union(cut(both(shell(lambda c: 8.3 + 0 * c, lambda c: .9 + 0 * c, 8, 1.45), span(1.5, 6.5)), shell(lambda c: 7.1 + 0 * c, lambda c: 1.9 + 0 * c, 8, 1.45)),
+                    cone(pt(0, 6, 1.6), pt(0, 5, -.7), .8 * U, .3 * U), k=9), M((80, 0, 50), metal=.03, gloss=.4, kind=M.PLAIN), 1.6, .5),
+        Piece(both(bump(hump, lambda p: .10 * U * np.sin(pix(p)[1] * 1.1 + .25 * np.abs(pix(p)[0])) * ease(pix(p)[1], 76, 90)), span(68, 124)), AMBER.painted(amber), 2.0, .5),
+        # the shell's lower rim, which comes out from under the hide near the butt
+        Piece(both(shell(lambda c: 8.1 * ease(c, 90, 100) + .01, lambda c: 6.4 + 0 * c, 10.5, 3), span(96, 125)), AMBER.painted(amber), 2.2, .5),
+        Piece(cut(cyl(5.4 * U, pt(0, -1, 0)[2], pt(0, 10, 0)[2], (0, pt(0, 0, 11)[1]), r=10), muzzle), HORN, 3, .3),
     ]
-    return {"body": body,
-            "core": [Piece(ellipsoid((24, 24, 60), (0, 120, -550)), lamp((255, 150, 30), .7), 3)],
-            "flash": flash(400, (0, 120, -620))}
+    return {"body": body, "flash": flash(500, pt(0, -4, 23))}
 
 
 def smg():
