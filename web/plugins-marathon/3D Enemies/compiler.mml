@@ -1,0 +1,43 @@
+<!--
+  The first game's S'pht compiler as a 3D model in place of its sprites, collection 16.
+  Written by tools/enemies3d/compiler1.py; see the README there for how it works.
+  Its bolt, trail and burst (4 to 6) are bolt.mml.
+-->
+<marathon>
+  <opengl>
+    <model coll="16" type="dim3" file="models/compiler.dim3" file1="models/compiler-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="1560" glass="true">
+      <seq_map seq="0" model_seq="0"/>  <!-- idle -->
+      <seq_map seq="1" model_seq="1"/>  <!-- attacking -->
+      <seq_map seq="2" model_seq="2"/>  <!-- dying -->
+      <seq_map seq="3" model_seq="3"/>  <!-- moving -->
+      <seq_map seq="7" model_seq="4"/>  <!-- being hit -->
+      <flash model_seq="1" frame="5" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="6" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="7" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="8" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="9" x="111" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="10" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="11" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="12" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="13" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="14" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="15" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="16" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="17" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="1" frame="18" x="110" y="0" z="586" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="3" x="100" y="-18" z="592" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="4" x="98" y="-3" z="593" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="5" x="95" y="10" z="596" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="6" x="92" y="15" z="599" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="7" x="89" y="11" z="601" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="8" x="86" y="3" z="602" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="9" x="83" y="-3" z="603" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="10" x="80" y="-5" z="604" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="11" x="77" y="-2" z="604" reach="165" red="0" green="1.1" blue="0.12"/>
+      <flash model_seq="2" frame="12" x="74" y="0" z="605" reach="165" red="0" green="1.1" blue="0.12"/>
+      <skin clut="0" normal_image="models/compiler0.jpg" glow_image="models/compiler-surface.jpg"/>
+      <skin clut="1" normal_image="models/compiler1.jpg" glow_image="models/compiler-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

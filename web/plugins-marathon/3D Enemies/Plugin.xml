@@ -6,4 +6,6 @@
   <mml file="hunter.mml"/>
   <mml file="enforcer.mml"/>
   <mml file="hulk.mml"/>
+  <mml file="compiler.mml"/>
+  <mml file="bolt.mml"/>
 </plugin>

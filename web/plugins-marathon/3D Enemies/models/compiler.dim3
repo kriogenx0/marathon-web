@@ -1,0 +1,17 @@
+<Model>
+<Bound_Box size="301.5,536.3,845.4" offset="2.3,267.7,497.9"/>
+<Bones>
+<Bone tag="Body" c3="0,0,600"/>
+<Bone tag="Head" c3="-14,0,790" parent="Body"/>
+<Bone tag="Braid" c3="-44,0,880" parent="Head"/>
+<Bone tag="Tail" c3="-128,0,740" parent="Braid"/>
+<Bone tag="SideL" c3="-84,-92,690" parent="Body"/>
+<Bone tag="SideR" c3="-84,92,690" parent="Body"/>
+<Bone tag="FoldL" c3="86,-116,690" parent="SideL"/>
+<Bone tag="FoldR" c3="86,116,690" parent="SideR"/>
+<Bone tag="HemL" c3="40,0,60" parent="FoldL"/>
+<Bone tag="HemR" c3="40,0,60" parent="FoldR"/>
+<Bone tag="Core" c3="20,0,700" parent="Body"/>
+<Bone tag="Shot" c3="110,0,586"/>
+<Bone tag="Turn" c3="110,0,586"/>
+</Bones><Packed file="compiler.a1m"/></Model>
