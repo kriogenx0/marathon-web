@@ -1,0 +1,24 @@
+<!--
+  The first game's crew as a 3D model in place of its sprites, collection 12.
+  Written by tools/enemies3d/crew1.py; see the README there for how it works.
+  Its blood splash (6) stays a sprite.
+-->
+<marathon>
+  <opengl>
+    <model coll="12" type="dim3" file="models/crew1.dim3" file1="models/crew1-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true" skin_span="2006">
+      <seq_map seq="0" model_seq="0"/>  <!-- running -->
+      <seq_map seq="1" model_seq="1"/>  <!-- dying -->
+      <seq_map seq="2" model_seq="2"/>  <!-- dead -->
+      <seq_map seq="3" model_seq="3"/>  <!-- dying (hard) -->
+      <seq_map seq="4" model_seq="4"/>  <!-- dead (hard) -->
+      <seq_map seq="5" model_seq="5"/>  <!-- standing -->
+      <seq_map seq="7" model_seq="3"/>  <!-- exploding -->
+      <skin clut="0" normal_image="models/crew10.jpg" glow_image="models/crew1-surface.jpg"/>
+      <skin clut="1" normal_image="models/crew11.jpg" glow_image="models/crew1-surface.jpg"/>
+      <skin clut="2" normal_image="models/crew12.jpg" glow_image="models/crew1-surface.jpg"/>
+      <skin clut="3" normal_image="models/crew13.jpg" glow_image="models/crew1-surface.jpg"/>
+      <skin clut="4" normal_image="models/crew14.jpg" glow_image="models/crew1-surface.jpg"/>
+    </model>
+  </opengl>
+</marathon>

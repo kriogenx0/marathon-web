@@ -178,7 +178,16 @@ class Mesh:
                 corners, t = np.unique(np.stack([t.ravel(), np.repeat(pieces, 3)]), axis=1, return_inverse=True)
                 v, n, t = v[corners[0]], n[corners[0]], t.reshape(-1, 3)
                 ms.append(np.array(p.material)[corners[1]])
-                bs += [(p.bones[k], None, 0.0) for k in corners[1]]
+                hung = [None] * len(v)
+                for k in np.unique(corners[1]):
+                    its = np.flatnonzero(corners[1] == k)
+                    held = [(p.bones[k], None, 0.0)] * len(its)
+                    if callable(p.bones[k]):
+                        one, two, share = p.bones[k](v[its])
+                        held = zip(one, two, np.clip(share, 0, 1))
+                    for i, bone in zip(its, held):
+                        hung[i] = bone
+                bs += hung
             else:
                 ms.append(np.full(len(v), p.material))
             vs.append(v); ns.append(n); ts.append(t + base)
