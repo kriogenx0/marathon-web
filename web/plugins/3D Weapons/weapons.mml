@@ -110,31 +110,47 @@
       <key sequence="20" part="coil" frame="2" glow="3"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/rifle.a1w" sequences="8,9,10" x="35" y="-105" z="60" pitch="7" scale="1.42">
-      <part name="all" pivot_y="-60" pivot_z="100"/>
-      <part name="mag" x="0" y="-30" z="-190"/>
-      <part name="offhand" hidden="true" x="0" y="-90" z="-190"/>
+    <weapon_model collection="1" file="models/rifle.a1w" sequences="8,9,10" x="30" y="188" z="227" pitch="-12" scale="1.9">
+      <part name="mag" pivot_y="-136" pivot_z="53"/>
+      <part name="offhand" hidden="true" y="-262" z="43" pivot_y="126" pivot_z="10"/>
+      <part name="push" hidden="true" y="-262" z="43"/>
       <part name="flash" hidden="true"/>
+      <part name="arms" hidden="true"/>
       <key sequence="9" part="flash" frame="0" glow="1"/>
-      <key sequence="9" part="flash" frame="0.99" glow="1" scale="1.15"/>
-      <key sequence="9" part="all" frame="0" z="26" pitch="1.2"/>
-      <key sequence="9" part="all" frame="1" z="26" pitch="1.2"/>
+      <key sequence="9" part="flash" frame="0.99" glow="1" scale="1.12"/>
+      <key sequence="9" part="arms" frame="0" glow="1"/>
+      <key sequence="9" part="arms" frame="0.99" glow="1" scale="1.12"/>
+      <key sequence="9" part="all" frame="0" z="20" pitch="1"/>
+      <key sequence="9" part="all" frame="1" z="20" pitch="1"/>
+      <key sequence="9" part="all" frame="1.6"/>
       <key sequence="9" part="all" frame="2"/>
-      <key sequence="10" part="all" frame="0" pitch="24" yaw="14" roll="-16" x="60" y="-40"/>
-      <key sequence="10" part="all" frame="1" pitch="34" yaw="22" roll="-24" x="80" y="-20"/>
-      <key sequence="10" part="all" frame="2" pitch="32" yaw="20" roll="-22" x="80" y="-20"/>
-      <key sequence="10" part="all" frame="3"/>
+      <!-- reload: the gun rolls over and comes across, the empty magazine drops out, the other hand pushes a full one in -->
+      <key sequence="10" part="all" frame="0" y="-220" z="-47"/>
+      <key sequence="10" part="all" frame="0.4" x="66" y="9" z="-125" yaw="2" pitch="41" roll="-20"/>
+      <key sequence="10" part="all" frame="0.6" x="66" y="9" z="-125" yaw="2" pitch="41" roll="-20"/>
+      <key sequence="10" part="all" frame="1.35" x="152" y="56" z="-83" yaw="-23" pitch="49" roll="-44"/>
+      <key sequence="10" part="all" frame="1.65" x="152" y="56" z="-83" yaw="-23" pitch="49" roll="-44"/>
+      <key sequence="10" part="all" frame="2.35" x="34" y="-17" z="-204" yaw="7" pitch="31" roll="-6"/>
+      <key sequence="10" part="all" frame="2.55" x="34" y="-17" z="-204" yaw="7" pitch="31" roll="-6"/>
+      <key sequence="10" part="all" frame="3" y="-220" z="-47"/>
       <key sequence="10" part="mag" frame="0"/>
-      <key sequence="10" part="mag" frame="0.3" y="-420" z="60"/>
-      <key sequence="10" part="mag" frame="0.31" x="-360" y="-300" z="160" roll="-40"/>
-      <key sequence="10" part="mag" frame="1.0" x="-120" y="-200" z="60" roll="-20"/>
-      <key sequence="10" part="mag" frame="1.5" y="-150"/>
-      <key sequence="10" part="mag" frame="1.85"/>
-      <key sequence="10" part="offhand" frame="0.31" x="-360" y="-300" z="160" roll="-40"/>
-      <key sequence="10" part="offhand" frame="1.0" x="-120" y="-200" z="60" roll="-20"/>
-      <key sequence="10" part="offhand" frame="1.5" y="-150"/>
-      <key sequence="10" part="offhand" frame="1.85"/>
-      <key sequence="10" part="offhand" frame="2.6" x="-300" y="-360" z="160"/>
+      <key sequence="10" part="mag" frame="0.28" y="-420" z="60"/>
+      <key sequence="10" part="mag" frame="0.29" x="-221" y="-442" z="-55" yaw="-23" pitch="5" roll="-18"/>
+      <key sequence="10" part="mag" frame="0.45" x="-131" y="-182" z="-55" yaw="-23" pitch="5" roll="-18"/>
+      <key sequence="10" part="mag" frame="0.62" x="-131" y="-182" z="-55" yaw="-23" pitch="5" roll="-18"/>
+      <key sequence="10" part="mag" frame="1.05" x="-70" y="-230" z="-20" yaw="-8" pitch="10" roll="-6"/>
+      <key sequence="10" part="mag" frame="1.32"/>
+      <key sequence="10" part="offhand" frame="0.29" x="-221" y="-442" z="-55" yaw="-23" pitch="5" roll="-18"/>
+      <key sequence="10" part="offhand" frame="0.45" x="-131" y="-182" z="-55" yaw="-23" pitch="5" roll="-18"/>
+      <key sequence="10" part="offhand" frame="0.62" x="-131" y="-182" z="-55" yaw="-23" pitch="5" roll="-18"/>
+      <key sequence="10" part="offhand" frame="1.05" x="-70" y="-230" z="-20" yaw="-8" pitch="10" roll="-6"/>
+      <key sequence="10" part="offhand" frame="1.32"/>
+      <key sequence="10" part="offhand" frame="1.68"/>
+      <key sequence="10" part="offhand" frame="1.95" x="-26" y="-60" z="30"/>
+      <key sequence="10" part="push" frame="1.95" x="-42" y="103" z="141" yaw="-15" pitch="-63" roll="22"/>
+      <key sequence="10" part="push" frame="2.3" x="-125" y="112" z="102" yaw="-10" pitch="-28" roll="-28"/>
+      <key sequence="10" part="push" frame="2.6" x="-125" y="112" z="102" yaw="-10" pitch="-28" roll="-28"/>
+      <key sequence="10" part="push" frame="2.9" x="-296" y="38" z="-180" pitch="2" roll="-38"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/launcher.a1w" sequences="13,14" x="-189" y="0" z="0" pitch="-10" yaw="20" scale="1.17">
@@ -232,24 +248,24 @@
       <key sequence="7" part="spin" frame="4.9" scale="1.1"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/smg.a1w" sequences="23,24,25" x="13" y="30" z="-453" pitch="-6" scale="3">
+    <weapon_model collection="1" file="models/smg.a1w" sequences="23,24,25" x="13" y="-17" z="-458" pitch="-11" scale="3">
       <part name="shroud" pivot_y="14" pivot_z="-374"/>
       <part name="ring" pivot_y="118" pivot_z="-346"/>
       <part name="drum" y="-106" pivot_z="-257"/>
       <part name="offhand" hidden="true" y="-106" pivot_z="-257"/>
       <!-- seen from behind, the front is drawn larger, as Bungie's picture has less perspective -->
       <key sequence="23" part="shroud" frame="0" scale="1.25"/>
-      <key sequence="23" part="ring" frame="0" scale="1.35" y="18"/>
+      <key sequence="23" part="ring" frame="0" scale="1.35" y="32"/>
       <key sequence="24" part="shroud" frame="0" scale="1.25"/>
-      <key sequence="24" part="ring" frame="0" scale="1.35" y="18"/>
+      <key sequence="24" part="ring" frame="0" scale="1.35" y="32"/>
       <key sequence="25" part="shroud" frame="0" scale="1.25"/>
-      <key sequence="25" part="ring" frame="0" scale="1.35" y="18"/>
+      <key sequence="25" part="ring" frame="0" scale="1.35" y="32"/>
       <key sequence="25" part="shroud" frame="0.5" scale="1"/>
       <key sequence="25" part="ring" frame="0.5" scale="1"/>
       <key sequence="25" part="shroud" frame="2.5" scale="1"/>
       <key sequence="25" part="ring" frame="2.5" scale="1"/>
       <key sequence="25" part="shroud" frame="3" scale="1.25"/>
-      <key sequence="25" part="ring" frame="3" scale="1.35" y="18"/>
+      <key sequence="25" part="ring" frame="3" scale="1.35" y="32"/>
       <!-- firing shakes the gun back a little, as in the original -->
       <key sequence="24" part="all" frame="0"/>
       <key sequence="24" part="all" frame="0.25" z="16" pitch="1"/>
@@ -257,27 +273,27 @@
       <key sequence="24" part="all" frame="1.25" z="16" pitch="1"/>
       <key sequence="24" part="all" frame="2"/>
       <!-- reload: the gun turns its left side up, the empty drum drops out, the other hand pushes a full one in -->
-      <key sequence="25" part="all" frame="0"/>
-      <key sequence="25" part="all" frame="0.45" x="191" y="-137" z="-22" yaw="1" pitch="45" roll="-19"/>
-      <key sequence="25" part="all" frame="0.6" x="191" y="-137" z="-22" yaw="1" pitch="45" roll="-19"/>
-      <key sequence="25" part="all" frame="1.35" x="117" y="-67" z="31" yaw="-24" pitch="73" roll="-45"/>
-      <key sequence="25" part="all" frame="1.65" x="117" y="-67" z="31" yaw="-24" pitch="73" roll="-45"/>
-      <key sequence="25" part="all" frame="2.35" x="61" y="-204" z="47" yaw="8" pitch="30" roll="-16"/>
-      <key sequence="25" part="all" frame="2.55" x="61" y="-204" z="47" yaw="8" pitch="30" roll="-16"/>
-      <key sequence="25" part="all" frame="3"/>
+      <key sequence="25" part="all" frame="0" y="-140" z="-27"/>
+      <key sequence="25" part="all" frame="0.45" x="193" y="-83" z="-26" yaw="5" pitch="63" roll="-9"/>
+      <key sequence="25" part="all" frame="0.6" x="193" y="-83" z="-26" yaw="5" pitch="63" roll="-9"/>
+      <key sequence="25" part="all" frame="1.35" x="122" y="-44" z="9" yaw="-56" pitch="84" roll="-79"/>
+      <key sequence="25" part="all" frame="1.65" x="122" y="-44" z="9" yaw="-56" pitch="84" roll="-79"/>
+      <key sequence="25" part="all" frame="2.35" x="59" y="-161" z="16" yaw="11" pitch="49" roll="-10"/>
+      <key sequence="25" part="all" frame="2.55" x="59" y="-161" z="16" yaw="11" pitch="49" roll="-10"/>
+      <key sequence="25" part="all" frame="3" y="-140" z="-27"/>
       <key sequence="25" part="drum" frame="0"/>
       <key sequence="25" part="drum" frame="0.3" y="-420" z="60"/>
-      <key sequence="25" part="drum" frame="0.31" x="-308" y="-609" z="184" pitch="-30"/>
-      <key sequence="25" part="drum" frame="0.55" x="-308" y="-359" z="184" pitch="-30"/>
-      <key sequence="25" part="drum" frame="0.65" x="-308" y="-359" z="184" pitch="-30"/>
-      <key sequence="25" part="drum" frame="1.35" x="-135" y="-37" z="117" pitch="-32" yaw="6"/>
-      <key sequence="25" part="drum" frame="1.6" x="-135" y="-37" z="117" pitch="-32" yaw="6"/>
+      <key sequence="25" part="drum" frame="0.31" x="-341" y="-372" z="193" pitch="-30"/>
+      <key sequence="25" part="drum" frame="0.55" x="-341" y="-122" z="193" pitch="-30"/>
+      <key sequence="25" part="drum" frame="0.65" x="-341" y="-122" z="193" pitch="-30"/>
+      <key sequence="25" part="drum" frame="1.35" x="-144" y="-17" z="72" pitch="-32" yaw="6"/>
+      <key sequence="25" part="drum" frame="1.6" x="-144" y="-17" z="72" pitch="-32" yaw="6"/>
       <key sequence="25" part="drum" frame="2"/>
-      <key sequence="25" part="offhand" frame="0.31" x="-308" y="-609" z="184" pitch="-30"/>
-      <key sequence="25" part="offhand" frame="0.55" x="-308" y="-359" z="184" pitch="-30"/>
-      <key sequence="25" part="offhand" frame="0.65" x="-308" y="-359" z="184" pitch="-30"/>
-      <key sequence="25" part="offhand" frame="1.35" x="-135" y="-37" z="117" pitch="-32" yaw="6"/>
-      <key sequence="25" part="offhand" frame="1.6" x="-135" y="-37" z="117" pitch="-32" yaw="6"/>
+      <key sequence="25" part="offhand" frame="0.31" x="-341" y="-372" z="193" pitch="-30"/>
+      <key sequence="25" part="offhand" frame="0.55" x="-341" y="-122" z="193" pitch="-30"/>
+      <key sequence="25" part="offhand" frame="0.65" x="-341" y="-122" z="193" pitch="-30"/>
+      <key sequence="25" part="offhand" frame="1.35" x="-144" y="-17" z="72" pitch="-32" yaw="6"/>
+      <key sequence="25" part="offhand" frame="1.6" x="-144" y="-17" z="72" pitch="-32" yaw="6"/>
       <key sequence="25" part="offhand" frame="2"/>
       <key sequence="25" part="offhand" frame="2.2"/>
       <key sequence="25" part="offhand" frame="2.7" x="-60" y="-420" z="200"/>

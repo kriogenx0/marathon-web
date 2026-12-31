@@ -341,6 +341,8 @@ float loaded_ammo()
 struct Follower {
 	const Model* model = nullptr;
 	uint64_t last = 0;
+	short sequence = 0;
+	double y = 0; // where the game held it
 	Pose all;
 	std::vector<Pose> parts;
 	std::vector<char> visible;
@@ -467,6 +469,19 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 		pose = pose.mix(target, follow);
 	};
 
+	// Reloading can hold the weapon at quite another height than firing it. Its
+	// pose starts from where it was seen last, so it eases there without a jump.
+	const double y = (0.5 - display.vertical_position / double(FIXED_ONE)) * 1024;
+	if (!restart && f.sequence != display.shape_index && std::fabs(f.y - y) > 1024 / 5.)
+	{
+		const Matrix turned = apply(Matrix(), model.placement, Point(), Point());
+		const double size = model.placement.v[Pose::Scale];
+		for (int i = 0; i < 3; ++i)
+			f.all.v[Pose::X + i] += float(turned.m[i * 4 + 1] * (f.y - y) / (size * size));
+	}
+	f.sequence = display.shape_index;
+	f.y = y;
+
 	const PartDefinition& all = model.definition("all");
 	Pose target;
 	all.evaluate(display.shape_index, frame, target);
@@ -499,7 +514,6 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	// Place it where the sprite's origin would be.
 	update_sway(view, now);
 	const double x = (display.horizontal_position / double(FIXED_ONE) - 0.5) * 1024 * view.screen_width / view.screen_height;
-	const double y = (0.5 - display.vertical_position / double(FIXED_ONE)) * 1024;
 	Matrix place = translation(x, y, -WEAPON_DISTANCE)
 		* scaling(display.flip_horizontal ? -1 : 1, display.flip_vertical ? -1 : 1, 1);
 	Pose trail;

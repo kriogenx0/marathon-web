@@ -875,6 +875,14 @@ static void interpolate_weapon_display_information(
 		return;
 	}
 
+	// Reloading can hold a weapon at quite another height than firing it.
+	// It changes place together with its picture, without a sweep in between.
+	if (prev->shape_index != next->shape_index &&
+		std::abs(prev->vertical_position - next->vertical_position) > FIXED_ONE / 5)
+	{
+		return;
+	}
+
 	data->vertical_position = lerp(prev->vertical_position,
 								   next->vertical_position,
 								   heartbeat_fraction);

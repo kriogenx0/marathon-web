@@ -46,6 +46,12 @@ SMG_SHROUD = M((31, 31, 27), metal=.1, gloss=.32, kind=M.PLAIN)
 SMG_GRIP = M((24, 27, 24), metal=.05, gloss=.35, kind=M.LEATHER)
 SMG_DARK = M((17, 15, 16), metal=.3, gloss=.4, kind=M.PLAIN)
 CHROME = M((132, 136, 146), metal=.85, gloss=.75, kind=M.METAL)
+RIFLE_COWL = M((50, 52, 53), metal=.7, gloss=.66, kind=M.METAL)
+RIFLE_DARK = M((27, 29, 30), metal=.5, gloss=.45, kind=M.METAL)
+RIFLE_EDGE = M((98, 100, 105), metal=.7, gloss=.55, kind=M.METAL)
+RIFLE_WOOD = M((50, 26, 6), gloss=.42, kind=M.WOOD)
+RIFLE_GRIP = M((44, 15, 8), gloss=.42, kind=M.WOOD)
+COPPER = M((134, 86, 60), metal=.9, gloss=.65, kind=M.METAL)
 SHOTGUN_WOOD = M((47, 18, 10), gloss=.42, kind=M.WOOD)
 SCOPE_DARK = M((42, 18, 15), metal=.3, gloss=.4, kind=M.PLAIN)      # the scope's reddish-brown rim and knob
 SCOPE_RING = M((74, 20, 18), metal=.3, gloss=.45, kind=M.PLAIN)   # red eyepiece ring of the original magnum
@@ -401,40 +407,116 @@ def shotgun():
 
 
 def rifle():
-    cowl = loft([(-640, 26, 96, 176), (-600, 62, 60, 212), (-500, 98, 34, 250), (-340, 120, 20, 272),
-                 (-160, 128, 14, 274), (10, 122, 16, 258)], r=6, power=2.3)
-    spine = loft([(-655, 10, 150, 192), (-600, 18, 180, 232), (-500, 24, 220, 270), (-340, 27, 240, 292),
-                  (-150, 27, 240, 290)], r=5, power=2.4)
-    groove = [box((3.5, 60, 300), (s * 40, 262, -420), r=2) for s in (-1, 1)]
-    well = loft([(-250, 34, 200, 330), (-205, 62, 190, 330), (-120, 72, 180, 330), (60, 74, 170, 330)], power=3)
+    """Marathon 2's and Infinity's assault rifle, one gun that fits all of its
+    pictures: idle and firing (from behind), the reload (its left side, rolled
+    over), the pickup, and the side drawing in the weapon display (Shapes
+    collection 0, frame 40). A broad steel cowl with a ridge along the middle
+    whose sides end in points; a dark receiver under it that runs back into the
+    stock, with a wooden back and a bright line along each side of that; a dark
+    grenade launcher below the barrel, with two studs at its back; a long curved
+    magazine; and a wooden grip. Origin = the cowl's lower edge, above the
+    magazine; -z = muzzle."""
+    def at(col, row):               # a pixel of the drawing, in (z, y)
+        return (col - 60) * 6.6, (16 - row) * 6.8
+
+    def yz(col, row):
+        return at(col, row)[::-1]
+
+    def side(points, rounds=2, half=300):
+        return slab(_smooth([at(*p) for p in points], rounds), [], lambda p: np.full(len(p), half, np.float32), r=1)
+
+    def fit(shape, outline, k=9):
+        return cut(shape, lambda p: -outline(p), k=k)
+
+    def hull(*sections, r=6, power=2.3):    # (col, half width, bottom row, top row), widths in the drawing's pixels too
+        cols, *rest = zip(*sections)
+        fine = np.linspace(cols[0], cols[-1], 60)
+        w, lo, hi = (PchipInterpolator(cols, v)(fine) for v in rest)
+        return loft([(at(c, 0)[0], a * 6.6, at(0, b)[1], at(0, t)[1]) for c, a, b, t in zip(fine, w, lo, hi)], r=r, power=power)
+
+    def along(cols, values):        # something that changes along the gun, in gun units
+        return lambda p: np.interp(p[:, 2] / 6.6 + 60, cols, np.array(values) * 6.6).astype(np.float32)
+
+    # The cowl: its lower half stands upright, its upper half is an arch.
+    arch = hull((0, 1.6, 20, 13), (1, 3, 20, 10), (3, 5.2, 20, 6.8), (6, 7.4, 19.6, 4.6), (10, 9.4, 19.6, 3.2), (16, 10.8, 19.6, 2.2), (28, 11.6, 19.6, 1.6), (45, 11.8, 19.6, 1.4), (60, 11.4, 19.6, 1.7), (72, 10.6, 19.6, 2.5), (82, 9.5, 19.6, 3.7), (94, 7.8, 19.6, 5.6), power=2.1)
+    cowl = fit(arch, side([(-2, 0), (30, -3), (83, -3), (83, 4), (87.4, 9.2), (90.4, 15.8), (90, 16.2), (60, 16.2), (-2, 16.2)], 0), 3.5)
+    crown = PchipInterpolator((-1, 0, 1, 3, 6, 10, 16, 28, 45, 60, 72, 80, 84.4, 90), (13, 10.6, 8.4, 5.2, 3, 1.7, .8, .3, .1, .3, .9, 1.9, 3, 5))
+    span = along((0, 10, 40, 84), (3.6, 3.4, 2.7, 2))
+    def ridge(p):                   # a rounded bar that stands out of the arch
+        h, y = span(p), at(0, crown(np.clip(p[:, 2] / 6.6 + 60, -1, 90)).astype(np.float32))[1]
+        d = (np.hypot(p[:, 0] / h, np.maximum(p[:, 1] - y + 14, 0) / 14) - 1) * 12
+        return np.maximum(np.maximum(d, y - 40 - p[:, 1]), np.maximum(-396 - p[:, 2], p[:, 2] - at(84.4, 0)[0]))
+    def grooves(p):                 # one on each side of the ridge, over the whole length
+        return np.maximum(np.abs(np.abs(p[:, 0]) - span(p) - 2) - 2.6, -(arch(p) + 8))
+    lip = both(bump(arch, lambda p: np.full(len(p), -5, np.float32)), side([(4, 13.6), (90, 13.6), (90, 17.6), (4, 17.6)], 0))
+    # Receiver and stock, one dark piece of steel from inside the cowl to the shoulder.
+    half = along((78, 84, 90, 96, 104, 114, 121, 126), (5.8, 5.7, 5.1, 4.4, 3.8, 3.9, 4.8, 5.2))
+    top = PchipInterpolator((78, 88, 94, 104, 113, 119, 126), (2.6, 3.2, 3.9, 4.6, 5.6, 6.8, 9))
+    def rounded(p):                 # upright sides with a round top that follows the drawing's line
+        y = at(0, top(np.clip(p[:, 2] / 6.6 + 60, 78, 126)).astype(np.float32))[1]
+        h = half(p)
+        return h * ((np.abs(p[:, 0] / h) ** 2.4 + (np.maximum(p[:, 1] - y + .8 * h, 0) / (.8 * h)) ** 2.4) ** (1 / 2.4) - 1) * .85
+    stock = fit(rounded, side([(78, -2), (120, -2), (126, 6), (126, 22), (124.6, 26.6), (121.6, 26.4), (117, 20.8), (112, 17), (107, 15), (101, 14.6), (96.4, 15.8), (94.8, 18.6), (94, 21.4), (88.6, 22), (78, 22)]), 8)
+    back = side([(94.6, -2), (119.4, -2), (119.4, 8.6), (112, 7.5), (104, 6.7), (98.4, 6.6), (95.4, 5.8), (94.2, 4)], 1)
+    wood = both(bump(rounded, lambda p: np.full(len(p), 2.2, np.float32)), back)
+    edge = PchipInterpolator((93.6, 97, 104, 112, 119.6), (5.2, 6.7, 7.2, 8, 9.1))
+    def rail(s):                    # the bright line along the wood
+        out = [(s * (float(half(np.array([[0, 0, at(c, 0)[0]]]))[0]) + .2), *yz(c, r)) for c, r in zip(np.linspace(93.6, 119.6, 18), edge(np.linspace(93.6, 119.6, 18)))]
+        return union(*[cone(a, b, 2, 2) for a, b in zip(out, out[1:])])
+    # The grenade launcher.
+    pod = hull((28, 3, 26, 20.6), (30, 5.4, 28, 18.8), (34, 9, 29.8, 16), (40, 11, 30.6, 13.6), (47, 11.4, 30.9, 13), (55, 11.4, 30.9, 13), power=2.5)
+    pod = cut(pod, both(bump(pod, lambda p: np.full(len(p), -7, np.float32)), lambda p: at(52.6, 0)[0] - p[:, 2]), k=2)
+    tube = at(0, 26)[1]
+    grip = fit(box((20, 120, 80), (0, *yz(95, 31)), r=17),
+               side([(89, 20), (94.6, 20), (95.4, 24.6), (98, 26.6), (100, 30), (102, 33.6), (101, 35.6), (97.6, 37.6), (94.4, 40.4), (92.4, 39.6), (91.4, 35), (89.6, 32.6), (88.6, 28.4), (88.6, 23)]), 13)
+    guard = cut(box((7, 29, 34), (0, *yz(85, 23.8)), r=7), box((30, 20, 25), (0, *yz(84.6, 23.6)), r=7))
+    hook = [(85.2, 20.6), (86, 22.4), (86, 24.4), (85.2, 26), (84.2, 27)]
     body = [
-        Piece(cut(union(cut(cowl, *groove), spine, k=4), well, k=5), COWL, 4, .2),
-        Piece(loft([(-236, 34, 150, 214), (-200, 54, 150, 246), (-110, 62, 140, 256), (40, 62, 130, 236)],
-                   r=5, power=2.6), WOOD, 3.4, .2),
-        Piece(loft([(-20, 100, 30, 210), (40, 128, 6, 214), (110, 132, -14, 196), (190, 112, -30, 160),
-                    (230, 60, 0, 110)], r=8, power=2.2), COWL, 4, .2),                # stock hump
-        Piece(torus(62, 6, (0, 150, 34)), BRIGHT, 3),
-        Piece(box((104, 52, 290), (0, 34, -230), r=16), DARK, 4),                     # lower receiver
-        Piece(cut(cyl(40, -720, -300, (0, 18), r=5), cyl(29, -760, -640, (0, 18), r=1)), STEEL, 3.4),   # grenade tube
-        Piece(cyl(29.5, -690, -650, (0, 18)), BLACK),
-        Piece(cut(cyl(20, -740, -600, (0, 122), r=3), cyl(11, -760, -700, (0, 122), r=1)), DARK, 3),
-        Piece(box((13, 60, 40), (0, -40, -80), r=6), BLACK),
-        # Side lamp.
-        Piece(cut(union(cyl(44, -120, 0, (-146, 72), r=12), cone((-100, 72, -60), (-140, 72, -60), 26, 26)),
-                  cyl(32, -14, 20, (-146, 72), r=2)), STEEL, 3),
-        Piece(ellipsoid((30, 30, 13), (-146, 72, -10)), lamp((225, 232, 240), .55)),
-        Piece(union(*[box((3, 14, 26), (s * 103, 60, z), r=2) for s in (-1, 1) for z in (-420, -360, -300)]), BLACK),
+        Piece(union(cut(cowl, grooves, k=2), ridge, k=2), RIFLE_COWL, 2.6, .3),
+        Piece(lip, DARK, 4, .25),
+        Piece(stock, RIFLE_DARK, 3, .3),
+        Piece(fit(bump(rounded, lambda p: np.full(len(p), 3, np.float32)), side([(120.4, -2), (127, -2), (126.4, 20), (125, 27.4), (121.4, 27), (120.4, 20)], 1), 6), RIFLE_COWL, 3, .3),    # the plate at the shoulder
+        Piece(wood, RIFLE_WOOD, 2, .3),
+        Piece(union(rail(-1), rail(1)), RIFLE_EDGE, 1.8, .4),
+        Piece(side([(1, 15.4), (30, 15.4), (30, 22.6), (25, 21.8), (17, 19.4), (9, 17.6), (1, 17.2)], 1, 40), RIFLE_DARK, 3.4, .25),    # chin
+        Piece(pod, RIFLE_DARK, 3, .3),
+        Piece(box((68, 38, 4), (0, *yz(52.2, 22)), r=3), BLACK, 4, .25),
+        Piece(union(*[cut(cyl(15.5, at(52, 0)[0], at(55, 0)[0], (x, at(0, r)[1]), r=4), cyl(11, at(54.2, 0)[0], 0, (x, at(0, r)[1]), r=1)) for r in (20.4, 25) for x in (-52, 52)]), STEEL, 1.8, .4),     # the studs at its back
+        Piece(union(*[ellipsoid((11.5, 11.5, 10), (x, at(0, r)[1], at(54.4, 0)[0])) for r in (20.4, 25) for x in (-52, 52)]), CHROME, 1.6, .4),
+        Piece(cut(cyl(20, at(22, 0)[0], at(32, 0)[0], (0, tube), r=4), cyl(14, at(18, 0)[0], at(27, 0)[0], (0, tube), r=1)), RIFLE_COWL, 2.4, .35),       # where the grenades leave
+        Piece(cyl(15, at(26, 0)[0], at(28, 0)[0], (0, tube)), BLACK, 3),
+        # The magazine's housing, ribbed, with the catch in front of it.
+        Piece(cut(box((27.5, 44, 60), (0, *yz(71, 21.8)), r=5), *[box((4, 24, 1.8), (s * 29.5, *yz(c, 22.4)), r=1) for s in (-1, 1) for c in np.arange(64.5, 79, 2.6)],
+                  box((21, 50, 52), (0, *yz(70.6, 27)), r=3)), RIFLE_COWL, 2.4, .3),
+        Piece(box((30, 3.4, 62), (0, *yz(71, 28)), r=2.5), RIFLE_DARK, 2.4, .3),
+        Piece(union(box((9, 5, 26), (0, *yz(59, 20.6)), r=4), cone((0, *yz(60.6, 21)), (0, *yz(60.8, 28)), 6, 6), cone((0, *yz(60.8, 28)), (0, *yz(57.8, 33)), 6, 4), k=5), RIFLE_DARK, 2.2, .35),
+        Piece(grip, RIFLE_GRIP, 2, .35),
+        Piece(guard, RIFLE_DARK, 1.8, .35),
+        Piece(union(*[cone((0, *yz(*p)), (0, *yz(*q)), a, b) for p, q, a, b in zip(hook, hook[1:], (7, 6.5, 6, 5), (6.5, 6, 5, 4))], k=2), BRIGHT, 1.8, .4),    # trigger, hooked forward (Alex)
     ]
-    grip = [Piece(place(box((26, 74, 32), r=13), at=(0, -78, 30), rx=-12), BLACK)]
+    curve = [(62.4, 17.6), (78.6, 17.6), (78.6, 32), (77.4, 40), (75, 49), (72.6, 56.4), (69, 56.6), (63.4, 53.8), (57, 50), (59.4, 44), (61.4, 36), (62.4, 29)]
+    case = fit(box((20, 150, 90), (0, *yz(68, 36)), r=5), side(curve, 1), 5)
+    def rib(c0, c1):                # a pressed line that follows the magazine's curve
+        path = [(c0, 30), (c0 - .5, 36), (c0 - 2, 43), (c1, 52)]
+        return union(*[cone((s * 21.5, *yz(*a)), (s * 21.5, *yz(*b)), 4, 4) for s in (-1, 1) for a, b in zip(path, path[1:])])
     mag = [
-        Piece(loft([(-52, 26, -110, 96), (-20, 29, -118, 96), (44, 29, -118, 96), (54, 25, -112, 96)], r=5, power=5), COWL),
-        Piece(union(*[box((31, 4, 40), (0, y, 0), r=2) for y in (-84, -58, -32)]), DARK, 2.6),
-        Piece(union(cyl(11, 0, 38, (0, 104), r=2), cone((0, 104, 0), (0, 104, -34), 10, 3)), BRASS, 2),
+        Piece(cut(case, rib(65.6, 62), rib(75.4, 70.6), box((15.5, 24, 49), (0, *yz(70.4, 16.4)), r=2), k=2), RIFLE_COWL, 2.2, .35),
+        Piece(box((15.5, 5, 48), (0, *yz(70.4, 20.4)), r=1), BLACK, 3),
+        Piece(union(cyl(13.5, at(74.4, 0)[0], at(77.6, 0)[0], (0, at(0, 17.8)[1]), r=2), cone((0, *yz(75.4, 17.8)), (0, *yz(73, 17.8)), 12.4, 11.4)), BRASS, 1.6, .4),
+        Piece(union(cone((0, *yz(73, 17.8)), (0, *yz(68.4, 17.8)), 10.6, 9.4), cone((0, *yz(68.4, 17.8)), (0, *yz(64.2, 17.8)), 9.4, 2.6), k=2), COPPER, 1.6, .4),
     ]
-    return {"body": body + grip + held((.12, -.42, 1), size=HAND / 1.42, at=(0, -80, 26), rx=-12),
-            "mag": mag,
-            "offhand": held((-.15, -.6, 1), size=HAND / 1.42, seed=3, at=(0, -60, 4), mirror=True),
-            "flash": flash(330, (0, 122, -780))}
+    size = HAND / 1.9
+    hands = held((.3, -.55, 1), size=size, seed=1, at=(0, *yz(95.4, 31)), rx=-22, radius=22, long=8, deep=-4,
+                 thumb=((-32, 34, 14), (-34, 30, -20)), trigger=(-4, *yz(86.6, 24)), palm=True)
+    # The other hand: the magazine stands on its palm, fingers on its right, thumb on its left; then it opens.
+    pieces, _ = suit_hand((34, 38, 34, 8), ((-40, 42, -58), (-60, 36, -86)), seed=9, palm=True)
+    offhand = moved(from_hand(pieces, [[0, -1, 0], [-1, 0, 0], [0, 0, 1]], (-24, 0, -72), size), ry=-14)
+    offhand = moved(offhand, at=(0, -6, 12), rx=40)
+    pieces, _ = suit_hand((12, 22, 16, 9), ((-14, 63, -56), (-18, 90, -78)), seed=9, palm=True)
+    push = from_hand(pieces, [[0, -1, 0], [0, 0, -1], [-1, 0, 0]], (-24, 0, -72), size)     # fingers up, palm to the player
+    muzzle = (0, *yz(2, 21))
+    return {"body": body, "hands": hands, "mag": mag, "offhand": offhand, "push": push,
+            "flash": flash(215, muzzle), "arms": flash(np.array((500, 90, 1), np.float32), muzzle)}
 
 
 def fusion():
@@ -606,8 +688,8 @@ def smg():
             Piece(cone((14, 100, (z0 + z1) / 2 - 14), (14, 100, (z0 + z1) / 2 + 62), 12, 12), BRIGHT, 2.4, .4)]
     # The other hand carries the drum from below: palm up, fingers forward, thumb out.
     pieces, _ = suit_hand((16, 20, 12, 6), ((-30, 58, -40), (-44, 74, -66)), seed=9, palm=True)
-    offhand = moved(from_hand(pieces, [[0, -1, 0], [-1, 0, 0], [0, 0, 1]], (-27, 0, -78), size), at=(0, -99, (z0 + z1) / 2 + 80), rx=-6)
-    offhand = moved(offhand, rz=-24)
+    offhand = moved(from_hand(pieces, [[0, -1, 0], [-1, 0, 0], [0, 0, 1]], (-27, 0, -78), size), ry=-46)
+    offhand = moved(offhand, at=(-14, -97, (z0 + z1) / 2 + 40), rx=34)
     return {"body": body, "shroud": shroud, "ring": ring, "hands": hands, "drum": drum, "offhand": offhand}
 
 

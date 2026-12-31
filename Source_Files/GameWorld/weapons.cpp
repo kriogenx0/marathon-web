@@ -1326,6 +1326,13 @@ bool get_weapon_display_information(
 									shape_index= definition->idle_shape;
 									// Now handled in UpdateIdleWeapons()
 									// weapon->triggers[which_trigger].sequence= 0;
+									// Except that a burst can end on a frame that the idle animation
+									// doesn't have, which would hide the weapon for up to a second.
+									const auto idle = get_shape_animation_data(BUILD_DESCRIPTOR(definition->collection, shape_index));
+									if (idle && GET_SEQUENCE_FRAME(weapon->triggers[which_trigger].sequence) >= idle->frames_per_view)
+									{
+										weapon->triggers[which_trigger].sequence = BUILD_SEQUENCE(0, 0);
+									}
 								}
 							} else {
 								shape_index= definition->idle_shape;
