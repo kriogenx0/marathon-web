@@ -2,7 +2,10 @@
 -- rooms, skies, liquids and control panels. The choice depends only on the
 -- map, so two runs on the same level give the same views to compare.
 Triggers = {}
-local HOLD, START = 50, 60
+-- shoot.mjs may set these: one kind of view only, how many pictures of each
+-- (4 ticks apart), and a splash in front of each liquid.
+local ONLY, BURST, SPLASH = SURVEY_ONLY, SURVEY_BURST or 1, SURVEY_SPLASH
+local HOLD, START = 50 + 4 * BURST, 60
 local views, n = {}, 0
 
 local function crossing(q, x, y, a, reach)
@@ -127,6 +130,11 @@ local function plan()
       end
     end
   end
+  if ONLY then
+    local kept = {}
+    for _, v in ipairs(views) do if string.find(v.kind, ONLY, 1, true) then kept[#kept + 1] = v end end
+    views = kept
+  end
   print("SURVEY VIEWS include " .. #kinds .. " kinds of " .. count .. " panels")
 end
 
@@ -149,6 +157,21 @@ function Triggers.idle()
     if v.p.media and v.p.media.height > z then z = v.p.media.height end
     p:position(v.x, v.y, z, v.p)
     p.yaw, p.pitch = v.yaw, v.pitch
-    if (n - START) % HOLD == 30 then print("SURVEY SHOT " .. v.kind) end
+    local t = (n - START) % HOLD
+    if SPLASH and v.p.media and t == 20 then
+      local a = math.rad(v.yaw)
+      for _, at in ipairs({ { 1.6, 0.35 }, { 2.4, -0.7 } }) do
+        local x, y = v.x + at[1] * math.cos(a) - at[2] * math.sin(a), v.y + at[1] * math.sin(a) + at[2] * math.cos(a)
+        local q = v.p:contains(x, y) and v.p or v.p:find_polygon(v.x, v.y, x, y)
+        if q and q.media then
+          local ok, err = pcall(function() Effects.new(x, y, q.media.height, q, "medium " .. tostring(q.media.type) .. " splash") end)
+          if not ok then print("SURVEY ERROR " .. tostring(err)) end
+        end
+      end
+    end
+    if t == 30 and BURST == 1 then print("SURVEY SHOT " .. v.kind)
+    elseif BURST > 1 and t >= 24 and (t - 24) % 4 == 0 and (t - 24) / 4 < BURST then
+      print("SURVEY SHOT " .. v.kind .. string.format("-%02d", (t - 24) / 4))
+    end
   end
 end

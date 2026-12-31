@@ -111,7 +111,7 @@ std::vector<liquid_ring> liquid_rings;
 std::vector<short> splash_objects; // by effect: the splash already given a ring
 struct wake { short object; float x, y; int32 tick; };
 std::vector<wake> wakes;           // by monster (players are monsters too)
-int32 rings_tick = 0;
+int32 rings_tick = 0, rings_start = 0;
 
 void add_ring(const world_point3d& at, world_distance surface, float strength)
 {
@@ -128,13 +128,8 @@ float splash_strength(short type)
 		case _effect_medium_water_splash: case _effect_medium_lava_splash:
 		case _effect_medium_sewage_splash: case _effect_medium_goo_splash: case _effect_medium_jjaro_splash:
 			return 1.1f;
-		case _effect_large_water_splash: case _effect_large_lava_splash:
-		case _effect_large_sewage_splash: case _effect_large_goo_splash: case _effect_large_jjaro_splash:
-		case _effect_large_water_emergence: case _effect_large_lava_emergence:
-		case _effect_large_sewage_emergence: case _effect_large_goo_emergence: case _effect_large_jjaro_emergence:
-			return 1.6f;
 		default:
-			return 0;
+			return 0; // the large ones are only sounds: see "fell in" below
 	}
 }
 
@@ -147,6 +142,7 @@ void update_liquid_rings()
 		liquid_rings.clear();
 		splash_objects.clear();
 		wakes.clear();
+		rings_start = tick;
 	}
 	rings_tick = tick;
 
@@ -174,17 +170,21 @@ void update_liquid_rings()
 		if (!SLOT_IS_USED(&monster)) { wakes[i].object = NONE; continue; }
 		const object_data *object = get_object_data(monster.object_index);
 		const polygon_data *polygon = get_polygon_data(object->polygon);
-		if (polygon->media_index == NONE) continue;
-		const media_data *media = get_media_data(polygon->media_index);
-		if (!media) continue;
+		const media_data *media = polygon->media_index == NONE ? NULL : get_media_data(polygon->media_index);
+		if (!media) { wakes[i].object = NONE; continue; }
 		world_distance radius, height;
 		get_monster_dimensions(i, &radius, &height);
-		if (object->location.z >= media->height || object->location.z + height <= media->height) continue;
+		if (object->location.z >= media->height || object->location.z + height <= media->height) {
+			wakes[i].object = NONE;
+			continue;
+		}
 
 		const float x = object->location.x / float(WORLD_ONE), y = object->location.y / float(WORLD_ONE);
 		wake& w = wakes[i];
 		const float moved = std::hypot(x - w.x, y - w.y);
 		if (w.object != monster.object_index) {
+			// fell in, or came up; not those already standing there at the start
+			if (tick > rings_start + 5) add_ring(object->location, media->height, 1.4f);
 			w = {monster.object_index, x, y, tick};
 		} else if (moved > 0.3f && tick - w.tick >= 7) {
 			add_ring(object->location, media->height, 0.6f);

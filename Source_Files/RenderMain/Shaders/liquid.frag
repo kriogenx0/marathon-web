@@ -77,7 +77,7 @@ vec2 rings(vec2 p, float footprint) {
 			float k = 24.0 / (1.0 + r.z * 0.6);
 			float off = d - r.z * 0.75;
 			float width = 0.12 + r.z * 0.16;
-			float h = r.w * exp(-off * off / (width * width) - r.z * 1.1) / (1.0 + d);
+			float h = r.w * exp(-off * off / (width * width) - r.z * 0.8) / (1.0 + d);
 			slope += to / d * h * cos(off * k) * clamp(1.6 - k * footprint, 0.0, 1.0);
 		}
 	}
@@ -148,7 +148,7 @@ void main (void) {
 	vec3 bounced = reflect(look, n * side);
 	if (side > 0.0) {
 		bounced.z = abs(bounced.z);
-		vec3 image = above(worldPos, bounced, 0.5);
+		vec3 image = above(worldPos, bounced, 0.5 + min(3.0, footprint * 60.0)); // fine detail would flicker
 		float amount = clamp(fresnel * 1.6 + 0.05, 0.0, 0.85) * shine;
 		color = mix(color, image, amount);
 		alpha = max(alpha, amount);

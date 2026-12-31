@@ -59,6 +59,13 @@ def ridges(x, y, octaves=6, seed=0):
     return v / total
 
 
+def strip(f, u, margin=0.2):
+    """f(u) for a strip that must join up at its ends: near the right end it
+    turns into what lies left of the left one."""
+    t = smooth(1 - margin, 1, u)
+    return f(u) * (1 - t) + f(u - 1) * t
+
+
 def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
