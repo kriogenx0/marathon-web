@@ -14,6 +14,7 @@ import numpy as np
 
 REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref")  # Bungie's in-hand pictures traced by relief.py
 
+import m1_launcher_whole
 from hand import FINGERS, LEATHER, Hand
 from relief import Picture, line2d, decal
 from scipy import ndimage
@@ -1185,6 +1186,7 @@ MODELS = {"fist": fist, "magnum": magnum, "fusion": fusion, "rifle": rifle, "lau
           "flamethrower": flamethrower, "alien": alien, "shotgun": shotgun, "smg": smg,
           "magnum_casing": casing(62, 17), "rifle_casing": casing(108, 20), "smg_casing": casing(56, 18),
           "m1_magnum": m1_magnum, "m1_rifle": m1_rifle, "m1_fusion": m1_fusion, "m1_launcher": m1_launcher, "m1_rockets": m1_rockets,
+          "m1_launcher_whole": m1_launcher_whole.pieces,
           "m1_flamethrower": m1_flamethrower, "m1_alien": m1_alien, "m1_fist": m1_fist,
           "hand": lambda: {"body": grip_hand(length=300)}}
 
@@ -1206,7 +1208,7 @@ def build(name, out):
 
 
 if __name__ == "__main__":
-    names = sys.argv[2:] or list(MODELS)
+    names = sys.argv[2:] or [n for n in MODELS if n != "m1_launcher_whole"]   # no weapon in the hand uses that one
     with ProcessPoolExecutor(4) as pool:
         for line in pool.map(build, names, [sys.argv[1]] * len(names)):
             print(line, flush=True)

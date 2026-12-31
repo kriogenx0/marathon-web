@@ -19,6 +19,9 @@ python3 models.py "../../web/plugins/3D Weapons/models" magnum    # one
   same size on screen (`HAND` divided by the gun's scale in `weapons.mml`).
 - `models.py`: the shapes and materials. `sdf.py`: the solids, meshing, baked
   shading and the `.a1w` file format (read by `RenderMain/WeaponModels.cpp`).
+- `m1_launcher_whole.py`: Marathon 1's rocket launcher from all sides, for the one
+  on the ground and on a player's shoulder. The game doesn't use it yet; build it
+  by name (`m1_launcher_whole`) to look at it in the preview.
 - Placement, recoil, reloads and muzzle flashes are keyframes in
   `web/plugins/3D Weapons/weapons.mml`, which documents its elements. Changing
   them needs no new models. A part's `ammo_roll` turns it with the ammo left in the
