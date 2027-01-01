@@ -8,6 +8,7 @@ import sys
 
 import numpy as np
 
+import inhand
 import kit
 import sdf
 from kit import A, Burst, Creature, Material, chain, loft_y, noise, scatter, smooth, tear, tube
@@ -15,7 +16,7 @@ from people import Figure, Poses, bursting, falling, leather, ribs, ruin, spray
 from rig import Part, aim, turn, unit
 from sdf import both, box, bump, cone, cut, cyl, ellipsoid, place, union
 
-(SUIT, BLACK, TEAM, BOOT, SKIN, VISOR, BADGE, GORE, FLASH, BONE, PALM, STEEL, DARK, PALE, WOOD, ALIEN, HIDE, SKULL, TAPE, LIGHT, PLATE) = range(21)
+(SUIT, BLACK, TEAM, BOOT, SKIN, VISOR, BADGE, GORE, FLASH, BONE, PALM, STEEL, DARK, SKULL, TAPE, PLATE) = range(16)
 
 # Each gun lies apart from the body and from the others in the rest pose. It points along +y,
 # its top is +z and the right hand's side +x; its handle is at the origin.
@@ -34,7 +35,7 @@ class Player(Figure):
 
 
 WHO = Player({name: (None, tuple(at)) for name, at in LIES.items()} | {"Muzzle": (None, tuple(FLASH_AT))} | BURST.bones("Muzzle")
-             | {"Tank": ("Chest", (0, 590, -70)), "Breast": ("Chest", tuple(BASE))} | {f"Spray{i}": (None, (0, 0, 0)) for i in range(3)})
+             | {"Tank": ("Chest", (0, 590, -70)), "Breast": ("Chest", tuple(BASE)), "Index": ("Chest", (-274, 428, 24))} | {f"Spray{i}": (None, (0, 0, 0)) for i in range(3)})
 RIG, ARM = WHO.rig, WHO.arm
 K, S, E, W = (WHO.human.joint[n + "L"] for n in ("Shin", "UArm", "LArm", "Hand"))
 HEAD = A([0, 768.0, 14])
@@ -49,6 +50,22 @@ def upward(*bones):
         swap = lambda names: ["Breast" if n == "Chest" else n for n in names]
         return swap(first), swap(second), share
     return hang
+
+
+def pointing(hang):
+    """The right hand with its first finger on a bone of its own, which can spread from the others."""
+    j = WHO.human.joint
+
+    def near(p, *names):
+        ends = [j[n] for n in names]
+        return np.min([np.linalg.norm(p - a - np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)[:, None] * (b - a), axis=1) for a, b in zip(ends, ends[1:])], axis=0)
+
+    def bones(p):
+        first, second, share = hang(p)
+        on = smooth(-2, 3, near(p, "HandR", "31R", "32R", "33R") - near(p, "21R", "22R", "23R")) * smooth(-2, 4, near(p, "HandR", "11R", "12R", "13R") - near(p, "21R", "22R", "23R"))
+        out = [(a, b, s) if w < .01 else ("HandR", "Index", w) for a, b, s, w in zip(first, second, share, on)]
+        return [o[0] for o in out], [o[1] for o in out], A([o[2] for o in out], float)
+    return bones
 
 
 # ---- the suit: one piece from the fingers to the boots ----
@@ -182,52 +199,6 @@ def face():
 
 # ---- what the player holds ----
 
-def magnum(second=False):
-    slide = union(box((10, 78, 9), (0, 62, 24), r=3), box((8.5, 66, 6), (0, 56, 11), r=2), k=2)
-    scope = union(cyl(8, 10, 104, center=(0, 45), r=2, axis=1), cyl(10.5, 74, 106, center=(0, 45), r=2, axis=1), cyl(10, 8, 26, center=(0, 45), r=2, axis=1),
-                  box((3, 5, 6), (0, 34, 36), r=1), box((3, 5, 6), (0, 78, 36), r=1), k=1.5)
-    grip = union(place(box((8, 13, 28), r=5), at=(0, -4, -8), rx=12), cut(box((3, 15, 10), (0, 24, -2), r=5), box((6, 11, 6), (0, 24, -2), r=4)), k=1.5)
-    return [(slide, PALE), (scope, DARK), (grip, DARK)]
-
-
-def fusion():
-    """A thick pale block with fins, contacts and lights."""
-    body = box((17, 46, 37), (0, 48, 34), r=5)
-    fins = [box((19, 3, 34), (0, y, 34), r=1.5) for y in (12, 22, 32)]
-    grooves = [both(box((30, 28, 2.5), (0, 70, z), r=1), lambda p: 14 - np.abs(p[:, 0])) for z in (18, 34, 50)]
-    nose = [box((12, 9, 8), (0, 97, z), r=2.5) for z in (12, 54)]
-    lights = union(*[ellipsoid((3, 4, 4), (x, y, 60)) for x in (-16.5, 16.5) for y in (20, 38, 56, 74)])
-    return [(cut(union(body, *fins, *nose, k=1.5), *grooves, k=1), PALE), (place(box((9, 13, 27), r=5), at=(0, -4, -10), rx=10), DARK), (lights, LIGHT)]
-
-
-def rifle():
-    """A long, tapering cowl over two barrels, with the magazine behind the trigger."""
-    cowl = both(chain([(0, -118, 22), (0, -40, 34), (0, 110, 36), (0, 232, 30)], [13, 21, 20, 10], 10), lambda p: 14 + .02 * p[:, 1] - p[:, 2])
-    under = union(box((14, 74, 13), (0, 58, 10), r=4), cyl(10, 90, 226, center=(0, 8), r=2, axis=1), cyl(5, 200, 246, center=(0, 27), r=1, axis=1), box((7, 5, 9), (0, 150, 3), r=2), k=3)
-    grip = union(place(box((8, 12, 27), r=5), at=(0, -4, -12), rx=12), box((12, 44, 10), (0, -72, 12), r=5), k=3)
-    clip = place(box((9, 20, 40), r=3), at=(0, 48, -28), rx=-6)
-    return [(cowl, STEEL), (cut(under, cyl(6, 215, 240, center=(0, 8), axis=1)), DARK), (grip, DARK), (clip, STEEL)]
-
-
-def rocket():
-    """Two barrels one above the other in a clamp, the box with its warning stripes behind the shoulder."""
-    tubes = [cut(union(cyl(24, -40, 300, center=(0, z), r=2, axis=1), *[cyl(26.5, y - 5, y + 5, center=(0, z), r=1.5, axis=1) for y in (296, 250, 60)]), cyl(17, 230, 320, center=(0, z), axis=1)) for z in (34, 86)]
-    clamp = union(box((31, 21, 56), (0, 176, 60), r=5), box((9, 60, 7), (0, 90, 4), r=3), box((7, 9, 24), (0, 150, -12), r=3), box((7, 10, 25), (0, 0, -6), r=4), k=3)
-    rear = box((40, 48, 36), (0, -132, 86), r=5)
-    drum = union(cyl(33, -178, -70, center=(4, 26), r=8, axis=1), box((26, 50, 14), (0, -100, 52), r=4), cyl(12, -196, -170, center=(4, 26), r=3, axis=1), k=4)
-    sight = union(cyl(9, 10, 74, center=(-38, 78), r=2, axis=1), box((8, 6, 6), (-31, 40, 74), r=1), k=2)
-    band = both(box((41.2, 17, 37.2), (0, -132, 86), r=5))
-    return [(union(*tubes, k=0), STEEL), (clamp, STEEL), (drum, DARK), (rear, PALE), (band, TAPE), (sight, DARK)]
-
-
-def flamer():
-    """The hand unit: a dark block with a nozzle, and a bright bottle below."""
-    body = union(box((25, 58, 24), (0, 36, 26), r=9), box((14, 44, 9), (0, 26, 52), r=4), cyl(13, 88, 128, center=(0, 26), r=2, axis=1), cyl(5, 80, 134, center=(0, 5), r=1.5, axis=1), k=4)
-    rings = union(*[cyl(16, y, y + 6, center=(0, 26), r=2, axis=1) for y in (96, 110)], cyl(13, 40, 56, center=(-14, 58), r=2, axis=1), k=1)
-    grip = place(box((9, 13, 27), r=5), at=(0, -2, -10), rx=10)
-    return [(cut(body, cyl(8, 110, 140, center=(0, 26), axis=1)), DARK), (rings, STEEL), (grip, DARK), (union(ellipsoid((21, 27, 21), (0, 52, -14)), cyl(8, 70, 88, center=(0, -14), r=2, axis=1), k=4), PALE)]
-
-
 def tank():
     """On the back: two black bottles in a frame, with bright domes on top and warning stripes."""
     out = [(union(*[cone((x, 540, -76), (x, 640, -76), 33, 33) for x in (-41, 41)], box((56, 60, 13), (0, 590, -48), r=6), box((14, 58, 20), (0, 592, -78), r=5),
@@ -235,38 +206,8 @@ def tank():
            (union(*[ellipsoid((23, 21, 23), (x, 676, -76)) for x in (-41, 41)], tube([(-41, 694, -76), (0, 706, -80), (41, 694, -76)], [5, 5, 5]), k=2), STEEL),
            (union(*[both(cone((x, 590, -76), (x, 591, -76), 34.6, 34.6), lambda p: np.abs(p[:, 1] - 592) - 31, lambda p: p[:, 2] + 74) for x in (-41, 41)]), TAPE),
            (union(*[chain([(x, 552, -38), (x * 1.18, 640, -34), (x * 1.15, 690, 6), (x, 654, 58), (x * .9, 580, 72)], [7, 7, 7, 7, 7], 6) for x in (-48, 48)]), BLACK),
-           (tube([(52, 552, -96), (78, 420, -92), (92, 320, -10), (92, 330, 90), (76, 420, 160), (58, 505, 186)], [6.5] * 6, 6), DARK)]
+           (tube([(52, 552, -96), (78, 420, -92), (92, 310, -10), (90, 305, 110), (74, 370, 210), (58, 466, 252)], [6.5] * 6, 6), DARK)]
     return out
-
-
-def alien():
-    """A long, knobbly shell with a yellow hide along its back, and a bulb below."""
-    knobs = lambda p: 3.0 * np.sin(p[:, 1] * .13) * np.cos(np.arctan2(p[:, 0], p[:, 2] - 26) * 3) + 2 * (noise(p * .07, 3) - .5)
-    body = bump(union(chain([(0, -170, 26), (0, -60, 28), (0, 120, 28), (0, 286, 26)], [25, 31, 33, 29], 8), box((22, 220, 20), (0, 50, 30), r=10), k=10), knobs)
-    mouth = cut(cyl(33, 262, 298, center=(0, 27), r=6, axis=1), cyl(20, 250, 320, center=(0, 27), r=2, axis=1), k=3)
-    bulb = bump(union(ellipsoid((23, 34, 34), (0, 52, -18)), chain([(0, 0, 4), (0, -6, -26)], [12, 11], 4), k=10), knobs)
-    hide = both(lambda p: body(p) - 2.5, lambda p: np.abs(p[:, 0]) - 11, lambda p: 30 - p[:, 2], lambda p: np.abs(p[:, 1] - 20) - 170)
-    core = ellipsoid((17, 9, 17), (0, 262, 27))
-    return [(union(body, mouth, k=4), ALIEN), (bulb, ALIEN), (hide, HIDE), (core, HIDE)]
-
-
-def shotgun(second=False):
-    """Two sawn-off barrels, a bright receiver, a red wooden fore-end and handle."""
-    barrels = cut(union(cyl(9, 60, 224, center=(-9.5, 30), r=1.5, axis=1), cyl(9, 60, 224, center=(9.5, 30), r=1.5, axis=1)),
-                  cyl(6, 200, 240, center=(-9.5, 30), axis=1), cyl(6, 200, 240, center=(9.5, 30), axis=1))
-    receiver = box((19, 36, 16), (0, 42, 24), r=6)
-    fore = both(chain([(0, 88, 20), (0, 190, 21)], [23, 20], 4), lambda p: p[:, 2] - 32)
-    grip = chain([(0, 16, 16), (0, -6, 0), (0, -26, -30)], [13, 11, 14], 7)
-    lever = union(chain([(0, 40, 8), (0, 30, -14), (0, 0, -30), (0, -16, -30)], [3, 3, 3, 3], 2), box((3, 5, 7), (0, 4, 42), r=1.5), k=1)
-    return [(barrels, STEEL), (union(receiver, lever, k=1), PALE), (fore, WOOD), (grip, WOOD)]
-
-
-def smg():
-    """A dark tube with a drum below."""
-    body = union(cyl(19, -96, 120, center=(0, 32), r=6, axis=1), cyl(13, 110, 196, center=(0, 32), r=3, axis=1), cyl(16, 176, 204, center=(0, 32), r=3, axis=1),
-                 box((4, 8, 9), (0, 100, 56), r=2), cyl(4, -60, 20, center=(0, 56), r=1, axis=1), k=2)
-    grip = union(place(box((8, 12, 27), r=5), at=(0, -4, -10), rx=12), cone((0, 128, 22), (0, 118, -34), 9, 10), k=2)
-    return [(cut(body, cyl(9, 190, 220, center=(0, 32), axis=1)), DARK), (grip, DARK), (cyl(25, 28, 92, center=(0, -4), r=5, axis=1), STEEL)]
 
 
 def skull():
@@ -277,24 +218,22 @@ def skull():
     return cut(dome, *eyes, ellipsoid((6, 12, 9), (0, 64, -13)), *teeth, k=2)
 
 
-SHAPES = {"Magnum": magnum, "Magnum2": magnum, "Fusion": fusion, "Rifle": rifle, "Rocket": rocket, "Flamer": flamer, "Alien": alien,
-          "Shotgn": shotgun, "Shotgn2": shotgun, "Smg": smg, "Skull": lambda: [(skull(), SKULL)]}
-MUZZLES = {"Magnum": (0, 146, 24), "Magnum2": (0, 146, 24), "Fusion": (0, 112, 34), "Rifle": (0, 252, 27), "Rocket": (0, 310, 60), "Flamer": (0, 138, 26),
-           "Alien": (0, 304, 27), "Shotgn": (0, 230, 30), "Shotgn2": (0, 230, 30), "Smg": (0, 210, 32)}
+MUZZLES = dict(inhand.MUZZLES)
 
 
 # ---- both models ----
 
-def upper(scale=1.0):
-    """What the torso and the dying body share."""
+def upper(scale=1.0, index=False):
+    """What the torso and the dying body share. index: the right hand's first finger can move."""
+    finger = lambda side: pointing(hang) if index and side == "R" else hang
     hang, arms = WHO.hang, WHO.human.hang("LArmL", "LArmR")
     v = lambda x: x * scale
     return [
         Part(under(), BLACK, upward(), voxel=v(3.6), keep=.17),
         Part(belly(), SUIT, WHO.human.hang("Pelvis", "Chest"), voxel=v(3.8), keep=.17),
         Part(sleeves(), SUIT, arms, voxel=v(3.0), keep=.18),
-        *[Part(hand(s, False), PALM, hang, voxel=1.7, keep=.17) for s in "LR"],
-        *[Part(hand(s, True), SUIT, hang, voxel=1.9, keep=.18) for s in "LR"],
+        *[Part(hand(s, False), PALM, finger(s), voxel=1.7, keep=.17) for s in "LR"],
+        *[Part(hand(s, True), SUIT, finger(s), voxel=1.9, keep=.18) for s in "LR"],
         Part(chestplate(), SUIT, "Breast", voxel=v(3.4), keep=.18),
         Part(ports(), STEEL, "Breast", voxel=2.0, keep=.2),
         Part(mantle(), TEAM, "Breast", voxel=v(2.8), keep=.17),
@@ -326,11 +265,22 @@ def body_parts():
     ]
 
 
+def moved(f, at):
+    out = place(f, at=at)
+    out.haste = getattr(f, "haste", sdf.HASTE)
+    return out
+
+
 def torso_parts():
-    out = upper(1.0)
-    for name in GUNS:
-        out += [Part(place(f, at=LIES[name]), m, name, voxel=2.6 if m not in (LIGHT,) else 1.8, keep=.15) for f, m in SHAPES[name]()]
-    out += [Part(f, m, "Tank", voxel=3.2, keep=.15, scene=False) for f, m in tank()]
+    out = upper(1.0, index=True)
+    for name, gun in inhand.TAKEN.items():
+        for i, (f, *_, v, keep, fine) in enumerate(gun.parts()):
+            if callable(f):
+                out.append(Part(moved(f, LIES[name]), FIRST[gun] + i, name, voxel=v, keep=keep, hard=38, fine=fine))
+            else:  # a mesh
+                out.append(Part((f[0] + LIES[name].astype(np.float32), *f[1:]), FIRST[gun] + i, name, scene=False))
+    out.append(Part(place(skull(), at=LIES["Skull"]), SKULL, "Skull", voxel=2.6, keep=.15))
+    out += [Part(f, m, "Tank", voxel=3.2, keep=.12, scene=False) for f, m in tank()]
     return out + BURST.parts(FLASH, 40, 9, voxel=3, keep=.2)
 
 
@@ -344,22 +294,28 @@ UP, OUT = dict(prop_side=(0, .45, -.9)), dict(prop_way=(0, 0, 1), prop_side=(0, 
 GRIP_R = ((0, 1, 0), (-1, 0, 0), (0, -6, -3), (0, .2, 1))
 GRIP_L = ((0, 1, 0), (1, 0, 0), (0, -6, -3), (0, .2, 1))
 below_r = lambda y, z=0: ((-1, .25, .2), (0, 0, 1), (0, y, z), (0, 1, 0))
-below_l = lambda y, z=0: ((1, .25, .2), (0, 0, 1), (0, y, z), (0, 1, 0))
+def around(gun, side, at=None, way=None, nudge=(0, 10, 0)):
+    """A hand closed around a handle of a borrowed gun: its own, or the one at this spot of its picture."""
+    where = A(gun.spot(*at) if at else inhand.HANDLE, float) + nudge
+    return ((0, 1, 0), (-1 if side == "r" else 1, 0, 0), tuple(where), tuple(gun.up(*way) if way else gun.way))
+
+
 SIDE_L = dict(hand_l=(112, 470, 92), elbow_l=(.35, -.6, -1))
 SIDE_R = dict(hand_r=(-112, 470, 92), elbow_r=(-.35, -.6, -1))
 
 
 def held(guns, bare=False, flash=None, tank=False, **body):
     """guns: {name: dict(prop=, prop_way=, prop_side=, l=hold or None, r=hold or None)}
+    index: how far the first finger of the right hand is spread from the others
     bare: only place the hands, as if they held these, and leave the guns out."""
     body = {**STAND, **body}
-    world = None
+    world, spread = None, max([g.get("index", 0) for g in guns.values()], default=0)
     if guns:  # a free hand is a loose fist, as if around a bar
         for side, grip in (("l", GRIP_L), ("r", GRIP_R)):
             if "hand_" + side in body:
                 guns = {**guns, "~" + side: {side: grip, "prop": body["hand_" + side], "prop_way": (0, -.35, 1), "prop_side": (0, 1, .35)}}
     for name, g in guns.items():
-        g = {**g}
+        g = {k: v for k, v in g.items() if k != "index"}
         l, r = g.pop("l", None), g.pop("r", None)
         turned = aim([0, 1, 0], [0, 0, 1], unit(g["prop_way"]), g["prop_side"])
         hold = {}
@@ -396,6 +352,9 @@ def held(guns, bare=False, flash=None, tank=False, **body):
         BURST.place(RIG, world, strength, 12)
     else:
         BURST.place(RIG, world, 0, 0)
+    if "Index" in RIG.names:
+        r, at = world["HandR"]
+        world["Index"] = (r, at + r @ (RIG.joint["Index"] - RIG.joint["HandR"] + [0, 0, spread]))
     kit.put_away(RIG, world, *INSIDE)
     scatter(RIG, world, None)
     return world
@@ -436,22 +395,29 @@ def shots(guns, at, ticks, kick, name=None, flash=1.0, lean=1.0, every=None, lit
 def sequences_torso():
     right, left = dict(r=GRIP_R), dict(l=GRIP_L)
     chest = lambda yaw=0, lean=0: dict(chest=turn(lean, yaw), head=turn(0, yaw * .2))
-    up_r = {**right, "prop": (-82, 640, 142), "prop_way": (.02, .86, .50), **UP}
-    up_l = {**left, "prop": (82, 640, 142), "prop_way": (-.02, .86, .50), **UP}
-    out_r = {**right, "prop": (-62, 588, 262), **OUT}
-    two_r = {**out_r, "prop": (-84, 556, 236)}
-    two_l = {**left, "prop": (84, 556, 236), **OUT}
-    low = {**right, "prop": (-88, 560, 232), **OUT}
+    def one_hand(gun):
+        """Raised beside the face in either hand, aimed in the right hand, and aimed two at a time."""
+        up = {"r": around(gun, "r"), "prop": (-82, 640, 142), "prop_way": (.02, .86, .50), **UP}
+        out = {"r": around(gun, "r"), "prop": (-62, 588, 262), **OUT}
+        other = dict(l=around(gun, "l"))
+        return up, {**other, **UP, "prop": (82, 640, 142), "prop_way": (-.02, .86, .50)}, out, {**out, "prop": (-84, 556, 236)}, {**other, **OUT, "prop": (84, 556, 236)}
+    up_r, up_l, out_r, two_r, two_l = one_hand(inhand.MAGNUM)
+    gun_r, gun_l, gun_out, guns_r, guns_l = one_hand(inhand.SHOTGUN)
+    fusion_up = {**one_hand(inhand.FUSION)[0], "r": around(inhand.FUSION, "r", nudge=(0, 3, 0)), "index": 6}
+    low = {**fusion_up, "prop": (-88, 560, 232), **OUT}
     # Long guns: the left hand has the handle, the right one carries the barrel.
-    across = lambda y, z, at, way: dict(l=GRIP_L, r=below_r(y, z), prop=at, prop_way=way, prop_side=(.42, .88, -.2))
-    rifle_up = across(104, 0, (-10, 616, 146), (-.86, .51, .06))
-    rifle_out = dict(l=GRIP_L, r=below_r(112, 0), prop=(66, 556, 96), prop_way=(-.06, 0, 1), prop_side=(0, 1, 0))
-    alien_up = across(112, -4, (-2, 612, 150), (-.85, .53, .06))
-    alien_out = dict(l=GRIP_L, r=below_r(122, -6), prop=(70, 552, 100), prop_way=(-.06, 0, 1), prop_side=(0, 1, 0))
-    smg_up = across(118, -30, (-4, 614, 146), (-.86, .51, .06))
-    smg_out = dict(l=GRIP_L, r=below_r(120, -30), prop=(66, 560, 104), prop_way=(-.06, 0, 1), prop_side=(0, 1, 0))
-    rocket_ = dict(l=GRIP_L, r=below_r(150, -30), prop=(124, 656, 98), prop_way=(-.03, .02, 1), prop_side=(0, 1, 0))
-    flamer_ = dict(l=GRIP_L, r=below_r(52, -34), prop=(60, 520, 168), prop_way=(-.05, 0, 1), prop_side=(0, 1, 0))
+    def long_gun(gun, under, up, out):
+        """Across the chest, and aimed from the hip; under: the spot in its picture that the right hand carries."""
+        hands = dict(l=around(gun, "l"), r=below_r(*gun.spot(*under)[1:]))
+        return ({**hands, "prop": up, "prop_way": (-.86, .51, .06), "prop_side": (.42, .88, -.2)},
+                {**hands, "prop": out, "prop_way": (-.06, 0, 1), "prop_side": (0, 1, 0)})
+    rifle_up, rifle_out = long_gun(inhand.RIFLE, (46, 28), (-10, 616, 146), (66, 556, 96))
+    alien_up, alien_out = long_gun(inhand.ALIEN, (50, 19.5), (-2, 612, 150), (70, 552, 100))
+    smg_up, smg_out = long_gun(inhand.SMG, (36, 25.8), (-4, 614, 146), (66, 560, 104))
+    # The launcher rests on the shoulder: the right hand has the grip and the trigger, the left one the plate before the shoulder.
+    rocket_ = dict(l=around(inhand.LAUNCHER, "l"), r=around(inhand.LAUNCHER, "r", (56.4, 29.9, 2.3), (1.6, 11)),
+                   prop=(118, 680, 72), prop_way=(-.03, .02, 1), prop_side=(0, 1, 0))
+    flamer_ = dict(l=around(inhand.FLAMER, "l"), r=around(inhand.FLAMER, "r", (28.4, 40), (4, 13)), prop=(60, 520, 168), prop_way=(-.05, 0, 1), prop_side=(0, 1, 0))
     ball = dict(r=((-.2, .4, -.3), (0, 0, 1), (0, -4, -34), (1, 0, 0)), prop=(-96, 684, 150), prop_way=(0, 0, 1), prop_side=(0, 1, 0))
     guard = dict(elbow_l=(.6, -1, -.1), elbow_r=(-.7, -1, -.1), head=turn(0, -2))
 
@@ -476,20 +442,20 @@ def sequences_torso():
         1: ("fist idle", [fists()]), 2: ("fist firing", punch()),
         5: ("two pistols idle", one({"Magnum": up_r, "Magnum2": up_l})),
         6: ("two pistols firing", shots({"Magnum": two_r, "Magnum2": two_l}, [0, 8], 16, .9, name="Magnum2")),
-        20: ("fusion idle", one({"Fusion": up_r}, **SIDE_L)), 21: ("fusion charged", hum),
+        20: ("fusion idle", one({"Fusion": fusion_up}, **SIDE_L)), 21: ("fusion charged", hum),
         22: ("fusion firing", shots({"Fusion": low}, [0], 8, .9, **SIDE_L, **chest(6))),
         26: ("rifle idle", one({"Rifle": rifle_up}, **chest(-8))),
         27: ("rifle firing", shots({"Rifle": rifle_out}, [0], 4, .35, **chest(-14))),
-        14: ("rockets idle", one({"Rocket": rocket_}, **chest(-8))),
-        15: ("rockets firing", shots({"Rocket": rocket_}, [0], 10, .28, **chest(-8))),
+        14: ("rockets idle", one({"Rocket": rocket_}, **chest(8))),
+        15: ("rockets firing", shots({"Rocket": rocket_}, [0], 10, .28, **chest(8))),
         12: ("flamethrower idle", one({"Flamer": flamer_}, tank=True, **chest(-6))),
         13: ("flamethrower firing", shots({"Flamer": flamer_}, [0, 2, 4, 6, 8], 10, .25, tank=True, **chest(-6))),
         31: ("alien weapon idle", one({"Alien": alien_up}, **chest(-8))),
         32: ("alien weapon firing", shots({"Alien": alien_out}, [0], 4, .35, **chest(-14))),
-        16: ("shotgun idle", one({"Shotgn": up_r}, **SIDE_L)),
-        17: ("shotgun firing", shots({"Shotgn": out_r}, [0], 15, 1.5, **SIDE_L, **chest(14))),
-        18: ("two shotguns", one({"Shotgn": up_r, "Shotgn2": up_l})),
-        19: ("two shotguns firing", shots({"Shotgn": two_r, "Shotgn2": two_l}, [0, 12], 24, 1.4, name="Shotgn2")),
+        16: ("shotgun idle", one({"Shotgn": gun_r}, **SIDE_L)),
+        17: ("shotgun firing", shots({"Shotgn": gun_out}, [0], 15, 1.5, **SIDE_L, **chest(14))),
+        18: ("two shotguns", one({"Shotgn": gun_r, "Shotgn2": gun_l})),
+        19: ("two shotguns firing", shots({"Shotgn": guns_r, "Shotgn2": guns_l}, [0, 12], 24, 1.4, name="Shotgn2")),
         33: ("submachine gun idle", one({"Smg": smg_up}, **chest(-8))),
         34: ("submachine gun firing", shots({"Smg": smg_out}, [0, 5, 10, 15], 20, .35, **chest(-14))),
         28: ("carrying the ball", one({"Skull": ball}, **SIDE_L)),
@@ -598,15 +564,20 @@ MATERIALS = [
     Material([[(8, 4, 3), (38, 20, 16), (72, 40, 32), (110, 70, 58)]] * 8, leather, gloss=.3, relief=.4, grain=.25),
     Material(0, kit.level(kit.metal, .22, .74), gloss=.6, relief=.2, grain=.35),
     Material(0, kit.level(kit.metal, .03, .34), gloss=.5, relief=.5),
-    Material(0, kit.level(kit.metal, .45, .95), gloss=.55, relief=.2, grain=.35),
-    Material(12, kit.level(leather, .15, .95), gloss=.5, relief=.3, grain=.3),
-    Material(4, kit.level(kit.wet, .25, .95), gloss=.65, relief=.6),
-    Material(5, kit.level(kit.wet, .3, .85), gloss=.5, relief=.6),
     Material(7, kit.horn, gloss=.35),
     Material([[(8, 8, 8), (120, 100, 5), (240, 210, 20)]] * 8, tape, gloss=.4, relief=0),
-    Material([[(120, 140, 220), (200, 220, 255)]] * 8, kit.bright, glow=.8, gloss=.4, relief=0),
     Material(8, enamel, gloss=.45, relief=.35, grain=.4),
 ]
+
+
+def at_gun(names, p):
+    """Points of the rest pose as seen from the gun that they are on, which is one of these."""
+    at = A([LIES[n] for n in names])
+    return p - at[np.argmin(((p[:, None] - at) ** 2).sum(2), axis=1)]
+
+
+TAKEN, FIRST = inhand.materials([n for n in GUNS if n in inhand.TAKEN], at_gun)
+FIRST = {gun: k + len(MATERIALS) for gun, k in FIRST.items()}
 
 if __name__ == "__main__":
     # player.py [legs | torso] [what Creature.main() takes]
@@ -616,6 +587,6 @@ if __name__ == "__main__":
         Creature("player", "The player's legs, and the player dying,", 6, RIG, body_parts, sequences_body(), MATERIALS, scale=1.06).main()
     sdf.DETAIL = detail
     if "torso" in only:
-        Creature("player-torso", "The player from the belt up, with every gun,", 6, RIG, torso_parts, sequences_torso(), MATERIALS, scale=1.06,
+        Creature("player-torso", "The player from the belt up, with every gun,", 6, RIG, torso_parts, sequences_torso(), MATERIALS + TAKEN, scale=1.06,
                  stays="The ball by itself (29) and the hand that holds it (30) stay sprites.",
                  flash=(BURST, (1.4, 1.0, .35), 230)).main()

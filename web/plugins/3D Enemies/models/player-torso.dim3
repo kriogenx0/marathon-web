@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="557.7,312,365.9" offset="179.8,148.2,639.9"/>
+<Bound_Box size="611.6,306.3,365.5" offset="193.2,148.2,640.5"/>
 <Bones>
 <Bone tag="Pelvis" c3="-26.5,0,436.7"/>
 <Bone tag="Chest" c3="-5.3,0,509" parent="Pelvis"/>
@@ -43,6 +43,7 @@
 <Bone tag="Flash11" c3="0,800,400" parent="Muzzle"/>
 <Bone tag="Tank" c3="-70,0,590" parent="Chest"/>
 <Bone tag="Breast" c3="-5,0,509" parent="Chest"/>
+<Bone tag="Index" c3="24,274,428" parent="Chest"/>
 <Bone tag="Spray0" c3="0,0,0"/>
 <Bone tag="Spray1" c3="0,0,0"/>
 <Bone tag="Spray2" c3="0,0,0"/>

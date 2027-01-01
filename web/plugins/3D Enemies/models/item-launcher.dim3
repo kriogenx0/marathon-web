@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="106.1,859.2,218.2" offset="-1.9,414,180"/>
+<Bound_Box size="105.9,859.2,218.2" offset="-2,414,180"/>
 <Bones>
 <Bone tag="Item" c3="0,0,0"/>
 </Bones><Packed file="item-launcher.a1m"/></Model>

@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="102.6,351.7,224.2" offset="0,186,112.2"/>
+<Bound_Box size="98,352,224.3" offset="-0.2,186,112.2"/>
 <Bones>
 <Bone tag="Item" c3="0,0,0"/>
 </Bones><Packed file="item-fusion.a1m"/></Model>

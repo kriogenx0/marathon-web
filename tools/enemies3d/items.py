@@ -253,7 +253,8 @@ def fusion():
     white = cut(union(shell, front), *seam, *vents, k=.25)
     face = cut(union(s.slab([(0, 3), (2.4, 3), (2.4, 28), (0, 28)], 5.4, r=.4)),
                *[s.block(-1, y, 1.0, y + .9, 4.6, r=.15) for y in np.arange(4.4, 27, 2.0)], k=.2)
-    knob = union(s.ball(50.4, 6.3, 6.1, 4.8, 8.2), cyl(2.6 * s.px, -8.6 * s.px, 8.6 * s.px, center=tuple(s.at(49.6, 6.2)[:2]), r=3, axis=2), k=2)
+    # Broad: as wide as Bungie's, and flush with the top of the gun (Alex).
+    knob = s.slab([(45.2, 4.2), (46.4, 2.4), (50, 1.3), (53.4, 2.5), (56, 4.9), (57.2, 7.4), (56.6, 9.4), (54.6, 10.2), (47, 10.2), (45.4, 9)], lambda x, y: 8.4 - .012 * (x - 50) ** 2 - .05 * (y - 6) ** 2, r=3.1)
     grip = s.slab([(42.6, 18.6), (45, 18), (52, 18), (53, 21), (54.2, 26), (55.8, 31.8), (45.2, 32.4), (45.2, 28), (44, 23.4)], 5.2, r=1.4)
     ribs = lambda p: .7 * np.maximum(np.sin((p[:, 0] + p[:, 1]) * .8), np.sin((p[:, 0] - p[:, 1]) * .8)) * _within(s, p, 43, 57, 20, 31)
     print_ = stamp([("FUSION", .02, .06, .74)], 44, 13.2)
@@ -416,7 +417,7 @@ def shotgun():
     """The WSTE: two blued barrels over a wooden fore-end, a bright breech block and a curved wooden stock."""
     s = Side(6, 40, 32)
     barrels = [cut(s.rod(-.2, 42, 3.7, 3.1, r=.4, z=z), s.rod(-2, 12, 3.7, 2.35, r=.1, z=z)) for z in (-2.9, 2.9)]
-    rib = s.block(0, .2, 42, 2.4, 1.0, r=.3)
+    rib = s.block(20, .45, 42, 4, 2.3, r=.4)           # the flat part, in between their back halves (Alex)
     band = s.block(1.4, .1, 3.0, 7.3, 6.2, r=.6)
     receiver = s.slab([(30.6, 1.2), (56, .6), (59.4, 1.4), (61.4, 3.4), (62, 8), (62.2, 12), (58, 13), (57, 16), (38.8, 16), (38.6, 9), (34.4, 8.4), (32, 6)],
                       lambda x, y: np.where(y < 9, round_(5, 5.2, 6.4, .3)(x, y), 5.0), r=1.0)
@@ -452,12 +453,12 @@ def smg():
     shroud = cut(shroud, s.rod(-2, 3, 15.4, 2.6, r=.3), *[s.block(-1, 20, 46, 20.8, .7, r=.2, z=k * 5.0) for k in (-1, 1)],
                  *[s.block(x, 22, x + 3.4, 23.6, .6, r=.4, z=k * 4.2) for x in (6, 13, 20, 27, 34) for k in (-1, 1)], k=.4)
     muzzle = cut(s.rod(-.4, 6, 15.4, 1.9, r=.3), s.rod(-2, 4, 15.4, 1.1, r=.1))
-    post = cut(union(s.block(46, .2, 50, 11, 1.7, r=1.0), s.block(45.4, 7.4, 50.8, 10.6, 2.6, r=.7), k=.6), s.pin(48.2, 2.6, .9, 4, r=.1), k=.2)
-    bead = s.ball(48.2, 2.6, .8, .8, 1.5)
-    body = s.slab([(45, 10), (47, 9.4), (91, 9.4), (91.4, 11), (91.4, 21.6), (90, 24), (47, 24), (45, 21.8)], round_(16.6, 7.8, 7.4), r=1.0)
-    body = cut(body, *[s.block(44, y, 92, y + .55, d, r=.15, z=k * 7) for y, d in ((12.4, 1.4), (17.8, .7), (20.6, 1.5)) for k in (-1, 1)],
-               k=.3)
-    ridge = s.block(56, 14.8, 90.6, 16.1, 7.7, r=.5)
+    # A ring sight, seen from its edge, with a pin in it; a small tube on top of a larger one (Alex), as in the player's hands.
+    post = union(torus(4.3 * s.px, .62 * s.px, tuple(s.at(48.2, 4.6)), axis=0), s.block(45.8, 8.0, 50.6, 11, 2.6, r=.8), k=.6)
+    bead = s.bar([(48.2, 8.6), (48.2, 4.6)], .55)
+    body = union(s.rod(45, 91.4, 18.3, 5.7, r=.8), s.rod(45.6, 90, 12.2, 2.75, r=1.2), k=.8)
+    body = cut(body, *[s.block(44, 20.6, 92, 21.15, 1.5, r=.15, z=k * 6.4) for k in (-1, 1)], k=.3)
+    ridge = union(s.rod(87.0, 90.6, 18.3, 6.05, r=.35), s.rod(85.6, 88.4, 12.2, 3.05, r=.3))
     sight = cut(s.slab([(76.6, 10), (77, 5.2), (81.6, 5.2), (82, 6.2), (84, 6.6), (84.6, 10)], 2.6, r=.6), s.block(75, 4, 86, 7, .8, r=.2), k=.3)
     # A drum that lies along the gun, as in the player's hands: round seen from the front.
     drum = s.slab(bent([(50, 25), (64.8, 25), (64.8, 41.6), (63, 46.6), (61, 47.8), (57, 47.8), (52, 46.4), (48.2, 45.2), (48.2, 40), (49.4, 32)], (0, 1, 2)), round_(36, 12.2, 11), r=1.2)
@@ -479,7 +480,7 @@ def smg():
     return s, [(shroud, IRON, kit.level(paint, .1, .62), dict(gloss=.42, relief=0, grain=.08)),
                (union(muzzle, bead), SILVER, kit.level(kit.metal, .1, .8), dict(gloss=.6, relief=0)),
                (union(body, post, sight, k=.5), STEELBLUE, blue, dict(gloss=.6, relief=0, grain=.08)),
-               (ridge, STEELBLUE, kit.level(kit.metal, .5, 1.0), dict(gloss=.75, relief=0, grain=.1)),
+               (ridge, STEELBLUE, kit.level(kit.lacquer, .16, .8), dict(gloss=.65, relief=0, grain=.08)),
                (union(drum, collar, catch, k=.4), colours, fading, dict(gloss=.55, relief=0, grain=.08, inks=lies)),
                (union(under, guard, trigger, k=.4), IRON, kit.level(paint, .05, .42), dict(gloss=.4, relief=0, grain=.1)),
                (bump(grip, checks), IRON, kit.level(paint, .05, .4), dict(gloss=.28, relief=0, grain=.1))]
@@ -596,7 +597,21 @@ def launcher():
     shine = union(plate(bent([(35, 17.4), (56.4, 17.4), (56.4, 19), (40, 19), (38.8, 20), (39, 22), (41.4, 23.4), (53, 23.4), (53, 25), (41, 25), (36.6, 23.6), (35, 21.4)], (1, 2, 7, 8)), 1.5, 3.1, r=.5),
                   s.ball(51.4, 21, 1.5, 1.5, 1.2, z=4.1), s.block(53.6, 20.6, 58.4, 21.5, .6, r=.25, z=4.1), k=.2 * s.px)
     trigger = s.bar([(49, 23.6), (46.6, 24.2), (45.6, 25.6), (45.4, 27.4)], .62, z=2.3)
-    grip = plate(bent([(51.4, 23.4), (59.8, 23.4), (60, 29), (60.4, 30), (59.4, 32), (57, 34.8), (55.2, 34.8), (54.2, 30.6), (52.6, 27)], (0, 1)), 2.3, 2.3, r=1.4)
+    # The grip is shaped for a right hand (Alex): grooves for three fingers in front, a hollow under the
+    # rail for the thumb, a swell for the palm and a flared end. In the pixels of launcher_whole().
+    hand = lambda x, y: ((x - 51.6) / .85 + 55.6, (y - 23.2) / .85 + 25.6)
+    wide = lambda x, y: .85 * np.interp(y, [25.4, 28, 30, 33.5, 36.8, 39.4], [1.15, 1.35, 1.6, 1.95, 1.75, 2.1]) * np.sqrt(np.clip(1 - .62 * ((x - 60.6 - .11 * (y - 28)) / 4.6) ** 2, .2, 1))
+    grip = plate(bent([(51.6 + .85 * (x - 55.6), 23.2 + .85 * (y - 25.6)) for x, y in (
+        (55.6, 25.6), (56, 28.4), (57.1, 30.1), (56.6, 31.7), (57.7, 33.2), (57.2, 34.8), (58.3, 36.3), (57.7, 38.3), (57.8, 39.9), (59.5, 40.7),
+        (64.3, 40.5), (66.1, 39.6), (65.7, 38), (64.5, 36), (64.5, 33.6), (64.5, 31.6), (63.6, 29.6), (62.6, 28), (63.4, 26.8), (64, 25.6))]), lambda x, y: wide(*hand(x, y)), 2.3, r=1.0)
+    shine = union(shine, place(s.ball(57.1, 34.5, .5, .5, 1.95), at=(0, 0, 2.3 * s.px)))   # its screw
+
+    def held(p, n, ao, edge):                       # a panel of fine diamonds on each side, for the palm and the fingertips
+        x, y = hand(*s.pixels(p)[:2])
+        rim = np.hypot((x - 61.1 - .11 * (y - 28)) / 2.1, (y - 33.4) / 3.6) - 1
+        saw = lambda t: np.abs((t / .8) % 1 - .5) * 2
+        lines = np.clip(-rim * 8, 0, 1) * np.maximum(saw(x + .6 * y), saw(x - .6 * y)) ** 3 + .9 * np.exp(-(rim * 14) ** 2)
+        return wood(p, n, ao, edge) * (1 - .55 * lines * (np.abs(n[:, 2]) > .4))
 
     def even(low, high):                            # no wear: the walls are so thin that all of them would count as edges
         return kit.level(lambda p, n, ao, edge: kit.metal(p, n, ao, np.minimum(edge, .45)), low, high)
@@ -611,7 +626,7 @@ def launcher():
                (pad, MAHOGANY, kit.level(paint, .0, .42), dict(gloss=.3, relief=0, grain=.04)),
                (union(rail, under), SILVER, kit.level(kit.metal, .03, .40), dict(gloss=.5, relief=0, grain=.1)),
                (union(shine, trigger), SILVER, kit.level(kit.metal, .4, 1), dict(gloss=.7, relief=0)),
-               (grip, MAHOGANY, kit.level(wood, 0, .7), dict(gloss=.4, relief=.3, grain=.12))]
+               (grip, MAHOGANY, kit.level(held, 0, .7), dict(gloss=.4, relief=.15, grain=.12, voxel=1.4))]
 
 
 def tanks(s, columns, stripes):
