@@ -106,7 +106,8 @@
 
   function turn() {
     if (byHand || !enabled || !index || !Object.keys(index).length || !window.Module || !Module._marathon_terminal_turn) return;
-    expected = page[1];
+    // The next page starts where this one ends, or at 0 in the next group.
+    expected = page[1] < group.length ? page[1] : 0;
     Module._marathon_terminal_turn(1);
   }
 
@@ -159,7 +160,9 @@
     if (newGroup) {
       // A new group the voice didn't ask for, in a terminal already open, was
       // the player's turn: it takes over for the rest of this terminal.
-      if (!asked && group) byHand = true;
+      // Leaving a page with nothing to read (the logon, which the game turns
+      // by itself) isn't taking over.
+      if (!asked && index && paras.some((p) => sounds(p).length)) byHand = true;
       group = text;
       paras = split(text);
       stop();
