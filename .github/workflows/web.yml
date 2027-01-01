@@ -141,13 +141,16 @@ jobs:
       - name: Check the served files
         run: |
           set -euo pipefail
-          for f in / games.js hub.js marathon3d.js marathon3d-renderer.js vendor/three.module.min.js alephone.js alephone.wasm favicon.ico \
+          for f in / games.js hub.js models.js marathon3d.js marathon3d-renderer.js vendor/three.module.min.js alephone.js alephone.wasm favicon.ico \
                    game.data game.data.js marathon.data marathon.data.js marathon2.data marathon2.data.js \
                    dpg/screenshot-640.webp dpg/screenshot-640.jpg dpg/screenshot-1280.webp dpg/screenshot-1280.jpg; do
             curl -fsS -o /dev/null "http://127.0.0.1:8080/$f"
           done
           curl -fsSI http://127.0.0.1:8080/alephone.wasm | grep -qi 'content-type: application/wasm'
           curl -fsSI -H 'Accept-Encoding: gzip' http://127.0.0.1:8080/marathon.data | grep -qi 'content-encoding: gzip'
+          model=$(docker exec smoke sh -c 'cd /usr/share/nginx/html/models && ls fighter-*.pack | head -1')
+          curl -fsSI -H 'Accept-Encoding: gzip' "http://127.0.0.1:8080/models/$model" | tee model.txt
+          grep -qi 'content-encoding: gzip' model.txt && grep -qi 'cache-control:.*immutable' model.txt
 
       - uses: actions/setup-node@v4
         with:
@@ -187,7 +190,7 @@ jobs:
       # the engine (not needed for releases, which publish the image).
       - name: Copy out the built site
         if: always() && steps.version.outputs.version == ''
-        run: docker cp smoke:/usr/share/nginx/html site && rm -f site/*.gz
+        run: docker cp smoke:/usr/share/nginx/html site && rm -f site/*.gz site/models/*.gz
 
       - name: Keep the built site
         if: always() && steps.version.outputs.version == ''

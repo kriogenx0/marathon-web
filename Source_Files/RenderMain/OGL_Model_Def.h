@@ -166,6 +166,8 @@ void OGL_ResetModelSkins(bool Clear_OGL_Txtrs);
 int OGL_CountModels(short Collection);
 void OGL_LoadModels(short Collection);
 void OGL_UnloadModels(short Collection);
+void OGL_AskForModels(); // call once the level's models are loaded
+void OGL_LoadArrivedModel(); // call before each frame: loads a model that was fetched after its level started
 
 // for managing the sprite depth-buffer override (see ForceSpriteDepth above)
 void OGL_ResetForceSpriteDepth();  // to clear before calling OGL_LoadModels

@@ -16,7 +16,8 @@ last in that browser. A first visit, or `?choose`, asks which.
 | --- | --- | --- | --- |
 | Data package (`package-data.sh`) | `marathon.data` | `marathon2.data` | `game.data` |
 | Its own plugins | `plugins-marathon` | `plugins-marathon2` | `plugins` |
-| 3D weapons and enemies | no, original sprites | yes, same as Infinity's | yes |
+| 3D enemies, people and objects | yes, its own | yes, same as Infinity's | yes |
+| 3D weapons | no, original sprites | yes, same as Infinity's | yes |
 | Kept in the browser as | `marathon.marathon.*` | `marathon.marathon2.*` | `marathon.*` |
 
 Marathon 1's files are in older formats, which the engine converts as it loads
@@ -41,8 +42,11 @@ sprites, but none of its walls or skies.
 - Opened from https://dancepartygames.com, the game in progress and the saved
   games follow the player to any device (see "Saved progress on Dance Party
   Games").
-- Each game's data (up to about 100 MB) downloads once and is then cached in
-  IndexedDB.
+- Each game's data (up to about 75 MB) downloads once and is then cached in
+  IndexedDB. The 3D models (about 65 MB more) aren't in it: the page fetches them while
+  the game can already be played, the current level's first (`models.js`, packed
+  by `pack-models.py`). Until a model is there, or if it can't be fetched, the
+  original sprites show. The browser keeps each model until it changes.
 - CHOOSE LEVEL on the main menu starts on any level, as holding keys while
   choosing New Game does on the desktop.
 - Touch screens: while the player is in control, an overlay gives a movement
@@ -66,7 +70,8 @@ web/build-deps.sh                 # once, ~5 min: OpenAL Soft, libsndfile, Boost
 make -f web/Makefile -j4          # engine -> build-web/alephone.{js,wasm}
 for g in marathon marathon2 infinity; do web/package-data.sh $g; done   # -> build-web/*.data{,.js}
 cp web/shell.html build-web/index.html
-cp web/games.js web/hub.js web/hud-weapons.js build-web/
+cp web/games.js web/hub.js web/models.js web/hud-weapons.js web/marathon3d.js web/marathon3d-renderer.js build-web/
+cp -R web/vendor build-web/
 cd build-web && python3 -m http.server 8080   # open http://localhost:8080/
 ```
 

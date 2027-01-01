@@ -383,21 +383,24 @@ def write_dim3(path, poses_path, mesh, skeleton, sequences):
     size = _write_packed(packed, v, n, mesh, skeleton)
     size += _write(path, out)
 
-    out = ["<Model><Poses>"]
-    for s, poses in enumerate(sequences):
-        for k, world in enumerate(poses):
-            out.append(f'<Pose name="{s}.{k}"><Bones>')
-            for name, (r, move) in skeleton.local(world).items():
-                angles = dim3_angles(TO_ENGINE @ r @ TO_ENGINE.T)
-                out.append(f'<Bone tag="{name}" xrot="{angles[0]:.2f}" yrot="{angles[1]:.2f}" zrot="{angles[2]:.2f}"'
-                           f' move="{f(TO_ENGINE @ move)}"/>')
-            out.append("</Bones></Pose>")
-    out.append("</Poses><Animations>")
-    for s, poses in enumerate(sequences):
-        out.append(f'<Animation name="{s}"><Poses>'
-                   + "".join(f'<Pose name="{s}.{k}"/>' for k in range(len(poses))) + "</Poses></Animation>")
-    out.append("</Animations></Model>")
-    return size + _write(poses_path, out)
+    poses = []
+    for world in (w for s in sequences for w in s):
+        local = skeleton.local(world)
+        poses.append([[*dim3_angles(TO_ENGINE @ r @ TO_ENGINE.T), *(TO_ENGINE @ move)]
+                      for r, move in (local[name] for name in skeleton.names)])
+    packed = os.path.splitext(path)[0] + ".a1p"
+    size += write_packed_poses(packed, [len(s) for s in sequences], np.round(poses, 2))
+    return size + _write(poses_path, [f'<Model><Packed file="{os.path.basename(packed)}"/></Model>'])
+
+
+def write_packed_poses(path, counts, poses):
+    """counts: how many poses each sequence has. poses: for each, for each bone,
+    its turns and its move, in the format that Dim3_Loader.cpp describes."""
+    poses = np.asarray(poses, "<f4")
+    data = b"A1P1" + np.array([poses.shape[1], len(counts), *counts], "<u4").tobytes() + poses.tobytes()
+    with open(path, "wb") as file:
+        file.write(data)
+    return len(data)
 
 
 def _write_packed(path, v, n, mesh, skeleton):

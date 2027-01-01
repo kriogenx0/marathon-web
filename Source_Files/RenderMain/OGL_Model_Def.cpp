@@ -30,12 +30,17 @@
 
 #ifdef HAVE_OPENGL
 
+#include <algorithm>
 #include <cmath>
 
 #include "Dim3_Loader.h"
 #include "StudioLoader.h"
 #include "WavefrontLoader.h"
 #include "InfoTree.h"
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 
 // Model-data stuff;
@@ -102,10 +107,40 @@ inline uint8 MdlHashFunc(short Sequence)
 }
 
 
+// In the browser a game starts before all of its models have been fetched: a
+// model that is still to come is an empty file (web/models.js), and its sprites
+// show until then. These are the ones that the current level could use.
+struct AwaitedModel
+{
+	short Collection;
+	size_t Index;
+};
+static vector<AwaitedModel> Awaited;
+static bool ModelsArrived = false;
+
+static void StopAwaiting(short Collection)
+{
+	Awaited.erase(std::remove_if(Awaited.begin(), Awaited.end(),
+		[&](const AwaitedModel& model) { return model.Collection == Collection; }), Awaited.end());
+}
+
+static bool StillToCome(FileSpecifier& File)
+{
+#ifdef __EMSCRIPTEN__
+	OpenedFile Opened;
+	int32 Length;
+	return File.Exists() && File.Open(Opened) && Opened.GetLength(Length) && Length == 0;
+#else
+	return false;
+#endif
+}
+
+
 // Deletes a collection's model-data sequences
 static void MdlDelete(short Collection)
 {
 	int c = Collection;
+	StopAwaiting(Collection);
 	MdlList[c].clear();
 	MdlHash[c].clear();
 }
@@ -606,9 +641,13 @@ bool OGL_ForceSpriteDepth() { return ForcingSpriteDepth; }
 void OGL_LoadModels(short Collection)
 {
 	vector<ModelDataEntry>& ML = MdlList[Collection];
+	StopAwaiting(Collection);
 	for (vector<ModelDataEntry>::iterator MdlIter = ML.begin(); MdlIter < ML.end(); MdlIter++)
 	{
-		MdlIter->ModelData.Load();
+		if (StillToCome(MdlIter->ModelData.ModelFile))
+			Awaited.push_back({Collection, size_t(MdlIter - ML.begin())});
+		else
+			MdlIter->ModelData.Load();
 		if (MdlIter->ModelData.ForceSpriteDepth)
 		{
 			ForcingSpriteDepth = true;
@@ -617,8 +656,44 @@ void OGL_LoadModels(short Collection)
 	}
 }
 
+// Has the page fetch this level's models before the others.
+void OGL_AskForModels()
+{
+#ifdef __EMSCRIPTEN__
+	std::string collections;
+	for (const AwaitedModel& model : Awaited)
+		collections += (collections.empty() ? "" : ",") + std::to_string(model.Collection);
+	if (!collections.empty())
+		EM_ASM({ if (window.marathonModels) window.marathonModels.want(UTF8ToString($0).split(',').map(Number)); }, collections.c_str());
+#endif
+}
+
+// One in each frame, so that the game doesn't halt when many arrive at once.
+void OGL_LoadArrivedModel()
+{
+	if (!ModelsArrived) return;
+	for (auto model = Awaited.begin(); model != Awaited.end(); ++model)
+	{
+		OGL_ModelData& data = MdlList[model->Collection][model->Index].ModelData;
+		if (StillToCome(data.ModelFile)) continue;
+		data.Load();
+		Awaited.erase(model);
+		return;
+	}
+	ModelsArrived = false;
+}
+
+#ifdef __EMSCRIPTEN__
+// The page has put the files of one or more models in their places.
+extern "C" EMSCRIPTEN_KEEPALIVE void marathon_models_arrived()
+{
+	ModelsArrived = true;
+}
+#endif
+
 void OGL_UnloadModels(short Collection)
 {
+	StopAwaiting(Collection);
 	vector<ModelDataEntry>& ML = MdlList[Collection];
 	for (vector<ModelDataEntry>::iterator MdlIter = ML.begin(); MdlIter < ML.end(); MdlIter++)
 	{

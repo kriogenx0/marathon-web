@@ -621,6 +621,7 @@ bool OGL_StartRun()
 	
 	OGL_ResetForceSpriteDepth();
 	load_replacement_collections();	
+	OGL_AskForModels();
 
 	// Initialize the texture accounting
 	OGL_StartTextures();

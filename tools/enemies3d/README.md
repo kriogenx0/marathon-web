@@ -15,9 +15,10 @@ python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 
 `--only 0,2` limits `--look` to some of the sequences.
 
 - `rig.py`: skeleton, posing from hand and foot positions, baked skins, and the
-  files the engine loads: Dim3 for bones and poses, and a small binary file
-  (`.a1m`, described in `Source_Files/ModelView/Dim3_Loader.cpp`) for the shape,
-  because reading that as XML made levels start seconds later.
+  files the engine loads: Dim3 for the bones, and two small binary files
+  (described in `Source_Files/ModelView/Dim3_Loader.cpp`) for the shape (`.a1m`)
+  and the poses (`.a1p`), because reading those as XML made levels start seconds
+  later, and held the game up when a model came while it was being played.
 - `kit.py`: what the enemies share: walking, falling, lying, torn limbs, blood,
   flashes, the MML file and the commands above. `shapes.py`: shared solids.
 - `human.py`: a real human body for the characters that are people, from

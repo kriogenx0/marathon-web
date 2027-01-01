@@ -1,7 +1,8 @@
 // Checks the 3D enemies (web/plugins/3D Enemies) in headless Chromium: a script
 // puts a Pfhor fighter in front of the player, and it must be drawn as a 3D
 // model while it stands and after it dies, without sending it to the graphics
-// card again every frame.
+// card again every frame. The models come after the game has started (see
+// web/models.js): until the fighter's does, its sprites must show.
 //
 //   node web/test/enemies.mjs [url]        (default http://127.0.0.1:8080/)
 import { chromium } from 'playwright';
@@ -26,9 +27,9 @@ function Triggers.idle()
     fighter.active = false
     fighter.yaw = (p.yaw + 180) % 360
   end
-  if ticks == 240 then fighter:damage(500, "fists") end
+  if ticks == 600 then fighter:damage(500, "fists") end
   -- The blow can throw the body to any side: keep looking at it.
-  if ticks > 240 then
+  if ticks > 600 then
     if fighter.valid then x, y = fighter.x, fighter.y end
     local dx, dy = x - p.x, y - p.y
     p.yaw = math.deg(math.atan(dy, dx)) % 360
@@ -67,6 +68,23 @@ await page.addInitScript(() => {
   }
 });
 
+// The fighter's model fails to download at first, and then waits for release().
+const fighter = {};
+fighter.asked = new Promise((resolve) => { fighter.tell = resolve; });
+fighter.released = new Promise((resolve) => { fighter.release = resolve; });
+await page.route('**/models/fighter-*.pack', async (route) => {
+  if (!fighter.failed) {
+    fighter.failed = true;
+    const name = route.request().url().split('/').pop();
+    await route.abort();
+    const files = await page.evaluate((name) => JSON.parse(FS.readFile('/game/Plugins/3D Enemies/packs.json', { encoding: 'utf8' }))
+      .find(({ pack }) => pack === name).files, name);
+    return fighter.tell({ files, url: route.request().url() });
+  }
+  await fighter.released;
+  return route.continue();
+});
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = false;
 function check(ok, what) {
@@ -85,18 +103,20 @@ async function watch(indices) {
 try {
   await page.goto(URL);
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
-  // A model's triangles, counted in its file, tell its draws from the weapon's.
-  const indices = await page.evaluate(({ script, plugin }) => {
+  check((await page.evaluate(() => window.marathonModels.left)) > 50, 'the game can be played before its models are here');
+  await page.evaluate(({ script, plugin }) => {
     FS.mkdirTree('/game/Plugins/ZZ Enemy test');
     FS.writeFile('/game/Plugins/ZZ Enemy test/Plugin.xml', plugin);
     FS.writeFile('/game/Plugins/ZZ Enemy test/test.lua', script);
     window.playing = false;
     const told = window.marathonPlaying;
     window.marathonPlaying = (on) => { window.playing ||= !!on; return told?.(on); };
-    // How many corners its triangles have: the third number in the file.
-    const model = FS.readFile('/game/Plugins/3D Enemies/models/fighter.a1m');
-    return new DataView(model.buffer, model.byteOffset).getUint32(8, true);
   }, { script: SCRIPT, plugin: PLUGIN });
+  // A model's triangles, counted in its file, tell its draws from the weapon's:
+  // the third number there is how many corners they have.
+  const { files, url } = await fighter.asked;
+  const at = files.slice(0, files.findIndex(([name]) => name.endsWith('fighter.a1m'))).reduce((sum, [, size]) => sum + size, 0);
+  const indices = Buffer.from(await (await fetch(url)).arrayBuffer()).readUInt32LE(at + 8);
 
   await page.click('#play');
   await page.waitForSelector('#mainmenu button[data-item="1"]', { state: 'visible', timeout: 60_000 });
@@ -104,14 +124,21 @@ try {
   await page.click('#mainmenu button[data-item="1"]');
   await sleep(2_000);
   await page.keyboard.press('Enter');
-  await page.waitForFunction((n) => window.playing && window.draws[n] > 0, indices, { timeout: 60_000 });
-  check(true, `the fighter is drawn as a 3D model (${indices / 3} triangles)`);
+  await page.waitForFunction(() => window.playing, null, { timeout: 60_000 });
+  const started = Date.now();
+  await page.waitForFunction(() => window.marathonModels.left === 1, null, { timeout: 60_000 });
+  await sleep(3_000);
+  await page.screenshot({ path: `${SHOTS}/10-enemy-before-its-model.png` });
+  check(!(await page.evaluate((n) => window.draws[n], indices)), 'the fighter shows its sprites until its model is here');
+  fighter.release();
+  await page.waitForFunction((n) => window.draws[n] > 0, indices, { timeout: 60_000 });
+  check(true, `then it is drawn as a 3D model (${indices / 3} triangles), though its first download failed`);
   await sleep(1_000);
   const standing = await watch(indices);
   await page.screenshot({ path: `${SHOTS}/11-enemy-standing.png` });
   check(standing.draws[indices] > 5 && standing.uploaded < 1_000_000,
     `it stays on the graphics card (${standing.draws[indices]} draws, ${standing.uploaded} bytes sent)`);
-  await sleep(9_000);
+  await sleep(Math.max(0, started + 25_000 - Date.now()));   // it dies 20 s into the level
   const dead = await watch(indices);
   await page.screenshot({ path: `${SHOTS}/12-enemy-dead.png` });
   check(dead.draws[indices] > 5, `its body is a 3D model too (${dead.draws[indices] || 0} draws)`);

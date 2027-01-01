@@ -249,6 +249,7 @@
 <div id="notice" role="status" hidden></div>
 <script src="games.js"></script>
 <script src="hub.js"></script>
+<script src="models.js"></script>
 <script>
 (function () {
   const HOME = '/home/web_user';
@@ -792,6 +793,7 @@
     onRuntimeInitialized() {
       // The game data and the browser's storage are in place by now.
       runtimeReady = true;
+      window.marathonModels.start();
       maybeReady();
       if (hub.on) loadFromHub();
     },

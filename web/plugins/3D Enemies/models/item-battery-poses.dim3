@@ -1,7 +1,1 @@
-<Model><Poses>
-<Pose name="0.0"><Bones>
-<Bone tag="Item" xrot="-0.00" yrot="-0.00" zrot="-0.00" move="0,0,0"/>
-</Bones></Pose>
-</Poses><Animations>
-<Animation name="0"><Poses><Pose name="0.0"/></Poses></Animation>
-</Animations></Model>
+<Model><Packed file="item-battery.a1p"/></Model>

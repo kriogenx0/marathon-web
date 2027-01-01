@@ -421,6 +421,9 @@ void render_view(
 	struct view_data *view,
 	struct bitmap_definition *software_render_dest)
 {
+#ifdef HAVE_OPENGL
+	OGL_LoadArrivedModel();
+#endif
 	update_view_data(view);
 
 	/* clear the render flags */

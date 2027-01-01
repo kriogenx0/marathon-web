@@ -113,28 +113,77 @@ static void parse_bounding_box(const InfoTree& root, Model3D& Model)
 	Model.BoundingBox[1][2] = z_offset + z_size/2;
 }
 
-// Not in Dim3: <Packed file="..."/> has the vertices and triangles in a binary file
-// next to the model's, which is far quicker to read than XML. Little-endian:
+// Not in Dim3: <Packed file="..."/> has the vertices and triangles, or the poses, in
+// a binary file next to the model's, which is far quicker to read than XML.
+// Little-endian. The shape:
 //   "A1M1", vertices (u32), corners (u32: three for each triangle)
 //   each vertex: position (3 floats), normal (3 s8, 127 is 1), major and minor bone
 //     (u8: the bone's place in the file, 255 none), the minor bone's share (u8, percent), 0 (2 bytes)
 //   each corner: vertex (u16), texture coordinates (2 u16, 65535 is 1)
-static bool load_packed(FileSpecifier& Spec, const std::string& name, Model3D& Model)
+// The poses, in a file that is read after the one with the bones:
+//   "A1P1", bones (u32), sequences (u32), poses in each sequence (u32 each)
+//   each pose, each bone in the file's order: xrot, yrot, zrot and move (6 floats), as in Dim3
+struct PackedFile
+{
+	std::vector<uint8> data;
+
+	uint16 u16(size_t at) const { return uint16(data[at] | data[at + 1] << 8); }
+	uint32 u32(size_t at) const { return uint32(u16(at)) | uint32(u16(at + 2)) << 16; }
+	float f32(size_t at) const
+	{
+		const uint32 bits = u32(at);
+		float value;
+		memcpy(&value, &bits, 4);
+		return value;
+	}
+	bool is(const char* kind) const { return memcmp(data.data(), kind, 4) == 0; }
+};
+
+static bool read_packed_poses(const PackedFile& file, Model3D& Model)
+{
+	constexpr size_t BONE = 24;
+	const size_t bones = file.u32(4), sequences = file.u32(8), size = file.data.size();
+	if (!bones || bones != Model.Bones.size() || BoneIndices.size() != bones || sequences > (size - 12) / 4) return false;
+	size_t poses = 0;
+	for (size_t s = 0; s < sequences; ++s) poses += file.u32(12 + 4 * s);
+	size_t at = 12 + 4 * sequences;
+	if (poses > 32767 || size != at + poses * bones * BONE) return false;
+
+	const size_t first = Model.Frames.size();
+	Model.Frames.resize(first + poses * bones);
+	for (size_t p = 0; p < poses; ++p)
+		for (size_t b = 0; b < bones; ++b, at += BONE)
+		{
+			Model3D_Frame& frame = Model.Frames[first + p * bones + BoneIndices[b]];
+			for (int c = 0; c < 3; ++c)
+			{
+				frame.Angles[c] = GetAngle(c ? -file.f32(at + 4 * c) : file.f32(at));
+				frame.Offset[c] = file.f32(at + 12 + 4 * c);
+			}
+		}
+
+	if (Model.SeqFrmPointers.empty()) Model.SeqFrmPointers.push_back(0);
+	GLshort pose = GLshort(first / bones);
+	for (size_t s = 0; s < sequences; ++s)
+	{
+		for (uint32 k = file.u32(12 + 4 * s); k > 0; --k)
+		{
+			Model3D_SeqFrame data;
+			obj_clear(data);
+			data.Frame = pose++;
+			Model.SeqFrames.push_back(data);
+		}
+		Model.SeqFrmPointers.push_back(static_cast<GLushort>(Model.SeqFrames.size()));
+	}
+	return true;
+}
+
+static bool read_packed_shape(const PackedFile& file, Model3D& Model)
 {
 	constexpr size_t VERTEX = 20, CORNER = 6;
-
-	DirectorySpecifier directory;
-	Spec.ToDirectory(directory);
-	FileSpecifier file = directory + name;
-	OpenedFile opened;
-	int32 length = 0;
-	if (!file.Open(opened) || !opened.GetLength(length) || length < 12) return false;
-	std::vector<uint8> data(length);
-	if (!opened.Read(length, data.data()) || memcmp(data.data(), "A1M1", 4) != 0) return false;
-
-	auto u16 = [&](size_t at) { return uint16(data[at] | data[at + 1] << 8); };
-	auto u32 = [&](size_t at) { return uint32(u16(at)) | uint32(u16(at + 2)) << 16; };
-	const uint32 vertices = u32(4), corners = u32(8);
+	const auto& data = file.data;
+	auto u16 = [&](size_t at) { return file.u16(at); };
+	const uint32 vertices = file.u32(4), corners = file.u32(8);
 	// Everything that points at them has 16 bits.
 	if (vertices > 65535 || corners > 65535 || corners % 3) return false;
 	if (data.size() != 12 + vertices * VERTEX + corners * CORNER) return false;
@@ -146,8 +195,7 @@ static bool load_packed(FileSpecifier& Spec, const std::string& name, Model3D& M
 		source.Bone0 = source.Bone1 = static_cast<GLushort>(NONE);
 		for (int c = 0; c < 3; ++c)
 		{
-			const uint32 bits = u32(at + 4 * c);
-			memcpy(&source.Position[c], &bits, 4);
+			source.Position[c] = file.f32(at + 4 * c);
 			Normals.push_back(int8(data[at + 12 + c]) / 127.f);
 		}
 		source.Blend = data[at + 17] / 100.f;
@@ -168,6 +216,21 @@ static bool load_packed(FileSpecifier& Spec, const std::string& name, Model3D& M
 		Model.TxtrCoords.push_back(u16(at + 4) / 65535.f);
 	}
 	return true;
+}
+
+static bool load_packed(FileSpecifier& Spec, const std::string& name, Model3D& Model)
+{
+	DirectorySpecifier directory;
+	Spec.ToDirectory(directory);
+	FileSpecifier path = directory + name;
+	OpenedFile opened;
+	int32 length = 0;
+	if (!path.Open(opened) || !opened.GetLength(length) || length < 12) return false;
+	PackedFile file{std::vector<uint8>(length)};
+	if (!opened.Read(length, file.data.data())) return false;
+	if (file.is("A1M1")) return read_packed_shape(file, Model);
+	if (file.is("A1P1")) return read_packed_poses(file, Model);
+	return false;
 }
 
 // False if a file that it names can't be used.
@@ -254,7 +317,7 @@ static bool parse_dim3(const InfoTree& root, Model3D& Model, FileSpecifier& Spec
 		std::string name;
 		if (!packed.read_attr("file", name) || !load_packed(Spec, name, Model))
 		{
-			logError("Can't use the packed mesh (%s) of %s", name.c_str(), Spec.GetPath());
+			logError("Can't use the packed file (%s) of %s", name.c_str(), Spec.GetPath());
 			return false;
 		}
 	}
