@@ -130,6 +130,10 @@ node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choic
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
 ```
 
+To look at new art without packaging the game again, `tools/survey/shoot.mjs`
+photographs a level's rooms, skies, liquids and switches from the same spots
+each time, with any plugin folder put in place of the packaged one.
+
 CI (`.github/workflows/web.yml`) runs Aleph One's native unit tests on Linux,
 builds the Docker image and runs the browser tests against it. It runs on
 release branches, release tags and pull requests, and by hand on any branch:

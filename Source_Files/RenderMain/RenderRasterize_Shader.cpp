@@ -8,13 +8,18 @@
 
 #include "OGL_Headers.h"
 
+#include <algorithm>
+#include <cmath>
 #include <iostream>
+#include <vector>
 
 #include "RenderRasterize_Shader.h"
 
 #include "blood.h"
 #include "lightsource.h"
 #include "media.h"
+#include "monsters.h"
+#include "effects.h"
 #include "player.h"
 #include "weapons.h"
 #include "AnimatedTextures.h"
@@ -92,6 +97,106 @@ public:
 };
 
 
+// Rings on liquids, for the liquid shader: one where each splash effect
+// starts, and a row of them behind whoever wades. They are only drawn; the
+// game itself doesn't know about them.
+namespace {
+
+struct liquid_ring {
+	float x, y, z; // world units
+	float born;    // ticks
+	float strength;
+};
+
+const float ring_life = 3.5f * TICKS_PER_SECOND;
+std::vector<liquid_ring> liquid_rings;
+std::vector<short> splash_objects; // by effect: the splash already given a ring
+struct wake { short object; float x, y; int32 tick; };
+std::vector<wake> wakes;           // by monster (players are monsters too)
+int32 rings_tick = 0, rings_start = 0;
+
+void add_ring(const world_point3d& at, world_distance surface, float strength)
+{
+	const float unit = WORLD_ONE;
+	liquid_rings.push_back({at.x / unit, at.y / unit, surface / unit, float(dynamic_world->tick_count), strength});
+}
+
+float splash_strength(short type)
+{
+	switch (type) {
+		case _effect_small_water_splash: case _effect_small_lava_splash:
+		case _effect_small_sewage_splash: case _effect_small_goo_splash: case _effect_small_jjaro_splash:
+			return 0.7f;
+		case _effect_medium_water_splash: case _effect_medium_lava_splash:
+		case _effect_medium_sewage_splash: case _effect_medium_goo_splash: case _effect_medium_jjaro_splash:
+			return 1.1f;
+		default:
+			return 0; // the large ones are only sounds: see "fell in" below
+	}
+}
+
+void update_liquid_rings()
+{
+	const int32 tick = dynamic_world->tick_count;
+	if (tick == rings_tick) return;
+	if (tick < rings_tick || tick > rings_tick + TICKS_PER_SECOND) {
+		// another game, or another level
+		liquid_rings.clear();
+		splash_objects.clear();
+		wakes.clear();
+		rings_start = tick;
+	}
+	rings_tick = tick;
+
+	liquid_rings.erase(std::remove_if(liquid_rings.begin(), liquid_rings.end(),
+		[tick](const liquid_ring& r) { return tick - r.born > ring_life; }), liquid_rings.end());
+
+	splash_objects.resize(EffectList.size(), NONE);
+	for (size_t i = 0; i < EffectList.size(); ++i) {
+		const effect_data& effect = EffectList[i];
+		float strength = SLOT_IS_USED(&effect) ? splash_strength(effect.type) : 0;
+		if (strength == 0) {
+			splash_objects[i] = NONE;
+		} else if (splash_objects[i] != effect.object_index) {
+			splash_objects[i] = effect.object_index;
+			const object_data *object = get_object_data(effect.object_index);
+			const polygon_data *polygon = get_polygon_data(object->polygon);
+			const media_data *media = polygon->media_index == NONE ? NULL : get_media_data(polygon->media_index);
+			if (media) add_ring(object->location, media->height, strength);
+		}
+	}
+
+	wakes.resize(MonsterList.size(), {NONE, 0, 0, 0});
+	for (size_t i = 0; i < MonsterList.size(); ++i) {
+		const monster_data& monster = MonsterList[i];
+		if (!SLOT_IS_USED(&monster)) { wakes[i].object = NONE; continue; }
+		const object_data *object = get_object_data(monster.object_index);
+		const polygon_data *polygon = get_polygon_data(object->polygon);
+		const media_data *media = polygon->media_index == NONE ? NULL : get_media_data(polygon->media_index);
+		if (!media) { wakes[i].object = NONE; continue; }
+		world_distance radius, height;
+		get_monster_dimensions(i, &radius, &height);
+		if (object->location.z >= media->height || object->location.z + height <= media->height) {
+			wakes[i].object = NONE;
+			continue;
+		}
+
+		const float x = object->location.x / float(WORLD_ONE), y = object->location.y / float(WORLD_ONE);
+		wake& w = wakes[i];
+		const float moved = std::hypot(x - w.x, y - w.y);
+		if (w.object != monster.object_index) {
+			// fell in, or came up; not those already standing there at the start
+			if (tick > rings_start + 5) add_ring(object->location, media->height, 1.4f);
+			w = {monster.object_index, x, y, tick};
+		} else if (moved > 0.3f && tick - w.tick >= 7) {
+			add_ring(object->location, media->height, 1.0f);
+			w = {monster.object_index, x, y, tick};
+		}
+	}
+}
+
+} // namespace
+
 RenderRasterize_Shader::RenderRasterize_Shader() = default;
 RenderRasterize_Shader::~RenderRasterize_Shader() = default;
 
@@ -152,6 +257,8 @@ void RenderRasterize_Shader::render_tree() {
 		s->setFloat(Shader::U_PixelHeight, blur->height());
 	}
 
+	update_liquid_rings();
+
 	short leftmost = INT16_MAX;
 	short rightmost = INT16_MIN;
 	vector<clipping_window_data>& windows = RSPtr->RVPtr->ClippingWindows;
@@ -210,7 +317,8 @@ void RenderRasterize_Shader::render_tree() {
 		Shader::get(Shader::S_SpriteBloom),
 		Shader::get(Shader::S_SpriteInfravision),
 		Shader::get(Shader::S_LitModel),
-		Shader::get(Shader::S_LitClear)
+		Shader::get(Shader::S_LitClear),
+		Shader::get(Shader::S_Liquid)
 	};
 	
 	for (auto s : fog_mode_shaders) {
@@ -492,6 +600,8 @@ std::unique_ptr<TextureManager> RenderRasterize_Shader::setupWallTexture(const s
 			FindInfravisionVersionRGBA(GET_COLLECTION(GET_DESCRIPTOR_COLLECTION(Texture)), color);
 			glColor4f(color[0], color[1], color[2], 1);
 			s = Shader::get(Shader::S_WallInfravision);
+		} else if (liquid && renderStep == kDiffuse) {
+			s = Shader::get(Shader::S_Liquid);
 		} else if(TEST_FLAG(Get_OGL_ConfigureData().Flags, OGL_Flag_BumpMap)) {
 			s = Shader::get(renderStep == kGlow ? Shader::S_BumpBloom : Shader::S_Bump);
 		} else {
@@ -524,14 +634,20 @@ std::unique_ptr<TextureManager> RenderRasterize_Shader::setupWallTexture(const s
 		{
 			double TexScale = std::abs(TMgr->U_Scale);
 			double HorizScale = double(1 << opts->HorizExp);
-			s->setFloat(Shader::U_ScaleX, HorizScale * (npotTextures ? 1.0 : TexScale) * Radian2Circle);
+			// The scale is only for the height. It used to go here too, but it
+			// is 1 for the original skies; replacements came out squeezed.
+			s->setFloat(Shader::U_ScaleX, HorizScale * Radian2Circle);
 			s->setFloat(Shader::U_OffsetX, HorizScale * (0.25 + opts->Azimuth / 360.0));
 			
 			short AdjustedVertExp = opts->VertExp + opts->OGL_AspRatExp;
 			double VertScale = (AdjustedVertExp >= 0) ? double(1 << AdjustedVertExp)
 		                       : 1/double(1 << (-AdjustedVertExp));
-			s->setFloat(Shader::U_ScaleY, VertScale * TexScale * Radian2Circle);
-			s->setFloat(Shader::U_OffsetY, (0.5 + TMgr->U_Offset) * TexScale);
+			// Replacement skies are stored the other way up. Mirrored wrapping
+			// used to turn them over, as this puts them at negative coordinates,
+			// but the browser's OpenGL only repeats: turn them over here.
+			const double Upright = TMgr->IsSubstituted() ? -1.0 : 1.0;
+			s->setFloat(Shader::U_ScaleY, Upright * VertScale * TexScale * Radian2Circle);
+			s->setFloat(Shader::U_OffsetY, Upright * (0.5 + TMgr->U_Offset) * TexScale);
 		}
 	}
 
@@ -668,6 +784,94 @@ bool setupGlow(struct view_data *view, std::unique_ptr<TextureManager>& TMgr, fl
 	return false;
 }
 
+// What the liquid shader needs beyond a wall's: the time, the rings, how deep
+// the liquid is and what is above it. The names are other shaders' (see
+// liquid.frag), so that the browser's renderer needs no new ones.
+void RenderRasterize_Shader::setupLiquid(polygon_data *polygon) {
+
+	const float unit = WORLD_ONE;
+	const float ticks = view->tick_count + view->heartbeat_fraction;
+	Shader *s = Shader::get(Shader::S_Liquid);
+
+	s->setFloat(Shader::U_Time, std::fmod(ticks / TICKS_PER_SECOND, 64.f));
+	s->setFloat(Shader::U_Effect, liquid->type);
+	s->setFloat(Shader::U_Visibility, std::max(0, liquid->height - polygon->floor_height) / unit);
+
+	const float along = liquid->current_direction * float(TWO_PI) / FULL_CIRCLE;
+	const float current[4] = {std::cos(along), std::sin(along), std::min(1.f, liquid->current_magnitude / 64.f), 0};
+	s->setVector4(Shader::U_Tint, current);
+
+	// the four rings on this surface nearest to the viewer
+	const float surface = liquid->height / unit;
+	const float eye_x = view->origin.x / unit, eye_y = view->origin.y / unit;
+	std::vector<std::pair<float, const liquid_ring*>> near;
+	for (const auto& r : liquid_rings)
+		if (std::fabs(r.z - surface) < 0.2f)
+			near.push_back({std::hypot(r.x - eye_x, r.y - eye_y) + (ticks - r.born) / TICKS_PER_SECOND, &r});
+	const size_t count = std::min<size_t>(4, near.size());
+	std::partial_sort(near.begin(), near.begin() + count, near.end(),
+		[](const auto& a, const auto& b) { return a.first < b.first; });
+	float rings[16] = {0};
+	for (size_t i = 0; i < count; ++i) {
+		const liquid_ring& r = *near[i].second;
+		rings[i * 4] = r.x;
+		rings[i * 4 + 1] = r.y;
+		rings[i * 4 + 2] = std::max(0.f, ticks - r.born) / TICKS_PER_SECOND;
+		rings[i * 4 + 3] = r.strength;
+	}
+	s->setMatrix4(Shader::U_LandscapeInverseMatrix, rings);
+
+	// the ceiling or sky, to be reflected
+	TextureManager above;
+	above.ShapeDesc = AnimTxtr_Translate(polygon->ceiling_texture);
+	if (above.ShapeDesc == UNONE) {
+		s->setFloat(Shader::U_Light, 0);
+		s->setFloat(Shader::U_Repeat, 1);
+		return;
+	}
+	get_shape_bitmap_and_shading_table(above.ShapeDesc, &above.Texture, &above.ShadingTables, _shading_normal);
+	above.TransferData = 0;
+	above.IsShadeless = 0;
+	const bool sky = polygon->ceiling_transfer_mode == _xfer_landscape || polygon->ceiling_transfer_mode == _xfer_big_landscape;
+	LandscapeOptions *opts = NULL;
+	if (sky) {
+		opts = View_GetLandscapeOptions(above.ShapeDesc);
+		above.TextureType = OGL_Txtr_Landscape;
+		above.TransferMode = _big_landscaped_transfer;
+		above.LandscapeVertRepeat = opts->VertRepeat;
+		above.Landscape_AspRatExp = opts->SphereMap ? 1 : opts->OGL_AspRatExp;
+	} else {
+		above.TextureType = OGL_Txtr_Wall;
+		above.TransferMode = _textured_transfer;
+	}
+	glActiveTextureARB(GL_TEXTURE1_ARB);
+	const bool ready = above.Setup();
+	if (ready) above.RenderNormal();
+	glActiveTextureARB(GL_TEXTURE0_ARB);
+
+	s->setFloat(Shader::U_Light, ready ? get_light_intensity(polygon->ceiling_lightsource_index) / float(FIXED_ONE - 1) : 0);
+	if (sky) {
+		// as setupWallTexture does for the sky itself
+		const double tex_scale = std::abs(above.U_Scale);
+		const double horiz = double(1 << opts->HorizExp);
+		const short vert_exp = opts->VertExp + opts->OGL_AspRatExp;
+		const double vert = vert_exp >= 0 ? double(1 << vert_exp) : 1 / double(1 << -vert_exp);
+		s->setFloat(Shader::U_Repeat, -1);
+		s->setFloat(Shader::U_ScaleX, horiz * Radian2Circle);
+		s->setFloat(Shader::U_OffsetX, horiz * (0.25 + opts->Azimuth / 360.0));
+		const double upright = above.IsSubstituted() ? -1.0 : 1.0;
+		s->setFloat(Shader::U_ScaleY, upright * vert * tex_scale * Radian2Circle);
+		s->setFloat(Shader::U_OffsetY, upright * (0.5 + above.U_Offset) * tex_scale);
+	} else {
+		const float tiles = above.TileRatio();
+		s->setFloat(Shader::U_Repeat, std::max(0.05f, (polygon->ceiling_height - liquid->height) / unit));
+		// new textures are stored turned on their side
+		s->setFloat(Shader::U_ScaleX, (above.IsSubstituted() ? -1 : 1) / tiles);
+		s->setFloat(Shader::U_OffsetX, polygon->ceiling_origin.x / (unit * tiles));
+		s->setFloat(Shader::U_OffsetY, polygon->ceiling_origin.y / (unit * tiles));
+	}
+}
+
 void RenderRasterize_Shader::render_node_floor_or_ceiling(clipping_window_data *window,
 	polygon_data *polygon, horizontal_surface_data *surface, bool void_present, bool ceil, RenderStep renderStep) {
 
@@ -680,6 +884,7 @@ void RenderRasterize_Shader::render_node_floor_or_ceiling(clipping_window_data *
 	// note 2: stronger wobble looks more like classic with default shaders
 	auto TMgr = setupWallTexture(texture, surface->transfer_mode, wobble * 4.0, 0, intensity, offset, renderStep);
 	if(TMgr->ShapeDesc == UNONE) { return; }
+	if (liquid && renderStep == kDiffuse && !current_player->infravision_duration) { setupLiquid(polygon); }
 
 	if (TMgr->IsBlended()) {
 		glEnable(GL_BLEND);

@@ -133,6 +133,10 @@ protected:
 	
 public:
 	
+	// The liquid whose surface is being drawn, if any, for renderers that
+	// give liquids a look of their own
+	struct media_data *liquid;
+	
 	// Pointers to view and sorted polygons
 	view_data *view;
 	RenderSortPolyClass *RSPtr;
