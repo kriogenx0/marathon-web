@@ -244,6 +244,7 @@ void OGL_SetDefaults(OGL_ConfigureData& Data)
 		OGL_Flag_Fog | OGL_Flag_MimicSW;
 #ifdef __EMSCRIPTEN__
 	Data.Flags |= OGL_Flag_BumpMap;  // lit walls from the HD Textures bump maps
+	Data.Flags &= ~OGL_Flag_MimicSW; // upright walls when looking up and down
 #endif
 
         Data.AnisotropyLevel = 0.0; // off

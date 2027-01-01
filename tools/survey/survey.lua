@@ -3,8 +3,9 @@
 -- map, so two runs on the same level give the same views to compare.
 Triggers = {}
 -- shoot.mjs may set these: one kind of view only, how many pictures of each
--- (4 ticks apart), and a splash in front of each liquid.
-local ONLY, BURST, SPLASH = SURVEY_ONLY, SURVEY_BURST or 1, SURVEY_SPLASH
+-- (4 ticks apart), a splash in front of each liquid, and how far to look up
+-- (or down, if negative) in every view.
+local ONLY, BURST, SPLASH, PITCH = SURVEY_ONLY, SURVEY_BURST or 1, SURVEY_SPLASH, SURVEY_PITCH
 local HOLD, START = 50 + 4 * BURST, 60
 local views, n = {}, 0
 
@@ -173,7 +174,7 @@ function Triggers.idle()
     local z = v.p.floor.height
     if v.p.media and v.p.media.height > z then z = v.p.media.height end
     p:position(v.x, v.y, z, v.p)
-    p.yaw, p.pitch = v.yaw, v.pitch
+    p.yaw, p.pitch = v.yaw, PITCH or v.pitch
     local t = (n - START) % HOLD
     if SPLASH and v.p.media and t == 20 then
       local a = math.rad(v.yaw)

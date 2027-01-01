@@ -67,13 +67,7 @@ void Rasterizer_Shader_Class::SetView(view_data& view) {
 	float aspect = view.screen_width / float(view.screen_height);
 	float deg2rad = 8.0 * atan(1.0) / 360.0;
 	float xtan, ytan;
-	if (View_FOV_FixHorizontalNotVertical()) {
-		xtan = tan(view.field_of_view * deg2rad / 2.0);
-		ytan = xtan / aspect;
-	} else {
-		ytan = tan(view.field_of_view * deg2rad / 2.0) / 2.0;
-		xtan = ytan * aspect;
-	}
+	View_GetHalfAngleTangents(view.field_of_view, aspect, xtan, ytan);
 	
 	// Adjust for view distortion during teleport effect
 	ytan *= view.real_world_to_screen_y / double(view.world_to_screen_y);

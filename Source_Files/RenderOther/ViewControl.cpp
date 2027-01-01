@@ -32,6 +32,8 @@ Dec 17, 2000 (Loren Petrich:
 	Added teleport-sound control for Marathon 1 compatibility
 */
 
+#include <algorithm>
+#include <cmath>
 #include <vector>
 #include <string.h>
 #include "cseries.h"
@@ -81,7 +83,7 @@ struct FOV_settings_definition {
 };
 
 struct FOV_settings_definition FOV_settings = {
-	80,
+	90,
 	130,
 	30,
 	1.66666667F,	// this is 50 degrees/s
@@ -189,6 +191,28 @@ bool View_AdjustFOV(float& FOV, float FOV_Target)
 // Indicates whether to fix the horizontal or the vertical field-of-view angle
 // (default: fix vertical FOV angle)
 bool View_FOV_FixHorizontalNotVertical() {return get_screen_mode()->fix_h_not_v;}
+
+// The field of view is the width seen on a 16:9 screen. Wider screens see more to
+// the sides instead of less above and below, and tall ones (a phone held
+// upright) stop short of a fisheye view.
+void View_GetHalfAngleTangents(float FOV, float Aspect, float& Horizontal, float& Vertical)
+{
+	const float Tangent = std::tan(FOV * (std::atan(1.f) / 45.f) / 2.f);
+	if (View_FOV_FixHorizontalNotVertical())
+	{
+		const float Widescreen = 16.f / 9.f;
+		const float MostWidening = 1.1f;	// 90 degrees becomes 95
+		const float TallestTangent = 1.43f;	// 110 degrees
+		Horizontal = Tangent * std::clamp(Aspect / Widescreen, 1.f, MostWidening);
+		Vertical = std::min(Horizontal / Aspect, TallestTangent);
+		Horizontal = Vertical * Aspect;
+	}
+	else
+	{
+		Vertical = Tangent / 2.f;
+		Horizontal = Vertical * Aspect;
+	}
+}
 
 // Landscape stuff: this is for being able to return a pointer to the default one
 static LandscapeOptions DefaultLandscape;

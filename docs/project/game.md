@@ -6,6 +6,8 @@
 - **Reference:** the original Marathon art (the game's own Shapes and textures) is the starting point; realistic versions keep each surface recognisable.
 - **Games:** Marathon Infinity, plus Marathon 1 and 2 (see web/README.md).
 
+- **View:** slightly wider than the original (90° on a 16:9 screen) and with true perspective when looking up and down, and it stays where the player looks (Alex, 2027-01-01: field of view and looking around "slightly" better). Aiming limits, turning speed and the guns on screen are unchanged.
+
 ### Realistic look so far
 
 - Walls and sprites: 2x AI-upscaled from the game's own textures (web/plugins/HD Textures).

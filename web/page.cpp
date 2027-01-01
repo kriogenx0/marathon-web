@@ -12,6 +12,7 @@
 #include "OpenALManager.h"
 #include "QuickSave.h"
 #include "SoundManager.h"
+#include "ViewControl.h"
 #include "computer_interface.h"
 #include "csstrings.h"
 #include "fades.h"
@@ -34,6 +35,7 @@
 #include <utility>
 #include <vector>
 
+extern void UpdateFieldOfView();	// RenderOther/screen.cpp
 extern void web_follow_canvas_shape();	// RenderOther/screen.cpp
 extern void show_quit_without_saving(std::function<void()> accept_callback);	// Misc/interface.cpp
 
@@ -48,6 +50,7 @@ enum {
 	_setting_look_speed,	// percent of the default
 	_setting_invert_look,
 	_setting_difficulty,	// 0-4
+	_setting_field_of_view,	// degrees across a 16:9 screen
 	NUMBER_OF_WEB_SETTINGS
 };
 
@@ -67,6 +70,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE int marathon_get_setting(int setting)
 		case _setting_look_speed: return static_cast<int>(std::lround(100 * input_preferences->sens_horizontal / default_look_speed));
 		case _setting_invert_look: return TEST_FLAG(input_preferences->modifiers, _inputmod_invert_mouse) ? 1 : 0;
 		case _setting_difficulty: return player_preferences->difficulty_level;
+		case _setting_field_of_view: return static_cast<int>(std::lround(View_FOV_Normal()));
 		default: return 0;
 	}
 }
@@ -126,6 +130,11 @@ static void apply_setting(int setting, int value)
 		case _setting_difficulty:
 			// For the next new game, as in the engine's preferences.
 			player_preferences->difficulty_level = std::clamp(value, 0, static_cast<int>(NUMBER_OF_GAME_DIFFICULTY_LEVELS) - 1);
+			break;
+		case _setting_field_of_view:
+			graphics_preferences->screen_mode.fov = std::clamp(value, 60, 120);
+			if (get_game_state() == _game_in_progress)
+				UpdateFieldOfView();
 			break;
 	}
 }

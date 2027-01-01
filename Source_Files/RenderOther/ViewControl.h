@@ -61,6 +61,10 @@ bool View_AdjustFOV(float& FOV, float FOV_Target);
 // (default: fix vertical FOV angle)
 bool View_FOV_FixHorizontalNotVertical();
 
+// Tangents of half the angles seen across and up the screen, for a field of
+// view and the screen's width / height
+void View_GetHalfAngleTangents(float FOV, float Aspect, float& Horizontal, float& Vertical);
+
 // Indicates whether to do fold-in/fold-out effect when one is teleporting
 bool View_DoFoldEffect();
 

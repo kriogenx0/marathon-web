@@ -7,6 +7,8 @@
 // be looked at without packaging the game again.
 // ONLY=liquid: just that kind of view. BURST=8: that many pictures of each, 4
 // ticks apart, to see things move. SPLASH=1: something falls into each liquid.
+// PITCH=28: look that many degrees up (or down, if negative) in every view.
+// PREFS=file: start with these saved preferences of the engine.
 // QUERY='&renderer=webgl': more for the address. CHROME_PATH: a Chrome to use. W and H: the size of the pictures.
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, mkdirSync, statSync } from 'node:fs';
@@ -51,9 +53,14 @@ await write('/game/Plugins/ZZ Survey/Plugin.xml', '<plugin name="ZZ Survey" vers
 await write('/game/Plugins/ZZ Survey/survey.lua', [
   process.env.ONLY && `SURVEY_ONLY = ${JSON.stringify(process.env.ONLY)}`,
   process.env.BURST && `SURVEY_BURST = ${+process.env.BURST}`,
+  process.env.PITCH && `SURVEY_PITCH = ${+process.env.PITCH}`,
   process.env.SPLASH && 'SURVEY_SPLASH = true',
   readFileSync(join(here, 'survey.lua'), 'utf8')].filter(Boolean).join('\n'));
 
+if (process.env.PREFS) {
+  const name = { marathon: 'Marathon', marathon2: 'Marathon 2', infinity: 'Marathon Infinity' }[game];
+  await write(`/home/web_user/.alephone/${name} Preferences`, readFileSync(process.env.PREFS));
+}
 await page.click('#play');
 for (let i = 0; i < 80 && !(await page.isVisible('#mainmenu')); i++) { await page.keyboard.press('Escape'); await sleep(400); }
 await page.click('#mainmenu button[data-item="20"]');

@@ -130,6 +130,7 @@ errors.
 cd web/test && npm ci && npx playwright install chromium
 node smoke.mjs http://localhost:8080/
 node menus.mjs http://localhost:8080/   # downloads that fail, terminals and menus by touch, pausing, exiting, a controller
+node look.mjs http://localhost:8080/    # the mouse turns and looks up, and walking leaves the view alone
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
 node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choice of game
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
@@ -222,6 +223,18 @@ Engine changes for the browser:
   larger, without that step's labels.
 - `Misc/preferences.cpp`: 60 frames a second by default. The game itself still
   runs at 30 ticks a second.
+- Looking around:
+  - `RenderOther/ViewControl.cpp`: 90° across a 16:9 screen instead of 80° (a
+    setting on the page). Wider screens see a little more to the sides instead
+    of much less above and below (`View_GetHalfAngleTangents`).
+  - `RenderMain/OGL_Setup.cpp`, `render.cpp`: looking up and down tilts the
+    view instead of sliding the picture as the software renderer did, and what
+    is visible is worked out for the tilted picture.
+  - `Misc/preferences.cpp`: walking no longer levels the view. This and the
+    tilt are also turned on once for players with older saved preferences.
+  - `GameWorld/interpolated_world.cpp`: the picture follows the mouse and touch
+    on the next frame, not after the next game tick or two. The game itself
+    gets the same motion at the same time as before.
 
 - `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
   3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.
