@@ -133,7 +133,13 @@ short new_effect(
 						object->permutation = effect_index;
 						object->sound_pitch= definition->sound_pitch;
 						if (effect->delay) SET_OBJECT_INVISIBILITY(object, true);
-						if (definition->flags&_media_effect) SET_OBJECT_IS_MEDIA_EFFECT(object);
+						if (definition->flags&_media_effect)
+						{
+							SET_OBJECT_IS_MEDIA_EFFECT(object);
+							/* here too, the effect itself always exists. each liquid has a small splash, and after it a large one */
+							if (spill_splash(*origin, polygon_index, BUILD_DESCRIPTOR(definition->collection, definition->shape), definition->shape!=0))
+								SET_OBJECT_INVISIBILITY(object, true);
+						}
 					}
 					else
 					{

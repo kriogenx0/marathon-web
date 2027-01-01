@@ -1,5 +1,5 @@
 <!--
-  What a hit shows instead of its sprites: blood, or sparks as a 3D model.
+  What a hit shows instead of its sprites: blood, or sparks as a 3D model. And splashes in liquids.
   Written by tools/enemies3d/blood.py; see the README there for how it works.
 -->
 <marathon>
@@ -112,6 +112,41 @@
       <skin clut="1" normal_image="models/blood-purple.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="2" normal_image="models/blood-purple.jpg" glow_image="models/blood-surface.jpg"/>
       <skin clut="3" normal_image="models/blood-purple.jpg" glow_image="models/blood-surface.jpg"/>
+    </model>
+    <model coll="22" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of water -->
+      <seq_map seq="0" model_seq="0"/>
+      <seq_map seq="1" model_seq="0"/>
+      <blood hit="7" kill="15" stays="false"/>
+      <skin clut="0" normal_image="models/blood-water.jpg" glow_image="models/blood-water-surface.jpg"/>
+    </model>
+    <model coll="23" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of lava -->
+      <seq_map seq="0" model_seq="0"/>
+      <seq_map seq="1" model_seq="0"/>
+      <blood hit="7" kill="15" stays="false"/>
+      <skin clut="0" normal_image="models/blood-lava.jpg" glow_image="models/blood-lava-surface.jpg"/>
+    </model>
+    <model coll="24" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of sewage -->
+      <seq_map seq="0" model_seq="0"/>
+      <seq_map seq="1" model_seq="0"/>
+      <blood hit="7" kill="15" stays="false"/>
+      <skin clut="0" normal_image="models/blood-sewage.jpg" glow_image="models/blood-sewage-surface.jpg"/>
+    </model>
+    <model coll="25" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the Jjaro's liquid -->
+      <seq_map seq="0" model_seq="0"/>
+      <seq_map seq="1" model_seq="0"/>
+      <blood hit="7" kill="15" stays="false"/>
+      <skin clut="0" normal_image="models/blood-sewage.jpg" glow_image="models/blood-sewage-surface.jpg"/>
+    </model>
+    <model coll="26" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"
+           lit="true" scale="1" side="0" force_sprite_depth="true">  <!-- of the Pfhor's goo -->
+      <seq_map seq="0" model_seq="0"/>
+      <seq_map seq="1" model_seq="0"/>
+      <blood hit="7" kill="15" stays="false"/>
+      <skin clut="0" normal_image="models/blood-goo.jpg" glow_image="models/blood-goo-surface.jpg"/>
     </model>
   </opengl>
 </marathon>

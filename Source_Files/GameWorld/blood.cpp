@@ -103,6 +103,17 @@ struct Splat {
 	std::vector<uint16_t> triangles;
 };
 
+// The wall of liquid around the hole that something makes as it falls in.
+struct Crown {
+	struct Point { Vec at, speed; int16_t polygon; Vec was = at; };
+	static constexpr int part = 6; // points from one peak of its rim to the next
+	std::vector<Point> rim;
+	Vec middle;
+	float surface, thick, shade;
+	int16_t polygon;
+	uint8_t kind;
+};
+
 // What lies in a polygon.
 struct Room {
 	std::vector<uint32_t> splats;
@@ -112,10 +123,11 @@ struct Room {
 
 std::vector<BloodKind> kinds;
 std::vector<Drop> drops, sprayed;
+std::vector<Crown> crowns;
 std::map<uint32_t, Splat> splats; // the oldest first
 uint32_t next_splat;
 std::unordered_map<int16_t, Room> rooms;
-std::unordered_map<int16_t, std::vector<size_t>> flying;
+std::unordered_map<int16_t, std::vector<size_t>> flying, standing; // the drops and the crowns in a polygon
 int32_t now;
 
 uint8_t find_kind(const BloodKind& kind)
@@ -676,7 +688,7 @@ BloodMesh& mesh_for(std::vector<BloodMesh>& meshes, uint8_t kind, int16_t light,
 	for (auto& mesh : meshes)
 		if (mesh.shape == shape && mesh.light == light && mesh.follows == follows && mesh.height == height && mesh.vertices.size() < 60000) return mesh;
 	static uint32_t last_id = 0;
-	meshes.push_back({++last_id, shape, light, follows, height, {}, {}});
+	meshes.push_back({++last_id, shape, light, kinds[kind].liquid, follows, height, {}, {}});
 	return meshes.back();
 }
 
@@ -801,6 +813,58 @@ void tear_threads()
 	}
 }
 
+void update_crowns()
+{
+	for (auto& crown : crowns)
+		for (auto& point : crown.rim)
+		{
+			point.was = point.at;
+			if (point.at.z <= crown.surface) continue;
+			point.speed = point.speed * std::exp(-drag(8) * TICK);
+			point.speed.z -= GRAVITY * TICK;
+			const Hit hit = fly(point.polygon, point.at, point.at + point.speed * TICK);
+			point.at = hit.at;
+			point.polygon = hit.polygon;
+			if (hit.what == Hit::wall || hit.what == Hit::ceiling) point.speed = {0, 0, std::min(point.speed.z, 0.f)};
+			else if (hit.what != Hit::air) point.at.z = crown.surface; // it is back
+		}
+	crowns.erase(std::remove_if(crowns.begin(), crowns.end(), [](const Crown& crown) {
+		return std::all_of(crown.rim.begin(), crown.rim.end(), [&](const Crown::Point& p) { return p.was.z <= crown.surface; });
+	}), crowns.end());
+}
+
+// The wall, from its foot up over the rim and down inside.
+void add_crown(BloodMesh& mesh, const Crown& crown, float fraction)
+{
+	constexpr int rows = 7;
+	static const struct { float high, in, side; } row[rows] = {{0, 0.5f, 1}, {0.45f, 0.62f, 0.7f}, {0.93f, 0.97f, 1.1f}, {1, 1, 0}, {0.93f, 0.97f, -1.1f}, {0.45f, 0.62f, -0.7f}, {0, 0.5f, -1}};
+	const auto first = uint16_t(mesh.vertices.size());
+	const int count = int(crown.rim.size());
+	std::vector<Vec> top(count);
+	for (int i = 0; i < count; ++i) top[i] = crown.rim[i].was + (crown.rim[i].at - crown.rim[i].was) * fraction;
+	const auto point = [&](int i, int r) {
+		const Vec& peak = top[(i + count) % count];
+		const Vec away = Vec{peak.x - crown.middle.x, peak.y - crown.middle.y, 0};
+		const float high = std::max(peak.z - crown.surface, 0.f), thick = crown.thick * std::min(high / 30, 1.f);
+		const Vec out = away.unit();
+		// The foot stays behind, so that the wall leans out and is bent.
+		const Vec at = crown.middle + away * (0.72f + 0.28f * row[r].in * row[r].in);
+		return Vec{at.x, at.y, crown.surface - 1 + high * row[r].high} + out * (thick * row[r].side);
+	};
+	for (int i = 0; i < count; ++i)
+		for (int r = 0; r < rows; ++r)
+		{
+			const Vec here = point(i, r), along = point(i + 1, r) - point(i - 1, r), over = point(i, std::min(r + 1, rows - 1)) - point(i, std::max(r - 1, 0));
+			mesh.vertices.push_back(vertex(here, along.cross(over).unit(), crown.shade + 0.25f * row[r].high));
+		}
+	for (int i = 0; i < count; ++i)
+		for (int r = 0; r + 1 < rows; ++r)
+		{
+			const auto v = [&](int across, int down) { return uint16_t(first + (i + across) % count * rows + r + down); };
+			for (uint16_t k : {v(0, 0), v(1, 0), v(0, 1), v(0, 1), v(1, 0), v(1, 1)}) mesh.triangles.push_back(k);
+		}
+}
+
 std::unordered_map<const object_data*, std::vector<Wound>> wounds;
 
 } // namespace
@@ -871,6 +935,8 @@ void init_blood()
 	splats.clear();
 	rooms.clear();
 	flying.clear();
+	crowns.clear();
+	standing.clear();
 	next_splat = 0;
 	now = 0;
 }
@@ -928,12 +994,90 @@ void shed_blood(const world_point3d& wound, int16_t polygon_index, const BloodKi
 			shed(middle, any_way(1, 0.5f) * dice(150, 900), dice(8, 17) * size, lasts * dice() + 0.002f, 0);
 }
 
+void splash_up(const world_point3d& at, int16_t polygon_index, const BloodKind& kind, int strands, bool large)
+{
+	if (polygon_index == NONE || drops.size() >= MOST_DROPS) return;
+	Dice dice(new_seed());
+	const Vec middle{float(at.x), float(at.y), at.z + 4.f}; // just above it: what comes back to the surface is gone
+	const float turned = dice(0, TAU), hole = large ? 105 : 26;
+
+	Drop drop{};
+	drop.kind = find_kind(kind);
+	const auto throw_up = [&](const Vec& off, const Vec& speed, float fat, float wait, float thread) {
+		if (drops.size() >= MOST_DROPS) return;
+		const Hit start = fly(polygon_index, middle, middle + off);
+		drop.at = drop.was = start.what == Hit::air ? start.at : middle;
+		drop.polygon = drop.was_in = start.what == Hit::air ? start.polygon : polygon_index;
+		drop.speed = speed;
+		drop.fat = fat;
+		drop.shade = dice(0.6f, 0.8f);
+		drop.wait = wait;
+		drop.thread = thread;
+		drops.push_back(drop);
+	};
+	const auto leaning = [&](float around, float out) { return Vec{std::cos(around) * out, std::sin(around) * out, 1}.unit(); };
+	// It rises out of what it hangs on, which moves like foot; its head is fastest.
+	const auto strand = [&](const Vec& off, const Vec& head, const Vec& foot, float fat, float wait, int count) {
+		for (int k = 0; k < count; ++k)
+		{
+			const float back = float(k) / (count - 1);
+			const Vec speed = head * (1 - back) + foot * back;
+			throw_up(off, speed + dice.cloud() * (speed.length() * 0.012f * (1 - back)), fat * (k ? 0.45f + 0.8f * back : 0.75f), wait, k + 1 < count ? fat * (0.5f + 0.7f * back) : 0);
+		}
+	};
+
+	// The hole throws up a wall all around it, with a strand at every peak of its rim.
+	Crown crown;
+	crown.surface = at.z;
+	crown.polygon = polygon_index;
+	crown.kind = drop.kind;
+	crown.shade = dice(0.5f, 0.6f);
+	crown.thick = large ? 6.5f : 3.2f;
+	crown.middle = middle;
+	const float out = large ? 330 : 190, up = (large ? 870 : 560) * dice(0.9f, 1.1f);
+	std::vector<float> peaks, highs;
+	for (int s = 0; s < strands; ++s)
+	{
+		peaks.push_back(turned + (s + dice(-0.3f, 0.3f)) * TAU / strands);
+		highs.push_back(dice(0.85f, 1.15f));
+	}
+	for (int s = 0; s < strands; ++s)
+	{
+		const bool last = s + 1 == strands;
+		const float around = peaks[s], next = last ? peaks[0] + TAU : peaks[s + 1];
+		for (int k = 0; k < Crown::part; ++k)
+		{
+			const float t = float(k) / Crown::part, a = around + (next - around) * t, peak = std::fabs(2 * t - 1);
+			const float high = highs[s] + (highs[last ? 0 : s + 1] - highs[s]) * t;
+			const Vec way{std::cos(a), std::sin(a), 0};
+			crown.rim.push_back({middle + way * hole, way * out + Vec{0, 0, up * high * (0.90f + 0.10f * peak * peak)}, polygon_index});
+		}
+		const Vec way{std::cos(around), std::sin(around), 0}, foot = crown.rim[crown.rim.size() - Crown::part].speed;
+		strand(way * hole, foot * dice(1.1f, 1.6f) + way * dice(0, 130), foot, dice(3.4f, 5) * (large ? 1.6f : 1), 0.002f, 5);
+	}
+	crowns.push_back(crown);
+
+	// What closes over the hole shoots up in the middle.
+	for (int s = large ? 2 : 1; s > 0; --s)
+	{
+		const Vec way = leaning(dice(0, TAU), dice(0, 0.2f));
+		strand(dice.cloud() * (hole * 0.12f), way * ((large ? 1560 : 1360) * dice(0.8f, 1.1f)), way * 260, dice(7, 9) * (large ? 1.7f : 1), large ? dice(0.07f, 0.13f) : 0.04f, 8);
+	}
+	for (int s = strands * 3; s > 0; --s)
+	{
+		const float around = dice(0, TAU);
+		throw_up(Vec{std::cos(around), std::sin(around), 0} * hole, leaning(around, dice(0.1f, 1)) * ((large ? 1500 : 1050) * dice(0.5f, 1.2f)), dice(1.5f, 4) * (large ? 1.4f : 1), dice(0, 0.05f) + 0.002f, 0);
+	}
+}
+
 void update_blood()
 {
 	++now;
-	if (drops.empty() && splats.empty()) return;
+	standing.clear();
+	if (drops.empty() && splats.empty() && crowns.empty()) return;
 	clear_landed();
 	update_drops();
+	update_crowns();
 	drops.insert(drops.end(), sprayed.begin(), sprayed.end());
 	sprayed.clear();
 	tear_threads();
@@ -947,11 +1091,27 @@ void update_blood()
 		flying[drop.polygon].push_back(i);
 		if (drop.was_in != drop.polygon) flying[drop.was_in].push_back(i);
 	}
+	for (size_t i = 0; i < crowns.size(); ++i)
+	{
+		const auto add = [&](int16_t polygon) {
+			auto& here = standing[polygon];
+			if (here.empty() || here.back() != i) here.push_back(i);
+		};
+		add(crowns[i].polygon);
+		for (const auto& point : crowns[i].rim) add(point.polygon);
+	}
 }
 
 bool blood_in_polygon(int16_t polygon_index)
 {
 	return flying.count(polygon_index) || rooms.count(polygon_index);
+}
+
+bool splash_in_polygon(int16_t polygon_index)
+{
+	if (standing.count(polygon_index)) return true;
+	const auto it = flying.find(polygon_index);
+	return it != flying.end() && std::any_of(it->second.begin(), it->second.end(), [](size_t i) { return kinds[drops[i].kind].liquid; });
 }
 
 const std::vector<BloodMesh>& landed_blood(int16_t polygon_index)
@@ -978,20 +1138,23 @@ const std::vector<BloodMesh>& landed_blood(int16_t polygon_index)
 	return room.meshes;
 }
 
-const std::vector<BloodMesh>& flying_blood(int16_t polygon_index, float fraction, const world_point3d& eye)
+const std::vector<BloodMesh>& flying_blood(int16_t polygon_index, float fraction, const world_point3d& eye, bool liquid)
 {
 	static std::vector<BloodMesh> meshes;
 	meshes.clear();
-	const auto it = flying.find(polygon_index);
-	if (it == flying.end()) return meshes;
-
 	fraction = std::clamp(fraction, 0.f, 1.f);
 	const int16_t light = get_polygon_data(polygon_index)->floor_lightsource_index;
+	if (const auto here = standing.find(polygon_index); liquid && here != standing.end())
+		for (size_t i : here->second) add_crown(mesh_for(meshes, crowns[i].kind, light), crowns[i], fraction);
+
+	const auto it = flying.find(polygon_index);
+	if (it == flying.end()) return meshes;
 	const Vec viewer{float(eye.x), float(eye.y), float(eye.z)};
 	const auto where = [&](const Drop& d) { return d.was + (d.at - d.was) * fraction; };
 	for (size_t i : it->second)
 	{
 		const Drop& drop = drops[i];
+		if (kinds[drop.kind].liquid != liquid) continue;
 		const Vec at = where(drop);
 		if ((at - viewer).length() < 150 + 8 * drop.fat) continue;
 		auto& mesh = mesh_for(meshes, drop.kind, light);

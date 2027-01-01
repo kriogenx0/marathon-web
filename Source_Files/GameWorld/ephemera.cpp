@@ -189,6 +189,18 @@ int16_t new_lingering_ephemera(const world_point3d& origin, int16_t polygon_inde
 	return NONE;
 }
 
+bool spill_splash(const world_point3d& at, int16_t polygon_index, shape_descriptor shape, bool large)
+{
+#ifdef HAVE_OPENGL
+	const auto model = get_shape_model(shape);
+	if (!model || polygon_index == NONE || !model->Blood.Hit) return false;
+	splash_up(at, polygon_index, {shape, model->Scale, model->Blood.Stays, true}, large ? model->Blood.Kill : model->Blood.Hit, large);
+	return true;
+#else
+	return false;
+#endif
+}
+
 bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying)
 {
 #ifdef HAVE_OPENGL

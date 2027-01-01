@@ -46,6 +46,7 @@ FLAME = [[(255, 92, 6)] * 2]  # its hue: the shader makes it paler where it is h
 EMBER = [[(12, 0, 0), (70, 2, 0), (150, 14, 0), (240, 90, 6), (255, 170, 20)]]
 SUNNY = [[(200, 60, 0), (255, 130, 10), (255, 200, 60), (255, 245, 150)]]
 LILAC = [[(40, 40, 70), (104, 104, 160), (170, 170, 226), (238, 238, 255)]]
+AQUA = [[(8, 54, 54), (34, 142, 136), (104, 214, 202), (228, 255, 248)]]  # the sprites are lilac; Alex asked for a greener blast, like the flash at the muzzle
 SILVER = [[(8, 8, 10), (60, 60, 64), (150, 150, 154), (235, 235, 238)]]
 SCARLET = [[(16, 0, 0), (80, 0, 0), (165, 8, 6), (230, 60, 40)]]
 WHITE = [(40, 40, 40), (150, 150, 150), (236, 236, 230), (255, 255, 252)]
@@ -447,16 +448,16 @@ def fusion():
     crown = lambda r, thick, small: union(*[cone(HERE, A(w, float) * r, thick, 1) for w in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))],
                                           *[cone(HERE, w * small * (.8 + .4 * (i * .618 % 1)), thick * .7, 1) for i, w in enumerate(evenly(14, 2))])
     for name, r, small, core in (("Minor", 200, 105, 62), ("Major", 264, 135, 92)):
-        s.add(name, crown(r, 14 if name == "Minor" else 20, small), spark(LILAC, .45, .95), 4, .3)
-        s.add(name + "H", ellipsoid((core * 1.55,) * 3), light(LILAC, .35, .7), core / 7)
+        s.add(name, crown(r, 14 if name == "Minor" else 20, small), spark(AQUA, .45, .95), 4, .3)
+        s.add(name + "H", ellipsoid((core * 1.55,) * 3), light(AQUA, .35, .7), core / 7)
         s.add(name + "C", ellipsoid((core * .8,) * 3), light([WHITE], .8), core / 8)
-    s.add("Glow", ellipsoid((140,) * 3), light(LILAC, .5, .9), 12, ball=True)
-    s.lobes("Near", 16, 44, fire(LILAC, .5, 1, True), 3)
-    s.lobes("Far", 20, 62, fire(LILAC, .5, 1, True), 5)
+    s.add("Glow", ellipsoid((140,) * 3), light(AQUA, .5, .9), 12, ball=True)
+    s.lobes("Near", 16, 44, fire(AQUA, .5, 1, True), 3)
+    s.lobes("Far", 20, 62, fire(AQUA, .5, 1, True), 5)
     s.wheel("Near", "Far")
-    s.ring("RingA", 225, 9, spark(LILAC, .5, 1))
-    s.ring("RingB", 330, 11, spark(LILAC, .5, 1))
-    s.streaks("Spark", 20, 40, 6, spark(LILAC, .7, 1), 7)
+    s.ring("RingA", 225, 9, spark(AQUA, .5, 1))
+    s.ring("RingB", 330, 11, spark(AQUA, .5, 1))
+    s.streaks("Spark", 20, 40, 6, spark(AQUA, .7, 1), 7)
     s.ready()
     fly = lambda n, ticks: [s.pose(**{n: (turn(30 * t, 90 * t / ticks, 90 * t / ticks), HERE), n + "H": (np.eye(3), HERE), n + "C": (np.eye(3), HERE)}) for t in range(ticks + 1)]
     burst = lambda n, ring, end, far: [s.pose(Glow=(HERE, smooth(end * .7, 0, t)), **{ring: (HERE, max(.2 + .8 * eased(t, end), .41), (0, 0, 1))}, **s.fling(n, far * (.12 + .68 * eased(t, end)), 1 - .55 * smooth(end * .5, end, t)), **s.fling("Spark", far * (.25 + .8 * eased(t, end)))) for t in range(end + 1)]

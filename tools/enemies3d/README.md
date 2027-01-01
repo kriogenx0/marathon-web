@@ -63,6 +63,12 @@ renderer looks for the place on the model in the pose it is in (`ModelPoses::fin
 and keeps it as a place on the model at rest, so the splat moves with the skin, also when
 the body falls. `bled()` in `lit_model.frag` paints it, in the thin and thick colours of the
 creature's strip of blood. Armour that sparks gets its splat from the shot that kills.
+Splashes in liquids are made of the same flying drops: `splash_up()` in `blood.cpp` throws
+strands from the surface and, for a large splash, a crown of liquid whose rim points fall
+together. They replace the game's splash sprites and are drawn after the surface, so the
+liquid shows through them. `DEEP` and `THROUGH` in `blood.py` hold each liquid's colours and
+how clear it is. A `-surface.jpg` has to be as large as the skin beside it: the engine drops
+it without a word if it isn't.
 `kit.play()` turns a few key poses into a moving death, one pose for each tick, with
 flying drops and a spreading puddle. The game picks any of the sprite's corpses for
 the body that stays, so every corpse pose has to equal the one the death ends in.

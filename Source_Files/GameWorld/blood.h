@@ -38,6 +38,7 @@ struct BloodKind {
 	shape_descriptor shape; // of the sprite whose 3D model has this blood in its skin
 	float size = 1;         // of the creature
 	bool stays = true;      // or is gone when it lands
+	bool liquid = false;    // it is no blood but the splash of a liquid, which light comes through
 };
 
 struct BloodVertex {
@@ -53,6 +54,7 @@ struct BloodMesh {
 	uint32_t id; // another one as soon as anything in it changes
 	shape_descriptor shape;
 	int16_t light;
+	bool liquid;
 	Follows follows;  // what it lies on when that is a platform,
 	float height = 0; // which was this high then
 	std::vector<BloodVertex> vertices;
@@ -84,9 +86,13 @@ void update_blood(); // once a tick
 // The shot flew towards facing; most blood comes back at whoever fired it. strands: how many leave the wound.
 void shed_blood(const world_point3d& wound, int16_t polygon_index, const BloodKind& kind, angle facing, int strands, bool dying);
 
+// Something fell into a liquid: a jet of it, and a crown of strands around that. at: on its surface.
+void splash_up(const world_point3d& at, int16_t polygon_index, const BloodKind& kind, int strands, bool large);
+
 // What there is to draw in a polygon. fraction: how much of the current tick has passed. What flies right before the eye is left out.
 bool blood_in_polygon(int16_t polygon_index);
+bool splash_in_polygon(int16_t polygon_index);
 const std::vector<BloodMesh>& landed_blood(int16_t polygon_index);
-const std::vector<BloodMesh>& flying_blood(int16_t polygon_index, float fraction, const world_point3d& eye);
+const std::vector<BloodMesh>& flying_blood(int16_t polygon_index, float fraction, const world_point3d& eye, bool liquid); // either the blood or the splashes
 
 #endif

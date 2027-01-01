@@ -6,6 +6,9 @@ The engine makes the shapes of blood itself: each drop flies, falls and splatter
 on its own (GameWorld/blood.cpp). Here is its colour, a strip along the edge of the
 skin from thick, dark blood to thin, light blood, and how much of it each creature sheds.
 
+A splash in a liquid is made of the same drops: a crown of strands and a jet in
+the middle (splash_up() there).
+
 The mesh is the sparks that fly from a hit on armour. It takes the place of the
 sprites that such a hit shows; the engine picks one of several ways for them to fly
 each time (spill_blood in GameWorld/ephemera.cpp).
@@ -179,6 +182,21 @@ FIRST = [
     Hit("the cyborg leader", 29, (4,), 1.2, ["yellow"]),
 ]
 STRANDS = 7, 22  # that leave the wound of a hit, and of the one that kills
+RISE = 7, 15  # strands around a small splash in a liquid, and around a large one
+LIQUIDS = [  # what splashes, in the later games; the first has none
+    Hit("water", 22, (0, 1), 1, ["water"], stays=False),
+    Hit("lava", 23, (0, 1), 1, ["lava"], stays=False),
+    Hit("sewage", 24, (0, 1), 1, ["sewage"], stays=False),
+    Hit("the Jjaro's liquid", 25, (0, 1), 1, ["sewage"], stays=False),
+    Hit("the Pfhor's goo", 26, (0, 1), 1, ["goo"], stays=False),
+]
+DEEP = {  # a liquid's colours, from deep to thin
+    "water": kit.ramp("0a4a5a", "1c7c98", "4fb0cc", "a4dcea", "f4feff"),
+    "sewage": kit.ramp("2a3500", "546a00", "7d9a06", "a9c62a", "dcec8c"),
+    "goo": kit.ramp("260000", "520202", "820806", "b02a22", "ea8c7c"),
+    "lava": kit.ramp("4a0400", "a81c00", "f05000", "ff9414", "ffdc60"),
+}
+THROUGH = {"water": (12, 235, 0), "sewage": (10, 200, 190), "goo": (10, 200, 200), "lava": (200, 0, 255)}  # how it shines in the dark, glosses, and how cloudy it is
 
 
 def sheet(blood, sparks, value, material):
@@ -187,7 +205,7 @@ def sheet(blood, sparks, value, material):
     skin = np.asarray(colour(value, material, [light] * 2)).copy()
     size = len(skin)
     if blood:
-        ramp = np.asarray(kit.BLOOD[blood], float)
+        ramp = np.asarray((kit.BLOOD | DEEP)[blood], float)
         across = np.stack([np.interp(np.linspace(0, 1, size), np.linspace(0, 1, len(ramp)), ramp[:, c]) for c in range(3)], -1)
         skin[round(size * STRIP[0]) - 4:] = np.round(across)
     return Image.fromarray(skin)
@@ -202,8 +220,11 @@ def write(plugin, hits, mesh, value, material):
     # Red: what shines in the dark. Green: gloss. Blue: how high the surface stands.
     shines = np.arange(len(value))[:, None] < SHEET * len(value)
     look = np.stack([np.where(shines, 235, 0), np.where(shines, 0, 224), np.full(shines.shape, 128)], -1).astype(np.uint8)
-    Image.fromarray(np.repeat(look, 8, 1)).save(os.path.join(models, "blood-surface.jpg"), quality=95, subsampling=0)
-    lines = ["<!--", "  What a hit shows instead of its sprites: blood, or sparks as a 3D model.",
+    # (The engine drops a surface picture that isn't as large as the skin.)
+    Image.fromarray(np.repeat(look, len(value), 1)).save(os.path.join(models, "blood-surface.jpg"), quality=95, subsampling=0)
+    for liquid in sorted({skin[0] for hit in hits for skin in hit.skins} & set(DEEP)):
+        Image.fromarray(np.full((*value.shape[:2], 3), THROUGH[liquid], np.uint8)).save(os.path.join(models, f"blood-{liquid}-surface.jpg"), quality=95, subsampling=0)
+    lines = ["<!--", "  What a hit shows instead of its sprites: blood, or sparks as a 3D model. And splashes in liquids.",
              "  Written by tools/enemies3d/blood.py; see the README there for how it works.", "-->", "<marathon>", "  <opengl>"]
     for hit in hits:
         lines += [f'    <model coll="{hit.collection}" type="dim3" file="models/blood.dim3" file1="models/blood-poses.dim3"',
@@ -212,8 +233,9 @@ def write(plugin, hits, mesh, value, material):
         if hit.sparks:
             lines.append(f'      <sparks model_seq="0" kinds="{KINDS}" ticks="{GLINT}"/>')
         if hit.bleeds:
-            lines.append(f'      <blood hit="{STRANDS[0]}" kill="{STRANDS[1]}"' + ('' if hit.stays else ' stays="false"') + '/>')
-        lines += [f'      <skin clut="{i}" normal_image="models/{name(*skin)}.jpg" glow_image="models/blood-surface.jpg"/>' for i, skin in enumerate(hit.skins)]
+            few, many = RISE if hit in LIQUIDS else STRANDS
+            lines.append(f'      <blood hit="{few}" kill="{many}"' + ('' if hit.stays else ' stays="false"') + '/>')
+        lines += [f'      <skin clut="{i}" normal_image="models/{name(*skin)}.jpg" glow_image="models/blood-{skin[0] + "-" if skin[0] in DEEP else ""}surface.jpg"/>' for i, skin in enumerate(hit.skins)]
         lines.append("    </model>")
     lines += ["  </opengl>", "</marathon>"]
     with open(os.path.join(plugin, "blood.mml"), "w") as fh:
@@ -228,7 +250,7 @@ if __name__ == "__main__":
     mesh.uv = np.asarray(mesh.uv) * SHEET
     print(len(mesh.t), "triangles", len(mesh.v), "vertices")
     value, material, _ = bake(mesh, 256, lambda p, n, m, ao, edge, height=False: surface(p, n, m))
-    write(kit.PLUGIN, LATER, mesh, value, material)
+    write(kit.PLUGIN, LATER + LIQUIDS, mesh, value, material)
     write(kit.PLUGIN_1, FIRST, mesh, value, material)
     if options.look:
         from rig import draw

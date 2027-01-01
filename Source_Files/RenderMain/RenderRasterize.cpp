@@ -342,6 +342,9 @@ void RenderRasterizerClass::render_node(
 		}
 	}
 	
+	/* what a splash throws up is seen through, with the liquid's surface behind it */
+	render_node_splashes(node, renderStep);
+
 	// LP: this is for objects on the view side of the liquids
 	/* render exterior objects (with their own clipping windows) */
 	for (object= node->exterior_objects; object; object= object->next_object)

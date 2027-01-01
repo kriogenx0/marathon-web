@@ -1337,7 +1337,7 @@ void RenderRasterize_Shader::render_node_blood(sorted_node_data *node, RenderSte
 	if (!blood_in_polygon(index)) return;
 
 	const auto& landed = landed_blood(index);
-	const auto& flying = flying_blood(index, view->heartbeat_fraction, view->origin);
+	const auto& flying = flying_blood(index, view->heartbeat_fraction, view->origin, false);
 	const polygon_data* polygon = get_polygon_data(index);
 	for (auto window = node->clipping_windows; window; window = window->next_window)
 	{
@@ -1350,6 +1350,19 @@ void RenderRasterize_Shader::render_node_blood(sorted_node_data *node, RenderSte
 					: mesh.follows == BloodMesh::ceiling ? polygon->ceiling_height - mesh.height : 0;
 				RenderBlood(mesh, rises, weaponFlare, selfLuminosity, meshes == &landed, renderStep == kGlow);
 			}
+	}
+}
+
+void RenderRasterize_Shader::render_node_splashes(sorted_node_data *node, RenderStep renderStep)
+{
+	const short index = node->polygon_index;
+	if (!splash_in_polygon(index)) return;
+
+	const auto& splashes = flying_blood(index, view->heartbeat_fraction, view->origin, true);
+	for (auto window = node->clipping_windows; window; window = window->next_window)
+	{
+		clip_to_window(window);
+		for (const auto& mesh : splashes) RenderBlood(mesh, 0, weaponFlare, selfLuminosity, false, renderStep == kGlow);
 	}
 }
 

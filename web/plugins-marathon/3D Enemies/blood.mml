@@ -1,5 +1,5 @@
 <!--
-  What a hit shows instead of its sprites: blood, or sparks as a 3D model.
+  What a hit shows instead of its sprites: blood, or sparks as a 3D model. And splashes in liquids.
   Written by tools/enemies3d/blood.py; see the README there for how it works.
 -->
 <marathon>

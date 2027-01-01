@@ -107,6 +107,7 @@ protected:
 
 	// The blood in the air and on the walls of a polygon; 3D only
 	virtual void render_node_blood(sorted_node_data *node, RenderStep renderStep) {}
+	virtual void render_node_splashes(sorted_node_data *node, RenderStep renderStep) {}
 
 	// LP changes for better long-distance support
 	

@@ -539,8 +539,14 @@ void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_lum
 		FindInfravisionVersionRGBA(collection, tint);
 	}
 	if (glow_pass) light = flare = self_luminosity = 0;
+	if (mesh.liquid && effect == 0) effect = 4;
 
-	glDisable(GL_BLEND);
+	if (effect == 4)
+	{
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	}
+	else glDisable(GL_BLEND);
 	glDisable(GL_ALPHA_TEST);
 	glDisable(GL_CULL_FACE);
 	Shader* s = Shader::get(Shader::S_LitModel);
