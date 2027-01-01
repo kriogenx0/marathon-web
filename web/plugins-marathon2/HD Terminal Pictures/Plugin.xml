@@ -2,7 +2,6 @@
         description="Terminal pictures upscaled to twice their size, for the sharper terminals">
   <map_patch>
     <checksum>762432692</checksum>
-    <resource type="PICT" id="1599" data="pictures/1599.jpg"/>
     <resource type="PICT" id="1600" data="pictures/1600.jpg"/>
     <resource type="PICT" id="1601" data="pictures/1601.jpg"/>
     <resource type="PICT" id="1602" data="pictures/1602.jpg"/>
@@ -52,15 +51,6 @@
     <resource type="PICT" id="11211" data="pictures/11211.jpg"/>
     <resource type="PICT" id="11301" data="pictures/11301.jpg"/>
     <resource type="PICT" id="11411" data="pictures/11411.jpg"/>
-    <resource type="PICT" id="11500" data="pictures/11500.jpg"/>
-    <resource type="PICT" id="11503" data="pictures/11503.jpg"/>
-    <resource type="PICT" id="11506" data="pictures/11506.jpg"/>
-    <resource type="PICT" id="11509" data="pictures/11509.jpg"/>
-    <resource type="PICT" id="11513" data="pictures/11513.jpg"/>
-    <resource type="PICT" id="11517" data="pictures/11517.jpg"/>
-    <resource type="PICT" id="11518" data="pictures/11518.jpg"/>
-    <resource type="PICT" id="11522" data="pictures/11522.jpg"/>
-    <resource type="PICT" id="11525" data="pictures/11525.jpg"/>
     <resource type="PICT" id="11801" data="pictures/11801.jpg"/>
     <resource type="PICT" id="11811" data="pictures/11811.jpg"/>
     <resource type="PICT" id="11812" data="pictures/11812.jpg"/>

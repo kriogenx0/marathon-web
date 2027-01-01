@@ -109,6 +109,12 @@ try {
   await page.click('#mainmenu button[data-item="1"]');
   await sleep(3_000);
   check(await page.isHidden('#mainmenu'), 'the menu hides once a game starts');
+  // The "Prologue" picture stands still and whole in the middle, black below it.
+  // One that is too large for its 640x480 screen scrolls for most of a minute.
+  const chapter = await shot('1c-chapter');
+  const [art] = await pixel(chapter, 400, 400);
+  const [below] = await pixel(chapter, 400, 700);
+  check(art > 150 && below < 20, `the chapter picture fits its screen (brightness ${art}, below it ${below})`);
   await page.keyboard.press('Enter');
   await sleep(15_000);
   // In a level the game view fills the screen and the overlay HUD

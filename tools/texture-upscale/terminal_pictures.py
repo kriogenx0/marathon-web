@@ -50,10 +50,14 @@ def picts(path):
 
 def shown(ids):
     """Base id -> the id the engine shows: base+20000 (32-bit), else
-    base+10000 (16-bit), else base."""
+    base+10000 (16-bit), else base. Without the chapter pictures (1500 to
+    1599): they aren't in terminals, and the engine draws them pixel by pixel
+    on a 640x480 screen and scrolls what is larger."""
     best = {}
     for i in ids:
         base = i % 10000 if i >= 10000 else i
+        if 1500 <= base < 1600:
+            continue
         best[base] = max(best.get(base, 0), i)
     return sorted(best.values())
 
