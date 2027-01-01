@@ -150,6 +150,10 @@ bool OGL_IsActive();
 bool OGL_CheckExtension(const std::string);
 
 void OGL_StartProgress(int total_progress);
+
+// In the browser, art can arrive after its level has started (web/later.js).
+void OGL_AwaitArt();		// once a level's art is loaded: gives what is nearly there a moment to come
+void OGL_LoadArrivedArt();	// before each frame: takes in a little of what has come
 void OGL_ProgressCallback(int delta_progress);
 void OGL_StopProgress();
 
@@ -206,6 +210,14 @@ struct OGL_Texture_Configure
 	int16 ColorFormat;
 	int16 MaxSize;
 };
+
+// A type's largest texture size (0: any), or a smaller one where memory is short;
+// OGL_NUMBER_OF_TEXTURE_TYPES is 3D models' skins.
+int OGL_LimitTextureSize(int Type, int MaxSize);
+
+// Where memory is short, a substitute texture is read from its file when it is
+// first drawn and not kept once the graphics card has it.
+bool OGL_SavesMemory();
 
 // Here are some control flags
 enum

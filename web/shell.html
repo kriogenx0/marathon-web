@@ -125,6 +125,17 @@
   #captions div { padding: .25rem .7rem; background: rgba(0, 0, 0, .8); font-size: 1rem; text-align: center; }
   /* Reading a terminal by touch: a tap anywhere reads on. */
   #terminal { position: fixed; inset: 0; touch-action: none; }
+  /* What is still to come of the level being played (later.js). Below the touch
+     controls and between the corners, where the game shows its own displays. */
+  #loader { position: fixed; left: 50%; bottom: calc(.35rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: min(9rem, 30vw); text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  #loader.shown { opacity: .7; }
+  #loader-text { display: block; width: max-content; max-width: 90vw; margin: 0 0 .4rem 50%; transform: translateX(-50%); font-size: .8rem; color: var(--fg); }
+  #loader-text:empty { display: none; }
+  #loader-bar { height: 3px; border-radius: 2px; overflow: hidden; background: rgba(216, 230, 208, .25); }
+  #loader-bar i { display: block; height: 100%; width: 100%; border-radius: 2px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+  @media (prefers-reduced-motion: reduce) { #loader, #loader-bar i { transition: none; } }
   #terminal button { position: absolute; right: calc(.4rem + env(safe-area-inset-right)); width: 3.2rem; height: 3.2rem; padding: 0;
     display: flex; align-items: center; justify-content: center; color: var(--fg); background: rgba(0, 0, 0, .7);
     border: 2px solid rgba(159, 232, 112, .45); border-radius: .4rem; }
@@ -303,10 +314,25 @@
   </div>
 </div>
 <div id="notice" role="status" hidden></div>
+<div id="loader" hidden>
+  <span id="loader-text" role="status"></span>
+  <div id="loader-bar" role="progressbar" aria-label="Loading the rest of this level" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+</div>
+<script>
+  // Phones and tablets give a page little memory, and iOS closes and reloads
+  // one that takes more, in the middle of a game. There, the picture has at
+  // most two pixels to a point, only the level's files are loaded (later.js), and the engine shrinks the largest textures to these sizes
+  // (OGL_Setup.cpp), by type: walls, skies, creatures and things, weapons in
+  // hand, the on-screen display, 3D models. 0 is no limit.
+  window.marathonSaveMemory = matchMedia('(pointer: coarse)').matches;
+  window.marathonTextureLimits = marathonSaveMemory ? [512, 1024, 256, 512, 512, 512] : [];
+  if (marathonSaveMemory && devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
+</script>
 <script src="games.js"></script>
 <script src="analytics.js"></script>
 <script src="hub.js"></script>
-<script src="models.js"></script>
+<script src="packages.js"></script>
+<script src="later.js"></script>
 <script src="terminal-voice.js"></script>
 <script src="menus.js"></script>
 <script>
@@ -393,13 +419,20 @@
     playButton.disabled = true;
     playButton.textContent = 'LOADING…';
   }
+  // Without its graphics memory (the phone took it back, or ran out) the game
+  // can't draw again. It can go on from where it was in a fresh page.
+  document.addEventListener('webglcontextlost', () => {
+    if (failed) return;
+    leaving();
+    fail('The picture was lost. Your game is saved: try again to continue it.');
+  }, true);
+  // The data loader asks for the game with fetch.
   const originalFetch = window.fetch;
   window.fetch = (...args) => {
-    const response = originalFetch(...args);
-    if (/\.data$/.test(String(args[0]))) {
-      response.then((r) => { if (!r.ok) fail(NO_DOWNLOAD); }, () => fail(NO_DOWNLOAD));
-    }
-    return response;
+    if (!/\.data$/.test(String(args[0]))) return originalFetch(...args);
+    const game = window.marathonFetchPackage(originalFetch.bind(window), args[0], (at, size) => Module.setStatus(`(${at}/${size})`));
+    game.catch((e) => { console.warn('Could not download the game:', e.message); fail(NO_DOWNLOAD); });
+    return game;
   };
 
   function maybeReady() {
@@ -667,6 +700,29 @@
 
   window.marathonPlaying = (isPlaying) => {
     playing = isPlaying; updateTouchUI(); showHudWeapon();
+    window.marathonLevelProgress(window.marathonLater.progress());
+  };
+
+  // The level being played can start before all of it is here (later.js): a
+  // thin bar shows how far it is, unless the rest comes at once. A level that
+  // can't start yet says so.
+  const loader = document.getElementById('loader'), loaderBar = document.getElementById('loader-bar');
+  const loaderText = document.getElementById('loader-text');
+  let loaderSince = 0, loaderAgain = 0;
+  window.marathonLevelProgress = ({ left, done, waiting }) => {
+    clearTimeout(loaderAgain);
+    const needed = left > 0 && (playing || waiting);
+    if (!needed) loaderSince = 0;
+    else loaderSince ||= performance.now();
+    const show = needed && performance.now() - loaderSince > 700;
+    if (needed && !show) loaderAgain = setTimeout(() => window.marathonLevelProgress(window.marathonLater.progress()), 250);
+    if (show || loader.classList.contains('shown')) {
+      loaderBar.firstElementChild.style.transform = `scaleX(${left ? done : 1})`;
+      loaderBar.setAttribute('aria-valuenow', Math.round(100 * (left ? done : 1)));
+    }
+    loaderText.textContent = show && waiting ? 'Downloading the level…' : '';
+    if (show) loader.hidden = false;
+    loader.classList.toggle('shown', show);
   };
 
   // A terminal takes the whole screen: by touch, it has buttons of its own.
@@ -945,7 +1001,7 @@
     onRuntimeInitialized() {
       // The game data and the browser's storage are in place by now.
       runtimeReady = true;
-      window.marathonModels.start();
+      window.marathonLater.start();
       maybeReady();
       if (hub.on) loadFromHub();
     },

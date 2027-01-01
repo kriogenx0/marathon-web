@@ -169,7 +169,12 @@ bool ModelPoses::find_place(Model3D& model, short sequence, short frame, short n
 GLuint ModelPoses::pose(Model3D& model, Moment moment)
 {
 	auto it = _poses.find(moment);
-	if (it != _poses.end()) return it->second;
+	if (it != _poses.end())
+	{
+		it->second.used = machine_tick_count();
+		return it->second.buffer;
+	}
+	forget_old_poses();
 
 	const auto [sequence, frame, next_frame, step] = moment;
 	if (!model.FindPositions_Sequence(true, sequence, frame, float(step) / STEPS, next_frame))
@@ -184,7 +189,41 @@ GLuint ModelPoses::pose(Model3D& model, Moment moment)
 			vertices[i].position[c] = GLshort(std::clamp(model.Positions[from] / _scale, -32767.f, 32767.f));
 			vertices[i].normal[c] = normals ? GLshort(std::clamp(model.Normals[from], -1.f, 1.f) * 32767) : 0;
 		}
-	return _poses[moment] = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
+	const GLuint buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
+	_poses[moment] = {buffer, machine_tick_count()};
+	_all_bytes += pose_bytes();
+	return buffer;
+}
+
+// A long fight goes through thousands of poses, more than a phone has room for.
+void ModelPoses::forget_old_poses()
+{
+	const size_t most = (OGL_SavesMemory() ? 32 : 128) << 20; // bytes, of all models together
+	constexpr uint64_t RECENT = MACHINE_TICKS_PER_SECOND / 4; // may still be on its way to the screen
+	if (_all_bytes < most) return;
+	std::vector<std::tuple<uint64_t, ModelPoses*, Moment>> by_age;
+	for (ModelPoses* model : all())
+		for (const auto& pose : model->_poses) by_age.push_back({pose.second.used, model, pose.first});
+	std::sort(by_age.begin(), by_age.end());
+	const uint64_t now = machine_tick_count();
+	for (const auto& [used, model, moment] : by_age)
+	{
+		if (_all_bytes < most / 4 * 3 || used + RECENT > now) break;
+		const auto old = model->_poses.find(moment);
+		glDeleteBuffersARB(1, &old->second.buffer);
+		_all_bytes -= model->pose_bytes();
+		model->_poses.erase(old);
+	}
+}
+
+size_t ModelPoses::pose_bytes() const { return _corners.size() * sizeof(PosedVertex); }
+
+size_t ModelPoses::_all_bytes = 0;
+
+std::set<ModelPoses*>& ModelPoses::all()
+{
+	static auto& models = *new std::set<ModelPoses*>; // outlives the models, some of which are static
+	return models;
 }
 
 // Tells the shader where the shot flashes. Its strength fades between frames.
@@ -268,8 +307,9 @@ void ModelPoses::clear(bool delete_buffers)
 		glDeleteBuffersARB(1, &_index_buffer);
 		glDeleteBuffersARB(1, &_texture_buffer);
 		for (auto& pose : _poses)
-			glDeleteBuffersARB(1, &pose.second);
+			glDeleteBuffersARB(1, &pose.second.buffer);
 	}
+	_all_bytes -= _poses.size() * pose_bytes();
 	_corners.clear();
 	_poses.clear();
 }

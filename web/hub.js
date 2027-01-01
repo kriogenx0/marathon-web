@@ -203,6 +203,14 @@
     return { saved: bytes.subarray(chunk.at, chunk.at + chunk.length), own: openMap().read(original.at, original.length) };
   }
 
+  // Waits for the levels a saved game could be on: the map file may still be
+  // missing some (later.js).
+  async function levelsOf(bytes) {
+    const read = reader(bytes);
+    const name = levelName(read, chunks(read, directory(read).find((wad) => wad.index === 0)));
+    for (const level of openMap().levels) if (level.name === name) await window.marathonLater?.levelHere(level.index);
+  }
+
   // A saved game's difference from the level it's on. Some level names are
   // used twice; the level that leaves the least difference is the one.
   function shrink(bytes) {
@@ -253,6 +261,7 @@
       const packed = { name: file.name, time: file.time };
       let bytes = file.bytes;
       if (file.game) {
+        await levelsOf(bytes);
         const small = shrink(bytes);
         bytes = small.bytes;
         if (small.level !== null) packed.level = small.level;
@@ -297,6 +306,7 @@
       if (packed.level !== undefined) {
         const level = openMap().levels.find((l) => l.index === packed.level);
         if (!level) throw new Error('This save is on a level the game doesn’t have');
+        await window.marathonLater?.levelHere(level.index);
         xorWithLevel(bytes, level, packed.indexes && INDEXES);
         if (packed.indexes) {
           const { saved, own } = mapIndexes(bytes, level);

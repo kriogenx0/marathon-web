@@ -374,7 +374,10 @@ void OGL_StopTextures()
 	// Clear the texture accounting
 	for (int it=0; it<OGL_NUMBER_OF_TEXTURE_TYPES; it++)
 		for (int ic=0; ic<MAXIMUM_COLLECTIONS; ic++)
-			if (TextureStateSets[it][ic]) delete []TextureStateSets[it][ic];
+		{
+			delete []TextureStateSets[it][ic];
+			TextureStateSets[it][ic] = nullptr;	// art can still arrive
+		}
 
 	// clear blitters and fonts
 	OGL_Blitter::StopTextures();
@@ -385,6 +388,18 @@ void OGL_StopTextures()
     
     // clear leftover infravision
     InfravisionActive = false;
+}
+
+void OGL_ResetBitmap(short Collection, short Bitmap)
+{
+	if (!is_collection_present(Collection) || Bitmap >= get_number_of_collection_bitmaps(Collection)) return;
+	for (int it=0; it<OGL_NUMBER_OF_TEXTURE_TYPES; it++)
+	{
+		CollBitmapTextureState *CBTSSet = TextureStateSets[it][Collection];
+		if (!CBTSSet) continue;
+		for (TextureState& State : CBTSSet[Bitmap].CTStates)
+			State.Reset();
+	}
 }
 
 void OGL_FrameTickTextures()
@@ -645,12 +660,18 @@ void MakeFloatColor(uint32 IntColor, GLfloat *FloatColor)
 		FloatColor[k] = float(ColorPtr[k])/float(255);
 }
 
+void TextureManager::NeedSubstitute()
+{
+	if (OGL_SavesMemory() && !TxtrOptsPtr->Awaited && !TxtrOptsPtr->NormalImg.IsPresent()) TxtrOptsPtr->Load(TextureType);
+}
+
 bool TextureManager::LoadSubstituteTexture()
 {
 	// don't load replacements for bitmaps that have been patched
 	if (Texture->flags & _PATCHED_BIT) return false;
 
 	// Is there a texture to be substituted?
+	NeedSubstitute();
 	ImageDescriptor& NormalImg = TxtrOptsPtr->NormalImg;
 	if (!NormalImg.IsPresent()) return false;
 	
@@ -1421,6 +1442,7 @@ void TextureManager::RenderNormal()
 	
 	if (TxtrStatePtr->UseNormal())
 	{
+		if (!NormalImage.get() || !NormalImage.get()->IsPresent()) NeedSubstitute();
 		assert(NormalBuffer || (NormalImage.get() && NormalImage.get()->IsPresent()));
 		if (NormalImage.get() && NormalImage.get()->IsPresent()) {
 			PlaceTexture(NormalImage.get());
@@ -1442,6 +1464,7 @@ void TextureManager::RenderGlowing()
 
 	if (TxtrStatePtr->UseGlowing())
 	{
+		if (!GlowImage.get() || !GlowImage.get()->IsPresent()) NeedSubstitute();
 		assert(GlowBuffer || (GlowImage.get() && GlowImage.get()->IsPresent()));
 		if (GlowImage.get() && GlowImage.get()->IsPresent()) {
 			PlaceTexture(GlowImage.get());
@@ -1459,8 +1482,11 @@ void TextureManager::RenderGlowing()
 void TextureManager::RenderBump()
 {
 	if (TxtrStatePtr->IsBumped) {
-		if (TxtrStatePtr->UseBump() && OffsetImage.get() && OffsetImage.get()->IsPresent())
-			PlaceTexture(OffsetImage.get(), true);
+		if (TxtrStatePtr->UseBump() && OffsetImage.get())
+		{
+			if (!OffsetImage.get()->IsPresent()) NeedSubstitute();
+			if (OffsetImage.get()->IsPresent()) PlaceTexture(OffsetImage.get(), true);
+		}
 	} else {
 		FlatBumpTexture();
 	}
@@ -1555,6 +1581,7 @@ TextureManager::~TextureManager()
 {
 	if (NormalBuffer != 0) delete []NormalBuffer;
 	if (GlowBuffer != 0) delete []GlowBuffer;
+	if (TxtrOptsPtr && OGL_SavesMemory()) TxtrOptsPtr->ReleasePixels();
 }
 
 void OGL_ResetTextures()

@@ -33,6 +33,10 @@ SOUND.C
 #include "Movie.h"
 #include "SoundsPatch.h"
 
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
+
 #undef SLOT_IS_USED
 #undef SLOT_IS_FREE
 #undef MARK_SLOT_AS_FREE
@@ -266,6 +270,9 @@ bool SoundManager::LoadSound(short sound_index)
 	} 
 	else
 	{
+#ifdef __EMSCRIPTEN__
+		if (web_sound_still_to_come(definition->group_offset)) return false;
+#endif
 		for (int i = 0; i < NumSlots; ++i)
 		{
 			auto p = sounds_patches.get_sound_data(definition, i);

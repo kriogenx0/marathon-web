@@ -70,8 +70,8 @@ if [ -d "$ROOT/web/plugins-$GAME" ]; then
   cp -R "$ROOT/web/plugins-$GAME"/* "$STAGE/Plugins/"
 fi
 
-# The 3D models are fetched while the game can already be played.
-python3 "$ROOT/web/pack-models.py" "$GAME" "$STAGE" "$OUT/models"
+# What the first level doesn't need is fetched while the game can already be played.
+python3 "$ROOT/web/pack-later.py" "$GAME" "$STAGE" "$OUT/packs"
 
 # Emscripten's file packager: on PATH in emsdk, or next to emcc.
 if command -v file_packager >/dev/null 2>&1; then
@@ -83,6 +83,12 @@ else
   PACKAGER=(python3 "$PY")
 fi
 
-(cd "$OUT" && "${PACKAGER[@]}" "$PACKAGE.data" --preload "$GAME-stage@/game" --js-output="$PACKAGE.data.js" --use-preload-cache --no-node 2>&1 | grep -v "Remember to build the main file" || true)
+(cd "$OUT" && "${PACKAGER[@]}" "$PACKAGE.data" --preload "$GAME-stage@/game" --js-output="$PACKAGE.data.js" --no-node 2>&1 | grep -v "Remember to build the main file" || true)
+
+# Which package this is, for web/packages.js, which downloads and keeps it.
+SIZE="$(wc -c < "$OUT/$PACKAGE.data" | tr -d ' ')"
+HASH="$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest()[:16])' "$OUT/$PACKAGE.data")"
+echo "window.marathonPackage = { size: $SIZE, hash: '$HASH' };" | cat - "$OUT/$PACKAGE.data.js" > "$OUT/$PACKAGE.data.js.new"
+mv "$OUT/$PACKAGE.data.js.new" "$OUT/$PACKAGE.data.js"
 
 echo "Packaged $(du -sh "$OUT/$PACKAGE.data" | cut -f1) into $OUT/$PACKAGE.data"

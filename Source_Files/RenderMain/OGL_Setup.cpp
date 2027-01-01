@@ -72,6 +72,11 @@ Feb 5, 2002 (Br'fin (Jeremy Parsons)):
 #include <vector>
 #include <string.h>
 #include <math.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten/em_asm.h>
+#include "page.h"
+#endif
+
 #include "cseries.h"
 
 #ifdef HAVE_OPENGL
@@ -272,14 +277,16 @@ inline bool StringPresent(vector<char>& String)
 GLint glMaxTextureSize = 0;
 bool hasS3TC = false;
 
-void OGL_TextureOptionsBase::Load()
+void OGL_TextureOptionsBase::Load(short UsedAs)
 {
 	FileSpecifier File;
 
 	GLint maxTextureSize = glMaxTextureSize;
-	if (GetMaxSize())
+	int MaxSize = GetMaxSize();
+	if (Type < 0 && UsedAs >= 0) MaxSize = OGL_LimitTextureSize(UsedAs, MaxSize);
+	if (MaxSize)
 	{
-		maxTextureSize = MIN(maxTextureSize, GetMaxSize());
+		maxTextureSize = MIN(maxTextureSize, MaxSize);
 	}
 	
 	int flags = npotTextures ? 0 : ImageLoader_ResizeToPowersOfTwo;
@@ -399,11 +406,38 @@ void OGL_TextureOptionsBase::Unload()
 	OffsetImg.Clear();
 }
 
+void OGL_TextureOptionsBase::ReleasePixels()
+{
+	NormalImg.ReleasePixels();
+	GlowImg.ReleasePixels();
+	OffsetImg.ReleasePixels();
+}
+
+bool OGL_SavesMemory()
+{
+#ifdef __EMSCRIPTEN__
+	static const bool Saves = EM_ASM_INT({ return window.marathonSaveMemory ? 1 : 0; });
+	return Saves;
+#else
+	return false;
+#endif
+}
+
+int OGL_LimitTextureSize(int Type, int MaxSize)
+{
+#ifdef __EMSCRIPTEN__
+	// The page's limits for devices with little memory (web/shell.html).
+	const int Limit = EM_ASM_INT({ return (window.marathonTextureLimits || [])[$0] | 0; }, Type);
+	if (Limit && (!MaxSize || Limit < MaxSize)) return Limit;
+#endif
+	return MaxSize;	// 0 is unlimited
+}
+
 int OGL_TextureOptionsBase::GetMaxSize()
 {
 	if (Type >= 0 && Type < OGL_NUMBER_OF_TEXTURE_TYPES)
 	{
-		return Get_OGL_ConfigureData().TxtrConfigList[Type].MaxSize;
+		return OGL_LimitTextureSize(Type, Get_OGL_ConfigureData().TxtrConfigList[Type].MaxSize);
 	}
 	else
 		return 0; // Unlimited
@@ -441,6 +475,33 @@ void OGL_LoadModelsImages(short Collection)
 	else
 		OGL_UnloadModels(Collection);
 }
+
+#ifdef __EMSCRIPTEN__
+static bool load_arrived_art()
+{
+	return OGL_LoadArrivedTexture() || OGL_LoadArrivedModel();
+}
+
+void OGL_AwaitArt()
+{
+	web_wait_for_art();
+	if (web_files_arrived())
+		while (OGL_LoadArrivedTexture()) {}
+}
+
+// Only for a few milliseconds, so that the game doesn't halt when much arrives at once.
+void OGL_LoadArrivedArt()
+{
+	const uint64_t BUDGET = MACHINE_TICKS_PER_SECOND / 250;
+	static bool more = false;
+	if (web_files_arrived()) more = true;
+	for (const uint64_t start = machine_tick_count(); more && machine_tick_count() - start < BUDGET;)
+		more = load_arrived_art();
+}
+#else
+void OGL_AwaitArt() {}
+void OGL_LoadArrivedArt() {}
+#endif
 
 void OGL_UnloadModelsImages(short Collection)
 {

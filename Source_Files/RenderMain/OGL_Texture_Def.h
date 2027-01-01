@@ -140,10 +140,13 @@ struct OGL_TextureOptionsBase
 	
 	// Glow modulated using max of normal lighting intensity and this value
 	float MinGlowIntensity;
+	bool Awaited = false;	// its pictures are still being fetched, so they can't be loaded
 	
 	// For convenience
-	void Load();
+	// UsedAs: the texture type to take the size limit of, if this has none of its own
+	void Load(short UsedAs = -1);
 	void Unload();
+	void ReleasePixels();
 
 	virtual int GetMaxSize();
 	

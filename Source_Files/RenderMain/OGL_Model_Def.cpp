@@ -39,7 +39,7 @@
 #include "InfoTree.h"
 
 #ifdef __EMSCRIPTEN__
-#include <emscripten.h>
+#include "page.h"
 #endif
 
 
@@ -107,16 +107,15 @@ inline uint8 MdlHashFunc(short Sequence)
 }
 
 
-// In the browser a game starts before all of its models have been fetched: a
-// model that is still to come is an empty file (web/models.js), and its sprites
-// show until then. These are the ones that the current level could use.
+// In the browser a game starts before all of its models have been fetched
+// (web/later.js), and sprites show until a model is there. These are the ones
+// that the current level could use.
 struct AwaitedModel
 {
 	short Collection;
 	size_t Index;
 };
 static vector<AwaitedModel> Awaited;
-static bool ModelsArrived = false;
 
 static void StopAwaiting(short Collection)
 {
@@ -127,9 +126,7 @@ static void StopAwaiting(short Collection)
 static bool StillToCome(FileSpecifier& File)
 {
 #ifdef __EMSCRIPTEN__
-	OpenedFile Opened;
-	int32 Length;
-	return File.Exists() && File.Open(Opened) && Opened.GetLength(Length) && Length == 0;
+	return web_still_to_come(File.GetPath());
 #else
 	return false;
 #endif
@@ -227,7 +224,7 @@ OGL_ModelData *OGL_GetModelData(short Collection, short Sequence, short& ModelSe
 
 int OGL_SkinData::GetMaxSize()
 {
-	return Get_OGL_ConfigureData().ModelConfig.MaxSize;
+	return OGL_LimitTextureSize(OGL_NUMBER_OF_TEXTURE_TYPES, Get_OGL_ConfigureData().ModelConfig.MaxSize);
 }
 
 
@@ -610,6 +607,7 @@ void OGL_ModelData::Load()
 	
 	Model.AdjustNormals(NormalType,NormalSplit);
 	Model.CalculateTangents();
+	if (Lit) std::vector<vec4>().swap(Model.Tangents); // its shader has no use for them
 	
 	// Don't forget the skins; a lit model's load when they are first seen
 	if (!Lit) OGL_SkinManager::Load();
@@ -656,40 +654,19 @@ void OGL_LoadModels(short Collection)
 	}
 }
 
-// Has the page fetch this level's models before the others.
-void OGL_AskForModels()
+// Loads one model that has arrived; false if there is none.
+bool OGL_LoadArrivedModel()
 {
-#ifdef __EMSCRIPTEN__
-	std::string collections;
-	for (const AwaitedModel& model : Awaited)
-		collections += (collections.empty() ? "" : ",") + std::to_string(model.Collection);
-	if (!collections.empty())
-		EM_ASM({ if (window.marathonModels) window.marathonModels.want(UTF8ToString($0).split(',').map(Number)); }, collections.c_str());
-#endif
-}
-
-// One in each frame, so that the game doesn't halt when many arrive at once.
-void OGL_LoadArrivedModel()
-{
-	if (!ModelsArrived) return;
 	for (auto model = Awaited.begin(); model != Awaited.end(); ++model)
 	{
 		OGL_ModelData& data = MdlList[model->Collection][model->Index].ModelData;
 		if (StillToCome(data.ModelFile)) continue;
 		data.Load();
 		Awaited.erase(model);
-		return;
+		return true;
 	}
-	ModelsArrived = false;
+	return false;
 }
-
-#ifdef __EMSCRIPTEN__
-// The page has put the files of one or more models in their places.
-extern "C" EMSCRIPTEN_KEEPALIVE void marathon_models_arrived()
-{
-	ModelsArrived = true;
-}
-#endif
 
 void OGL_UnloadModels(short Collection)
 {

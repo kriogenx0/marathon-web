@@ -25,14 +25,15 @@ RUN for game in marathon marathon2 infinity; do web/package-data.sh "$game" || e
  && mkdir -p /out \
  && cp web/shell.html /out/index.html \
  && cp Resources/Windows/marathon-infinity.ico /out/favicon.ico \
- && cp web/hud-weapons.js web/hub.js web/games.js web/analytics.js web/models.js web/menus.js web/terminal-voice.js web/marathon3d.js web/marathon3d-renderer.js /out/ \
+ && cp web/hud-weapons.js web/hub.js web/games.js web/analytics.js web/packages.js web/later.js web/menus.js web/terminal-voice.js web/marathon3d.js web/marathon3d-renderer.js /out/ \
  && cp -R web/vendor /out/vendor \
  && cp -R web/dpg /out/dpg \
  && mkdir -p web/voice && cp -R web/voice /out/voice \
  && cp web/icons/* /out/ \
- && cp -R build-web/models /out/models \
+ && cp -R build-web/packs /out/packs \
  && cp build-web/alephone.js build-web/alephone.wasm build-web/*.data build-web/*.data.js /out/ \
- && gzip -9 -k /out/*.js /out/vendor/*.js /out/alephone.wasm /out/*.data /out/models/*
+ && gzip -9 -k /out/*.js /out/vendor/*.js /out/alephone.wasm /out/*.data /out/packs/* \
+ && ln -s packs /out/models && ln -s later.js /out/models.js && ln -s later.js.gz /out/models.js.gz
 
 FROM nginx:1.27-alpine
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf

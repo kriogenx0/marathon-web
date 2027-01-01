@@ -423,7 +423,7 @@ void render_view(
 	struct bitmap_definition *software_render_dest)
 {
 #ifdef HAVE_OPENGL
-	OGL_LoadArrivedModel();
+	if (OGL_IsActive()) OGL_LoadArrivedArt();
 #endif
 	if (graphics_preferences->screen_mode.acceleration == _opengl_acceleration)
 		fit_view_cone_to_picture(view);

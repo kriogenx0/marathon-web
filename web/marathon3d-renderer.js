@@ -172,7 +172,8 @@ export function createRenderer(engineCanvas, textureMirror) {
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, {
     position: 'absolute', inset: '0', width: '100%', height: '100%', objectFit: 'contain',
-    imageRendering: 'pixelated', pointerEvents: 'none', background: '#000',
+    // On phones the picture has fewer pixels than the screen: smooth it.
+    imageRendering: window.marathonSaveMemory ? 'auto' : 'pixelated', pointerEvents: 'none', background: '#000',
   });
   engineCanvas.parentNode.insertBefore(canvas, engineCanvas);
   engineCanvas.style.position = 'relative';
@@ -190,7 +191,7 @@ export function createRenderer(engineCanvas, textureMirror) {
   const shaders = new Map();     // engine shader type -> { vert, frag, uniforms }
   const materials = new Map();   // state key -> material
   const textures = new Map();    // WebGLTexture -> { texture, version }
-  const buffers = new Map();     // buffer id -> { bytes, views: Map(type -> InterleavedBuffer), index }
+  const buffers = new Map();     // buffer id -> { bytes, views: Map(type -> typed array), shared: Map(key -> what three.js uploads) }
   const bufferGeometries = new Map();
   const meshes = [];
   const triGeometries = [];
@@ -238,9 +239,14 @@ export function createRenderer(engineCanvas, textureMirror) {
   }
 
   function buffer(id, bytes) {
-    const old = buffers.get(id);
-    if (old) for (const [key, g] of bufferGeometries) if (g.userData.ids.includes(id)) { g.dispose(); bufferGeometries.delete(key); }
-    if (bytes) buffers.set(id, { bytes, views: new Map(), index: null });
+    if (buffers.has(id)) for (const [key, g] of bufferGeometries) if (g.userData.ids.includes(id)) {
+      // three.js frees what the geometry holds. Other geometries still use its other buffers.
+      for (const name of Object.keys(g.attributes)) if (g.userData.from[name] !== id) g.deleteAttribute(name);
+      if (g.userData.indexId !== id) g.setIndex(null);
+      g.dispose();
+      bufferGeometries.delete(key);
+    }
+    if (bytes) buffers.set(id, { bytes, views: new Map(), shared: new Map() });
     else buffers.delete(id);
   }
 
@@ -301,9 +307,11 @@ export function createRenderer(engineCanvas, textureMirror) {
     const glTex = GL.textures[name];
     if (!glTex) return black;
     const e = textureMirror.get(glTex);
-    if (!e || !e.data || !e.width) return black;
-    let t = textures.get(glTex);
+    if (!e || !e.width) return black;
+    const t = textures.get(glTex);
     if (t && t.version === e.version) return t.texture;
+    const data = textureMirror.pixels(glTex);
+    if (!data) return black;
     if (t) t.texture.dispose();
     const tex = new THREE.DataTexture(toRGBA(e), e.width, e.height, THREE.RGBAFormat, THREE.UnsignedByteType);
     tex.wrapS = GL_WRAP[e.params[0x2802]] ?? THREE.RepeatWrapping;
@@ -314,8 +322,42 @@ export function createRenderer(engineCanvas, textureMirror) {
     tex.unpackAlignment = 1;
     tex.flipY = false;
     tex.needsUpdate = true;
-    textures.set(glTex, { texture: tex, version: e.version });
+    const version = e.version;
+    // Once the graphics card has it, the copies in the page's memory can go.
+    tex.onUpdate = () => {
+      tex.onUpdate = null;
+      tex.image.data = null;
+      textureMirror.release(glTex, version);
+    };
+    textures.set(glTex, { texture: tex, version });
     return tex;
+  }
+
+  // The engine deleted a texture.
+  function forget(glTex) {
+    const t = textures.get(glTex);
+    if (!t) return;
+    t.texture.dispose();
+    textures.delete(glTex);
+  }
+
+  // The pixels of a texture that only the graphics card still has.
+  let readFrom = null;
+  function read(glTex) {
+    const t = textures.get(glTex);
+    const webglTexture = t && renderer.properties.get(t.texture).__webglTexture;
+    if (!webglTexture) return null;
+    const { width, height } = t.texture.image;
+    const gl = renderer.getContext();
+    const pixels = new Uint8Array(width * height * 4);
+    readFrom ??= gl.createFramebuffer();
+    const before = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, readFrom);
+    gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, webglTexture, 0);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, before);
+    return pixels;
   }
 
   // Everything becomes 8-bit RGBA, as WebGL 2 dropped luminance formats.
@@ -358,6 +400,14 @@ export function createRenderer(engineCanvas, textureMirror) {
     return v;
   }
 
+  // One buffer serves many draws, each with its own attributes. three.js gives
+  // the graphics card one copy for each object it is handed, so they share it.
+  function shared(id, key, make) {
+    const { shared: made } = buffers.get(id);
+    if (!made.has(key)) made.set(key, make());
+    return made.get(key);
+  }
+
   // A draw whose vertices and indices are in buffer objects (3D models).
   function modelGeometry(f, i) {
     const d = i + HEADER;
@@ -369,7 +419,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     if (!g) {
       g = new THREE.BufferGeometry();
       const names = ['position', 'aNormal', 'aColor', 'aTex0', 'aTex1', 'aTex2'];
-      const ids = [indexBuffer];
+      const from = {};   // attribute -> buffer id
       for (let a = 0; a < 6; a++) {
         const [on, id, size, type, stride, offset] = parts[a];
         if (!on) continue;
@@ -379,14 +429,16 @@ export function createRenderer(engineCanvas, textureMirror) {
         const items = a === 1 ? 3 : size;
         const strideEl = stride ? stride / bpe : items;
         const normalized = a === 2 && type !== 0x1406;
-        const ib = new THREE.InterleavedBuffer(view, strideEl);
+        const ib = shared(id, `${type}/${strideEl}`, () => new THREE.InterleavedBuffer(view, strideEl));
         g.setAttribute(names[a], new THREE.InterleavedBufferAttribute(ib, items, offset / bpe, normalized));
-        ids.push(id);
+        from[names[a]] = id;
       }
       const index = bufferView(indexBuffer, indexType);
       if (!index) return null;
-      g.setIndex(new THREE.BufferAttribute(index, 1));
-      g.userData.ids = ids;
+      g.setIndex(shared(indexBuffer, `index/${indexType}`, () => new THREE.BufferAttribute(index, 1)));
+      g.userData.from = from;
+      g.userData.indexId = indexBuffer;
+      g.userData.ids = [indexBuffer, ...Object.values(from)];
       bufferGeometries.set(key, g);
     }
     const bpe = indexType === 0x1403 ? 2 : indexType === 0x1401 ? 1 : 4;
@@ -456,10 +508,13 @@ export function createRenderer(engineCanvas, textureMirror) {
   // newest one is drawn, once per animation frame: drawing every one queued
   // more work than a software GPU could do, until the page stopped answering.
   let pending = null;
+  let room = new Uint32Array(0); // for the newest frame; a new one for each would be much for a phone to clear away
   function frame(words, GL) {
     // Copy now: the engine reuses its memory as soon as this returns.
     if (!pending) requestAnimationFrame(drawPending);
-    pending = { u32: new Uint32Array(words), GL };
+    if (room.length < words.length) room = new Uint32Array(Math.ceil(words.length * 1.5));
+    room.set(words);
+    pending = { u32: room.subarray(0, words.length), GL };
   }
 
   function drawPending() {
@@ -472,7 +527,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     const width = engineCanvas.width, height = engineCanvas.height;
     if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
 
-    const f = { u32, f32: new Float32Array(u32.buffer), i32: new Int32Array(u32.buffer) };
+    const f = { u32, f32: new Float32Array(u32.buffer, 0, u32.length), i32: new Int32Array(u32.buffer, 0, u32.length) };
 
     // Pass 1: gather the triangles of every draw into one vertex buffer.
     let floats = 0;
@@ -558,5 +613,5 @@ export function createRenderer(engineCanvas, textureMirror) {
     renderer.clear();
   }
 
-  return { shader, buffer, frame, blank, renderer, canvas, get stats() { return stats; } };
+  return { shader, buffer, frame, blank, forget, read, renderer, canvas, get stats() { return stats; } };
 }

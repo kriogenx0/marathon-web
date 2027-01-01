@@ -613,6 +613,8 @@ void Screen::window_to_screen(int &x, int &y)
 
 static void reallocate_world_pixels(int width, int height)
 {
+	// OpenGL draws the world itself; only the format is asked for then.
+	if (OGL_IsActive()) width = height = 1;
 	if (world_pixels) {
 		SDL_FreeSurface(world_pixels);
 		world_pixels = NULL;
@@ -652,6 +654,7 @@ static void reallocate_map_pixels(int width, int height)
 		SDL_FreeSurface(Map_Buffer);
 		Map_Buffer = NULL;
 	}
+	if (OGL_IsActive()) width = height = 1; // it draws the map itself, too
 	Map_Buffer = SDL_CreateRGBSurface(SDL_SWSURFACE, width, height, main_surface->format->BitsPerPixel, main_surface->format->Rmask, main_surface->format->Gmask, main_surface->format->Bmask, 0);
 	if (Map_Buffer == NULL)
 		alert_out_of_memory();

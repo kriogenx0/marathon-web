@@ -40,6 +40,10 @@
 
 #include <boost/algorithm/string/predicate.hpp>
 
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
+
 namespace algo = boost::algorithm;
 
 bool SoloLuaWriteAccess::is_excluded(uint32_t flags) const
@@ -118,6 +122,9 @@ bool Plugin::get_resource(uint32_t checksum, uint32_t type, int id, LoadedResour
 				FileSpecifier file;
 				if (file.SetNameWithPath(path.c_str()))
 				{
+#ifdef __EMSCRIPTEN__
+					if (!web_wait_for_file(file.GetPath())) return false;	// the original instead
+#endif
 					OpenedFile ofile;
 					if (file.Open(ofile))
 					{

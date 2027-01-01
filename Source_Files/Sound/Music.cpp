@@ -23,6 +23,9 @@
 #include "SoundManager.h"
 #include "interface.h"
 #include "OpenALManager.h"
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 
 Music::Music() :
 	marathon_1_song_index(NONE),
@@ -250,6 +253,9 @@ bool Music::Slot::SetSequenceTransition(uint32_t sequence_index)
 bool Music::LoadLevelMusic()
 {
 	FileSpecifier* level_song_file = GetLevelMusic();
+#ifdef __EMSCRIPTEN__
+	if (level_song_file && web_still_to_come(level_song_file->GetPath())) return false;	// tried again until it's here
+#endif
 	auto& slot = music_slots[MusicSlot::Level];
 	return slot.Open(level_song_file) && slot.SetParameters({ 1.f, playlist.size() == 1 });
 }

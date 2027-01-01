@@ -104,6 +104,10 @@ private:
 	wad_header wad_hdr;
 };
 
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
+
 // Global variables
 static image_file_t ImagesFile;
 static image_file_t ScenarioFile;
@@ -1450,7 +1454,10 @@ bool get_picture_resource_from_scenario(int base_resource, LoadedResource &PictR
 		found = Plugins::instance()->get_resource(FOUR_CHARS_TO_INT('P','I','C','T'), id, PictRsrc);
 		if (!found)
 		{
-			found = ScenarioFile.get_pict(ScenarioFile.determine_pict_resource_id(base_resource, _scenario_file_delta16, _scenario_file_delta32), PictRsrc);
+#ifdef __EMSCRIPTEN__
+			if (!web_wait_for_resource("PICT", id)) return false;
+#endif
+			found = ScenarioFile.get_pict(id, PictRsrc);
 		}
 	}
 	
@@ -1494,6 +1501,9 @@ bool get_sound_resource_from_scenario(int resource_number, LoadedResource &Sound
 		found = Plugins::instance()->get_resource(FOUR_CHARS_TO_INT('s','n','d',' '), resource_number, SoundRsrc);
 		if (!found)
 		{
+#ifdef __EMSCRIPTEN__
+			if (!web_wait_for_resource("snd ", resource_number)) return false;
+#endif
 			found = ScenarioFile.get_snd(resource_number, SoundRsrc);
 		}
 	}
