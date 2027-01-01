@@ -74,6 +74,7 @@ Feb 5, 2002 (Br'fin (Jeremy Parsons)):
 #include <math.h>
 #ifdef __EMSCRIPTEN__
 #include <emscripten/em_asm.h>
+#include "page.h"
 #endif
 
 #include "cseries.h"
@@ -474,6 +475,33 @@ void OGL_LoadModelsImages(short Collection)
 	else
 		OGL_UnloadModels(Collection);
 }
+
+#ifdef __EMSCRIPTEN__
+static bool load_arrived_art()
+{
+	return OGL_LoadArrivedTexture() || OGL_LoadArrivedModel();
+}
+
+void OGL_AwaitArt()
+{
+	web_wait_for_art();
+	if (web_files_arrived())
+		while (OGL_LoadArrivedTexture()) {}
+}
+
+// Only for a few milliseconds, so that the game doesn't halt when much arrives at once.
+void OGL_LoadArrivedArt()
+{
+	const uint64_t BUDGET = MACHINE_TICKS_PER_SECOND / 250;
+	static bool more = false;
+	if (web_files_arrived()) more = true;
+	for (const uint64_t start = machine_tick_count(); more && machine_tick_count() - start < BUDGET;)
+		more = load_arrived_art();
+}
+#else
+void OGL_AwaitArt() {}
+void OGL_LoadArrivedArt() {}
+#endif
 
 void OGL_UnloadModelsImages(short Collection)
 {

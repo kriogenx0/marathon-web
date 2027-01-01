@@ -63,14 +63,21 @@ sprites, but none of its walls or skies.
 - Opened from https://dancepartygames.com, the game in progress and the saved
   games follow the player to any device (see "Saved progress on Dance Party
   Games").
-- Each game's data (up to about 75 MB) downloads once and is then kept in the
-  browser's cache storage (`packages.js`). The 3D models (about 65 MB more) aren't in it: the page fetches them while
-  the game can already be played, the current level's first (`models.js`, packed
-  by `pack-models.py`). Until a model is there, or if it can't be fetched, the
-  original sprites show. The browser keeps each model until it changes.
+- A game can be played after 18 to 24 MB, of up to 160 MB: the engine, and what
+  its first level needs (`packages.js`). The page fetches the rest while the
+  game is played, what the current level asks for first (`later.js`, packed by
+  `pack-later.py`): 3D models, new art, sounds, music, terminal pictures and the
+  later levels. Until they are there, or if they can't be fetched, the original
+  sprites and art show; only a level's map has to be there before it starts. A
+  thin bar at the bottom shows what is still to come of the level being played,
+  and nothing shows for later levels. The browser keeps everything until it
+  changes.
+- `web/first-level.json` lists what each first level needs. After a change to
+  the art, sounds or guns there, package the games with `FIRST_LEVEL=none` and
+  run `web/test/first-level.mjs`, which writes it, then package them again.
 - Phones and tablets: iOS reloads a page that takes too much memory, so there
   the page (`marathonSaveMemory` in `shell.html`) draws at most two pixels to a
-  point, fetches only the level's 3D models, and has the engine shrink large
+  point, loads only the level's files, and has the engine shrink large
   textures. Computers get everything at full size.
 - CHOOSE LEVEL on the main menu starts on any level, as holding keys while
   choosing New Game does on the desktop.
@@ -108,7 +115,7 @@ web/build-deps.sh                 # once, ~5 min: OpenAL Soft, libsndfile, Boost
 make -f web/Makefile -j4          # engine -> build-web/alephone.{js,wasm}
 for g in marathon marathon2 infinity; do web/package-data.sh $g; done   # -> build-web/*.data{,.js}
 cp web/shell.html build-web/index.html
-cp web/games.js web/packages.js web/hub.js web/models.js web/menus.js web/terminal-voice.js web/hud-weapons.js web/marathon3d*.js web/icons/* build-web/
+cp web/games.js web/packages.js web/hub.js web/later.js web/menus.js web/terminal-voice.js web/hud-weapons.js web/marathon3d*.js web/icons/* build-web/
 cp -R web/vendor build-web/
 cd build-web && python3 -m http.server 8080   # open http://localhost:8080/
 ```
@@ -137,6 +144,7 @@ node menus.mjs http://localhost:8080/   # downloads that fail, terminals and men
 node look.mjs http://localhost:8080/    # the mouse turns and looks up, and walking leaves the view alone
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
 node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choice of game
+node later.mjs http://localhost:8080/   # what is fetched while playing: the first level is complete, later ones wait or fill in, the loader
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
 ```
 

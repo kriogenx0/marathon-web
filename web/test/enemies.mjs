@@ -2,7 +2,7 @@
 // puts a Pfhor fighter in front of the player, and it must be drawn as a 3D
 // model while it stands and after it dies, without sending it to the graphics
 // card again every frame. The models come after the game has started (see
-// web/models.js): until the fighter's does, its sprites must show. Beside a
+// web/later.js): until the fighter's does, its sprites must show. Beside a
 // wall it must be drawn a little off it, as its limbs would reach into it.
 //
 //   node web/test/enemies.mjs [url]        (default http://127.0.0.1:8080/)
@@ -119,12 +119,12 @@ await page.addInitScript(() => {
 const fighter = {};
 fighter.asked = new Promise((resolve) => { fighter.tell = resolve; });
 fighter.released = new Promise((resolve) => { fighter.release = resolve; });
-await page.route('**/models/fighter-*.pack', async (route) => {
+await page.route('**/packs/fighter-*.pack', async (route) => {
   if (!fighter.failed) {
     fighter.failed = true;
     const name = route.request().url().split('/').pop();
     await route.abort();
-    const files = await page.evaluate((name) => JSON.parse(FS.readFile('/game/Plugins/3D Enemies/packs.json', { encoding: 'utf8' }))
+    const files = await page.evaluate((name) => window.marathonLater.packs
       .find(({ pack }) => pack === name).files, name);
     return fighter.tell({ files, url: route.request().url() });
   }
@@ -167,7 +167,7 @@ async function ahead(indices) {
 try {
   await page.goto(URL);
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
-  check((await page.evaluate(() => window.marathonModels.left)) > 50, 'the game can be played before its models are here');
+  check((await page.evaluate(() => window.marathonLater.left)) > 50, 'the game can be played before its models are here');
   await page.evaluate(({ script, plugin }) => {
     FS.mkdirTree('/game/Plugins/ZZ Enemy test');
     FS.writeFile('/game/Plugins/ZZ Enemy test/Plugin.xml', plugin);
@@ -190,7 +190,7 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.playing, null, { timeout: 120_000 });
   const started = Date.now();
-  await page.waitForFunction(() => window.marathonModels.left === 1, null, { timeout: 120_000 });
+  await page.waitForFunction(() => window.marathonLater.left === 1, null, { timeout: 120_000 });
   await sleep(3_000);
   await page.screenshot({ path: `${SHOTS}/10-enemy-before-its-model.png` });
   check(!(await page.evaluate((n) => window.draws[n], indices)), 'the fighter shows its sprites until its model is here');

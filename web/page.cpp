@@ -343,3 +343,62 @@ void web_page_idle()
 		EM_ASM({ if (window.marathonTerminal) window.marathonTerminal(!!$0); }, reading);
 	}
 }
+
+/* ---------- files fetched while the game runs (later.js) */
+
+static bool files_arrived = false;
+
+// The page has put more files, or parts of them, in their places.
+extern "C" EMSCRIPTEN_KEEPALIVE void marathon_files_arrived()
+{
+	files_arrived = true;
+}
+
+bool web_files_arrived()
+{
+	return std::exchange(files_arrived, false);
+}
+
+bool web_still_to_come(const char* path)
+{
+	return EM_ASM_INT({ return window.marathonLater.wantFile(UTF8ToString($0)); }, path);
+}
+
+bool web_sound_still_to_come(int group_offset)
+{
+	return EM_ASM_INT({ return window.marathonLater.wantSound($0); }, group_offset);
+}
+
+void web_entering_level()
+{
+	EM_ASM({ window.marathonLater.enterLevel(); });
+}
+
+void web_wait_for_level(short level)
+{
+	while (EM_ASM_INT({ return window.marathonLater.wantLevel($0); }, level))
+		emscripten_sleep(50);
+}
+
+// Lets the browser work until missing() is false, for this many milliseconds at most.
+template <typename Missing> static bool wait_while(Missing missing, double longest)
+{
+	for (const double start = emscripten_get_now(); missing(); emscripten_sleep(20))
+		if (emscripten_get_now() - start > longest) return false;
+	return true;
+}
+
+bool web_wait_for_file(const char* path)
+{
+	return wait_while([&] { return web_still_to_come(path); }, 8000);
+}
+
+bool web_wait_for_resource(const char* type, int id)
+{
+	return wait_while([&] { return EM_ASM_INT({ return window.marathonLater.wantResource(UTF8ToString($0), $1); }, type, id); }, 8000);
+}
+
+void web_wait_for_art()
+{
+	wait_while([] { return EM_ASM_INT({ return window.marathonLater.artOnItsWay(); }); }, 1500);
+}

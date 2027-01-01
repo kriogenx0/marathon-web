@@ -57,6 +57,9 @@ void OGL_StartTextures();
 // Done with the texture accounting
 void OGL_StopTextures();
 
+// Has a bitmap's textures made anew, after its replacement has changed
+void OGL_ResetBitmap(short Collection, short Bitmap);
+
 // Call this after every frame for housekeeping stuff
 void OGL_FrameTickTextures();
 

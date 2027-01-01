@@ -131,6 +131,10 @@ Feb 8, 2003 (Woody Zenfell):
 #include "SoundsPatch.h"
 #include "shell_options.h"
 
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
+
 /* ---------- constants */
 
 /* ---------- globals */
@@ -665,6 +669,10 @@ extern bool is_network_pregame;
 bool entering_map(bool restoring_saved)
 {
 	bool success= true;
+
+#ifdef __EMSCRIPTEN__
+	web_entering_level();
+#endif
 
 	/* if any active monsters think they have paths, we'll make them reconsider */
 	initialize_monsters_for_new_level();

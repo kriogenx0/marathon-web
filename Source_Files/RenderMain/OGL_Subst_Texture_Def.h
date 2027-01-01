@@ -62,6 +62,7 @@ OGL_TextureOptions *OGL_GetTextureOptions(short Collection, short CLUT, short Bi
 int OGL_CountTextures(short Collection);
 void OGL_LoadTextures(short Collection);
 void OGL_UnloadTextures(short Collection);
+bool OGL_LoadArrivedTexture(); // loads one texture that was fetched after its level started; false if there is none
 
 class InfoTree;
 void parse_mml_opengl_texture(const InfoTree& root);

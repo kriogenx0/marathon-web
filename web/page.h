@@ -40,6 +40,18 @@ std::string web_saved_game_path(int index);
 // Screen flashes are toned down when the player asks for it.
 bool web_reduce_flashing();
 
+// The game starts before all of its files have been fetched (web/later.js).
+// The page fetches a file sooner once the engine has asked for it here.
+bool web_still_to_come(const char* path);	// a file under /game
+bool web_sound_still_to_come(int group_offset);	// a sound, by its place in the sound file
+bool web_files_arrived();	// whether any came since the last call
+void web_entering_level();	// what is asked for from now on is for this level
+void web_wait_for_level(short level);	// until the map file has this level
+// For a few seconds at most; whether it is here.
+bool web_wait_for_file(const char* path);
+bool web_wait_for_resource(const char* type, int id);	// a picture or sound in the map file
+void web_wait_for_art();	// a moment, if the level's pictures are still to come
+
 // Shows a caption for something said out loud.
 void web_caption(const char* text);
 

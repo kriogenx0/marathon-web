@@ -284,6 +284,9 @@ struct Model {
 	bool load()
 	{
 		if (loaded) return !parts.empty();
+#ifdef __EMSCRIPTEN__
+		if (web_still_to_come(file.GetPath())) return false;	// its sprites show until then
+#endif
 		loaded = true;
 
 		OpenedFile opened;
