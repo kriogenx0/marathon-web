@@ -185,6 +185,8 @@
 
   window.marathonVoice = {
     page: shown,
+    // Whether this game has any recordings: the setting only shows then.
+    recorded: () => load().then(() => Object.keys(index).length > 0),
     // The pause menu stops the voice; it reads on when the game goes on.
     paused(on) {
       paused = on;

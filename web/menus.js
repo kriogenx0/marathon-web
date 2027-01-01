@@ -146,10 +146,20 @@
     function engineDialog(run) {
       return () => { sheet.hidden = true; redraw = null; run(); };
     }
+    let voiced = false;   // this game's terminals have recordings to play
     function openSettings() {
       const paused = !pause.hidden;
+      if (!voiced && window.marathonVoice) {
+        window.marathonVoice.recorded().then((any) => {
+          if (!any || voiced) return;
+          voiced = true;
+          if (sheet.hidden || title.textContent !== 'SETTINGS') return;
+          const row = settingRow(SETTINGS.find((s) => s.option === 'voice')), more = body.querySelector('.more');
+          if (more) more.before(row); else body.append(row);
+        });
+      }
       openSheet('SETTINGS', () => {
-        body.append(...SETTINGS.map(settingRow));
+        body.append(...SETTINGS.filter((s) => s.option !== 'voice' || voiced).map(settingRow));
         const more = el('div', { className: 'more' });
         if (!paused) {
           more.append(button('MORE PREFERENCES', engineDialog(() => page.call('marathon_menu_command', 5))));

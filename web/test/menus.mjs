@@ -110,6 +110,8 @@ const parts = {
 
   async touch() {
     const page = await open(PHONE);
+    // As if this game had a recording.
+    await page.route('**/voice/inf/index.json', (r) => r.fulfill({ json: { '00000000': 1 } }));
     check(!(await tooSmall(page)).length, `start page buttons are 44 px or more (${await tooSmall(page)})`);
     check(await newGame(page, TERMINALS), 'a game starts by touch');
     check(await until('the terminal', () => visible(page, '#terminal')), 'a terminal shows its own buttons');
@@ -155,6 +157,8 @@ const parts = {
     await shot(page, 'touch-controls');
     await press(page, '#sheet-back');
     await press(page, '#pause-settings');
+    check(await until('the voice setting', () => page.evaluate(() => /aloud/.test(document.getElementById('sheet-body').textContent)), 5_000),
+      'reading aloud can be turned off once there are recordings');
     check(!(await tooSmall(page)).length, `settings are 44 px or more (${await tooSmall(page)})`);
     await shot(page, 'touch-settings');
     await press(page, '#sheet-back');
@@ -194,7 +198,12 @@ const parts = {
     check(await until('the pause screen', () => visible(page, '#pause'), 10_000), 'Escape pauses');
     check(await page.evaluate(() => document.activeElement.id) === 'resume', 'RESUME has the keyboard');
     await shot(page, 'desktop-pause');
+    // The voice is offered only in a game with recordings.
+    const voiceRow = () => page.evaluate(() => [...document.querySelectorAll('.setting')].some((r) => r.textContent.includes('aloud')));
     await press(page, '#pause-settings');
+    await sleep(500);
+    const recorded = await page.evaluate(() => marathonVoice.recorded());
+    check(await voiceRow() === recorded, `reading aloud is offered only with recordings (${recorded})`);
     await page.evaluate(() => {
       const row = (name) => [...document.querySelectorAll('.setting')].find((r) => r.textContent.includes(name)).querySelector('input, select');
       const set = (name, value) => { const n = row(name); n.type === 'checkbox' ? n.checked = value : n.value = value; n.dispatchEvent(new Event(n.type === 'range' ? 'input' : 'change')); };
