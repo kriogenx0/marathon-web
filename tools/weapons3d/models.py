@@ -1281,11 +1281,19 @@ def m1_rifle():
 
     def opened(p):
         return (np.abs(p[:, 0]) * np.cos(reach) - p[:, 1] * np.sin(reach)).astype(np.float32)
-    plates = union(cyl(112, -232, -96, r=2), *[place(box((14.5, 12, 66), (0, 117, 0), r=3), at=(0, 0, -164), rz=a) for a in np.arange(-56, 57, 16)])
+    plates = union(cyl(104, -232, -96, r=2), *[place(box((13.5, 12, 66), (0, 109, 0), r=3), at=(0, 0, -164), rz=a) for a in np.arange(-56, 57, 16)])
     drum = -190                     # its middle, below the barrel
     around = [(165 * np.sin(a), drum + 165 * np.cos(a)) for a in np.radians(np.arange(80, 320, 40))] + [(-154, -64), (154, -64)]
     front, back = at(21, 0)[0], at(67, 0)[0]
     tubes = union(*[cyl(55, front, back, p, r=22) for p in around])
+    # The ring in front of the plates: thick, and it reaches back over them, so
+    # only a short piece of the heat sink shows (Alex). Its back is in the dark,
+    # and it leaves room for the two cylinders that lie against the barrel.
+    rear_edge = -178
+    nests = [cyl(59, front - 8, back, p, r=18) for p in around[-2:]]
+
+    def bevel(p):                   # its front edge slopes in, so the slim tip stands clear of it
+        return ((np.hypot(p[:, 0], p[:, 1]) - 131 - (p[:, 2] + 306) * .4) * .93).astype(np.float32)
     outline = [at(*p) for p in ((66, 8), (72, 8), (73, 3), (86, 3), (87, 6), (93, 9), (113, 8), (114, 5.5), (117, 5.5), (118, 14), (124, 25), (125, 27.5), (122, 27),
                                 (117, 22), (94, 21.5), (92.5, 28), (94.5, 31), (98, 42), (92, 45), (86, 49), (84, 47), (83, 44), (70, 37), (66, 35))]
     fingers = [at(*p) for p in ((73, 23), (84, 23), (84, 28), (81, 30), (88.5, 37), (91, 43), (88, 45.5), (86, 45), (84, 41), (74, 31))]
@@ -1342,14 +1350,9 @@ def m1_rifle():
     body = [
         Piece(turned((-96, 420, 126)), M1_STEEL.painted(shine), 4, .2),
         Piece(plates, M1_GREY, 2.4, .3),                                             # heat sink plates (Alex)
-        Piece(cut(turned((-306, -222, 140)), both(cyl(126, -250, -200, r=1), opened)), M1_STEEL.painted(shine), 3.5, .2),  # the lip over them
+        Piece(cut(both(turned((-306, rear_edge, 155)), bevel), cyl(121, -250, -100, r=1), *nests), M1_STEEL.painted(shine), 3, .2),
+        Piece(cut(cyl(149, rear_edge - 6, rear_edge + 1.5, r=1.5), cyl(121, -250, -100, r=1), *nests), BLACK, 2.6, .25),
         Piece(cut(turned((-290, -98, 138)), opened), M1_STEEL.painted(shine), 3.5, .2),  # smooth on either side of the opening
-        # The tip: three sizes of circle, each clearly smaller than the last (Alex).
-        Piece(turned((-340, -298, 112), (-436, -384, 125)), M1_STEEL.painted(shine), 3, .2),  # the neck, and the front of the large one
-        Piece(turned((-388, -332, 125)), BLACK, 3, .25),                             # its black back half
-        Piece(turned((-512, -420, 90)), M1_STEEL.painted(_sheen((32, 33, 37), (150, 153, 158), 0, 84)), 2.6, .25),
-        Piece(cut(union(turned((-575, -495, 56)), ellipsoid((53, 53, 24), (0, 0, -569)), k=4), cyl(33, -640, -520, r=3), k=4), M1_STEEL.painted(_sheen((40, 42, 46), (176, 179, 184), -20, 60)), 1.5, .5),
-        Piece(cut(cyl(32, -530, -515, r=1), cyl(20, -560, -500, r=1)), BLACK, 2, .3),   # rim deep in the bore the bullets leave by (Alex)
         Piece(tubes, M1_STEEL.painted(_sheen((50, 52, 56), (140, 143, 148), -60, 210)), 3.4, .25),  # grenade cylinders (Alex)
         Piece(union(*[cyl(55.8, 96, 101, p, r=1) for p in around]), BLACK, 2.4),
         Piece(union(cyl(150, front + 30, back - 14, (0, drum), r=6), cyl(205, back - 14, back + 8, (0, drum), r=6)), BLACK, 4, .3),  # the drum's core and back plate
@@ -1362,9 +1365,20 @@ def m1_rifle():
         Piece(both(rear, pale), M1_GREY, 2.4, .25),
         Piece(cone((0, *at(83, 24)[::-1]), (0, *at(81, 29)[::-1]), 8, 6), BLACK, 2),  # trigger (Alex)
     ] + top + detail
+    # The tip: three sizes of circle, each clearly smaller than the last (Alex).
+    # Bungie drew it slim at rest and large in the reload, so it is a part of its
+    # own, made as large as in the reload and drawn smaller the rest of the time
+    # (keys in weapons.mml). Its neck reaches far into the ring to leave no gap.
+    nose = [
+        Piece(turned((-340, -185, 100), (-340, -298, 110), (-442, -388, 130)), M1_STEEL.painted(shine), 3, .2),  # the neck, and the front of the large one
+        Piece(turned((-392, -334, 130)), BLACK, 3, .25),                             # its black back half
+        Piece(turned((-514, -428, 86)), M1_STEEL.painted(_sheen((32, 33, 37), (150, 153, 158), 0, 82)), 2.6, .25),
+        Piece(cut(union(turned((-575, -498, 43)), ellipsoid((40, 40, 20), (0, 0, -569)), k=4), cyl(25, -640, -520, r=3), k=4), M1_STEEL.painted(_sheen((40, 42, 46), (176, 179, 184), -16, 46)), 1.5, .5),
+        Piece(cut(cyl(25, -530, -515, r=1), cyl(15, -560, -500, r=1)), BLACK, 1.6, .3),   # rim deep in the bore the bullets leave by (Alex)
+    ]
     hands = held((.35, -.6, 1), size=1.55, seed=4, trigger=(0, -192, 603), at=(0, *at(88, 32)[::-1]), rx=-16, radius=34) \
         + held((-1, -.1, 1), size=1.6, seed=3, at=(-30, drum, -100), rx=-90, radius=230, mirror=True)     # left hand, palm up under the grenade cylinders (Alex)
-    return {"body": body, "hands": hands, "flash": flash(380, (0, 0, -590))}
+    return {"body": body, "nose": nose, "hands": hands, "flash": flash(380, (0, 0, -560))}
 
 
 def _smooth(points, rounds=2):
