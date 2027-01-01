@@ -44,7 +44,8 @@ sprites, but none of its walls or skies.
 - A voice reads the terminals, a paragraph at a time, and turns the page when
   it gets past the end; turning a page by hand takes over for the rest of that
   terminal, and the voice never closes one. "Read terminals aloud" in settings,
-  there once a game has recordings, turns it off. The clips are in `web/voice/<m1|m2|inf>/<key>.m4a`, named by a
+  there once a game has recordings (its `index.json` is `{}` until then), turns
+  it off. The clips are in `web/voice/<m1|m2|inf>/<key>.m4a`, named by a
   hash of the paragraph's letters and digits, so `terminal-voice.js` finds them
   from the text on screen (`web_terminal_page` in `page.cpp`). They are
   recorded by `tools/terminal-voice` (Chatterbox, MIT licence, voice 3 in the
