@@ -68,6 +68,9 @@ async function play(id) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const problems = [];
   const page = await context.newPage();
+  // CI's slower machines draw less than one frame a second without a graphics
+  // card, and a screenshot waits for the frames already under way.
+  page.setDefaultTimeout(120_000);
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('console', (m) => {
     // Effects drawn with a shader the browser rejects are missing in the game.

@@ -22,6 +22,10 @@ const browser = await chromium.launch({
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+// CI's slower machines draw less than one frame a second without a graphics
+// card, and a screenshot waits for the frames already under way.
+const PATIENCE = 120_000;
+page.setDefaultTimeout(PATIENCE);
 
 // The engine's largest indexed draw: only the 3D weapon models
 // (web/plugins/3D Weapons) send thousands of vertices at once.
@@ -117,6 +121,7 @@ try {
   check(art > 150 && below < 20, `the chapter picture fits its screen (brightness ${art}, below it ${below})`);
   await page.keyboard.press('Enter');
   await sleep(15_000);
+  await page.waitForFunction(() => (Module.marathon3d?.renderer?.stats.frames ?? 10) >= 10);
   // In a level the game view fills the screen and the overlay HUD
   // (web/plugins/Overlay HUD) draws a red health bar with a blue oxygen bar
   // under it, right of the motion sensor in the bottom-left corner (positions for the 1280x800 viewport).
@@ -223,6 +228,7 @@ try {
   // game, the overlay appears, the movement stick walks and dragging turns.
   const phone = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
   const tp = await phone.newPage();
+  tp.setDefaultTimeout(PATIENCE);
   tp.on('pageerror', (e) => problems.push(`touch page error: ${e.message}`));
   await tp.goto(URL);
   await tp.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });

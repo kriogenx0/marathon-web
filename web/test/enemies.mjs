@@ -53,6 +53,9 @@ const browser = await chromium.launch({
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+// CI's slower machines draw less than one frame a second without a graphics
+// card, and a screenshot waits for the frames already under way.
+page.setDefaultTimeout(120_000);
 const problems = [];
 page.on('pageerror', (e) => problems.push(e.message));
 
@@ -105,7 +108,7 @@ function check(ok, what) {
 async function watch(indices) {
   await page.evaluate(() => { window.draws = {}; window.uploaded = 0; });
   await sleep(2_000);
-  await page.waitForFunction((n) => window.draws[n] > 5, indices, { timeout: 30_000 }).catch(() => {});
+  await page.waitForFunction((n) => window.draws[n] > 5, indices, { timeout: 60_000 }).catch(() => {});
   return page.evaluate(() => ({ draws: window.draws, uploaded: window.uploaded }));
 }
 
@@ -133,14 +136,14 @@ try {
   await page.click('#mainmenu button[data-item="1"]');
   await sleep(2_000);
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => window.playing, null, { timeout: 60_000 });
+  await page.waitForFunction(() => window.playing, null, { timeout: 120_000 });
   const started = Date.now();
-  await page.waitForFunction(() => window.marathonModels.left === 1, null, { timeout: 60_000 });
+  await page.waitForFunction(() => window.marathonModels.left === 1, null, { timeout: 120_000 });
   await sleep(3_000);
   await page.screenshot({ path: `${SHOTS}/10-enemy-before-its-model.png` });
   check(!(await page.evaluate((n) => window.draws[n], indices)), 'the fighter shows its sprites until its model is here');
   fighter.release();
-  await page.waitForFunction((n) => window.draws[n] > 0, indices, { timeout: 60_000 });
+  await page.waitForFunction((n) => window.draws[n] > 0, indices, { timeout: 120_000 });
   check(true, `then it is drawn as a 3D model (${indices / 3} triangles), though its first download failed`);
   await sleep(1_000);
   const standing = await watch(indices);
