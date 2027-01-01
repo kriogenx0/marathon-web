@@ -43,8 +43,15 @@ CXXFLAGS := $(CFLAGS) -std=c++17
 # ASYNCIFY lets the engine's blocking loops (menus, dialogs, the game loop)
 # yield to the browser each frame instead of being rewritten around
 # emscripten_set_main_loop.
+#
+# Safari optimizes each function that runs often, and for one of 40 KB or more
+# of WebAssembly takes hundreds of megabytes while it does: enough for an iPhone
+# to close the page. So nothing large is put inside its only caller, and large
+# functions that never yield go without Asyncify's additions.
+ASYNCIFY_NOT := draw_renderlist,realize_glenv,ConvertShader,gl4es_*,parse_dim3*,set_theme_defaults*,_ParseAllMML*,parse_mml_*,PluginLoader::ParsePlugin*
 LDFLAGS := $(OPT) $(EXCEPTIONS) $(PORTS) \
-  -sASYNCIFY=1 -sASYNCIFY_STACK_SIZE=131072 \
+  -sASYNCIFY=1 -sASYNCIFY_STACK_SIZE=131072 '-sASYNCIFY_REMOVE=$(ASYNCIFY_NOT)' \
+  -sBINARYEN_EXTRA_PASSES=--one-caller-inline-max-function-size=200 \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=256MB -sSTACK_SIZE=2MB \
   -sFORCE_FILESYSTEM=1 -sEXIT_RUNTIME=0 -sINVOKE_RUN=0 \
   -sEXPORTED_RUNTIME_METHODS=FS,callMain,UTF8ToString \
