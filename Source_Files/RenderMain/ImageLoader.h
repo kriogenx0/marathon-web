@@ -50,7 +50,7 @@ class ImageDescriptor
 public:
 	
 	bool IsPresent() const {return (Pixels != NULL); }
-	bool IsPremultiplied() const { return (IsPresent() ? PremultipliedAlpha : false); }
+	bool IsPremultiplied() const { return ((IsPresent() || Described) ? PremultipliedAlpha : false); }
 
 	bool LoadFromFile(FileSpecifier& File, int ImgMode, int flags, int actual_width = 0, int actual_height = 0, int maxSize = 0);
 
@@ -93,7 +93,11 @@ public:
 
 	// Clearing
 	void Clear()
-		{Width = Height = Size = 0; delete []Pixels; Pixels = NULL;}
+		{Width = Height = Size = 0; delete []Pixels; Pixels = NULL; Described = false;}
+
+	// Lets go of the pixels; what else is known about the image stays
+	void ReleasePixels()
+		{if (Pixels) Described = true; delete []Pixels; Pixels = NULL;}
 
 	ImageDescriptor(const ImageDescriptor &CopyFrom);
 	
@@ -122,6 +126,7 @@ private:
 	bool SkipMipMapFromFile(OpenedFile &File, int flags, int level, DDSURFACEDESC2 &ddsd);
 
 	ImageFormat Format;
+	bool Described = false; // its pixels were released
 };
 
 template <typename T>

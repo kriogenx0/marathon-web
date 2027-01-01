@@ -309,7 +309,7 @@
   // (OGL_Setup.cpp), by type: walls, skies, creatures and things, weapons in
   // hand, the on-screen display, 3D models. 0 is no limit.
   window.marathonSaveMemory = matchMedia('(pointer: coarse)').matches;
-  window.marathonTextureLimits = marathonSaveMemory ? [256, 1024, 256, 512, 0, 512] : [];
+  window.marathonTextureLimits = marathonSaveMemory ? [512, 1024, 256, 512, 512, 512] : [];
   if (marathonSaveMemory && devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
 </script>
 <script src="games.js"></script>

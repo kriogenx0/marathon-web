@@ -276,14 +276,16 @@ inline bool StringPresent(vector<char>& String)
 GLint glMaxTextureSize = 0;
 bool hasS3TC = false;
 
-void OGL_TextureOptionsBase::Load()
+void OGL_TextureOptionsBase::Load(short UsedAs)
 {
 	FileSpecifier File;
 
 	GLint maxTextureSize = glMaxTextureSize;
-	if (GetMaxSize())
+	int MaxSize = GetMaxSize();
+	if (Type < 0 && UsedAs >= 0) MaxSize = OGL_LimitTextureSize(UsedAs, MaxSize);
+	if (MaxSize)
 	{
-		maxTextureSize = MIN(maxTextureSize, GetMaxSize());
+		maxTextureSize = MIN(maxTextureSize, MaxSize);
 	}
 	
 	int flags = npotTextures ? 0 : ImageLoader_ResizeToPowersOfTwo;
@@ -401,6 +403,23 @@ void OGL_TextureOptionsBase::Unload()
 	NormalImg.Clear();
 	GlowImg.Clear();
 	OffsetImg.Clear();
+}
+
+void OGL_TextureOptionsBase::ReleasePixels()
+{
+	NormalImg.ReleasePixels();
+	GlowImg.ReleasePixels();
+	OffsetImg.ReleasePixels();
+}
+
+bool OGL_SavesMemory()
+{
+#ifdef __EMSCRIPTEN__
+	static const bool Saves = EM_ASM_INT({ return window.marathonSaveMemory ? 1 : 0; });
+	return Saves;
+#else
+	return false;
+#endif
 }
 
 int OGL_LimitTextureSize(int Type, int MaxSize)

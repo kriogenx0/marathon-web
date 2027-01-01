@@ -184,6 +184,10 @@ class TextureManager
 	// This one tries to load substitute textures into NormalBuffer and GlowBuffer;
 	// it returns whether such textures were loaded.
 	bool LoadSubstituteTexture();
+
+	// Reads the substitute texture if it isn't in memory, where memory is short;
+	// it is let go of with this object.
+	void NeedSubstitute();
 	
 	// This one finds the width, height, etc. of a texture type;
 	// it returns "false" if some texture's dimensions do not fit.

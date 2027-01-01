@@ -403,6 +403,8 @@ void GLCapture_BufferData(GLenum target, GLsizeiptr size, const GLvoid *data, GL
 			const m = Module.marathon3d;
 			if (m) m.buffer($0, HEAPU8.slice($1, $1 + $2));
 		}, id, copy.data(), int(copy.size()));
+		// OpenGL would keep two more copies, and only draws from buffers as a testing aid.
+		if (!EM_ASM_INT({ return Module.marathon3d && Module.marathon3d.alsoOpenGL ? 1 : 0; })) return;
 	}
 	glBufferDataARB(target, size, data, usage);
 }

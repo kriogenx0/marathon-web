@@ -211,6 +211,10 @@ struct OGL_Texture_Configure
 // OGL_NUMBER_OF_TEXTURE_TYPES is 3D models' skins.
 int OGL_LimitTextureSize(int Type, int MaxSize);
 
+// Where memory is short, a substitute texture is read from its file when it is
+// first drawn and not kept once the graphics card has it.
+bool OGL_SavesMemory();
+
 // Here are some control flags
 enum
 {

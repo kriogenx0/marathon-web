@@ -610,6 +610,7 @@ void OGL_ModelData::Load()
 	
 	Model.AdjustNormals(NormalType,NormalSplit);
 	Model.CalculateTangents();
+	if (Lit) std::vector<vec4>().swap(Model.Tangents); // its shader has no use for them
 	
 	// Don't forget the skins; a lit model's load when they are first seen
 	if (!Lit) OGL_SkinManager::Load();

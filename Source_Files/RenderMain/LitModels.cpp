@@ -191,25 +191,39 @@ GLuint ModelPoses::pose(Model3D& model, Moment moment)
 		}
 	const GLuint buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
 	_poses[moment] = {buffer, machine_tick_count()};
+	_all_bytes += pose_bytes();
 	return buffer;
 }
 
 // A long fight goes through thousands of poses, more than a phone has room for.
 void ModelPoses::forget_old_poses()
 {
-	constexpr size_t MOST = 64;
-	constexpr uint64_t RECENT = MACHINE_TICKS_PER_SECOND; // may still be on its way to the screen
-	if (_poses.size() < MOST) return;
-	std::vector<std::pair<uint64_t, Moment>> by_age;
-	for (const auto& pose : _poses) by_age.push_back({pose.second.used, pose.first});
+	const size_t most = (OGL_SavesMemory() ? 16 : 128) << 20; // bytes, of all models together
+	constexpr uint64_t RECENT = MACHINE_TICKS_PER_SECOND / 4; // may still be on its way to the screen
+	if (_all_bytes < most) return;
+	std::vector<std::tuple<uint64_t, ModelPoses*, Moment>> by_age;
+	for (ModelPoses* model : all())
+		for (const auto& pose : model->_poses) by_age.push_back({pose.second.used, model, pose.first});
 	std::sort(by_age.begin(), by_age.end());
 	const uint64_t now = machine_tick_count();
-	for (size_t i = 0; i < by_age.size() / 2 && by_age[i].first + RECENT < now; ++i)
+	for (const auto& [used, model, moment] : by_age)
 	{
-		const auto old = _poses.find(by_age[i].second);
+		if (_all_bytes < most / 4 * 3 || used + RECENT > now) break;
+		const auto old = model->_poses.find(moment);
 		glDeleteBuffersARB(1, &old->second.buffer);
-		_poses.erase(old);
+		_all_bytes -= model->pose_bytes();
+		model->_poses.erase(old);
 	}
+}
+
+size_t ModelPoses::pose_bytes() const { return _corners.size() * sizeof(PosedVertex); }
+
+size_t ModelPoses::_all_bytes = 0;
+
+std::set<ModelPoses*>& ModelPoses::all()
+{
+	static auto& models = *new std::set<ModelPoses*>; // outlives the models, some of which are static
+	return models;
 }
 
 // Tells the shader where the shot flashes. Its strength fades between frames.
@@ -295,6 +309,7 @@ void ModelPoses::clear(bool delete_buffers)
 		for (auto& pose : _poses)
 			glDeleteBuffersARB(1, &pose.second.buffer);
 	}
+	_all_bytes -= _poses.size() * pose_bytes();
 	_corners.clear();
 	_poses.clear();
 }

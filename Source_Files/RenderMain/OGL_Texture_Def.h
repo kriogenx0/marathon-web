@@ -142,8 +142,10 @@ struct OGL_TextureOptionsBase
 	float MinGlowIntensity;
 	
 	// For convenience
-	void Load();
+	// UsedAs: the texture type to take the size limit of, if this has none of its own
+	void Load(short UsedAs = -1);
 	void Unload();
+	void ReleasePixels();
 
 	virtual int GetMaxSize();
 	

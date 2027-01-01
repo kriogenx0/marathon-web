@@ -188,7 +188,7 @@ ImageDescriptor::ImageDescriptor(const ImageDescriptor &copyFrom) :
 	PremultipliedAlpha(copyFrom.PremultipliedAlpha)
 {
 	if (copyFrom.Pixels) {
-		Pixels = new uint32[copyFrom.Size];
+		Pixels = new uint32[(copyFrom.Size + 3) / 4];
 		memcpy(Pixels, copyFrom.Pixels, copyFrom.Size);
 	} else {
 		Pixels = NULL;
