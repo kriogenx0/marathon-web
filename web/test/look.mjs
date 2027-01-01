@@ -1,5 +1,6 @@
 // Looking around: with settings saved by an older version, the mouse turns the
 // player and looks up, and walking leaves the view where the player looks.
+// Looking up as far as it goes stops there, without springing back.
 //
 //   node web/test/look.mjs [url]          (default http://127.0.0.1:8080/)
 //
@@ -73,6 +74,34 @@ try {
   check(Math.hypot(look.x - turned.x, look.y - turned.y) > 0.1, 'the player walks');
   check(Math.abs(look.pitch - turned.pitch) < 1, `walking leaves the view where it was (${turned.pitch} to ${look.pitch})`);
   check(await page.evaluate(() => Module._marathon_get_setting(7)) === 90, 'the field of view is 90°');
+
+  // How far up each drawn picture looks, from its view matrix (marathon3d-renderer.js).
+  await page.evaluate(() => {
+    window.drawn = [];
+    const api = Module.marathon3d, frame = api.frame;
+    api.frame = (words, GL) => {
+      const u = new Uint32Array(words), f = new Float32Array(u.buffer), views = {};
+      let world = null;
+      for (let i = 0; i < u.length && u[i + 1]; i += u[i + 1]) {
+        if (u[i] !== 1) continue;
+        const projection = f.subarray(i + 46, i + 62).join();
+        world ??= projection;
+        if (projection === world) { const v = f.subarray(i + 30, i + 46).join(); views[v] = (views[v] || 0) + 1; }
+      }
+      const view = Object.entries(views).sort((a, b) => b[1] - a[1])[0]?.[0].split(',').map(Number);
+      if (view) drawn.push(Math.asin(-view[10] / Math.hypot(view[2], view[6], view[10])) * 180 / Math.PI);
+      frame(words, GL);
+    };
+  });
+  for (const way of [-1, 1]) {
+    await page.evaluate(() => { drawn.length = 0; });
+    for (let i = 0; i < 60; i++) { await move(0, 10 * way); await sleep(20); }
+    await sleep(1_500);
+    const seen = await page.evaluate(() => drawn.slice());
+    const end = seen.at(-1), furthest = way < 0 ? Math.max(...seen) : Math.min(...seen);
+    check(seen.length > 5 && Math.abs(end) > 25 && Math.abs(furthest - end) < 0.1,
+      `looking ${way < 0 ? 'up' : 'down'} stops at the limit (furthest ${furthest.toFixed(2)}, then ${end.toFixed(2)})`);
+  }
 } catch (e) {
   check(false, e.message);
 }

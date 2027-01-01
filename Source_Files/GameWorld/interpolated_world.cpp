@@ -742,6 +742,9 @@ static void show_aim_now(view_data* view, float shown_fraction)
 		pitch -= full_circle;
 	_fixed lowest, highest;
 	get_absolute_pitch_range(&lowest, &highest);
+	// The game stops at whole angles; past them the picture would spring back.
+	lowest = FIXED_INTEGERAL_PART(lowest) * FIXED_ONE;
+	highest = FIXED_INTEGERAL_PART(highest) * FIXED_ONE;
 	pitch = std::clamp<int64_t>(pitch + ahead(now.pitch, coming.pitch, previous_tick_aim.pitch, current_tick_aim.pitch), lowest, highest);
 	view->virtual_pitch = normalize(pitch);
 
