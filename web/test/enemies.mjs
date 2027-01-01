@@ -65,7 +65,7 @@ function Triggers.idle()
   if beside_wall then
     local w = beside_wall
     p:position(w.x + 1.25 * w.nx, w.y + 1.25 * w.ny, w.q.floor.height, w.q)
-    p.yaw = math.deg(math.atan(-w.ny, -w.nx)) % 360
+    p.yaw = math.deg(math.atan2(-w.ny, -w.nx)) % 360
     p.pitch = 0
     fighter.yaw = (p.yaw - 45) % 360     -- its staff reaches into the wall
   end
@@ -73,8 +73,8 @@ function Triggers.idle()
   if ticks > 600 and not beside_wall then
     if fighter.valid then x, y = fighter.x, fighter.y end
     local dx, dy = x - p.x, y - p.y
-    p.yaw = math.deg(math.atan(dy, dx)) % 360
-    p.pitch = math.max(-30, -math.deg(math.atan(0.5, math.sqrt(dx * dx + dy * dy))))
+    p.yaw = math.deg(math.atan2(dy, dx)) % 360
+    p.pitch = math.max(-30, -math.deg(math.atan2(0.5, math.sqrt(dx * dx + dy * dy))))
   end
 end`;
 const PLUGIN = `<plugin name="ZZ Enemy test" version="1.0" minimum_version="20150620">
