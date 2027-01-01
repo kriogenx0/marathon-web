@@ -17,6 +17,10 @@ const GAMES = {
   marathon2: { title: 'MARATHON 2', first: 'Waterloo Waterpark', second: 'The Slings & Arrows of Outrageous Fortune' },
 };
 
+// The engine's memory must not grow past what it starts with: iOS copies all of
+// it to grow it, and holds the old copies for a while.
+const PHONE_MB = { engine: 256, textures: 100 };
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
@@ -138,7 +142,65 @@ async function play(id) {
   await context.close();
 }
 
+// A phone gives the page little memory and reloads it when it takes more, so
+// there each game has to fit: on its first level, and still after another.
+async function phone(id) {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(120_000);
+  await page.addInitScript(() => {
+    // The bytes of each texture WebGL has, its smaller copies left out.
+    window.textureBytes = 0;
+    for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+      const sizes = new WeakMap();
+      let unit = 0;
+      const on = (name, fn) => {
+        const original = P[name];
+        P[name] = function (...args) { fn(...args); return original.apply(this, args); };
+      };
+      const units = {};
+      const give = (w, h) => {
+        const tex = units[unit];
+        if (!tex) return;
+        window.textureBytes += w * h * 4 - (sizes.get(tex) || 0);
+        sizes.set(tex, w * h * 4);
+      };
+      on('activeTexture', (u) => { unit = u; });
+      on('bindTexture', (target, tex) => { if (target === 0x0DE1) units[unit] = tex; });
+      on('texImage2D', (target, level, format, w, h, ...rest) => { if (!level && rest.length >= 4) give(w, h); });
+      if (P.texStorage2D) on('texStorage2D', (target, levels, format, w, h) => give(w, h));
+      on('deleteTexture', (tex) => { if (tex) { window.textureBytes -= sizes.get(tex) || 0; sizes.delete(tex); } });
+    }
+  });
+  await page.goto(`${URL_}?game=${id}`);
+  await ready(page);
+  await page.tap('#play');
+  await menu(page);
+  for (const number of [0, 3]) {
+    if (number) {
+      await page.evaluate(() => Module._marathon_touch_menu());
+      await sleep(3_000);
+      await page.evaluate(() => Module._marathon_pause_command(5));   // save and exit
+      await page.waitForSelector('#mainmenu:not([hidden])');
+    }
+    await page.evaluate((n) => {
+      Module._marathon_choose_level(JSON.parse(UTF8ToString(Module._marathon_levels()))[n].number);
+      Module._marathon_menu_command(20);
+    }, number);
+    const at = await onLevel(page);
+    await sleep(5_000);
+    const mb = await page.evaluate(() => ({ engine: HEAPU8.length / 1048576, textures: window.textureBytes / 1048576 }));
+    check(mb.engine <= PHONE_MB.engine && mb.textures <= PHONE_MB.textures,
+      `${id}: ${at} fits a phone (engine ${mb.engine.toFixed()} MB, textures ${mb.textures.toFixed()} MB)`);
+  }
+  await page.screenshot({ path: `${SHOTS}/24-${id}-phone.png` });
+  await context.close();
+}
+
 // Both at once: they're separate browsers' worth of storage.
 await Promise.all(Object.keys(GAMES).map((id) => play(id).catch((e) => check(false, `${id}: exception: ${e.message}`))));
+await Promise.all(['infinity', ...Object.keys(GAMES)].map((id) => phone(id).catch((e) => check(false, `${id} on a phone: exception: ${e.message}`))));
 await browser.close();
 process.exit(failed ? 1 : 0);
