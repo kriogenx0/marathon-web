@@ -17,6 +17,7 @@
 - See-through walls: smooth outlines, rounded bars and material maps from `tools/texture-upscale/grilles.py`. Marathon 2's stone one (18:9) is redrawn as carved, open windows by `windows.py` (Alex, 2026-12-31).
 - On-screen display: a glass-fronted motion sensor and lit health and oxygen tubes, drawn by `tools/hud/hud.py`. The sensor sits in the bottom-left corner with the tubes beside it (Alex, 2026-12-31); same readings.
 - Guns and enemies: 3D models (web/plugins/3D Weapons, 3D enemies).
+- Creatures beside a wall: a 3D body reaches farther than the flat picture that the game was made for, so it is drawn a little off the wall, and limbs that still reach it are held back (`keep_off_walls` in `Source_Files/RenderMain/LitModels.cpp`, `Shaders/lit_model.vert`; Alex, 2027-01-01: "Make sure characters arent in the wall"). Only the drawing moves: where a creature is, walks and can be hit stays Bungie's.
 
 ### Known gaps against the realistic rules
 

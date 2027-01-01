@@ -10,7 +10,7 @@
 // The frame layout below must match GLCapture.cpp.
 import * as THREE from './vendor/three.module.min.js';
 
-const HEADER = 229;
+const HEADER = 254;
 const VERTEX_FLOATS = 22;
 const CMD_DRAW = 1, CMD_CLEAR = 2;
 const KIND_TRIANGLES = 0;
@@ -22,17 +22,18 @@ const H = {
   tex0: 26, tex2D: 27, tex1: 28, xor: 29,
   mv: 30, p: 46, texMat: 62, color: 78, normal: 82, tex1Const: 85,
   fogColor: 89, fogStart: 93, fogEnd: 94, fogDensity: 95,
-  uniforms: 96, mat4: 138, tint: 154, flashAt: 158, flashColor: 162, woundThin: 166, woundThick: 170, wounds: 174,
-  mode: 222, count: 223, colorArray: 224, viewport: 225,
+  uniforms: 96, mat4: 139, tint: 155, flashAt: 159, flashColor: 163, woundThin: 167, woundThick: 171, wounds: 175, walls: 223,
+  mode: 247, count: 248, colorArray: 249, viewport: 250,
 };
 // Shader::UniformName order in OGL_Shader.h.
 const UNIFORMS = ['texture0', 'texture1', 'texture2', 'texture3', 'time', 'pulsate', 'wobble', 'flare',
   'bloomScale', 'bloomShift', 'repeat', 'offsetx', 'offsety', 'pass', 'fogMix', 'visibility',
   'transferFadeOut', 'depth', 'strictDepthMode', 'glow', 'landscapeInverseMatrix', 'scalex', 'scaley',
   'yaw', 'pitch', 'selfLuminosity', 'gammaAdjust', 'logicalWidth', 'logicalHeight', 'pixelWidth',
-  'pixelHeight', 'fogMode', 'light', 'fire', 'effect', 'tint', 'poseMix', 'flashAt', 'flashColor', 'woundThin', 'woundThick', 'wounds'];
+  'pixelHeight', 'fogMode', 'light', 'fire', 'effect', 'tint', 'poseMix', 'flashAt', 'flashColor', 'woundThin', 'woundThick', 'wounds', 'walls'];
 const VECTORS = ['tint', 'flashAt', 'flashColor', 'woundThin', 'woundThick'];
 const WOUND_FLOATS = 48;
+const WALL_FLOATS = 24;
 const UNIFORM_INDEX = Object.fromEntries(UNIFORMS.map((n, i) => [n, i]));
 const FIXED_FUNCTION = -1;
 
@@ -274,6 +275,7 @@ export function createRenderer(engineCanvas, textureMirror) {
       else if (name === 'landscapeInverseMatrix') uniforms[name] = { value: new THREE.Matrix4() };
       else if (VECTORS.includes(name)) uniforms[name] = { value: new THREE.Vector4() };
       else if (name === 'wounds') uniforms[name] = { value: new Float32Array(WOUND_FLOATS) };
+      else if (name === 'walls') uniforms[name] = { value: new Float32Array(WALL_FLOATS) };
       else if (name in UNIFORM_INDEX) uniforms[name] = { value: 0 };
     }
     m = new THREE.RawShaderMaterial({
@@ -474,6 +476,7 @@ export function createRenderer(engineCanvas, textureMirror) {
       else if (name === 'landscapeInverseMatrix') u[name].value.fromArray(f.f32, i + H.mat4);
       else if (VECTORS.includes(name)) u[name].value.fromArray(f.f32, i + H[name]);
       else if (name === 'wounds') u[name].value.set(f.f32.subarray(i + H.wounds, i + H.wounds + WOUND_FLOATS));
+      else if (name === 'walls') u[name].value.set(f.f32.subarray(i + H.walls, i + H.walls + WALL_FLOATS));
       else u[name].value = f.f32[i + H.uniforms + UNIFORM_INDEX[name]];
     }
     if (u.texture0 && !m.userData.uniformNames.includes('texture0')) u.texture0.value = threeTexture(GL, f.u32[i + H.tex0]);

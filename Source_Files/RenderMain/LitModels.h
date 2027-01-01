@@ -31,6 +31,7 @@
 
 #include "OGL_Headers.h"
 
+#include <array>
 #include <map>
 #include <set>
 #include <tuple>
@@ -38,6 +39,7 @@
 
 class Model3D;
 class Shader;
+class ImageDescriptor;
 class OGL_ModelData;
 struct rectangle_definition;
 
@@ -46,6 +48,17 @@ struct ModelFlash {
 	float at[3] = {0, 0, 0}; // before the model's own scale and rotation, as its vertices
 	float reach = 300;       // where it has half its strength
 	float color[3] = {1, 1, 1};
+};
+
+// How far what is solid of a pose reaches to each side, at each height.
+struct PoseReach {
+	static constexpr int WAYS = 16, LEVELS = 8;
+	static constexpr float NOTHING = -1e6f;
+	float low = 0, high = 0;
+	std::array<std::array<float, WAYS>, LEVELS> to;
+
+	// Toward angle, in radians, by what is between two heights.
+	float toward(float angle, float from, float up_to) const;
 };
 
 class ModelPoses {
@@ -63,6 +76,15 @@ public:
 	// something else, such as the chest behind a hand: behind is where on it.
 	bool find_place(Model3D& model, short sequence, short frame, short next_frame, float mix, const float (&from)[3], const float (&way)[3], float reach, float (&place)[3], float (&behind)[3]) const;
 
+	// How far the pose reaches, as the two that it is between do.
+	std::array<const PoseReach*, 2> reach(Model3D& model, short sequence, short frame, short next_frame, float mix, float& share);
+
+	// Gas and fire in the skin, from its glow image, don't count as solid.
+	void find_gas(const Model3D& model, const ImageDescriptor& glow);
+
+	// How many world units one of the numbers that the card gets stands for.
+	float unit() const { return _scale; }
+
 	// How far the places on the model at rest can reach.
 	float extent() const { return _scale * 32767; }
 
@@ -75,9 +97,15 @@ public:
 
 private:
 	using Moment = std::tuple<short, short, short, short>; // sequence, frame, next frame, step
+	struct Pose {
+		GLuint buffer = 0;
+		uint64_t used = 0; // when it was last drawn
+		PoseReach reach;
+	};
 
 	void weld(Model3D& model);
-	GLuint pose(Model3D& model, Moment moment);
+	const Pose& pose(Model3D& model, Moment moment);
+	std::array<const Pose*, 2> between(Model3D& model, short sequence, short& frame, short& next_frame, float& mix);
 	static void forget_old_poses();
 	size_t pose_bytes() const; // the size of each
 	static std::set<ModelPoses*>& all();
@@ -87,9 +115,9 @@ private:
 	GLsizei _index_count = 0;
 	float _scale = 1;
 	GLuint _index_buffer = 0, _texture_buffer = 0;
-	struct Pose { GLuint buffer; uint64_t used; }; // when it was last drawn
 	std::map<Moment, Pose> _poses;
 	static size_t _all_bytes; // of every model's poses
+	std::vector<bool> _gas; // of each corner in the model; none if it isn't known
 };
 
 // flare, self_luminosity: the light the player carries, as the walls get it.

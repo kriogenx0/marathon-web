@@ -77,6 +77,7 @@ public:
 		U_WoundThin,
 		U_WoundThick,
 		U_Wounds,
+		U_Walls,
 		NUMBER_OF_UNIFORM_LOCATIONS
 	};
 
@@ -111,6 +112,7 @@ public:
 	};
 
 	static constexpr int MOST_WOUNDS = 12; // that show on one creature, as in lit_model.frag
+	static constexpr int MOST_WALLS = 3; // that keep one creature off, as in lit_model.vert
 private:
 
 	GLhandleARB _programObj;
@@ -132,6 +134,7 @@ private:
 	float _cached_vec4s[NUMBER_OF_UNIFORM_LOCATIONS][4];
 	float _cached_mat4[16];
 	float _cached_wounds[4 * MOST_WOUNDS];
+	float _cached_walls[8 * MOST_WALLS];
 	std::string _source_vert;
 	std::string _source_frag;
 	static Shader* _current;
@@ -163,6 +166,7 @@ public:
 	void setMatrix4(UniformName name, float *f);
 	void setVector4(UniformName name, const float *f);
 	void setWounds(const float *f); // that many vectors of 4
+	void setWalls(const float *f); // two vectors of 4 for each
 
 	int16 passes();
 
@@ -175,6 +179,7 @@ public:
 	const float* cachedVec4(UniformName name) const { return _cached_vec4s[name]; }
 	const float* cachedMat4() const { return _cached_mat4; }
 	const float* cachedWounds() const { return _cached_wounds; }
+	const float* cachedWalls() const { return _cached_walls; }
 	const std::string& sourceVert() const { return _source_vert; }
 	const std::string& sourceFrag() const { return _source_frag; }
 	static const char* uniformName(int i) { return _uniform_names[i]; }

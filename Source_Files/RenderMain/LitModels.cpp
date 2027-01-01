@@ -26,6 +26,8 @@
 #include "blood.h"
 #include "csmisc.h"
 #include "lightsource.h"
+#include "map.h"
+#include "monsters.h"
 #include "OGL_Model_Def.h"
 #include "OGL_Setup.h"
 #include "OGL_Shader.h"
@@ -37,6 +39,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <unordered_map>
 #include "GLCapture.h" // browser: the three.js renderer records these draws
 
 namespace {
@@ -166,13 +169,44 @@ bool ModelPoses::find_place(Model3D& model, short sequence, short frame, short n
 	return least < reach;
 }
 
-GLuint ModelPoses::pose(Model3D& model, Moment moment)
+float PoseReach::toward(float angle, float from, float up_to) const
+{
+	// Between two of the ways, what both allow is farther out than either.
+	const float apart = 2 * float(M_PI) / WAYS, way = angle / apart, before = std::floor(way);
+	const float past = (way - before) * apart;
+	const int first = ((int(before) % WAYS) + WAYS) % WAYS, second = (first + 1) % WAYS;
+	const float a = std::sin(apart - past) / std::sin(apart), b = std::sin(past) / std::sin(apart);
+	const float tall = std::max(high - low, 1.f) / LEVELS;
+	float most = NOTHING;
+	for (int level = 0; level < LEVELS; ++level)
+	{
+		if (low + (level + 1) * tall < from || low + level * tall > up_to || to[level][first] == NOTHING) continue;
+		most = std::max(most, a * to[level][first] + b * to[level][second]);
+	}
+	return most;
+}
+
+void ModelPoses::find_gas(const Model3D& model, const ImageDescriptor& glow)
+{
+	if (!_gas.empty() || !glow.IsPresent() || glow.GetFormat() != ImageDescriptor::RGBA8) return;
+	const uint32* pixels = glow.GetBuffer();
+	const int width = glow.GetWidth(), height = glow.GetHeight();
+	_gas.resize(model.TxtrCoords.size() / 2);
+	for (size_t i = 0; i < _gas.size(); ++i)
+	{
+		const int x = std::clamp(int(model.TxtrCoords[i * 2] * width), 0, width - 1), y = std::clamp(int(model.TxtrCoords[i * 2 + 1] * height), 0, height - 1);
+		const auto at = reinterpret_cast<const uint8*>(pixels + y * width + x);
+		_gas[i] = at[0] > 127 && (at[1] > 240 || (at[1] > 102 && at[2] > 199)); // as lit_model.frag tells it
+	}
+}
+
+const ModelPoses::Pose& ModelPoses::pose(Model3D& model, Moment moment)
 {
 	auto it = _poses.find(moment);
 	if (it != _poses.end())
 	{
 		it->second.used = machine_tick_count();
-		return it->second.buffer;
+		return it->second;
 	}
 	forget_old_poses();
 
@@ -189,10 +223,64 @@ GLuint ModelPoses::pose(Model3D& model, Moment moment)
 			vertices[i].position[c] = GLshort(std::clamp(model.Positions[from] / _scale, -32767.f, 32767.f));
 			vertices[i].normal[c] = normals ? GLshort(std::clamp(model.Normals[from], -1.f, 1.f) * 32767) : 0;
 		}
-	const GLuint buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
-	_poses[moment] = {buffer, machine_tick_count()};
+
+	Pose& made = _poses[moment];
+	made.buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
+	made.used = machine_tick_count();
 	_all_bytes += pose_bytes();
-	return buffer;
+
+	PoseReach& reach = made.reach;
+	for (auto& level : reach.to) level.fill(PoseReach::NOTHING);
+	std::vector<const GLfloat*> solid;
+	for (const GLushort corner : _corners)
+	{
+		const GLfloat* p = &model.Positions[corner * 3];
+		if (std::max({std::fabs(p[0]), std::fabs(p[1]), std::fabs(p[2])}) >= extent() || (corner < _gas.size() && _gas[corner])) continue;
+		if (solid.empty()) reach.low = reach.high = p[2];
+		reach.low = std::min(reach.low, p[2]);
+		reach.high = std::max(reach.high, p[2]);
+		solid.push_back(p);
+	}
+	const float levels = PoseReach::LEVELS / std::max(reach.high - reach.low, 1.f);
+	float way[PoseReach::WAYS][2];
+	for (int k = 0; k < PoseReach::WAYS; ++k)
+		way[k][0] = std::cos(2 * float(M_PI) * k / PoseReach::WAYS), way[k][1] = std::sin(2 * float(M_PI) * k / PoseReach::WAYS);
+	for (const GLfloat* p : solid)
+	{
+		auto& to = reach.to[std::min(int((p[2] - reach.low) * levels), PoseReach::LEVELS - 1)];
+		for (int k = 0; k < PoseReach::WAYS; ++k) to[k] = std::max(to[k], p[0] * way[k][0] + p[1] * way[k][1]);
+	}
+	return made;
+}
+
+// The poses kept before and after this moment. mix: how far it is from one to the other.
+std::array<const ModelPoses::Pose*, 2> ModelPoses::between(Model3D& model, short sequence, short& frame, short& next_frame, float& mix)
+{
+	if (_corners.empty()) weld(model);
+
+	const short frames = std::max<short>(model.NumSeqFrames(sequence), 1);
+	frame = PIN(frame, 0, frames - 1);
+	next_frame = PIN(next_frame, 0, frames - 1);
+	mix = frame == next_frame ? 0 : std::clamp(mix, 0.f, 1.f);
+
+	const float along = mix * STEPS;
+	const short step = std::min<short>(short(along), STEPS - 1);
+	auto moment = [&](short s) {
+		if (s == STEPS) return Moment(sequence, next_frame, next_frame, 0);
+		if (s == 0) return Moment(sequence, frame, frame, 0);
+		return Moment(sequence, frame, next_frame, s);
+	};
+	const Pose& from = pose(model, moment(step));
+	const Pose& to = along > step ? pose(model, moment(step + 1)) : from;
+	mix = along - step;
+	return {&from, &to};
+}
+
+std::array<const PoseReach*, 2> ModelPoses::reach(Model3D& model, short sequence, short frame, short next_frame, float mix, float& share)
+{
+	const auto poses = between(model, sequence, frame, next_frame, mix);
+	share = mix;
+	return {&poses[0]->reach, &poses[1]->reach};
 }
 
 // A long fight goes through thousands of poses, more than a phone has room for.
@@ -249,32 +337,19 @@ void ModelPoses::light_flash(Shader& shader, const Model3D& model, short sequenc
 
 void ModelPoses::draw(Shader& shader, Model3D& model, short sequence, short frame, short next_frame, float mix)
 {
-	if (_corners.empty()) weld(model);
-
-	const short frames = std::max<short>(model.NumSeqFrames(sequence), 1);
-	frame = PIN(frame, 0, frames - 1);
-	next_frame = PIN(next_frame, 0, frames - 1);
-	if (frame == next_frame) mix = 0;
-	light_flash(shader, model, sequence, frame, next_frame, std::clamp(mix, 0.f, 1.f));
-
-	mix = std::clamp(mix, 0.f, 1.f) * STEPS;
-	const short step = std::min<short>(short(mix), STEPS - 1);
-	auto moment = [&](short s) {
-		if (s == STEPS) return Moment(sequence, next_frame, next_frame, 0);
-		if (s == 0) return Moment(sequence, frame, frame, 0);
-		return Moment(sequence, frame, next_frame, s);
-	};
-	const GLuint from = pose(model, moment(step));
-	const GLuint to = mix > step ? pose(model, moment(step + 1)) : from;
+	float whole = mix;
+	const auto poses = between(model, sequence, frame, next_frame, mix);
+	if (frame == next_frame) whole = 0;
+	light_flash(shader, model, sequence, frame, next_frame, std::clamp(whole, 0.f, 1.f));
 
 	glPushMatrix();
 	glScalef(_scale, _scale, _scale);
 
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, from);
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses[0]->buffer);
 	glVertexPointer(3, GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, position)));
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glNormalPointer(GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, normal)));
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, to);
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses[1]->buffer);
 	glClientActiveTextureARB(GL_TEXTURE1_ARB);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 	glTexCoordPointer(3, GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, position)));
@@ -286,7 +361,7 @@ void ModelPoses::draw(Shader& shader, Model3D& model, short sequence, short fram
 	glTexCoordPointer(4, GL_FLOAT, 0, nullptr);
 	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, _index_buffer);
 
-	shader.setFloat(Shader::U_PoseMix, mix - step);
+	shader.setFloat(Shader::U_PoseMix, mix);
 	glDrawElements(GL_TRIANGLES, _index_count, GL_UNSIGNED_SHORT, nullptr);
 
 	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
@@ -341,7 +416,10 @@ static bool use_skin(OGL_ModelData& model, short collection, short clut)
 	}
 	glActiveTextureARB(GL_TEXTURE1_ARB);
 	if (model.Use(clut, OGL_SkinManager::Glowing) && skin->GlowImg.IsPresent())
+	{
+		if (model.Poses) model.Poses->find_gas(model.Model, skin->GlowImg);
 		LoadModelSkin(skin->GlowImg, collection, clut);
+	}
 	glActiveTextureARB(GL_TEXTURE0_ARB);
 	if (load) skin->Unload();
 	return true;
@@ -418,6 +496,220 @@ void show_wounds(Shader& shader, const rectangle_definition& rect, OGL_ModelData
 
 } // namespace
 
+namespace {
+
+// The game keeps a creature's middle a little way off a wall, whatever its size. Its
+// sprite was drawn over the wall. A body has to stay in front of it: first it is drawn a
+// little farther from the wall than the game has it, as far as shots at it can still
+// hit, and then its limbs are held closer to it. Where the game has it doesn't change.
+struct NearWall {
+	float way[2];           // to it, from the creature
+	float away;
+	float from, up_to;      // the heights between which it stands, from the creature's feet
+	float ends[2][2];       // from the creature
+	bool edge;              // of the floor: only the creature's middle stays on this side
+	float counts;           // 0 to 1: less if most of it is behind a nearer one
+};
+constexpr float WHOLE = 1e5f, STEP_UP = WORLD_ONE / 3, CLEARANCE = 10;
+
+void find_walls(const world_point3d& at, short start, float range, float tall, std::vector<NearWall>& walls)
+{
+	static std::vector<short> polygons;
+	polygons.assign(1, start);
+	walls.clear();
+	const float ground = get_polygon_data(start)->floor_height;
+	for (size_t k = 0; k < polygons.size() && k < 64; ++k)
+	{
+		const polygon_data* polygon = get_polygon_data(polygons[k]);
+		for (int i = 0; i < polygon->vertex_count; ++i)
+		{
+			const world_point2d &a = get_endpoint_data(polygon->endpoint_indexes[i])->vertex, &b = get_endpoint_data(polygon->endpoint_indexes[(i + 1) % polygon->vertex_count])->vertex;
+			NearWall wall{{0, 0}, 0, -WHOLE, WHOLE, {{float(a.x - at.x), float(a.y - at.y)}, {float(b.x - at.x), float(b.y - at.y)}}, false, 1};
+			const auto &e = wall.ends[0], &f = wall.ends[1];
+			const float along[2] = {f[0] - e[0], f[1] - e[1]}, square = along[0] * along[0] + along[1] * along[1];
+			const float share = square > 0 ? std::clamp(-(e[0] * along[0] + e[1] * along[1]) / square, 0.f, 1.f) : 0;
+			wall.way[0] = e[0] + share * along[0];
+			wall.way[1] = e[1] + share * along[1];
+			wall.away = std::hypot(wall.way[0], wall.way[1]);
+			if (wall.away > range || wall.away < 1) continue;
+			for (float& w : wall.way) w /= wall.away;
+
+			const short next = polygon->adjacent_polygon_indexes[i];
+			if (next == NONE || LINE_IS_SOLID(get_line_data(polygon->line_indexes[i])))
+			{
+				walls.push_back(wall);
+				continue;
+			}
+			const polygon_data* beyond = get_polygon_data(next);
+			const float floor = beyond->floor_height - at.z, ceiling = beyond->ceiling_height - at.z;
+			if (ceiling - std::max(floor, 0.f) < tall / 2)
+				walls.push_back(wall);
+			else
+			{
+				NearWall part = wall;
+				if (floor > STEP_UP) part.up_to = floor, walls.push_back(part);
+				if (ceiling < tall) part = wall, part.from = ceiling, walls.push_back(part);
+				if (floor <= STEP_UP && std::fabs(beyond->floor_height - ground) > WORLD_ONE / 32) part = wall, part.edge = true, walls.push_back(part);
+			}
+			if (std::find(polygons.begin(), polygons.end(), next) == polygons.end()) polygons.push_back(next);
+		}
+	}
+
+	// A wall behind a nearer one, or in line with it, is kept off with that.
+	std::sort(walls.begin(), walls.end(), [](const NearWall& a, const NearWall& b) { return a.away < b.away; });
+	for (size_t i = 1; i < walls.size(); ++i)
+	{
+		NearWall& wall = walls[i];
+		if (wall.edge) continue;
+		float shows = 1e6f;
+		for (size_t k = 0; k < i; ++k)
+		{
+			const NearWall& before = walls[k];
+			if (before.edge || before.counts < 1 || before.from > wall.from || before.up_to < wall.up_to) continue;
+			const auto front = [&](const float (&end)[2]) { return before.away - end[0] * before.way[0] - end[1] * before.way[1]; };
+			shows = std::min(shows, std::max(front(wall.ends[0]), front(wall.ends[1])));
+		}
+		wall.counts = std::clamp((shows - 4) / 100, 0.f, 1.f);
+	}
+}
+
+// What keeps the model of a creature out of the walls: how far it is moved, in world
+// units along its own axes, and what the shader needs to hold its limbs back.
+struct KeptOff {
+	float moved[2] = {0, 0};
+	GLfloat walls[Shader::MOST_WALLS][2][4] = {};
+};
+
+KeptOff keep_off_walls(const rectangle_definition& rect, OGL_ModelData& model)
+{
+	KeptOff kept;
+	const object_data* creature = rect.Carrier;
+	if (!creature || creature->polygon == NONE || model.Poses->clear_only.count(rect.ModelSequence)) return kept;
+
+	// Once it is dead there is nothing left to hit, so it can fall where there is room.
+	float falls = 1;
+	world_distance radius = 0, height = 0;
+	if (GET_OBJECT_OWNER(creature) == _object_is_monster)
+	{
+		get_monster_dimensions(creature->permutation, &radius, &height);
+		falls = 0;
+		if (MONSTER_IS_DYING(get_monster_data(creature->permutation)))
+			falls = std::clamp((rect.ModelFrame + rect.MixFrac) / std::max(model.Model.NumSeqFrames(rect.ModelSequence) - 1, 1) * 2, 0.f, 1.f);
+		falls *= falls * (3 - 2 * falls);
+	}
+	else if (GET_OBJECT_OWNER(creature) != _object_is_garbage) return kept;
+
+	const float wide = rect.Scale * rect.HorizScale, tall = rect.Scale;
+	if (wide <= 0) return kept;
+	float share;
+	const auto poses = model.Poses->reach(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac, share);
+	const float turned = rect.Azimuth * 2 * float(M_PI) / FULL_CIRCLE;
+	const auto reach = [&](const float (&way)[2], float from, float up_to) {
+		const float angle = std::atan2(way[1], way[0]) - turned;
+		const float first = poses[0]->toward(angle, from / tall, up_to / tall), second = poses[1]->toward(angle, from / tall, up_to / tall);
+		if (first == PoseReach::NOTHING || second == PoseReach::NOTHING) return std::max(first, second) * wide;
+		return (first + (second - first) * share) * wide;
+	};
+	float furthest = 0;
+	for (int k = 0; k < PoseReach::WAYS; ++k)
+	{
+		const float angle = 2 * float(M_PI) * k / PoseReach::WAYS;
+		furthest = std::max(furthest, reach({std::cos(angle), std::sin(angle)}, -WHOLE, WHOLE));
+	}
+
+	static std::vector<NearWall> walls;
+	static std::vector<float> reaches;
+	find_walls(rect.Position, creature->polygon, 2 * furthest + CLEARANCE, falls > 0 ? std::min<float>(height, std::max(poses[0]->high, poses[1]->high) * tall) : height, walls);
+	reaches.clear();
+	float nearest = MINIMUM_SEPARATION_FROM_WALL, most = 0;
+	for (const NearWall& wall : walls)
+	{
+		const float gap = wall.away - CLEARANCE;
+		const float far = wall.edge ? 0 : reach(wall.way, wall.from, wall.up_to);
+		reaches.push_back(wall.edge ? 0 : gap + wall.counts * (std::max(far, 0.f) - gap));
+		if (wall.edge) continue;
+		most = std::max(most, reaches.back() - gap);
+		if (wall.counts == 1) nearest = std::min(nearest, wall.away);
+	}
+
+	// Where it was last drawn. It is moved within a few frames, and drifts back slowly, so
+	// that it neither jumps nor sways with each step or beat of its wings.
+	struct Seen { world_point3d at; float off[2]; uint32 when; };
+	static std::unordered_map<const object_data*, Seen> seen;
+	const uint32 now = machine_tick_count();
+	const auto before = seen.find(creature);
+	const bool known = before != seen.end() && now - before->second.when < 250 &&
+		std::hypot(rect.Position.x - before->second.at.x, rect.Position.y - before->second.at.y) < WORLD_ONE / 2;
+	const float last[2] = {known ? before->second.off[0] : 0, known ? before->second.off[1] : 0};
+	const float passed = known ? float(now - before->second.when) : 0;
+	if (most <= 0 && std::hypot(last[0], last[1]) < 1)
+	{
+		if (known) seen.erase(before);
+		return kept;
+	}
+
+	const float stays = std::exp(-passed / 1500);
+	float off[2] = {last[0] * stays, last[1] * stays};
+	const auto gap = [&](const NearWall& wall) { return wall.away - CLEARANCE - off[0] * wall.way[0] - off[1] * wall.way[1]; };
+	if (creature->parasitic_object == NONE && creature == rect.Creature)
+	{
+		for (int turn = 0; turn < 12; ++turn)
+		{
+			float sum[2] = {0, 0};
+			int count = 0;
+			for (size_t i = 0; i < walls.size(); ++i)
+				if (const float lacks = reaches[i] - gap(walls[i]); lacks > 0.5f)
+				{
+					for (int c = 0; c < 2; ++c) sum[c] -= lacks * walls[i].way[c];
+					++count;
+				}
+			if (!count) break;
+			for (int c = 0; c < 2; ++c) off[c] += sum[c] / count;
+		}
+		const float far = std::hypot(off[0], off[1]);
+		const float may = 0.3f * radius + std::max(radius - MINIMUM_SEPARATION_FROM_WALL, 0) + (MINIMUM_SEPARATION_FROM_WALL - nearest) + falls * WORLD_ONE;
+		if (far > may) for (float& o : off) o *= may / far;
+		if (known) for (int c = 0; c < 2; ++c) off[c] = last[c] + (off[c] - last[c]) * (1 - std::exp(-passed / 150));
+		seen[creature] = {rect.Position, {off[0], off[1]}, now};
+	}
+
+	const float c = std::cos(turned), s = std::sin(turned);
+	kept.moved[0] = (off[0] * c + off[1] * s) / wide;
+	kept.moved[1] = (off[1] * c - off[0] * s) / wide;
+
+	// Those that it still reaches into, the worst first.
+	std::array<size_t, Shader::MOST_WALLS> worst;
+	int count = 0;
+	for (size_t i = 0; i < walls.size(); ++i)
+	{
+		const auto into = [&](size_t k) { return reaches[k] - gap(walls[k]); };
+		if (walls[i].edge || into(i) < 0.5f) continue;
+		int at = count < Shader::MOST_WALLS ? count++ : Shader::MOST_WALLS;
+		for (; at > 0 && into(worst[at - 1]) < into(i); --at)
+			if (at < Shader::MOST_WALLS) worst[at] = worst[at - 1];
+		if (at < Shader::MOST_WALLS) worst[at] = i;
+	}
+	const float unit = model.Poses->unit();
+	for (int k = 0; k < count; ++k)
+	{
+		const NearWall& wall = walls[worst[k]];
+		const float room = std::max(gap(wall), WORLD_ONE / 20.f), far = std::max(reaches[worst[k]], room + 1), from = 0.4f * room;
+		// past / (1 + gives * past) is as far out as there is room for what reaches farthest.
+		const float gives = (far - from) / (room - from) - 1;
+		GLfloat (&way)[4] = kept.walls[k][0], (&stands)[4] = kept.walls[k][1];
+		way[0] = wall.way[0] * c + wall.way[1] * s;
+		way[1] = wall.way[1] * c - wall.way[0] * s;
+		way[2] = from / wide / unit;
+		way[3] = gives / (far - from) * wide * unit;
+		stands[0] = wall.from / tall / unit;
+		stands[1] = wall.up_to / tall / unit;
+		stands[2] = 0.05f * WORLD_ONE / tall / unit;
+	}
+	return kept;
+}
+
+} // namespace
+
 bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, short collection,
 	float flare, float self_luminosity, bool glow_pass)
 {
@@ -468,6 +760,9 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		glPushMatrix();
 		turn_and_size(rect.Variety);
 	}
+	const KeptOff kept = varied || model.Backdrop ? KeptOff() : keep_off_walls(rect, model);
+	glPushMatrix();
+	glTranslatef(kept.moved[0], kept.moved[1], 0);
 	const bool glass = model.Glass && effect == 0;
 	if (effect == 0)
 	{
@@ -485,6 +780,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		s->setVector4(Shader::U_Tint, tint);
 		s->setFloat(Shader::U_Time, float(machine_tick_count() % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
 		s->setFloat(Shader::U_Depth, depth);
+		s->setWalls(kept.walls[0][0]);
 		show_wounds(*s, rect, model);
 		model.Poses->draw(*s, model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
 	};
@@ -515,6 +811,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		if (varied) glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glDepthMask(GL_TRUE);
 	}
+	glPopMatrix();
 	if (varied) glPopMatrix();
 
 	glEnable(GL_ALPHA_TEST);
@@ -601,6 +898,7 @@ void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_lum
 	s->setVector4(Shader::U_FlashAt, nothing);
 	s->setVector4(Shader::U_FlashColor, nothing);
 	s->setVector4(Shader::U_WoundThick, nothing);
+	s->setWalls(KeptOff().walls[0][0]);
 
 	glPushMatrix();
 	glTranslatef(0, 0, rises);
