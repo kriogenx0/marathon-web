@@ -716,6 +716,33 @@ def launcher_whole():
         q = p.copy()
         q[:, 0] = np.maximum(np.abs(p[:, 0] + .6 * U) - 1.3 * U, 0)
         return liner(q)
+    # The grip is shaped for a right hand (Alex: "more ergonomic"): grooves for three fingers
+    # in front, a hollow under the rail for the web of the thumb, a swell for the palm, a flared end.
+    outline = [(55.6, 25.6), (56, 28.4), (57.1, 30.1), (56.6, 31.7), (57.7, 33.2), (57.2, 34.8), (58.3, 36.3), (57.7, 38.3), (57.8, 39.9),
+               (59.5, 40.7), (64.3, 40.5), (66.1, 39.6), (65.7, 38), (64.5, 36), (64.5, 33.6), (64.5, 31.6), (63.6, 29.6), (62.6, 28), (63.4, 26.8), (64, 25.6)]
+    line, rows = _smooth([pt(0, *q)[2:0:-1] for q in outline], 2), np.linspace(25, 41.5, 67)
+    half = np.interp(rows, [25.4, 28, 30, 33.5, 36.8, 39.4, 41.5], [1.05, 1.3, 1.6, 1.95, 1.7, 2.1, 2.1])
+    half = np.convolve(np.pad(half, 6, mode="edge"), np.ones(13) / 13, "valid")
+
+    def thick(p):                           # half its width: slim under the thumb, full in the palm, wide at the end, oval all the way
+        row, col = AXIS - p[:, 1] / U, p[:, 2] / U + 60
+        off = (col - 60.6 - .11 * (row - 28)) / 4.6
+        return (U * np.interp(row, rows, half) * np.sqrt(np.clip(1 - .62 * off * off, .2, 1))).astype(np.float32)
+    wood = slab(line, [], thick, r=1.25 * U)
+
+    def checks(p):                          # a panel of fine diamonds cut into each side, for the palm and the fingertips
+        row, col = AXIS - p[:, 1] / U, p[:, 2] / U + 60
+        u, v = (col - 61.1 - .11 * (row - 28)) / 2.1, (row - 33.4) / 3.6
+        edge = np.sqrt(u * u + v * v) - 1
+        saw = lambda t: np.abs((t / .62) % 1 - .5) * 2
+        cuts = np.maximum(saw(col + .6 * row), saw(col - .6 * row)) ** 3
+        return np.clip(-edge * 8, 0, 1) * cuts + .9 * np.exp(-(edge * 14) ** 2)     # the lines, and a border round them
+    grip = place(lambda p: wood(p) + .8 * checks(p), at=(.6 * U, 0, 0))
+
+    def grain(p):                           # runs down the grip
+        x, down, across = p[:, 0], -p[:, 1], p[:, 2] + .18 * p[:, 1]
+        lines = .6 * np.sin(.4 * x + .26 * across + 1.7 * np.sin(.02 * down + .04 * x)) + .4 * np.sin(.9 * x - .5 * across + 2 * np.sin(.028 * down + 1))
+        return np.array([SHOTGUN_WOOD.rgb]) * (1 + .2 * lines[:, None] - .45 * checks(p)[:, None])
     return Flat([
         # the barrels: open at the muzzle, closed by a sunken cap at the back, a seam along each side
         Piece(cut(both_rods(R, 0, 145, .5), both_rods(4.5, -40, 30, .1), seams), TUBE, 2.7, .2),
@@ -739,7 +766,8 @@ def launcher_whole():
         Piece(union(ball(.6, 54, 19.8, 1.15, 1.45), block(-.3, 1.2, 52, 56, 18.4, 21.6, .3), block(-.4, 1.7, 57, 64, 21.5, 22.4, .3), ball(.95, 47.5, 25.6, .85, 1.0), k=.2 * U), SHINE, 1.3, .5),
         Piece(side([(33, 17.9), (62, 17.9), (62, 19.7), (39, 19.7), (37.8, 20.5), (37.8, 23.2), (40, 25), (52, 25.4), (52, 27.3), (40, 27.1), (35.4, 25.9), (33, 23.2)], .7, r=.5, rounds=1, x=1.05), SHINE, 1.5, .4),
         Piece(chain([(.6, 52, 21.9), (.6, 47.5, 22.5), (.6, 45, 23.8), (.6, 44, 24.9)], .6), REST, 1.4, .5),
-        Piece(side([(53, 24.6), (63, 24.6), (65.4, 28.5), (65, 32), (62, 36.5), (59.4, 38.6), (57.4, 35), (55.6, 30)], 1.55, r=1.3, x=.35), SHOTGUN_WOOD, 2.2, .35),
+        Piece(grip, M(SHOTGUN_WOOD.rgb, gloss=.42).painted(grain), 1.2, .55),
+        Piece(ellipsoid((2.35 * U, .55 * U, .55 * U), pt(.6, 62.1, 38.9)), SHINE, 1.2, .35),      # its screw
     ], LAUNCHER_DEPTH)
 
 
@@ -753,7 +781,8 @@ def launcher():
                  trigger=(.6 * U, (7 - 24) * U, (46.5 - 60) * U * LAUNCHER_DEPTH),
                  thumb=((-1.7 * U / (HAND / S) - 9, 12, 6), (-1.7 * U / (HAND / S) - 5, 6, -22)))
     hands[1].shape = cut(hands[1].shape, ellipsoid((14, 14, 14), (45, -233, 4)))       # a stray speck of green on the palm
-    return {"body": launcher_whole(), "hands": hands}       # no flash: Bungie's has none, the rocket leaves smoke
+    gun = launcher_whole()          # its grip, the last two pieces, is a part of its own: one part holds 65535 points
+    return {"body": Flat(gun[:-2], gun.depth), "grip": Flat(gun[-2:], gun.depth), "hands": hands}       # no flash: Bungie's has none, the rocket leaves smoke
 
 
 def flamethrower():
