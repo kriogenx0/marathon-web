@@ -26,6 +26,14 @@ FIRST_LEVEL = {
 KINDS = ["", "shot", "item", "scenery"]
 
 
+def size_of(jpeg):
+    """Height and width of a JPEG picture, from its frame header."""
+    at = 2
+    while not 0xC0 <= jpeg[at + 1] <= 0xC3:
+        at += 2 + int.from_bytes(jpeg[at + 2:at + 4], "big")
+    return jpeg[at + 5:at + 9]
+
+
 def main(game, stage, out):
     plugin = stage / "Plugins" / "3D Enemies"
     if not plugin.is_dir():
@@ -40,6 +48,11 @@ def main(game, stage, out):
                 shapes = re.findall(r'<Packed file="([^"]+)"', (plugin / name).read_text())
                 names.update("models/" + shape for shape in shapes)
         files = [(name, (plugin / name).read_bytes()) for name in sorted(names)]
+        contents_of = dict(files)
+        for skin, surface in set(re.findall(r'normal_image="([^"]+)" glow_image="([^"]+)"', text)):
+            # The engine would drop the surface picture without a word.
+            if size_of(contents_of[skin]) != size_of(contents_of[surface]):
+                sys.exit(f"{mml.name}: {surface} is not as large as {skin}")
         data = b"".join(contents for _, contents in files)
         pack = f"{mml.stem}-{hashlib.sha256(data).hexdigest()[:16]}.pack"
         (out / pack).write_bytes(data)
