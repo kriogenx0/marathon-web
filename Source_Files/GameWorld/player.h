@@ -557,8 +557,13 @@ fixed_yaw_pitch virtual_aim_delta();
 // Resync the virtual aim to the current physical aim
 void resync_virtual_aim();
 
+// All the turning by mouse or touch that process_aim_input() has accepted so
+// far; only differences between two calls mean anything.
+struct aim_total { int64_t yaw, pitch; };
+aim_total accepted_aim_total();
+
 // Update the virtual aim and return action flags updated with yaw/pitch deltas (if appropriate)
-uint32 process_aim_input(uint32 action_flags, fixed_yaw_pitch delta);
+uint32 process_aim_input(uint32 action_flags, fixed_yaw_pitch delta, bool from_mouse = false);
 
 
 // LP: to pack and unpack this data;

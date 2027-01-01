@@ -129,6 +129,7 @@ static bool saved_divergence_warning;
 
 static struct physics_constants physics_models[NUMBER_OF_PHYSICS_MODELS];
 static fixed_yaw_pitch vir_aim_delta = {0, 0};
+static aim_total accepted_aim = {0, 0};
 
 /* every other field in the player structure should be valid when this call is made */
 void initialize_player_physics_variables(
@@ -312,12 +313,17 @@ fixed_yaw_pitch virtual_aim_delta()
 	return vir_aim_delta;
 }
 
+aim_total accepted_aim_total()
+{
+	return accepted_aim;
+}
+
 void resync_virtual_aim()
 {
 	vir_aim_delta = {0, 0};
 }
 
-uint32 process_aim_input(uint32 action_flags, fixed_yaw_pitch delta)
+uint32 process_aim_input(uint32 action_flags, fixed_yaw_pitch delta, bool from_mouse)
 {
 	// Classic behavior modes
 	const bool classic_precision = !input_preferences->extra_mouse_precision;
@@ -362,6 +368,9 @@ uint32 process_aim_input(uint32 action_flags, fixed_yaw_pitch delta)
 		if (payload || local_phys.angular_velocity)
 			action_flags = SET_ABSOLUTE_YAW(action_flags, encode(payload, ABSOLUTE_YAW_BITS)) | _absolute_yaw_mode;
 		
+		if (from_mouse)
+			accepted_aim.yaw += target - vir_aim_delta.yaw;
+		
 		// Update virtual yaw
 		auto residual_limit = (FIXED_ONE / 2) - 1;
 		vir_aim_delta.yaw = classic_precision ? 0 : std::clamp(target - payload * FIXED_ONE, -residual_limit, residual_limit);
@@ -383,6 +392,9 @@ uint32 process_aim_input(uint32 action_flags, fixed_yaw_pitch delta)
 		
 		if (payload || local_phys.vertical_angular_velocity || dont_auto_recenter())
 			action_flags = SET_ABSOLUTE_PITCH(action_flags, encode(payload, ABSOLUTE_PITCH_BITS)) | _absolute_pitch_mode;
+		
+		if (from_mouse)
+			accepted_aim.pitch += target - vir_aim_delta.pitch;
 		
 		// Update virtual pitch
 		auto residual_limit = (FIXED_ONE / 2) - 1;

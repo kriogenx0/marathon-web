@@ -29,6 +29,7 @@
     { id: 1, label: 'Music volume', max: 40 },
     { id: 2, label: 'Brightness', max: 7 },
     { id: 4, label: 'Look speed', min: 25, max: 400, step: 25, unit: '%' },
+    { id: 7, label: 'Field of view', min: 70, max: 110, step: 5, unit: '°' },
     { id: 5, label: 'Invert up and down' , toggle: true },
     { id: 3, label: 'Frames a second', choices: [[30, '30'], [60, '60'], [120, '120'], [0, 'No limit']] },
     { id: 6, label: 'Difficulty of new games',

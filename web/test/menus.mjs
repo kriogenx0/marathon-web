@@ -193,6 +193,7 @@ const parts = {
     check(!/NETWORK/.test(items), 'no network games are offered');
     const get = (id) => page.evaluate((id) => Module._marathon_get_setting(id), id);
     check(await get(3) === 60, `60 frames a second by default (${await get(3)})`);
+    check(await get(7) === 90, `a field of view of 90° by default (${await get(7)})`);
 
     await page.keyboard.press('Escape');
     check(await until('the pause screen', () => visible(page, '#pause'), 10_000), 'Escape pauses');
@@ -207,11 +208,11 @@ const parts = {
     await page.evaluate(() => {
       const row = (name) => [...document.querySelectorAll('.setting')].find((r) => r.textContent.includes(name)).querySelector('input, select');
       const set = (name, value) => { const n = row(name); n.type === 'checkbox' ? n.checked = value : n.value = value; n.dispatchEvent(new Event(n.type === 'range' ? 'input' : 'change')); };
-      set('Sound volume', 12); set('Look speed', 200); set('Captions', true); set('flashes', true); set('Frames', 120);
+      set('Sound volume', 12); set('Look speed', 200); set('Field of view', 100); set('Captions', true); set('flashes', true); set('Frames', 120);
     });
     await sleep(500);
-    check(await get(0) === 12 && await get(4) === 200 && await get(3) === 120,
-      `settings reach the engine (${[await get(0), await get(4), await get(3)]})`);
+    check(await get(0) === 12 && await get(4) === 200 && await get(3) === 120 && await get(7) === 100,
+      `settings reach the engine (${[await get(0), await get(4), await get(3), await get(7)]})`);
     await shot(page, 'desktop-settings');
     await page.evaluate(() => marathonCaption('BOB: (talks)'));
     check(/talks/.test(await page.textContent('#captions')), 'captions show once turned on');

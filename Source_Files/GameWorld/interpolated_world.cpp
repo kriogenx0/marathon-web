@@ -22,13 +22,20 @@ INTERPOLATED_WORLD.CPP
 
 #include "interpolated_world.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <vector>
 
+#include "cseries.h"
+#include "ChaseCam.h"
+#include "computer_interface.h"
 #include "dynamic_limits.h"
 #include "ephemera.h"
+#include "interface.h"
+#include "lua_script.h"
 #include "map.h"
+#include "mouse.h"
 #include "Movie.h"
 #include "player.h"
 #include "preferences.h"
@@ -45,6 +52,7 @@ bool world_is_interpolated;
 static uint64_t start_machine_tick;
 
 extern struct view_data* world_view;
+extern bool game_is_being_replayed();
 
 // ticks positions line up with 30 fps ticks
 struct TickObjectData {
@@ -103,6 +111,9 @@ struct TickWorldView {
 
 static TickWorldView previous_tick_world_view;
 static TickWorldView current_tick_world_view;
+
+static aim_total previous_tick_aim;
+static aim_total current_tick_aim;
 
 static std::vector<weapon_display_information> previous_tick_weapon_display;
 static std::vector<weapon_display_information> current_tick_weapon_display;
@@ -199,6 +210,7 @@ void init_interpolated_world()
 
 	previous_tick_world_view.origin_polygon_index = NONE;
 	current_tick_world_view.origin_polygon_index = NONE;
+	previous_tick_aim = current_tick_aim = accepted_aim_total();
 
 	weapon_display_information data;
 	short count = 0;
@@ -313,6 +325,8 @@ void enter_interpolated_world()
 	auto view = world_view;
 	
 	*prev = *next;
+	previous_tick_aim = current_tick_aim;
+	current_tick_aim = accepted_aim_total();
 	
 	next->origin_polygon_index = view->origin_polygon_index;
 	next->yaw = view->yaw;
@@ -689,7 +703,62 @@ void update_interpolated_world(float heartbeat_fraction)
 	}
 }
 
+// Shows the player's aim as it is now. The world moves 30 times a second and is
+// drawn a tick late, to move smoothly in between; a view that also turned late
+// would lag behind the hand. Only the picture is ahead: the game gets the same
+// motion on its next tick.
+static void show_aim_now(view_data* view, float shown_fraction)
+{
+	if (get_fps_target() == 30 ||
+		input_preferences->input_device != _mouse_yaw_pitch ||
+		!get_keyboard_controller_status() ||
+		game_is_being_replayed() ||
+		current_player_index != local_player_index ||
+		PLAYER_IS_DEAD(current_player) ||
+		PLAYER_IS_TELEPORTING(current_player) ||
+		player_in_terminal_mode(current_player_index) ||
+		ChaseCam_IsActive() ||
+		UseLuaCameras())
+	{
+		return;
+	}
+
+	const auto now = accepted_aim_total();
+	const auto coming = peek_mouselook_delta();
+	auto ahead = [shown_fraction](int64_t total, fixed_angle delta, int64_t prev, int64_t next) -> int64_t
+	{
+		return total + delta - prev - std::llround(double(next - prev) * shown_fraction);
+	};
+	const int64_t full_circle = int64_t{FULL_CIRCLE} * FIXED_ONE;
+	auto normalize = [full_circle](int64_t theta) -> fixed_angle
+	{
+		return static_cast<fixed_angle>(((theta % full_circle) + full_circle) % full_circle);
+	};
+
+	view->virtual_yaw = normalize(view->virtual_yaw + ahead(now.yaw, coming.yaw, previous_tick_aim.yaw, current_tick_aim.yaw));
+
+	int64_t pitch = normalize(view->virtual_pitch);
+	if (pitch > full_circle / 2)
+		pitch -= full_circle;
+	_fixed lowest, highest;
+	get_absolute_pitch_range(&lowest, &highest);
+	pitch = std::clamp<int64_t>(pitch + ahead(now.pitch, coming.pitch, previous_tick_aim.pitch, current_tick_aim.pitch), lowest, highest);
+	view->virtual_pitch = normalize(pitch);
+
+	view->yaw = NORMALIZE_ANGLE(FIXED_INTEGERAL_PART(view->virtual_yaw));
+	view->pitch = NORMALIZE_ANGLE(FIXED_INTEGERAL_PART(view->virtual_pitch));
+}
+
+static bool interpolate_between_ticks(float heartbeat_fraction);
+
 void interpolate_world_view(float heartbeat_fraction)
+{
+	const bool between_ticks = interpolate_between_ticks(heartbeat_fraction);
+	show_aim_now(world_view, between_ticks ? heartbeat_fraction : 1.f);
+}
+
+// Returns false if the view is the latest tick's instead.
+static bool interpolate_between_ticks(float heartbeat_fraction)
 {
 	auto prev = &previous_tick_world_view;
 	auto next = &current_tick_world_view;
@@ -700,7 +769,7 @@ void interpolate_world_view(float heartbeat_fraction)
 		prev->origin_polygon_index == NONE ||
 		!should_interpolate(prev->origin, next->origin))
 	{
-		return;
+		return false;
 	}
 
 	view->yaw = lerp_angle(prev->yaw,
@@ -750,6 +819,8 @@ void interpolate_world_view(float heartbeat_fraction)
 			view->origin_polygon_index = polygon_index;
 		}
 	}
+
+	return true;
 }
 
 extern bool game_is_being_replayed();

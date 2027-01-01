@@ -3848,6 +3848,7 @@ InfoTree graphics_preferences_tree()
 	root.put_attr("fps_target", graphics_preferences->fps_target);
 #ifdef __EMSCRIPTEN__
 	root.put_attr("web_fps_default_is_60", true);
+	root.put_attr("web_true_perspective", true);
 #endif
 	root.put_attr("anisotropy_level", graphics_preferences->OGL_Configure.AnisotropyLevel);
 	root.put_attr("multisamples", graphics_preferences->OGL_Configure.Multisamples);
@@ -4110,6 +4111,9 @@ InfoTree input_preferences_tree()
 	
 	root.put_attr("device", input_preferences->input_device);
 	root.put_attr("modifiers", input_preferences->modifiers);
+#ifdef __EMSCRIPTEN__
+	root.put_attr("web_view_stays", true);
+#endif
 	root.put_attr("sens_horizontal", input_preferences->sens_horizontal);
 	root.put_attr("sens_vertical", input_preferences->sens_vertical);
 	root.put_attr("classic_vertical_aim", input_preferences->classic_vertical_aim);
@@ -4450,6 +4454,9 @@ static void default_input_preferences(input_preferences_data *preferences)
 	preferences->hotkey_bindings = default_hotkey_bindings;
 	
 	preferences->modifiers = _inputmod_use_button_sounds;
+#ifdef __EMSCRIPTEN__
+	preferences->modifiers |= _inputmod_dont_auto_recenter;	// the view stays where the player looks
+#endif
 
 	preferences->sens_horizontal = FIXED_ONE / 4;
 	preferences->sens_vertical = FIXED_ONE / 4;
@@ -4844,6 +4851,12 @@ void parse_graphics_preferences(InfoTree root, std::string version)
 	// Browser build: the HD Textures plugin ships bump maps for lit walls;
 	// keep bump mapping on even for players whose saved prefs predate it.
 	graphics_preferences->OGL_Configure.Flags |= OGL_Flag_BumpMap;
+	// Looking up and down used to slide the picture, as the original software
+	// renderer did, saved without anyone choosing it.
+	bool true_perspective = false;
+	root.read_attr("web_true_perspective", true_perspective);
+	if (!true_perspective)
+		graphics_preferences->OGL_Configure.Flags &= ~OGL_Flag_MimicSW;
 #endif
 	root.read_attr("software_alpha_blending", graphics_preferences->software_alpha_blending);
 	root.read_attr("software_sdl_driver", graphics_preferences->software_sdl_driver);
@@ -5021,6 +5034,13 @@ void parse_input_preferences(InfoTree root, std::string version)
 {
 	root.read_attr("device", input_preferences->input_device);
 	root.read_attr("modifiers", input_preferences->modifiers);
+#ifdef __EMSCRIPTEN__
+	// Walking used to level the view, saved without anyone choosing it.
+	bool view_stays = false;
+	root.read_attr("web_view_stays", view_stays);
+	if (!view_stays)
+		input_preferences->modifiers |= _inputmod_dont_auto_recenter;
+#endif
 
 	// old prefs may have combined sensitivity
 	root.read_attr("sensitivity", input_preferences->sens_horizontal);

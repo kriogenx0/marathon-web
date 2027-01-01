@@ -318,6 +318,7 @@ void OGL_Rasterizer_Init() {
 /* ---------- private prototypes */
 
 static void update_view_data(struct view_data *view);
+static void fit_view_cone_to_picture(struct view_data *view);
 static void update_render_effect(struct view_data *view);
 static void shake_view_origin(struct view_data *view, world_distance delta);
 
@@ -424,7 +425,10 @@ void render_view(
 #ifdef HAVE_OPENGL
 	OGL_LoadArrivedModel();
 #endif
-	update_view_data(view);
+	if (graphics_preferences->screen_mode.acceleration == _opengl_acceleration)
+		fit_view_cone_to_picture(view);
+	else
+		update_view_data(view);
 
 	/* clear the render flags */
 	objlist_clear(render_flags, RENDER_FLAGS_BUFFER_SIZE);
@@ -601,6 +605,58 @@ void check_m1_exploration(void)
 
 
 /* ---------- private code */
+
+/* The engine looks for what is visible in an upright cone, and the OpenGL picture can lean:
+	make the cone just wide and tall enough for everything in the picture (Rasterizer_Shader). */
+static void fit_view_cone_to_picture(
+	struct view_data *view)
+{
+	// Also advances the field of view and the teleport effect.
+	update_view_data(view);
+
+	const double stretch_x= view->real_world_to_screen_x/double(view->world_to_screen_x);
+	const double stretch_y= view->real_world_to_screen_y/double(view->world_to_screen_y);
+	float xtan, ytan;
+	View_GetHalfAngleTangents(view->field_of_view, view->screen_width/float(view->screen_height), xtan, ytan);
+	const double across= xtan*stretch_x, up= ytan*stretch_y;
+
+	const double two_pi= 8.0*atan(1.0);
+	const double steepest= tan(two_pi*85/360);	// the cone can't reach straight up or behind
+	double pitch= view->virtual_pitch*(two_pi/NUMBER_OF_ANGLES)/FIXED_ONE;
+	if (pitch>two_pi/2) pitch-= two_pi;
+
+	double side, top, bottom;	// tangents
+	if (view->mimic_sw_perspective)
+	{
+		side= across;
+		top= tan(pitch)+up;
+		bottom= tan(pitch)-up;
+	}
+	else
+	{
+		const double nearest= cos(pitch)-up*fabs(sin(pitch));	// depth at the corners
+		const double half= atan(up), limit= atan(steepest);
+		side= nearest>0 ? across/nearest : steepest;
+		top= tan(MIN(pitch+half, limit));
+		bottom= tan(MAX(pitch-half, -limit));
+	}
+	// A little more, for the rounding to whole angles and pixels.
+	side= MIN(side*1.03, steepest);
+	const double margin= (top-bottom)*0.015;
+	top+= margin, bottom-= margin;
+
+	view->world_to_screen_x= (short) MAX(1.0, view->half_screen_width/side);
+	view->world_to_screen_y= (short) MAX(1.0, 2*view->half_screen_height/(top-bottom));
+	view->real_world_to_screen_x= (short) PIN(view->world_to_screen_x*stretch_x+0.5, 1, INT16_MAX);
+	view->real_world_to_screen_y= (short) PIN(view->world_to_screen_y*stretch_y+0.5, 1, INT16_MAX);
+	view->dtanpitch= (short) (view->world_to_screen_y*(top+bottom)/2);
+	view->half_cone= (angle) (atan(side)*NUMBER_OF_ANGLES/two_pi+1.0);
+
+	angle theta= NORMALIZE_ANGLE(view->yaw-view->half_cone);
+	view->left_edge.i= cosine_table[theta], view->left_edge.j= sine_table[theta];
+	theta= NORMALIZE_ANGLE(view->yaw+view->half_cone);
+	view->right_edge.i= cosine_table[theta], view->right_edge.j= sine_table[theta];
+}
 
 static void update_view_data(
 	struct view_data *view)

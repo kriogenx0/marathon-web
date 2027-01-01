@@ -1315,7 +1315,7 @@ uint32 parse_keymap(void)
 	  }
 
 	  if (input_preferences->input_device == _mouse_yaw_pitch) {
-		  flags = process_aim_input(flags, pull_mouselook_delta());
+		  flags = process_aim_input(flags, pull_mouselook_delta(), true);
 	  }
 
 	  flags = process_joystick_axes(flags);

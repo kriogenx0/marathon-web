@@ -111,45 +111,56 @@ static inline float MIX(float start, float end, float factor)
 }
 
 /*
+ *  The turn that a motion of the mouse asks for
+ */
+
+static fixed_yaw_pitch mouselook_from_motion(float dx, float dy)
+{
+	// Mouse inversion
+	if (TEST_FLAG(input_preferences->modifiers, _inputmod_invert_mouse))
+		dy = -dy;
+	
+	// Delta sensitivities
+	const float angle_per_scaled_delta = 128/66.f; // assuming _mouse_accel_none
+	float sx = angle_per_scaled_delta * (input_preferences->sens_horizontal / float{FIXED_ONE});
+	float sy = angle_per_scaled_delta * (input_preferences->sens_vertical / float{FIXED_ONE}) * (input_preferences->classic_vertical_aim ? 0.25f : 1.f);
+	switch (input_preferences->mouse_accel_type)
+	{
+		case _mouse_accel_classic:
+			sx *= MIX(1.f, (1/32.f) * fabs(dx * sx), input_preferences->mouse_accel_scale);
+			sy *= MIX(1.f, (1/(input_preferences->classic_vertical_aim ? 8.f : 32.f)) * fabs(dy * sy), input_preferences->mouse_accel_scale);
+			break;
+		case _mouse_accel_none:
+		default:
+			break;
+	}
+	
+	// Angular deltas
+	const fixed_angle dyaw = static_cast<fixed_angle>(sx * dx * FIXED_ONE);
+	const fixed_angle dpitch = static_cast<fixed_angle>(sy * dy * FIXED_ONE);
+
+	return {dyaw, dpitch};
+}
+
+/*
  *  Take a snapshot of the current mouse state
  */
 
 void mouse_idle(short type)
 {
 	if (mouse_active) {
-
-		// Calculate axis deltas
-		float dx = snapshot_delta_x;
-		float dy = -snapshot_delta_y;
+		mouselook_delta = mouselook_from_motion(snapshot_delta_x, -snapshot_delta_y);
 		snapshot_delta_x = 0;
 		snapshot_delta_y = 0;
-		
-		// Mouse inversion
-		if (TEST_FLAG(input_preferences->modifiers, _inputmod_invert_mouse))
-			dy = -dy;
-		
-		// Delta sensitivities
-		const float angle_per_scaled_delta = 128/66.f; // assuming _mouse_accel_none
-		float sx = angle_per_scaled_delta * (input_preferences->sens_horizontal / float{FIXED_ONE});
-		float sy = angle_per_scaled_delta * (input_preferences->sens_vertical / float{FIXED_ONE}) * (input_preferences->classic_vertical_aim ? 0.25f : 1.f);
-		switch (input_preferences->mouse_accel_type)
-		{
-			case _mouse_accel_classic:
-				sx *= MIX(1.f, (1/32.f) * fabs(dx * sx), input_preferences->mouse_accel_scale);
-				sy *= MIX(1.f, (1/(input_preferences->classic_vertical_aim ? 8.f : 32.f)) * fabs(dy * sy), input_preferences->mouse_accel_scale);
-				break;
-			case _mouse_accel_none:
-			default:
-				break;
-		}
-		
-		// Angular deltas
-		const fixed_angle dyaw = static_cast<fixed_angle>(sx * dx * FIXED_ONE);
-		const fixed_angle dpitch = static_cast<fixed_angle>(sy * dy * FIXED_ONE);
-		
-		// Push mouselook delta
-		mouselook_delta = {dyaw, dpitch};
 	}
+}
+
+fixed_yaw_pitch peek_mouselook_delta()
+{
+	if (!mouse_active)
+		return {0, 0};
+	const auto moved = mouselook_from_motion(snapshot_delta_x, -snapshot_delta_y);
+	return {mouselook_delta.yaw + moved.yaw, mouselook_delta.pitch + moved.pitch};
 }
 
 fixed_yaw_pitch pull_mouselook_delta()
