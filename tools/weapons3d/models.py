@@ -636,88 +636,117 @@ def fusion():
             "flash": flash(300, (0, yz(0, 22)[0], at(-6, 0)[0]))}
 
 
-def launcher():
-    """Marathon 2's and Infinity's rocket launcher, seen over the player's left
-    shoulder. Laid out in the pixels of the side drawing in the weapon display
-    (Shapes collection 0, frame 41), but shorter than drawn there: Bungie's
-    in-hand picture was made with much less perspective than the game has, and
-    only a tube of a third of the length looks the same from the player's eyes.
-    A wide oval tube with a keel below, two raised bands that run down to the
-    keel, an open back with a dark cap in it, a big padded block on the
-    shoulder stock, and ahead of it the bright trigger unit with the right hand.
-    Origin = the drawing's column 60, the tube's middle; -z = muzzle."""
-    S, WIDE, LONG = 2.2, 1.4, .32
-    U = 13.9 / S                    # one pixel of the drawing; the scale is in weapons.mml
+class Flat(list):
+    """Pieces that the model file squashes along the gun to `depth` of their length.
+    Bungie drew some guns with a long lens, and the game's own lens is short: a gun
+    that reaches `depth` as far looks the same in the game as the whole one through
+    the long lens. Colour, shade and the way surfaces face come from the whole gun."""
+    def __init__(self, pieces, depth):
+        super().__init__(pieces)
+        self.depth = depth
+
+
+LAUNCHER_DEPTH = .307
+
+
+def launcher_whole():
+    """Marathon 2's and Infinity's rocket launcher at its full length: a long round
+    tube with two raised bands, an open back with a cap inside, a housing along its
+    underside, and below that a padded bar, a shoulder rest with a leather-lined
+    arch, a bright trigger unit and a wooden grip. Columns and rows are pixels of
+    the side drawing in the weapon display (Shapes collection 0, frame 41), which
+    the picture on the ground (collection 7, frame 14) agrees with. In the player's
+    hands (collection 1, frames 34 and 35) the parts below the tube hang some 15
+    rows lower than in those two; here they hang as they do in the hands.
+    Origin = column 60 on the tube's axis; -z = muzzle."""
+    U = LAUNCHER_U
 
     def pt(x, col, row):
-        return x * U, (11 - row) * U, (col - 60) * U * LONG
+        return x * U, (11 - row) * U, (col - 60) * U
 
-    def along(outline, c0, c1, r=3.0):      # a cross-section (x, row) drawn out from column c0 to c1
-        z0, z1 = pt(0, c0, 0)[2], pt(0, c1, 0)[2]
-        flat = slab([(x * U, (11 - row) * U) for x, row in outline], [], lambda p: np.full(len(p), (z1 - z0) / 2, np.float32), r=r)
-        return place(flat, at=(0, 0, (z0 + z1) / 2), ry=90)
+    def rod(radius, c0, c1, r=.6):
+        return cyl(radius * U, (c0 - 60) * U, (c1 - 60) * U, r=r * U)
 
-    def oval(radius, keel=None):    # round, or drawn in to a keel through its right side's points (x, row)
-        t = np.linspace(0, np.pi, 40)
-        ring = [(radius * WIDE * np.cos(a), 11 - radius * np.sin(a)) for a in t]
-        if keel is None:
-            return ring + [(x, 22 - r) for x, r in reversed(ring[1:-1])]
-        side = PchipInterpolator([11] + [r for x, r in keel], [radius * WIDE] + [x for x, r in keel])
-        rows = np.linspace(11, keel[-1][1], 24)[1:]
-        return ring + [(-float(side(r)), r) for r in rows] + [(float(side(r)), r) for r in reversed(rows)]
+    def drop(radius, c0, c1, r=.6):         # round, drawn down to a keel along its underside
+        z0, z1 = (c0 - 60) * U, (c1 - 60) * U
 
-    def band(c0, c1, radius, keel, hollow):    # wide on top, thinner on its way down to the keel, its edges rounded
-        ring = cut(along(oval(radius, keel), c0, c1, 5), along(hollow, c0 - 60, c1 + 60, 2.5))
-        front = lambda p: pt(0, c1 - 4, 0)[2] - p[:, 2] - np.clip(p[:, 1] + 9 * U, 0, 999) * .5 * LONG
-        return lambda p: np.hypot(np.maximum(ring(p) + 3, 0), np.maximum(front(p) + 3, 0)) + np.minimum(np.maximum(ring(p), front(p)) + 3, 0) - 3
+        def f(p):
+            x, down = np.abs(p[:, 0]), -p[:, 1]
+            d = np.where(down > x, (x + down) * .7071, np.hypot(x, down)) - radius * U + r * U
+            h = np.abs(p[:, 2] - (z0 + z1) / 2) - (z1 - z0) / 2 + r * U
+            return np.minimum(np.maximum(d, h), 0) + np.hypot(np.maximum(d, 0), np.maximum(h, 0)) - r * U
+        return f
 
     def block(x0, x1, c0, c1, r0, r1, r):
         a, b = np.array(pt(x0, c0, r1)), np.array(pt(x1, c1, r0))
-        return box(tuple((b - a) / 2), tuple((a + b) / 2), r=r)
+        return box(tuple((b - a) / 2), tuple((a + b) / 2), r=r * U)
+
+    def side(points, half, r=.8, rounds=2, holes=(), x=0.):
+        line = lambda q: [pt(0, *p)[2:0:-1] for p in q]
+        f = slab(_smooth(line(points), rounds), [_smooth(line(h), rounds) for h in holes], lambda p: np.full(len(p), half * U, np.float32), r=r * U)
+        return place(f, at=(x * U, 0, 0))
 
     def chain(points, radius):
-        return union(*[cone(pt(*p), pt(*q), radius * U, radius * U) for p, q in zip(points, points[1:])])
+        return union(*[cone(pt(*p), pt(*q), radius * U, radius * U) for p, q in zip(points, points[1:])], k=.3 * U)
 
-    TUBE = M((29, 31, 35), metal=.4, gloss=.45, kind=M.METAL)
-    BAND = M((78, 80, 82), metal=.35, gloss=.55, kind=M.METAL)
-    PAD = M((47, 48, 52), metal=.1, gloss=.42, kind=M.PLAIN)
-    STOCK = M((96, 94, 90), metal=.1, gloss=.5, kind=M.METAL)
-    PLATE = M((104, 104, 104), metal=.3, gloss=.5, kind=M.METAL)
-    SHINE = M((158, 160, 162), metal=.55, gloss=.75, kind=M.METAL)
-    KEEL = [(14.2, 14), (11.4, 17.2), (8.7, 20.2), (6, 23.2), (1.4, 27.4)]
-    NEAR = [(14.6, 13.4), (12.7, 15.5), (6.9, 20.4), (1.2, 25)]
-    inside = lambda outline, k: [(x * k, 11 + (r - 11) * k) for x, r in outline]
-    under = [(x * .94, r - .6) for x, r in NEAR]
-    opening = [(x * k, 11 + (r - 11) * k) for x, r in oval(11.2, NEAR) for k in [np.interp(r, (11, 16), (.86, .9))]]
-    seams = union(*[block(s * 14.4 - 2.4, s * 14.4 + 2.4, 2, 134, 10.8, 11.05, .3) for s in (-1, 1)])
-    knob = lambda c, r, size, x: ellipsoid((3 * U, size * U, size * U), pt(x, c, r))
-    body = [
-        Piece(cut(along(oval(10.2), -1, 64, 5), along(oval(8.2), -30, 20, 2), seams), TUBE, 2.2, .35),
-        Piece(cut(along(oval(10, under), 58, 145, 4), along(inside(opening, .9), 112, 190, 2), seams), TUBE, 2.2, .35),
-        Piece(band(55, 67, 11.2, KEEL, inside(oval(11.2, KEEL), .7)), BAND, 1.6, .55),
-        Piece(band(139, 151, 11.2, NEAR, opening), BAND, 1.6, .55),
-        # the cap inside the open back, with a rim round it
-        Piece(both(ellipsoid((9 * WIDE * U, 9 * U, 9 * U * LONG), pt(0, 122, 11)), along(inside(opening, .92), 90, 190, 1)), M((26, 28, 29), metal=.4, gloss=.62, kind=M.METAL), 2.2, .35),
-        Piece(cut(along(inside(opening, .92), 122, 128, 2), along(inside(opening, .74), 90, 190, 1)), BLACK, 1.8, .4),
-        # below: the housing with the trigger unit, the pad and its end plate, the shoulder stock
-        Piece(union(block(-6.4, 4.7, 30, 90, 18, 31, 20), block(-6, 5, 70, 118, 19, 29, 8), block(-5, 4, 100, 146, 25, 29, 8), k=8), TUBE, 2.4, .35),
-        Piece(block(-11, 10.6, 101, 157, 25.2, 37.4, 21), PAD, 2.2, .35),
-        Piece(cut(block(-9.4, 9, 150, 163, 26, 36, 10), *[block(-7, 7, 160.5, 170, r, r + .6, .5) for r in (28, 29.6, 31.2)]), STOCK, 1.8, .4),
-        # its two prongs are round, with a hollow between them
-        Piece(cut(union(cone(pt(0, 104, 31), pt(-1, 122, 68), 5.4 * U, 3.4 * U), cone(pt(-1, 143, 31), pt(-2, 150, 68), 5.4 * U, 4.2 * U),
-                        block(-5.5, 5, 98, 152, 28, 45, 20), k=16),
-                  cone(pt(0, 128, 52), pt(-2, 134, 80), 1.2 * U, 5.4 * U)), STOCK, 2.4, .35),
-        # the trigger unit: a grey plate, its bright knobs and guard
-        Piece(place(slab(_smooth([pt(0, c, r)[2:0:-1] for c, r in ((52, 29), (82, 29), (86, 44), (74, 48), (58, 46))], 1), [], lambda p: np.full(len(p), 3.9 * U, np.float32), r=6),
-                    at=(-2.7 * U, 0, 0)), PLATE, 2, .4),
-        Piece(union(knob(66, 33.9, 2.6, 2), block(-3, 3, 60, 82, 36.4, 38.2, 4)), SHINE, 1.3, .5),
-        Piece(chain([(1.6, 78, 30.6), (1.9, 50, 31.9), (1.9, 37, 32.8), (1.9, 32, 33.8), (1.9, 30, 35.4), (1.9, 31, 39), (1.8, 34, 42.6), (1.7, 39, 44.7), (1.5, 46, 45.5), (1.4, 60, 45.6)], 1.2), SHINE, 1.5, .5),   # the guard
-        Piece(chain([(.4, 52, 33), (.4, 48, 37), (.4, 52, 41), (.4, 50, 43)], 1.1), PLATE, 1.4, .5),    # the trigger
-        Piece(chain([(2.4, 62, 49.5), (2.6, 68, 60), (2.6, 74, 76)], 3.2), SHOTGUN_WOOD, 2.4, .35),
-    ]
-    hands = held((.9, -.62, .6), size=HAND / S, seed=6, at=pt(3.6, 66, 49.6), ry=2, radius=3.4 * U, palm=True,
-                 thumb=((-3.4 * U / (HAND / S) - 9, 12, 6), (-3.4 * U / (HAND / S) - 5, 6, -22)))
-    return {"body": body, "hands": hands}       # no flash: Bungie's has none, the rocket leaves smoke
+    def ball(x, c, row, rx, rr):
+        return ellipsoid((rx * U, rr * U, rr * U), pt(x, c, row))
+
+    TUBE = M((27, 29, 34), metal=.45, gloss=.5, kind=M.METAL)
+    BAND = M((84, 87, 90), metal=.45, gloss=.58, kind=M.METAL)
+    PAD = M((50, 52, 57), metal=.1, gloss=.42, kind=M.PLAIN)
+    REST = M((98, 98, 97), metal=.25, gloss=.5, kind=M.METAL)
+    SHINE = M((168, 170, 172), metal=.55, gloss=.75, kind=M.METAL)
+    LINING = M((44, 20, 12), gloss=.35, kind=M.LEATHER)
+    seams = union(*[block(s * 10.2 - .5, s * 10.2 + .5, 3, 138, 10.9, 11.5, .12) for s in (-1, 1)])
+    # The shoulder rest's outline, with an arch for the shoulder, and a small window ahead of it.
+    low = 18
+    arch = [(97.5, 43), (99, 37.5), (102, 32.5), (106, 29.6), (110.5, 28.8), (115, 30), (119, 33.5), (121.5, 38), (122.8, 43)]
+    rest = [(84, 21), (84.5, 28), (87.5, 33), (91.5, 38.3), (94.5, 41.6), (97.8, 42)] + arch[1:-1] + [(123.5, 42), (126.6, 42), (131, 37), (137, 33), (143.5, 31), (146, 28), (147, 21)]
+    down = lambda q: [(c, r + low) for c, r in q]
+    liner = union(*[cone(pt(0, a[0], a[1] + low), pt(0, b[0], b[1] + low), .9 * U, .9 * U) for a, b in zip(arch[:-1], arch[1:])])
+
+    def lining(p):                          # a strip of leather round the arch, wider than the plate
+        q = p.copy()
+        q[:, 0] = np.maximum(np.abs(p[:, 0]) - 2.6 * U, 0)
+        return liner(q)
+    return Flat([
+        # the tube: open at the muzzle and at the back, with a seam along each side
+        Piece(cut(rod(10.2, 0, 150, 1.1), rod(8.4, -40, 30, .3), rod(9.2, 112, 200, .3), seams), TUBE, 2.2, .14),
+        Piece(rod(8.9, 27, 31), BLACK, 3, .15),
+        Piece(cut(union(drop(10.1, 54, 150), block(-3.2, 3.2, 29, 66, 17, 31.5, 2.4), block(-5, 5, 54, 77, 22, 31, 2), block(-2.6, 2.6, 74, 146, 22, 29, 1.5), k=1.2 * U), rod(9.2, 20, 200)), TUBE, 2.4, .14),
+        # the bands, crowned
+        Piece(cut(union(drop(11.3, 54, 66, .9), drop(11.7, 57, 63, .5), k=.5 * U), rod(9.9, 0, 200)), BAND, 1.8, .4),
+        Piece(cut(union(drop(11.3, 139, 151, .9), drop(11.7, 142, 148.5, .5), k=.5 * U), drop(9.5, 100, 200)), BAND, 1.6, .45),
+        # the cap inside the open back, a rim round it and a latch across it
+        Piece(both(ellipsoid((8.6 * U, 8.6 * U, 9 * U), pt(0, 124, 11)), rod(9.4, 124, 160)), M((40, 43, 45), metal=.5, gloss=.6, kind=M.METAL), 2.4, .2),
+        Piece(cut(rod(9.4, 121, 127), rod(7.6, 100, 160)), BLACK, 2, .4),
+        # below: the padded bar with its end plate, and the shoulder rest
+        Piece(union(block(-4.4, 4.4, 80, 147, 27.4, 40, 2.8), block(-3.4, 3.4, 78.6, 148, 29, 38.4, 1.6), k=1 * U), PAD, 2.4, .15),
+        Piece(cut(block(-4, 4, 145, 150.4, 28, 39.4, 1.2), *[block(-3, 3, 150, 155, r, r + .8, .2) for r in (31, 33, 35)]), REST, 1.6, .4),
+        Piece(cut(side(down(rest), 2.3, r=1.0, rounds=1, holes=[down([(90, 27.5), (95, 27.5), (95, 31), (92.8, 33.6), (90.6, 31.5)])]),
+                  lambda p: np.abs(p[:, 0]) - .55 * U + np.maximum(0, -side(down(rest), 9, r=.1, rounds=1)(p) - .7 * U) * 9), REST, 2.0, .35),
+        Piece(lining, LINING, 1.8, .4),
+        # the trigger unit: a plate, its bright knobs, the guard and the trigger
+        Piece(side([(50, 37), (62, 37), (63, 42), (61, 49), (57, 51), (52, 50), (49.5, 42)], 1.7, r=.7), REST, 1.8, .4),
+        Piece(union(ball(.3, 54, 34.6, 2.2, 2.7), block(-1.4, 1.4, 52, 56, 32, 38, .6), block(-1.6, 2.2, 57, 64, 37.9, 39.6, .6), ball(.8, 47.5, 46.4, 1.6, 1.9), k=.4 * U), SHINE, 1.3, .5),
+        Piece(side([(33, 31.2), (62, 31.2), (62, 34.6), (39, 34.6), (37.8, 36), (37.8, 41), (40, 44.4), (52, 45), (52, 48.6), (40, 48.2), (35.4, 46), (33, 41)], 1.35, r=1.1, rounds=1, x=1), SHINE, 1.5, .4),
+        Piece(chain([(.3, 52, 38.5), (.3, 47.5, 39.6), (.3, 45, 42), (.3, 44, 44)], 1.1), REST, 1.4, .5),
+        Piece(side([(53, 45), (64, 45), (67, 50.5), (66.4, 57), (62, 64), (58.6, 63.4), (56.4, 56)], 2.9, r=2.5), SHOTGUN_WOOD, 2.2, .35),
+    ], LAUNCHER_DEPTH)
+
+
+LAUNCHER_U = 13.9 / 2.2         # one pixel of the drawing; weapons.mml scales by 2.2
+
+
+def launcher():
+    """The launcher over the player's left shoulder, its grip in the right hand."""
+    S, U = 2.2, LAUNCHER_U
+    hands = held((1.05, -.6, .5), size=HAND / S, seed=6, at=(2 * U, (11 - 50) * U, 0), ry=2, radius=3.1 * U, palm=True,
+                 trigger=(.6 * U, (11 - 42.5) * U, (46.5 - 60) * U * LAUNCHER_DEPTH),
+                 thumb=((-3.1 * U / (HAND / S) - 9, 12, 6), (-3.1 * U / (HAND / S) - 5, 6, -22)))
+    hands[1].shape = cut(hands[1].shape, ellipsoid((14, 14, 14), (47, -232, 5)))       # a stray speck of green on the palm
+    return {"body": launcher_whole(), "hands": hands}       # no flash: Bungie's has none, the rocket leaves smoke
 
 
 def flamethrower():
@@ -1905,6 +1934,8 @@ def build(name, out):
             parts.append((part, True, groups, idx))
         else:
             groups, idx = build_part(spec)
+            if isinstance(spec, Flat):      # painted at full length, then squashed
+                groups = [(v * np.array([1, 1, spec.depth], np.float32), n, ao, m.painted(lambda _, c=m.paint(v): c) if m.paint else m) for v, n, ao, m in groups]
             parts.append((part, False, groups, idx))
             tris += len(idx)
     size = write_model(os.path.join(out, name + ".a1w"), parts)
