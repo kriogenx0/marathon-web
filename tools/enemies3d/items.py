@@ -120,8 +120,8 @@ BLUE = ramp((8, 24, 48), (20, 58, 104), (30, 84, 146), (44, 104, 176), (96, 150,
 COPPER = ramp((34, 14, 8), (88, 44, 28), (134, 68, 42), (176, 92, 58), (226, 150, 110))
 MOSS = ramp((3, 6, 4), (14, 26, 18), (28, 48, 32), (44, 74, 48), (84, 118, 86))
 MAGENTA = ramp((8, 0, 6), (46, 0, 26), (84, 2, 46), (134, 0, 66), (190, 0, 94), (244, 90, 164))
-CRIMSON = ramp((9, 0, 3), (62, 0, 14), (114, 1, 25), (170, 2, 36), (219, 8, 50), (248, 58, 78))  # a third of the way from a vibrant red to Bungie's magenta, as Alex likes it
-GRIPPED = ramp((5, 0, 2), (28, 1, 8), (56, 2, 15), (88, 6, 24), (128, 20, 40), (190, 76, 84))  # the alien weapon's handle, darker where it is held
+CHITIN = ramp((9, 0, 5), (50, 0, 24), (90, 0, 43), (142, 0, 64), (202, 0, 94), (240, 26, 124))  # the alien weapon: Bungie's own magenta
+GRIPPED = ramp((5, 0, 3), (26, 0, 14), (52, 1, 28), (84, 2, 44), (122, 10, 66), (184, 64, 116))  # its handle, darker where it is held
 CLAW = ramp((40, 22, 8), (104, 70, 26), (168, 128, 56), (214, 180, 98), (246, 226, 168))
 AMBER = ramp((40, 38, 0), (104, 100, 0), (164, 160, 0), (196, 194, 4), (232, 230, 70))
 OLIVE = ramp((10, 9, 0), (36, 32, 0), (58, 52, 2), (92, 86, 20))
@@ -703,7 +703,7 @@ def chitin(p, n, ao, edge):
 
 
 def alien():
-    """The alien weapon: a grown crimson body with humps along its back and a golden spine. Under it a handle
+    """The alien weapon: a grown magenta body with humps along its back and a golden spine. Under it a handle
     for a hand, with hollows for three fingers, and a claw of a trigger that the first one pulls (Alex)."""
     s = Side(6, 60, 39)
     body = s.slab(bent([(0, 17), (0, 9.6), (2.4, 5.2), (6, 3.4), (12, 3), (74, 3), (81, 5), (90, 7), (92, 13), (83, 16), (79, 18), (60, 18), (30, 17.6), (14, 19), (10, 21.8), (5, 21.8), (2, 20)], ()),
@@ -747,14 +747,14 @@ def alien():
         x, y, z = s.pixels(p)
         ring = .5 + .5 * np.cos(2 * np.pi * (y + .18 * (x - 90) + 1.1 * noise(p * .05, 3)) / 1.2)
         return (.20 + .34 * ring ** 2 * (.5 + noise(p * .08, 12)) + .36 * (noise(p * .11, 8) - .5)) * (.25 + .75 * ao) + .4 * np.clip(edge - .5, 0, 1)
-    return s, [(bump(union(body, *humps, spike, stock, muzzle, k=2.2), scales), CRIMSON, shaded, dict(gloss=.3, relief=.5, grain=.1)),
-               (bump(clip, scales), CRIMSON, shaded, dict(gloss=.3, relief=.5, grain=.1)),
+    return s, [(bump(union(body, *humps, spike, stock, muzzle, k=2.2), scales), CHITIN, shaded, dict(gloss=.3, relief=.5, grain=.1)),
+               (bump(clip, scales), CHITIN, shaded, dict(gloss=.3, relief=.5, grain=.1)),
                (spine, AMBER, kit.level(chitin, .3, 1.15), dict(gloss=.55, relief=.4, grain=.2)),
                (keel, OLIVE, kit.level(chitin, .2, 1), dict(gloss=.4, relief=.4, grain=.2)),
-               (tip, CRIMSON, kit.level(chitin, .55, 1), dict(gloss=.5, relief=.3)),
+               (tip, CHITIN, kit.level(chitin, .55, 1), dict(gloss=.5, relief=.3)),
                (grip, GRIPPED, ribbed, dict(gloss=.3, relief=.6, grain=.1, voxel=2.6)),
                (claw, CLAW, kit.level(kit.horn, .2, 1), dict(gloss=.6, relief=.3, grain=.05, voxel=1.8)),
-               (sinew, CRIMSON, kit.level(chitin, .25, .9), dict(gloss=.4, relief=.4, grain=.1, voxel=1.8))]
+               (sinew, CHITIN, kit.level(chitin, .25, .9), dict(gloss=.4, relief=.4, grain=.1, voxel=1.8))]
 
 
 def powerup():
