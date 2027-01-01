@@ -227,7 +227,7 @@ OGL_ModelData *OGL_GetModelData(short Collection, short Sequence, short& ModelSe
 
 int OGL_SkinData::GetMaxSize()
 {
-	return Get_OGL_ConfigureData().ModelConfig.MaxSize;
+	return OGL_LimitTextureSize(OGL_NUMBER_OF_TEXTURE_TYPES, Get_OGL_ConfigureData().ModelConfig.MaxSize);
 }
 
 

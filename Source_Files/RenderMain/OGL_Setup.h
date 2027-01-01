@@ -207,6 +207,10 @@ struct OGL_Texture_Configure
 	int16 MaxSize;
 };
 
+// A type's largest texture size (0: any), or a smaller one where memory is short;
+// OGL_NUMBER_OF_TEXTURE_TYPES is 3D models' skins.
+int OGL_LimitTextureSize(int Type, int MaxSize);
+
 // Here are some control flags
 enum
 {

@@ -72,6 +72,10 @@ Feb 5, 2002 (Br'fin (Jeremy Parsons)):
 #include <vector>
 #include <string.h>
 #include <math.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten/em_asm.h>
+#endif
+
 #include "cseries.h"
 
 #ifdef HAVE_OPENGL
@@ -399,11 +403,21 @@ void OGL_TextureOptionsBase::Unload()
 	OffsetImg.Clear();
 }
 
+int OGL_LimitTextureSize(int Type, int MaxSize)
+{
+#ifdef __EMSCRIPTEN__
+	// The page's limits for devices with little memory (web/shell.html).
+	const int Limit = EM_ASM_INT({ return (window.marathonTextureLimits || [])[$0] | 0; }, Type);
+	if (Limit && (!MaxSize || Limit < MaxSize)) return Limit;
+#endif
+	return MaxSize;	// 0 is unlimited
+}
+
 int OGL_TextureOptionsBase::GetMaxSize()
 {
 	if (Type >= 0 && Type < OGL_NUMBER_OF_TEXTURE_TYPES)
 	{
-		return Get_OGL_ConfigureData().TxtrConfigList[Type].MaxSize;
+		return OGL_LimitTextureSize(Type, Get_OGL_ConfigureData().TxtrConfigList[Type].MaxSize);
 	}
 	else
 		return 0; // Unlimited

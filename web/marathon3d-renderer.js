@@ -301,9 +301,11 @@ export function createRenderer(engineCanvas, textureMirror) {
     const glTex = GL.textures[name];
     if (!glTex) return black;
     const e = textureMirror.get(glTex);
-    if (!e || !e.data || !e.width) return black;
-    let t = textures.get(glTex);
+    if (!e || !e.width) return black;
+    const t = textures.get(glTex);
     if (t && t.version === e.version) return t.texture;
+    const data = textureMirror.pixels(glTex);
+    if (!data) return black;
     if (t) t.texture.dispose();
     const tex = new THREE.DataTexture(toRGBA(e), e.width, e.height, THREE.RGBAFormat, THREE.UnsignedByteType);
     tex.wrapS = GL_WRAP[e.params[0x2802]] ?? THREE.RepeatWrapping;
@@ -314,8 +316,42 @@ export function createRenderer(engineCanvas, textureMirror) {
     tex.unpackAlignment = 1;
     tex.flipY = false;
     tex.needsUpdate = true;
-    textures.set(glTex, { texture: tex, version: e.version });
+    const version = e.version;
+    // Once the graphics card has it, the copies in the page's memory can go.
+    tex.onUpdate = () => {
+      tex.onUpdate = null;
+      tex.image.data = null;
+      textureMirror.release(glTex, version);
+    };
+    textures.set(glTex, { texture: tex, version });
     return tex;
+  }
+
+  // The engine deleted a texture.
+  function forget(glTex) {
+    const t = textures.get(glTex);
+    if (!t) return;
+    t.texture.dispose();
+    textures.delete(glTex);
+  }
+
+  // The pixels of a texture that only the graphics card still has.
+  let readFrom = null;
+  function read(glTex) {
+    const t = textures.get(glTex);
+    const webglTexture = t && renderer.properties.get(t.texture).__webglTexture;
+    if (!webglTexture) return null;
+    const { width, height } = t.texture.image;
+    const gl = renderer.getContext();
+    const pixels = new Uint8Array(width * height * 4);
+    readFrom ??= gl.createFramebuffer();
+    const before = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, readFrom);
+    gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, webglTexture, 0);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, before);
+    return pixels;
   }
 
   // Everything becomes 8-bit RGBA, as WebGL 2 dropped luminance formats.
@@ -558,5 +594,5 @@ export function createRenderer(engineCanvas, textureMirror) {
     renderer.clear();
   }
 
-  return { shader, buffer, frame, blank, renderer, canvas, get stats() { return stats; } };
+  return { shader, buffer, frame, blank, forget, read, renderer, canvas, get stats() { return stats; } };
 }
