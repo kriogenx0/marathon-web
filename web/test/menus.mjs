@@ -285,9 +285,14 @@ const parts = {
     await shot(page, 'controller-terminal');
     await tap(1, 300);   // the engine hears this one
     check(await until('the terminal closing', async () => !(await page.evaluate(() => marathonReading())), 10_000), 'Circle leaves a terminal');
-    await sleep(1_200);   // Escape and Start don't pause right after a terminal
-    await tap(9, 300);
-    check(await until('the pause screen', () => visible(page, '#pause'), 10_000), 'Options pauses');
+    // Escape and Start don't pause during the game's first second after a
+    // terminal, which takes longer than a second on a slow machine: press again.
+    for (let i = 0; i < 4 && !(await visible(page, '#pause')); i++) {
+      await sleep(1_200);
+      await tap(9, 300);
+      await until('the pause screen', () => visible(page, '#pause'), 3_000);
+    }
+    check(await visible(page, '#pause'), 'Options pauses');
     await sleep(300);
     await tap(13);
     await tap(13);

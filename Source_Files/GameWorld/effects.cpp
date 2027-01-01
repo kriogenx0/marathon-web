@@ -249,9 +249,10 @@ void update_effects(
 					/* if we’re supposed to make another item visible, do so */
 					if (definition->flags&_make_twin_visible)
 					{
-						struct object_data *object= get_object_data(effect->data);
+						/* a script can have deleted it while it was still teleporting in */
+						struct object_data *twin= GetMemberWithBounds(objects, effect->data, MAXIMUM_OBJECTS_PER_MAP);
 						
-						SET_OBJECT_INVISIBILITY(object, false);
+						if (twin && SLOT_IS_USED(twin)) SET_OBJECT_INVISIBILITY(twin, false);
 					}
 				}
 			}
