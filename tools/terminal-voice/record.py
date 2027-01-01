@@ -18,7 +18,11 @@ from before said.json existed are kept unless redo.json names them.
 Setup (python 3.11): pip install chatterbox-tts faster-whisper
 "setuptools<81"; ffmpeg on PATH. Uses Apple's GPU (mps) when there is one.
 """
-import difflib, json, os, re, subprocess, sys, tempfile
+import difflib, gc, json, os, re, subprocess, sys, tempfile
+# PyTorch's own limits let its GPU cache outgrow a 16 GB Mac (it reached 20 GB
+# and crashed), so start reclaiming sooner. Must be set before importing torch.
+os.environ.setdefault('PYTORCH_MPS_LOW_WATERMARK_RATIO', '0.4')
+os.environ.setdefault('PYTORCH_MPS_HIGH_WATERMARK_RATIO', '1.0')
 import torch, torchaudio as ta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,10 +54,27 @@ def words(t):
     return re.sub(r'[^a-z0-9 ]', '', t.lower().replace('-', ' ')).split()
 
 
+def trim_mps_cache(every=25):
+    """Empty the GPU cache every few steps of a take: the attention cache grows
+    a little each step and PyTorch keeps every outgrown buffer."""
+    from chatterbox.models.t3.inference.t3_hf_backend import T3HuggingfaceBackend as Backend
+    forward, n = Backend.forward, 0
+
+    def trimmed(self, *a, **k):
+        nonlocal n
+        n += 1
+        if n % every == 0:
+            torch.mps.empty_cache()
+        return forward(self, *a, **k)
+    Backend.forward = trimmed
+
+
 def main(game, limit=None):
     from chatterbox.tts import ChatterboxTTS
     from faster_whisper import WhisperModel
     dev = 'mps' if torch.backends.mps.is_available() else 'cuda' if torch.cuda.is_available() else 'cpu'
+    if dev == 'mps':
+        trim_mps_cache()
     tts = ChatterboxTTS.from_pretrained(device=dev)
     asr = WhisperModel('small.en', device='cpu', compute_type='int8')
     lines = json.load(open(os.path.join(HERE, f'lines-{game}.json')))
@@ -81,7 +102,10 @@ def main(game, limit=None):
         pieces = []
         for c in chunks(text):
             best = None
-            for seed in (7, 11, 23):
+            # Chatterbox pads very short lines with stray words: try more
+            # takes, and of equally good ones keep the shortest.
+            short = len(c.split()) < 5
+            for seed in (7, 11, 23, 31, 43, 59) if short else (7, 11, 23):
                 torch.manual_seed(seed)
                 wav = tts.generate(c, audio_prompt_path=os.path.join(HERE, 'voice-3.wav'),
                                    exaggeration=.55, cfg_weight=.5)
@@ -89,9 +113,9 @@ def main(game, limit=None):
                     ta.save(f.name, wav, tts.sr)
                     heard = ' '.join(s.text for s in asr.transcribe(f.name)[0])
                 score = difflib.SequenceMatcher(None, words(c), words(heard)).ratio()
-                if not best or score > best[0]:
+                if not best or score > best[0] or (score == best[0] and wav.shape[1] < best[1].shape[1]):
                     best = (score, wav)
-                if score >= .9:
+                if score >= (1 if short else .9):
                     break
             if best[0] < .9:
                 weak.append((k, round(best[0], 2), c[:60]))
@@ -102,6 +126,9 @@ def main(game, limit=None):
             ta.save(f.name, wav, tts.sr)
             subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f.name, '-ac', '1',
                             '-c:a', 'aac', '-b:a', '48k', os.path.join(out, k + '.m4a')], check=True)
+        if dev == 'mps':
+            gc.collect()
+            torch.mps.empty_cache()
         index[k] = round(wav.shape[1] / tts.sr, 2)
         said[k] = lines[k]['say']
         json.dump(index, open(ipath, 'w'), indent=0, sort_keys=True)

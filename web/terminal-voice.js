@@ -105,8 +105,9 @@
   }
 
   function turn() {
-    if (byHand || !window.Module || !Module._marathon_terminal_turn) return;
-    expected = page[1];
+    if (byHand || !enabled || !index || !Object.keys(index).length || !window.Module || !Module._marathon_terminal_turn) return;
+    // The next page starts where this one ends, or at 0 in the next group.
+    expected = page[1] < group.length ? page[1] : 0;
     Module._marathon_terminal_turn(1);
   }
 
@@ -159,14 +160,17 @@
     if (newGroup) {
       // A new group the voice didn't ask for, in a terminal already open, was
       // the player's turn: it takes over for the rest of this terminal.
-      if (!asked && group) byHand = true;
+      // Leaving a page with nothing to read (the logon, which the game turns
+      // by itself) isn't taking over.
+      if (!asked && index && paras.some((p) => sounds(p).length)) byHand = true;
       group = text;
       paras = split(text);
       stop();
-      if (enabled) load().then(() => { if (group === text) read(firstOnPage()); });
+      // Nothing happens in a game with no recordings: no sound, no page turns.
+      if (enabled) load().then(() => { if (group === text && Object.keys(index).length) read(firstOnPage()); });
       return;
     }
-    if (asked || !enabled || !index) {
+    if (asked || !enabled || !index || !Object.keys(index).length) {
       // The voice turned the page: keep reading where it is.
       if (asked && at >= 0 && audio.paused && !paused) read(at);
       return;
