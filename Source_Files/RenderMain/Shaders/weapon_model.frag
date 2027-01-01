@@ -153,6 +153,8 @@ void main(void) {
 	float a2 = rgh * rgh * rgh * rgh;
 	float ndv = max(dot(n, v), 0.001);
 	vec3 f0 = mix(vec3(0.04), base * 1.6 + 0.05, metal);
+	// Living skin, without any gloss, shines in its own colour: no grey over it.
+	f0 = mix(base, f0, smoothstep(0.0, 0.05, surface.y));
 	vec3 spec = vec3(0.0);
 	for (int i = 0; i < 2; i++) {
 		vec3 l = i == 0 ? key : rim;

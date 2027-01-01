@@ -953,23 +953,24 @@ def alien():
         a = np.abs(x)
         high = .66 * ease(a, 6.6, 11) * (1 - .8 * ease(r, 7, 12)) + .08
         high = high * (1 - .55 * np.exp(-((c - 84 - 1.6 * (r - 6) - 2 * np.sign(x)) / 3.0) ** 2))
-        high = np.clip(high * (1 + .14 * grain(p)[:, 0]) * (1 - .38 * veins(p)) + .10 * np.exp(-((c - 40) / 26) ** 2 - ((a - 12) / 2.4) ** 2), 0, 1)[:, None]
-        return np.clip(np.array([38, 0, 26]) * (1 - high) + np.array([84, 0, 54]) * high, 0, 255).astype(np.uint8)
+        high = np.clip(high * (1 + .10 * grain(p)[:, 0]) * (1 - .18 * veins(p)) + .16 * np.exp(-((c - 40) / 26) ** 2 - ((a - 12) / 2.4) ** 2), 0, 1)[:, None]
+        return np.clip(np.array([26, 0, 18]) * (1 - high) + np.array([78, 0, 51]) * high, 0, 255).astype(np.uint8)
 
     def horn(p):                    # the plates: bright lips, dark where one goes under the next
         x, c, r = pix(p)
-        up = lift(c) * (1 - .6 * ease(np.abs(x), 3.4, 6.6))
+        up = lift(c) * (1 - .7 * ease(np.abs(x), 3.4, 6.6))
+        up = up * (1 - .3 * ease(x, .5, 5)) * (.86 + .14 * np.sin(x * 1.5 + c * .9))     # lit from the left, in patches
         fine = .5 + .5 * np.sin(np.arctan2(8 - r, x) * 46 + 3 * np.sin(c * .5))
-        high = np.clip(.05 + .85 * up ** 1.8 * (.72 + .28 * fine) + .05 * grain(p)[:, 0], 0, 1)[:, None]
-        return np.clip(np.array([38, 0, 26]) * (1 - high) + np.array([116, 0, 72]) * high, 0, 255).astype(np.uint8)
+        high = np.clip(.05 + .85 * up ** 2.4 * (.80 + .20 * fine) + .05 * grain(p)[:, 0], 0, 1)[:, None]
+        return np.clip(np.array([26, 0, 17]) * (1 - high) + np.array([156, 0, 82]) * high, 0, 255).astype(np.uint8)
 
     def amber(p):                   # the shell: long streaks from front to back, olive down its sides
         x, c, r = pix(p)
         streak = np.sin(x * 2.4 + .5 * np.sin(c * .09) + .05 * c) * .5 + .5 * np.sin(x * 5.3 + 1.7 * np.sin(c * .06 + x))
         high = np.clip(.93 - .75 * ease(np.abs(x + .5), 2.8, 6.2) + .16 * streak + .05 * grain(p)[:, 0], 0, 1)[:, None]
         return np.clip(np.array([36, 29, 3]) * (1 - high) + np.array([152, 136, 8]) * high, 0, 255).astype(np.uint8)
-    HIDE_ = M((90, 0, 57), metal=.1, gloss=.0, kind=M.LEATHER)
-    HORN = M((104, 0, 64), metal=.1, gloss=.06, kind=M.PLAIN)
+    HIDE_ = M((70, 0, 43), gloss=0, kind=M.LEATHER)
+    HORN = M((110, 0, 58), gloss=0, kind=M.PLAIN)
     AMBER = M((150, 134, 10), metal=.03, gloss=.52, kind=M.PLAIN)
     dome = lambda c: np.sqrt(np.clip(1 - ((80 - c) / 9.5) ** 2 * (c < 80), .0025, 1))      # its round front end
     hump = shell(lambda c: (5.1 + 1.5 * ease(c, 74, 122)) * dome(c), lambda c: 9 - 6.0 * dome(c), 9, 2.3)
@@ -979,7 +980,7 @@ def alien():
         Piece(cut(both(back, span(4, 76)), muzzle), HORN.painted(horn), 2.0, .5),
         # over the muzzle: a thin collar and the spike
         Piece(union(cut(both(shell(lambda c: 8.3 + 0 * c, lambda c: .9 + 0 * c, 8, 1.45), span(1.5, 6.5)), shell(lambda c: 7.1 + 0 * c, lambda c: 1.9 + 0 * c, 8, 1.45)),
-                    cone(pt(0, 6, 1.6), pt(0, 5, -.7), .8 * U, .3 * U), k=9), M((72, 0, 46), metal=.1, gloss=.06, kind=M.PLAIN), 1.6, .5),
+                    cone(pt(0, 6, 1.6), pt(0, 5, -.7), .8 * U, .3 * U), k=9), M((84, 0, 48), gloss=0, kind=M.PLAIN), 1.6, .5),
         Piece(both(bump(hump, lambda p: .10 * U * np.sin(pix(p)[1] * 1.1 + .25 * np.abs(pix(p)[0])) * ease(pix(p)[1], 76, 90)), span(68, 124)), AMBER.painted(amber), 2.0, .5),
         # the shell's lower rim, which comes out from under the hide near the butt
         Piece(both(shell(lambda c: 8.1 * ease(c, 90, 100) + .01, lambda c: 6.4 + 0 * c, 10.5, 3), span(96, 125)), AMBER.painted(amber), 2.2, .5),
