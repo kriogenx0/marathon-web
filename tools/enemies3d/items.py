@@ -120,6 +120,7 @@ BLUE = ramp((8, 24, 48), (20, 58, 104), (30, 84, 146), (44, 104, 176), (96, 150,
 COPPER = ramp((34, 14, 8), (88, 44, 28), (134, 68, 42), (176, 92, 58), (226, 150, 110))
 MOSS = ramp((3, 6, 4), (14, 26, 18), (28, 48, 32), (44, 74, 48), (84, 118, 86))
 MAGENTA = ramp((8, 0, 6), (46, 0, 26), (84, 2, 46), (134, 0, 66), (190, 0, 94), (244, 90, 164))
+CRIMSON = ramp((10, 0, 2), (70, 0, 8), (130, 0, 14), (190, 3, 20), (234, 12, 26), (255, 54, 48))  # redder than Bungie's, as Alex likes it
 AMBER = ramp((40, 38, 0), (104, 100, 0), (164, 160, 0), (196, 194, 4), (232, 230, 70))
 OLIVE = ramp((10, 9, 0), (36, 32, 0), (58, 52, 2), (92, 86, 20))
 YELLOW = ramp((44, 42, 0), (108, 106, 0), (170, 168, 4), (206, 202, 10), (232, 228, 60))
@@ -700,7 +701,7 @@ def chitin(p, n, ao, edge):
 
 
 def alien():
-    """The alien weapon: a grown magenta body with humps along its back and a golden spine."""
+    """The alien weapon: a grown crimson body with humps along its back and a golden spine."""
     s = Side(6, 60, 39)
     body = s.slab(bent([(0, 17), (0, 9.6), (2.4, 5.2), (6, 3.4), (12, 3), (74, 3), (81, 5), (90, 7), (92, 13), (83, 16), (79, 18), (60, 18), (30, 17.6), (14, 19), (10, 21.8), (5, 21.8), (2, 20)], ()),
                   lambda x, y: (6.4 + 1.8 * smooth(14, 4, x)) * np.sqrt(np.clip(1 - ((y - 11.4) / 11) ** 2, .15, 1)), r=1.8)
@@ -725,11 +726,11 @@ def alien():
         foot = smooth(25, 34, y)
         back = smooth(8, 3.5, y)
         return .74 * chitin(p, n, ao, edge) * (1 + .8 * back) * (1 - .7 * belly) * (1 - .75 * foot)
-    return s, [(bump(union(body, *humps, spike, stock, grip, muzzle, k=2.2), scales), MAGENTA, shaded, dict(gloss=.55, relief=.5, grain=.2)),
-               (bump(clip, scales), MAGENTA, shaded, dict(gloss=.55, relief=.5, grain=.2)),
+    return s, [(bump(union(body, *humps, spike, stock, grip, muzzle, k=2.2), scales), CRIMSON, shaded, dict(gloss=.3, relief=.5, grain=.1)),
+               (bump(clip, scales), CRIMSON, shaded, dict(gloss=.3, relief=.5, grain=.1)),
                (spine, AMBER, kit.level(chitin, .3, 1.15), dict(gloss=.55, relief=.4, grain=.2)),
                (keel, OLIVE, kit.level(chitin, .2, 1), dict(gloss=.4, relief=.4, grain=.2)),
-               (tip, MAGENTA, kit.level(chitin, .55, 1), dict(gloss=.65, relief=.3))]
+               (tip, CRIMSON, kit.level(chitin, .55, 1), dict(gloss=.5, relief=.3))]
 
 
 def powerup():

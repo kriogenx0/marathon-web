@@ -5,7 +5,7 @@
 <marathon>
   <opengl>
     <model coll="6" type="dim3" file="models/player.dim3" file1="models/player-poses.dim3"
-           lit="true" scale="1.06" side="0" force_sprite_depth="true" skin_span="1783">
+           lit="true" scale="1.06" side="0" force_sprite_depth="true" skin_span="1777">
       <seq_map seq="7" model_seq="0"/>  <!-- standing -->
       <seq_map seq="0" model_seq="1"/>  <!-- running -->
       <seq_map seq="25" model_seq="2"/>  <!-- walking -->

@@ -264,6 +264,16 @@ void main(void) {
 	vec2 apart = max(abs(right), abs(down)) * abs(span);
 	float wide = max(apart.x, apart.y), near = 0.0;
 	if (effect < 0.5 && surface.g < 0.97) near = (1.0 - smoothstep(0.35, 1.1, wide)) * (1.0 - surface.r) * step(1.0, tint.b);
+	// A trace of glow marks human skin, which would look like clay with all of that grain.
+	float trace = effect < 0.5 ? smoothstep(0.02, 0.05, made.r) * (1.0 - smoothstep(0.10, 0.16, made.r)) : 0.0;
+	float human = trace * smoothstep(0.10, 0.16, made.g) * (1.0 - smoothstep(0.38, 0.48, made.g));
+	near *= 1.0 - 0.88 * human;
+	h *= 1.0 - 0.8 * human;
+	// On something polished it marks a visor or an eye: clean, and not dented by what lies beside it in the skin.
+	float clean = trace * smoothstep(0.84, 0.90, made.g);
+	near *= 1.0 - clean;
+	h *= 1.0 - clean;
+	surface.g = mix(surface.g, made.g, clean);
 	if (near > 0.0) {
 		float polish = smoothstep(0.25, 0.5, surface.g);
 		float g = grained(at, polish, wide);

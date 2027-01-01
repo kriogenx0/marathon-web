@@ -181,15 +181,15 @@ def helmet():
     cap = both(lambda p: whole(p) - .6, lambda p: 797 - p[:, 1])
     seam = both(lambda p: np.abs(p[:, 0]) - 1.6, lambda p: 790 - p[:, 1], lambda p: -(whole(p) + 1.2))
     cheeks = both(lambda p: whole(p) + 1.5, lambda p: p[:, 1] - 754, lambda p: 712 - p[:, 1] + .25 * (p[:, 2] - 10), lambda p: p[:, 2] - 40)
-    chin = both(lambda p: WHO.face(p) - 5, lambda p: np.abs(p[:, 1] - 700 - .10 * p[:, 2]) - 9, lambda p: 8 - p[:, 2])
+    strap = both(lambda p: WHO.face(p) - 6, lambda p: np.abs(p[:, 1] - 699 - .08 * p[:, 2]) - 8, lambda p: 8 - p[:, 2])
     inside = both(ellipsoid((46, 80, 55), (0, 760, 14)), lambda p: p[:, 1] - 790)
-    return union(cut(cap, seam, k=1.5), cut(cheeks, inside, k=2), chin, k=3)
+    return union(cut(cap, seam, k=1.5), cut(cheeks, inside, k=2), strap, k=3)
 
 
 def visor():
-    """A mirrored band around the whole helmet, down to the cheekbones in front."""
-    whole = ellipsoid((57, 65, 66), HEAD)
-    low = lambda p: 750 - 4 * smooth(30, 60, p[:, 2]) - p[:, 1]
+    """A mirrored band around the whole helmet, down to the cheekbones in front, with room for the nose."""
+    whole = ellipsoid((57, 65, 63), HEAD)
+    low = lambda p: 750 - 3 * smooth(30, 60, p[:, 2]) + 9 * smooth(13, 6, np.abs(p[:, 0])) * smooth(20, 50, p[:, 2]) - p[:, 1]
     return both(whole, low, lambda p: p[:, 1] - 801)
 
 
@@ -239,8 +239,8 @@ def upper(scale=1.0, index=False):
         Part(mantle(), TEAM, "Breast", voxel=v(2.8), keep=.17),
         Part(medal(), BADGE, "Breast", voxel=2.0, keep=.22),
         Part(helmet(), PLATE, "Head", voxel=2.4, keep=.17),
-        Part(visor(), VISOR, "Head", voxel=1.9, keep=.13),
-        Part(face(), SKIN, "Head", voxel=1.5, keep=.17, fine=1.8, scene=False),
+        Part(visor(), VISOR, "Head", voxel=1.9, keep=.13, hard=40),
+        Part(face(), SKIN, "Head", voxel=1.3, keep=.15, fine=2.4, scene=False),
     ]
 
 
@@ -547,7 +547,20 @@ def tape(p, n, ao, edge):
     return np.where(np.sin((p[:, 1] + p[:, 0] * .8 + p[:, 2]) * .30) > 0, .92, .06) * (.5 + .5 * ao)
 
 
-SKIN_TONES = [[(20, 10, 8), (76, 42, 32), (134, 82, 62), (178, 118, 90), (210, 154, 122), (234, 190, 160)]] * 8
+SKIN_TONES, lay_skin, SKIN_LIES = inhand.items.inks([[(20, 10, 8), (76, 42, 32), (134, 82, 62), (178, 118, 90), (210, 154, 122), (234, 190, 160)]],
+                                                    [[(30, 10, 9), (82, 40, 32), (138, 76, 61), (184, 110, 88)]])
+
+
+def bare(p, n, ao, edge):
+    """The part of the face that shows: skin, and lips with a bow in the upper one."""
+    x, y = np.abs(p[:, 0]), p[:, 1] - WHO.eye[1] - WHO.lips
+    v = WHO.skin(p, n, ao, edge)
+    full = np.sqrt(np.clip(1 - (x / 13.5) ** 2, 0, 1))
+    upper = (3.2 - 1.0 * np.exp(-(x / 2.2) ** 2)) * full
+    lips = (y < upper) & (y > -4.2 * full) & (p[:, 2] > 50)
+    return np.where(lips, lay_skin(1, v + .04), lay_skin(0, v))
+
+
 FIRE = [[(230, 90, 0), (255, 190, 20), (255, 245, 150)]] * 8
 
 MATERIALS = [
@@ -555,8 +568,8 @@ MATERIALS = [
     Material(0, kit.level(WHO.cloth, 0, .34), gloss=.22, relief=.35, grain=.1),
     Material(10, quilt, gloss=.24, relief=.4, grain=.15),
     Material(0, kit.level(leather, 0, .55), gloss=.42, relief=.45, grain=.3),
-    Material(SKIN_TONES, WHO.skin, gloss=.3, relief=.3, grain=.2),
-    Material(0, mirror, gloss=.92, relief=.1, grain=.05),
+    Material(SKIN_TONES * 8, bare, glow=kit.HUMAN, gloss=.25, relief=.12, grain=.05, inks=SKIN_LIES),
+    Material(0, mirror, glow=kit.HUMAN, gloss=.92, relief=0, grain=0),
     Material(1, kit.level(kit.metal, .55, .98), gloss=.6, relief=.3, grain=.3),
     Material([kit.BLOOD["red"]] * 8, kit.level(kit.wet, .1, .9), gloss=.7),
     Material(FIRE, kit.bright, glow=1.0, gloss=.1),

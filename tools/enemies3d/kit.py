@@ -938,6 +938,7 @@ BLOOD = {  # by colour, from dark to light
 
 
 GLASS, CLOUD = "glass", "cloud"  # as a gloss
+HUMAN = .07  # as the glow of human skin, eyes and visors: the game then leaves out the grain that it adds to a surface up close (lit_model.frag)
 LASTING = .93  # as the glow of a CLOUD: it doesn't thin out while its sequence plays
 
 

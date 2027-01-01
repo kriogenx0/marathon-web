@@ -579,7 +579,7 @@ MATERIALS = [
     Material(0, kit.level(WHO.cloth, .02, .22), gloss=.2, relief=.35, grain=.1),
     Material(3, padded, gloss=.42, relief=.25, grain=.12),
     Material(0, brushed, gloss=.6, relief=.3, grain=.35),
-    Material(SKIN_TONES, WHO.skin, gloss=.3, relief=.3, grain=.2),
+    Material(SKIN_TONES, WHO.skin, glow=kit.HUMAN, gloss=.25, relief=.15, grain=.05),
     Material(0, later.mirror, gloss=.8, relief=.1, grain=.05),
     Material(1, kit.level(kit.metal, .45, .85), gloss=.45, relief=.3, grain=.3),
     Material([kit.BLOOD["red"]] * 8, kit.level(kit.wet, .1, .9), gloss=.72, relief=.4),

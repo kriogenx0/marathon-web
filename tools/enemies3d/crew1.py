@@ -477,9 +477,9 @@ HAIRS = [[(6, 4, 3), (26, 16, 12), (48, 30, 22), (84, 56, 42)]] * 5
 MATERIALS = [
     Material(UNIFORMS, weave, gloss=.12, relief=.2, grain=.05),
     Material(3, kit.level(leather, .02, .62), gloss=.42, relief=.4, grain=.22),
-    Material(SKIN_TONES, bearded, gloss=.3, relief=.3, grain=.2),
+    Material(SKIN_TONES, bearded, glow=kit.HUMAN, gloss=.25, relief=.15, grain=.05),
     Material(HAIRS, lambda p, n, ao, edge: (.22 + .5 * (noise(p * [.7, .2, .22], 6) - .3)) * (.4 + .6 * ao), gloss=.24, grain=.3),
-    Material(3, WHO.iris, gloss=.95, relief=0),
+    Material(3, WHO.iris, glow=kit.HUMAN, gloss=.95, relief=0),
     Material(UNIFORMS, emblem, gloss=.14, relief=.3, grain=.05),
     Material([kit.BLOOD["red"]] * 4 + [kit.BLOOD["yellow"]], kit.level(kit.wet, .1, .9), gloss=.72, relief=.4),
     Material(4, kit.level(kit.wet, .30, .92), gloss=.6, relief=.4),
