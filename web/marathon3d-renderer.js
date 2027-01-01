@@ -191,7 +191,7 @@ export function createRenderer(engineCanvas, textureMirror) {
   const shaders = new Map();     // engine shader type -> { vert, frag, uniforms }
   const materials = new Map();   // state key -> material
   const textures = new Map();    // WebGLTexture -> { texture, version }
-  const buffers = new Map();     // buffer id -> { bytes, views: Map(type -> InterleavedBuffer), index }
+  const buffers = new Map();     // buffer id -> { bytes, views: Map(type -> typed array), shared: Map(key -> what three.js uploads) }
   const bufferGeometries = new Map();
   const meshes = [];
   const triGeometries = [];
@@ -239,9 +239,14 @@ export function createRenderer(engineCanvas, textureMirror) {
   }
 
   function buffer(id, bytes) {
-    const old = buffers.get(id);
-    if (old) for (const [key, g] of bufferGeometries) if (g.userData.ids.includes(id)) { g.dispose(); bufferGeometries.delete(key); }
-    if (bytes) buffers.set(id, { bytes, views: new Map(), index: null });
+    if (buffers.has(id)) for (const [key, g] of bufferGeometries) if (g.userData.ids.includes(id)) {
+      // three.js frees what the geometry holds. Other geometries still use its other buffers.
+      for (const name of Object.keys(g.attributes)) if (g.userData.from[name] !== id) g.deleteAttribute(name);
+      if (g.userData.indexId !== id) g.setIndex(null);
+      g.dispose();
+      bufferGeometries.delete(key);
+    }
+    if (bytes) buffers.set(id, { bytes, views: new Map(), shared: new Map() });
     else buffers.delete(id);
   }
 
@@ -395,6 +400,14 @@ export function createRenderer(engineCanvas, textureMirror) {
     return v;
   }
 
+  // One buffer serves many draws, each with its own attributes. three.js gives
+  // the graphics card one copy for each object it is handed, so they share it.
+  function shared(id, key, make) {
+    const { shared: made } = buffers.get(id);
+    if (!made.has(key)) made.set(key, make());
+    return made.get(key);
+  }
+
   // A draw whose vertices and indices are in buffer objects (3D models).
   function modelGeometry(f, i) {
     const d = i + HEADER;
@@ -406,7 +419,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     if (!g) {
       g = new THREE.BufferGeometry();
       const names = ['position', 'aNormal', 'aColor', 'aTex0', 'aTex1', 'aTex2'];
-      const ids = [indexBuffer];
+      const from = {};   // attribute -> buffer id
       for (let a = 0; a < 6; a++) {
         const [on, id, size, type, stride, offset] = parts[a];
         if (!on) continue;
@@ -416,14 +429,16 @@ export function createRenderer(engineCanvas, textureMirror) {
         const items = a === 1 ? 3 : size;
         const strideEl = stride ? stride / bpe : items;
         const normalized = a === 2 && type !== 0x1406;
-        const ib = new THREE.InterleavedBuffer(view, strideEl);
+        const ib = shared(id, `${type}/${strideEl}`, () => new THREE.InterleavedBuffer(view, strideEl));
         g.setAttribute(names[a], new THREE.InterleavedBufferAttribute(ib, items, offset / bpe, normalized));
-        ids.push(id);
+        from[names[a]] = id;
       }
       const index = bufferView(indexBuffer, indexType);
       if (!index) return null;
-      g.setIndex(new THREE.BufferAttribute(index, 1));
-      g.userData.ids = ids;
+      g.setIndex(shared(indexBuffer, `index/${indexType}`, () => new THREE.BufferAttribute(index, 1)));
+      g.userData.from = from;
+      g.userData.indexId = indexBuffer;
+      g.userData.ids = [indexBuffer, ...Object.values(from)];
       bufferGeometries.set(key, g);
     }
     const bpe = indexType === 0x1403 ? 2 : indexType === 0x1401 ? 1 : 4;

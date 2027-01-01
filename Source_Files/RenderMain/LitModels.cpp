@@ -169,7 +169,12 @@ bool ModelPoses::find_place(Model3D& model, short sequence, short frame, short n
 GLuint ModelPoses::pose(Model3D& model, Moment moment)
 {
 	auto it = _poses.find(moment);
-	if (it != _poses.end()) return it->second;
+	if (it != _poses.end())
+	{
+		it->second.used = machine_tick_count();
+		return it->second.buffer;
+	}
+	forget_old_poses();
 
 	const auto [sequence, frame, next_frame, step] = moment;
 	if (!model.FindPositions_Sequence(true, sequence, frame, float(step) / STEPS, next_frame))
@@ -184,7 +189,27 @@ GLuint ModelPoses::pose(Model3D& model, Moment moment)
 			vertices[i].position[c] = GLshort(std::clamp(model.Positions[from] / _scale, -32767.f, 32767.f));
 			vertices[i].normal[c] = normals ? GLshort(std::clamp(model.Normals[from], -1.f, 1.f) * 32767) : 0;
 		}
-	return _poses[moment] = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
+	const GLuint buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
+	_poses[moment] = {buffer, machine_tick_count()};
+	return buffer;
+}
+
+// A long fight goes through thousands of poses, more than a phone has room for.
+void ModelPoses::forget_old_poses()
+{
+	constexpr size_t MOST = 64;
+	constexpr uint64_t RECENT = MACHINE_TICKS_PER_SECOND; // may still be on its way to the screen
+	if (_poses.size() < MOST) return;
+	std::vector<std::pair<uint64_t, Moment>> by_age;
+	for (const auto& pose : _poses) by_age.push_back({pose.second.used, pose.first});
+	std::sort(by_age.begin(), by_age.end());
+	const uint64_t now = machine_tick_count();
+	for (size_t i = 0; i < by_age.size() / 2 && by_age[i].first + RECENT < now; ++i)
+	{
+		const auto old = _poses.find(by_age[i].second);
+		glDeleteBuffersARB(1, &old->second.buffer);
+		_poses.erase(old);
+	}
 }
 
 // Tells the shader where the shot flashes. Its strength fades between frames.
@@ -268,7 +293,7 @@ void ModelPoses::clear(bool delete_buffers)
 		glDeleteBuffersARB(1, &_index_buffer);
 		glDeleteBuffersARB(1, &_texture_buffer);
 		for (auto& pose : _poses)
-			glDeleteBuffersARB(1, &pose.second);
+			glDeleteBuffersARB(1, &pose.second.buffer);
 	}
 	_corners.clear();
 	_poses.clear();

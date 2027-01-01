@@ -78,13 +78,15 @@ private:
 
 	void weld(Model3D& model);
 	GLuint pose(Model3D& model, Moment moment);
+	void forget_old_poses();
 	void light_flash(Shader& shader, const Model3D& model, short sequence, short frame, short next_frame, float mix) const;
 
 	std::vector<GLushort> _corners; // of each vertex, one corner in the model that has it
 	GLsizei _index_count = 0;
 	float _scale = 1;
 	GLuint _index_buffer = 0, _texture_buffer = 0;
-	std::map<Moment, GLuint> _poses;
+	struct Pose { GLuint buffer; uint64_t used; }; // when it was last drawn
+	std::map<Moment, Pose> _poses;
 };
 
 // flare, self_luminosity: the light the player carries, as the walls get it.
