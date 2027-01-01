@@ -7,6 +7,9 @@ uniform float yaw;     // of the player, radians, so reflections move
 uniform float pitch;
 uniform float time;    // seconds
 uniform float effect;  // 0 none, 1 one flat colour, 2 static, 3 invisible
+uniform float wobble;  // how hard the weapon glitches, 0 to 1
+uniform float pulsate; // a number that changes each time the glitch jumps
+uniform float pass;    // 0 draws the bands that stay in place, 1 those that jump sideways
 uniform vec4 tint;     // flash or effect 1 colour; alpha is the opacity for 2 and 3
 varying vec3 eyePos;
 varying vec3 eyeNormal;
@@ -42,8 +45,38 @@ vec3 room(vec3 d, float blur) {
 	return col + vec3(1.15, 1.10, 1.0) * lamps * (1.0 - 0.55 * blur);
 }
 
+// Whether this height on the screen belongs to a band that has jumped: a few
+// broad ones and some thin tears.
+bool jumped(float up) {
+	return hash(vec3(floor(up * 27.0 + 40.0), pulsate, 1.0)) < 0.34 * wobble
+	    || hash(vec3(floor(up * 130.0 + 90.0), pulsate, 2.0)) < 0.10 * wobble;
+}
+
+// Thin lines of static across the weapon, like a badly tuned television: some
+// anywhere, more around one height that moves with each jump. Each runs the
+// whole width, brighter and fainter along the way.
+float snow(vec2 at) {
+	float row = floor(at.y * 300.0 + 400.0);
+	float near = 1.0 - smoothstep(0.02, 0.12, abs(at.y + 0.42 - 0.40 * hash(vec3(pulsate, 4.0, 7.0))));
+	if (hash(vec3(row, pulsate, 6.0)) > 0.16 + 0.34 * near) return 0.0;
+	float streaks = noise(vec3(at.x * 14.0 + 90.0, row * 7.0, pulsate * 3.0));
+	float specks = noise(vec3(at.x * 420.0 + 900.0, row * 5.0, pulsate * 5.0));
+	return smoothstep(0.15, 0.80, streaks) * (0.45 + 0.55 * specks);
+}
+
 void main(void) {
+	vec2 seen = eyePos.xy / -eyePos.z;
+	if (wobble > 0.0 && jumped(seen.y) != (pass > 0.5)) discard;
 	float kind = surface.w;
+	if (kind > 5.5) {
+		// A glow around the gun: a slightly larger copy of it, drawn behind it,
+		// so the gun covers all but a thin rim.
+		float facing = dot(normalize(eyeNormal), normalize(-eyePos));
+		if (facing < 0.0) discard;
+		float strength = mix(0.45, 1.0, smoothstep(0.0, 0.4, facing)) * glow * tint.a;
+		gl_FragColor = vec4(tint.rgb * strength, strength);
+		return;
+	}
 	if (kind > 4.5) {
 		float r = length(grain.xy);
 		float a = atan(grain.y, grain.x);
@@ -73,17 +106,18 @@ void main(void) {
 		base *= 0.82 + 0.28 * wear + 0.08 * fine;
 		gloss *= 0.72 + 0.5 * wear;
 		// Fine scratches in a few directions and soft handling smudges: the
-		// finish wears through to brighter bare metal along them.
+		// finish wears through to brighter bare metal along them. Kept wider than
+		// a pixel at the gun's usual size, or they break up into dots.
 		float scratch = 0.0;
 		for (int i = 0; i < 3; i++) {
 			float fi = float(i);
 			vec3 dir = normalize(vec3(cos(fi * 2.1 + 0.4), sin(fi * 1.7 + 1.1), cos(fi * 0.9 + 2.0)));
-			float along = dot(grain, dir) * 0.55 + noise(grain * 0.02 + fi * 7.0) * 6.0;
-			float line = 1.0 - smoothstep(0.0, 0.06, abs(fract(along) - 0.5));
+			float along = dot(grain, dir) * 0.16 + noise(grain * 0.02 + fi * 7.0) * 1.0;
+			float line = 1.0 - smoothstep(0.0, 0.14, abs(fract(along) - 0.5));
 			scratch = max(scratch, line * smoothstep(0.55, 0.8, noise(grain * 0.045 + fi * 13.0)));
 		}
 		float smudge = smoothstep(0.45, 0.85, noise(grain * 0.018 + 3.0));
-		base = mix(base, base * 1.6 + 0.05, scratch * 0.55);
+		base = mix(base, base * 1.6 + 0.05, scratch * 0.22);
 		gloss = clamp(gloss * (1.0 - 0.35 * smudge) + scratch * 0.15, 0.0, 1.0);
 	} else if (kind < 1.5) {
 		fine = noise(grain * 0.33);
@@ -92,8 +126,8 @@ void main(void) {
 		base *= 0.62 + 0.5 * wear + 0.25 * fine;
 	} else if (kind < 2.5) {
 		float weave = sin(grain.x * 1.1 + grain.y * 0.9) * sin(grain.z * 1.3 - grain.y * 0.7);
-		rough = vec3(noise(grain * 0.10) - 0.5, noise(grain * 0.10 + 17.0) - 0.5, weave * 0.16) * 0.7;
-		base *= 0.70 + 0.45 * wear + 0.10 * weave;
+		rough = vec3(noise(grain * 0.10) - 0.5, noise(grain * 0.10 + 17.0) - 0.5, weave * 0.16) * 0.4;
+		base *= 0.84 + 0.20 * wear + 0.10 * weave;
 		fine = weave;
 	} else if (kind < 3.5) {
 		float rings = noise(grain * vec3(0.10, 0.10, 0.012) + 5.0);
@@ -149,6 +183,9 @@ void main(void) {
 	// Filmic curve (ACES fit) so bright highlights roll off like a camera.
 	col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0);
 	col = sqrt(col);
+	if (wobble > 0.0) {
+		col = mix(col, vec3(0.85, 0.98, 1.0), 0.85 * wobble * snow(seen));
+	}
 	float alpha = 1.0;
 	if (effect > 2.5) {
 		col *= 0.45;

@@ -41,9 +41,13 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 #include "GLCapture.h" // browser: the three.js renderer records these draws
 
 extern GLdouble Screen_2_Clip[16];
+extern player_weapon_data* get_player_weapon_data(const short player_index); // weapons.cpp
 
 namespace {
 
@@ -104,12 +108,12 @@ Matrix rotation(double degrees, int axis)
 // ---- poses ----
 
 struct Pose {
-	enum { X, Y, Z, Pitch, Yaw, Roll, Scale, Glow, Count };
-	float v[Count] = {0, 0, 0, 0, 0, 0, 1, 1};
+	enum { X, Y, Z, Pitch, Yaw, Roll, Scale, Glow, Glitch, Count };
+	float v[Count] = {0, 0, 0, 0, 0, 0, 1, 1, 0};
 
 	void read(const InfoTree& tree)
 	{
-		static const char* names[Count] = {"x", "y", "z", "pitch", "yaw", "roll", "scale", "glow"};
+		static const char* names[Count] = {"x", "y", "z", "pitch", "yaw", "roll", "scale", "glow", "glitch"};
 		for (int i = 0; i < Count; ++i)
 			tree.read_attr(names[i], v[i]);
 	}
@@ -143,6 +147,8 @@ struct Key {
 struct PartDefinition {
 	Point rest, pivot;
 	bool hidden = false;
+	float ammo_roll = 0; // turned by this many degrees more when the magazine is full
+	float charge_glow = 0, charge_from = 0, charge_to = 1; // glows this much more once the weapon's charge has gone from one to the other
 	float tint[3] = {1.f, 0.72f, 0.2f}; // muzzle flash colour
 	std::map<short, std::vector<Key>> tracks; // by sequence
 
@@ -318,6 +324,16 @@ struct Model {
 std::vector<std::shared_ptr<Model>> models;
 std::map<std::pair<short, short>, std::shared_ptr<Model>> models_by_sequence; // collection, sequence
 
+// How full the magazine of the weapon in hand is, 0 to 1
+float loaded_ammo()
+{
+	const short weapon = get_player_weapon_data(current_player_index)->current_weapon;
+	if (weapon == NONE) return 0;
+	const short maximum = get_player_weapon_ammo_maximum(current_player_index, weapon, _primary_weapon);
+	if (maximum <= 0) return 0;
+	return std::clamp(get_player_weapon_ammo_count(current_player_index, weapon, _primary_weapon) / float(maximum), 0.f, 1.f);
+}
+
 // ---- motion between frames ----
 
 // The game steps 30 times a second and jumps between sequences; the drawn pose
@@ -325,6 +341,8 @@ std::map<std::pair<short, short>, std::shared_ptr<Model>> models_by_sequence; //
 struct Follower {
 	const Model* model = nullptr;
 	uint64_t last = 0;
+	short sequence = 0;
+	double y = 0; // where the game held it
 	Pose all;
 	std::vector<Pose> parts;
 	std::vector<char> visible;
@@ -441,6 +459,7 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 		f.parts.assign(model.parts.size(), Pose());
 		f.visible.assign(model.parts.size(), false);
 	}
+	const uint64_t before = f.last;
 	f.last = now;
 
 	auto pursue = [follow](Pose& pose, const Pose& target) {
@@ -450,16 +469,39 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 		pose = pose.mix(target, follow);
 	};
 
+	// Reloading can hold the weapon at quite another height than firing it. Its
+	// pose starts from where it was seen last, so it eases there without a jump.
+	const double y = (0.5 - display.vertical_position / double(FIXED_ONE)) * 1024;
+	if (!restart && f.sequence != display.shape_index && std::fabs(f.y - y) > 1024 / 5.)
+	{
+		const Matrix turned = apply(Matrix(), model.placement, Point(), Point());
+		const double size = model.placement.v[Pose::Scale];
+		for (int i = 0; i < 3; ++i)
+			f.all.v[Pose::X + i] += float(turned.m[i * 4 + 1] * (f.y - y) / (size * size));
+	}
+	f.sequence = display.shape_index;
+	f.y = y;
+
 	const PartDefinition& all = model.definition("all");
 	Pose target;
 	all.evaluate(display.shape_index, frame, target);
+	const float glitched = restart ? 0 : f.all.v[Pose::Glitch] * std::exp(-float(now - before) / (0.15f * MACHINE_TICKS_PER_SECOND));
 	pursue(f.all, target);
+	f.all.v[Pose::Glitch] = std::max(target.v[Pose::Glitch], glitched); // starts at once and dies down
 
+	const float charge = get_player_weapon_charge(current_player_index);
 	float fire = 0;
 	for (size_t i = 0; i < model.parts.size(); ++i)
 	{
 		const Part& part = model.parts[i];
 		const bool visible = part.definition->evaluate(display.shape_index, frame, target);
+		if (part.definition->ammo_roll != 0)
+			target.v[Pose::Roll] += part.definition->ammo_roll * loaded_ammo();
+		if (part.definition->charge_glow != 0)
+		{
+			const float from = part.definition->charge_from, to = std::max(part.definition->charge_to, from + 0.001f);
+			target.v[Pose::Glow] += part.definition->charge_glow * std::clamp((charge - from) / (to - from), 0.f, 1.f);
+		}
 		if (visible && f.visible[i] && !part.additive)
 			pursue(f.parts[i], target);
 		else
@@ -472,7 +514,6 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	// Place it where the sprite's origin would be.
 	update_sway(view, now);
 	const double x = (display.horizontal_position / double(FIXED_ONE) - 0.5) * 1024 * view.screen_width / view.screen_height;
-	const double y = (0.5 - display.vertical_position / double(FIXED_ONE)) * 1024;
 	Matrix place = translation(x, y, -WEAPON_DISTANCE)
 		* scaling(display.flip_horizontal ? -1 : 1, display.flip_vertical ? -1 : 1, 1);
 	Pose trail;
@@ -517,7 +558,21 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	s->setFloat(Shader::U_Pitch, float(wrap_degrees(view.virtual_pitch * DEGREES_PER_FIXED_ANGLE) * 3.14159265358979 / 180));
 	s->setFloat(Shader::U_Time, float(now % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
 	s->setFloat(Shader::U_Effect, effect);
-	s->setVector4(Shader::U_Tint, tint);
+
+	// Glitches jump some twenty times a second, at uneven strength.
+	float glitch = std::clamp(f.all.v[Pose::Glitch], 0.f, 1.f);
+	float jumps = 20;
+#ifdef __EMSCRIPTEN__
+	if (web_reduce_flashing())
+	{
+		glitch *= 0.4f;
+		jumps = 2.5f;
+	}
+#endif
+	if (glitch < 0.03f) glitch = 0;
+	const float jump = std::floor(float(now % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND * jumps);
+	s->setFloat(Shader::U_Wobble, glitch * (0.45f + 0.55f * std::fabs(std::sin(jump * 2.4f))));
+	s->setFloat(Shader::U_Pulsate, jump);
 
 	// The weapon is in front of everything, but its own parts hide each other.
 	glDepthMask(GL_TRUE);
@@ -541,35 +596,44 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_COLOR_ARRAY);
 
-	for (bool additive : {false, true})
+	// A glitching weapon is drawn twice: the bands that stay in place, then
+	// those that jump sideways.
+	for (int jumped = 0; jumped <= (glitch > 0 ? 1 : 0); ++jumped)
 	{
-		if (additive)
-		{
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
-			glDepthMask(GL_FALSE);
-		}
-		else if (effect == 3)
-		{
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		}
-		else
-			glDisable(GL_BLEND);
+		s->setFloat(Shader::U_Pass, float(jumped));
+		s->setVector4(Shader::U_Tint, tint);
+		glDepthMask(GL_TRUE);
 
-		for (size_t i = 0; i < model.parts.size(); ++i)
+		for (bool additive : {false, true})
 		{
-			Part& part = model.parts[i];
-			if (part.additive != additive || !f.visible[i]) continue;
-			const PartDefinition& d = *part.definition;
-			glLoadMatrixd(apply(place, f.parts[i], d.rest, d.pivot).m);
-			s->setFloat(Shader::U_Glow, f.parts[i].v[Pose::Glow]);
 			if (additive)
 			{
-				const GLfloat color[4] = {d.tint[0], d.tint[1], d.tint[2], tint[3]};
-				s->setVector4(Shader::U_Tint, color);
+				glEnable(GL_BLEND);
+				glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
+				glDepthMask(GL_FALSE);
 			}
-			draw_part(part);
+			else if (effect == 3)
+			{
+				glEnable(GL_BLEND);
+				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			}
+			else
+				glDisable(GL_BLEND);
+
+			for (size_t i = 0; i < model.parts.size(); ++i)
+			{
+				Part& part = model.parts[i];
+				if (part.additive != additive || !f.visible[i]) continue;
+				const PartDefinition& d = *part.definition;
+				glLoadMatrixd(apply(place, f.parts[i], d.rest, d.pivot).m);
+				s->setFloat(Shader::U_Glow, f.parts[i].v[Pose::Glow]);
+				if (additive)
+				{
+					const GLfloat color[4] = {d.tint[0], d.tint[1], d.tint[2], tint[3]};
+					s->setVector4(Shader::U_Tint, color);
+				}
+				draw_part(part);
+			}
 		}
 	}
 
@@ -632,6 +696,10 @@ void parse_mml_opengl_weapon_model(const InfoTree& root)
 		tree.read_attr("pivot_y", part.pivot.y);
 		tree.read_attr("pivot_z", part.pivot.z);
 		tree.read_attr("hidden", part.hidden);
+		tree.read_attr("ammo_roll", part.ammo_roll);
+		tree.read_attr("charge_glow", part.charge_glow);
+		tree.read_attr("charge_from", part.charge_from);
+		tree.read_attr("charge_to", part.charge_to);
 		tree.read_attr("red", part.tint[0]);
 		tree.read_attr("green", part.tint[1]);
 		tree.read_attr("blue", part.tint[2]);

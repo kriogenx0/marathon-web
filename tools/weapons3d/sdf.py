@@ -77,6 +77,30 @@ def torus(radius, thick, center=(0, 0, 0), axis=2):
     return f
 
 
+def slab(outline, holes=(), half=None, r=4.0):
+    """A side view given thickness: outline and holes are closed (z, y)
+    polygons, half(p) half the width at each point, edges rounded by r."""
+    def ring(points, q):
+        a = np.array(points, F)
+        b = np.roll(a, -1, axis=0)
+        best, inside = np.full(len(q), 1e18, F), np.zeros(len(q), bool)
+        for s, e in zip(a, b):
+            w, along = q - s, e - s
+            t = np.clip((w @ along) / max(float(along @ along), 1e-6), 0, 1)
+            best = np.minimum(best, ((w - t[:, None] * along) ** 2).sum(1))
+            if s[1] != e[1]:
+                cross = (s[1] > q[:, 1]) != (e[1] > q[:, 1])
+                inside ^= cross & (w[:, 0] < w[:, 1] / along[1] * along[0])
+        return np.where(inside, -1, 1) * np.sqrt(best)
+
+    def f(p):
+        q = p[:, [2, 1]]
+        d = np.max([ring(outline, q)] + [-ring(h, q) for h in holes], axis=0) + r
+        e = np.abs(p[:, 0]) - half(p) + r
+        return np.minimum(np.maximum(d, e), 0) + np.hypot(np.maximum(d, 0), np.maximum(e, 0)) - r
+    return f
+
+
 def loft(sections, r=0.0, power=2.0):
     """Hull along z. sections: (z, half width, y bottom, y top) with increasing z;
     the cross-section is a superellipse (power 2 round, higher squarer)."""
@@ -231,6 +255,19 @@ def mesh(piece):
     return verts, faces, _gradient(f, verts)
 
 
+def _seen(v, t, under):
+    """The triangles that aren't wholly under other pieces. A large one can have
+    its corners under two pieces and show between them, so points inside it count too."""
+    hidden = under(v)[t].all(axis=1)
+    at = np.flatnonzero(hidden)
+    if len(at):
+        spots = np.array([[1, 1, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]], F)
+        spots /= spots.sum(1, keepdims=True)
+        inside = np.einsum("sc,tcx->tsx", spots, v[t[at]])
+        hidden[at] = under(inside.reshape(-1, 3).astype(F)).reshape(len(at), -1).all(axis=1)
+    return t[~hidden]
+
+
 def build_part(pieces, scene=None):
     """Mesh pieces into one vertex/index list. scene (default: the pieces) is what
     shades and hides them: buried triangles are dropped, creases get darker."""
@@ -240,8 +277,7 @@ def build_part(pieces, scene=None):
         v, t, n = mesh(piece)
         others = [q.shape for q in scene if q is not piece]
         if others:
-            buried = np.min([g(v) for g in others], axis=0) < -3
-            t = t[~buried[t].all(axis=1)]
+            t = _seen(v, t, lambda p: np.min([g(p) for g in others], axis=0) < -3)
         used, t = np.unique(t, return_inverse=True)
         t = t.reshape(-1, 3)
         v, n = v[used], n[used]
@@ -279,6 +315,14 @@ def write_model(path, parts):
             fh.write(rec.tobytes())
             fh.write(tris.astype("<u2").tobytes())
         return fh.tell()
+
+
+def halo_part(pieces, width, voxel=5.0):
+    """The outline of pieces, `width` larger all round, for a glow around them;
+    the shader draws only the rim that shows past the gun."""
+    outline = union(*[p.shape for p in pieces])
+    v, t, n = mesh(Piece(lambda p: outline(p) - width, None, voxel))
+    return [(v, n, np.ones(len(v), F), Material((255, 255, 255), glow=1, kind=Material.HALO))], t
 
 
 def flash_quad(size, center):

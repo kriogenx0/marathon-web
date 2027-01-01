@@ -108,6 +108,7 @@ Apr 10, 2003 (Woody Zenfell):
 #include "Packing.h"
 #include "shell.h"
 
+#include <algorithm>
 #include <string.h>
 #include <stdlib.h>
 #include <limits.h>
@@ -1052,6 +1053,29 @@ short get_player_weapon_ammo_maximum(
 	return trigger_definition->rounds_per_magazine;
 }
 
+float get_player_weapon_charge(
+	short player_index)
+{
+	const player_weapon_data *player_weapons= get_player_weapon_data(player_index);
+	const short which_weapon= player_weapons->current_weapon;
+	float charge= 0;
+
+	if(which_weapon==NONE) return 0;
+	for(short which_trigger= 0; which_trigger<NUMBER_OF_TRIGGERS; ++which_trigger)
+	{
+		const trigger_data& trigger= player_weapons->weapons[which_weapon].triggers[which_trigger];
+
+		if(trigger.state==_weapon_charged) return 1;
+		if(trigger.state==_weapon_charging)
+		{
+			const short ticks= get_trigger_definition(player_index, which_weapon, which_trigger)->charging_ticks;
+			if(ticks>0) charge= std::max(charge, std::clamp(1.f-float(trigger.phase)/ticks, 0.f, 1.f));
+		}
+	}
+
+	return charge;
+}
+
 int16 get_player_weapon_ammo_type(
 																		 short player_index, 
 																		 short which_weapon,
@@ -1302,6 +1326,13 @@ bool get_weapon_display_information(
 									shape_index= definition->idle_shape;
 									// Now handled in UpdateIdleWeapons()
 									// weapon->triggers[which_trigger].sequence= 0;
+									// Except that a burst can end on a frame that the idle animation
+									// doesn't have, which would hide the weapon for up to a second.
+									const auto idle = get_shape_animation_data(BUILD_DESCRIPTOR(definition->collection, shape_index));
+									if (idle && GET_SEQUENCE_FRAME(weapon->triggers[which_trigger].sequence) >= idle->frames_per_view)
+									{
+										weapon->triggers[which_trigger].sequence = BUILD_SEQUENCE(0, 0);
+									}
 								}
 							} else {
 								shape_index= definition->idle_shape;
