@@ -105,7 +105,7 @@
   }
 
   function turn() {
-    if (byHand || !window.Module || !Module._marathon_terminal_turn) return;
+    if (byHand || !enabled || !index || !Object.keys(index).length || !window.Module || !Module._marathon_terminal_turn) return;
     expected = page[1];
     Module._marathon_terminal_turn(1);
   }
@@ -163,10 +163,11 @@
       group = text;
       paras = split(text);
       stop();
-      if (enabled) load().then(() => { if (group === text) read(firstOnPage()); });
+      // Nothing happens in a game with no recordings: no sound, no page turns.
+      if (enabled) load().then(() => { if (group === text && Object.keys(index).length) read(firstOnPage()); });
       return;
     }
-    if (asked || !enabled || !index) {
+    if (asked || !enabled || !index || !Object.keys(index).length) {
       // The voice turned the page: keep reading where it is.
       if (asked && at >= 0 && audio.paused && !paused) read(at);
       return;
