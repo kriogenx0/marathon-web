@@ -648,6 +648,7 @@ std::unique_ptr<TextureManager> RenderRasterize_Shader::setupWallTexture(const s
 			const double Upright = TMgr->IsSubstituted() ? -1.0 : 1.0;
 			s->setFloat(Shader::U_ScaleY, Upright * VertScale * TexScale * Radian2Circle);
 			s->setFloat(Shader::U_OffsetY, Upright * (0.5 + TMgr->U_Offset) * TexScale);
+			s->setFloat(Shader::U_Repeat, opts->VertRepeat ? 1 : 0);
 		}
 	}
 
