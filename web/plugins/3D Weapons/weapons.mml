@@ -154,7 +154,7 @@
       <key sequence="10" part="push" frame="2.9" x="-296" y="38" z="-180" pitch="2" roll="-38"/>
     </weapon_model>
 
-    <weapon_model collection="1" file="models/launcher.a1w" sequences="13,14" x="-88" y="332.6" z="-25" yaw="-2.5" pitch="2.9" scale="2.2">
+    <weapon_model collection="1" file="models/launcher.a1w" sequences="13,14" x="-44" y="331.7" z="-38" yaw="-3" pitch="3.4" roll="-6" scale="2.2">
       <key sequence="14" part="all" frame="0"/>
       <key sequence="14" part="all" frame="0.25" x="-11" z="14" pitch="1.2"/>
       <key sequence="14" part="all" frame="0.7" x="-10"/>
