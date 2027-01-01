@@ -314,6 +314,7 @@
 </script>
 <script src="games.js"></script>
 <script src="hub.js"></script>
+<script src="packages.js"></script>
 <script src="models.js"></script>
 <script src="terminal-voice.js"></script>
 <script src="menus.js"></script>
@@ -408,13 +409,13 @@
     leaving();
     fail('The picture was lost. Your game is saved: try again to continue it.');
   }, true);
+  // The data loader asks for the game with fetch.
   const originalFetch = window.fetch;
   window.fetch = (...args) => {
-    const response = originalFetch(...args);
-    if (/\.data$/.test(String(args[0]))) {
-      response.then((r) => { if (!r.ok) fail(NO_DOWNLOAD); }, () => fail(NO_DOWNLOAD));
-    }
-    return response;
+    if (!/\.data$/.test(String(args[0]))) return originalFetch(...args);
+    const game = window.marathonFetchPackage(originalFetch.bind(window), args[0], (at, size) => Module.setStatus(`(${at}/${size})`));
+    game.catch((e) => { console.warn('Could not download the game:', e.message); fail(NO_DOWNLOAD); });
+    return game;
   };
 
   function maybeReady() {

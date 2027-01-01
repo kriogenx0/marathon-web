@@ -172,7 +172,8 @@ export function createRenderer(engineCanvas, textureMirror) {
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, {
     position: 'absolute', inset: '0', width: '100%', height: '100%', objectFit: 'contain',
-    imageRendering: 'pixelated', pointerEvents: 'none', background: '#000',
+    // On phones the picture has fewer pixels than the screen: smooth it.
+    imageRendering: window.marathonSaveMemory ? 'auto' : 'pixelated', pointerEvents: 'none', background: '#000',
   });
   engineCanvas.parentNode.insertBefore(canvas, engineCanvas);
   engineCanvas.style.position = 'relative';
