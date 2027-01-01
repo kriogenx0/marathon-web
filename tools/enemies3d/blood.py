@@ -191,9 +191,9 @@ LIQUIDS = [  # what splashes, in the later games; the first has none
     Hit("the Pfhor's goo", 26, (0, 1), 1, ["goo"], stays=False),
 ]
 DEEP = {  # a liquid's colours, from deep to thin
-    "water": kit.ramp("0a4a5a", "1c7c98", "4fb0cc", "a4dcea", "f4feff"),
+    "water": kit.ramp("0a4a5a", "1c7c98", "3fa0bf", "7cc4dc", "c4ecf6"),
     "sewage": kit.ramp("2a3500", "546a00", "7d9a06", "a9c62a", "dcec8c"),
-    "goo": kit.ramp("260000", "520202", "820806", "b02a22", "ea8c7c"),
+    "goo": kit.ramp("30000a", "5c0418", "a00a30", "d03050", "f09aa8"),
     "lava": kit.ramp("4a0400", "a81c00", "f05000", "ff9414", "ffdc60"),
 }
 THROUGH = {"water": (12, 235, 0), "sewage": (10, 200, 190), "goo": (10, 200, 200), "lava": (200, 0, 255)}  # how it shines in the dark, glosses, and how cloudy it is

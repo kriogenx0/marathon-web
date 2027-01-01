@@ -314,12 +314,12 @@ void main(void) {
 		// It mirrors the room in its own colour, most at its edges, and lets what lies behind it through.
 		vec3 way = reflect(-v, n);
 		float mirror = smoothstep(0.30, 0.95, dot(way, up) * 0.5 + 0.5 + 0.35 * (haze(way * 3.0 + eyePos * 0.01) - 0.5));
-		float edge = 0.06 + 0.80 * pow(1.0 - facing, 2.5);
+		float edge = 0.05 + 0.55 * pow(1.0 - facing, 2.5);
 		float glint = pow(max(dot(n, halfway), 0.0), 110.0) * 1.3;
 		edge *= 1.0 - surface.r;
 		color = mix(skin * (amount * (0.45 + 0.65 * above) + 1.3 * surface.r), (0.14 + 0.86 * mirror) * mix(vec3(1.0), skin / max(max(skin.r, skin.g), max(skin.b, 0.01)), 0.65) * amount, edge) + vec3(glint * amount * (1.0 - surface.r));
 		color = clamp(color, 0.0, 1.0);
-		alpha = clamp(mix(0.38 + 0.7 * edge, 1.0, surface.b) + glint, 0.0, 1.0);
+		alpha = clamp(mix(0.40 + 0.95 * edge, 1.0, surface.b) + glint, 0.0, 1.0);
 	} else if (effect > 2.5) {
 		color *= 0.15;
 		alpha = clamp(tint.a + 0.35 * rim, 0.0, 1.0);
