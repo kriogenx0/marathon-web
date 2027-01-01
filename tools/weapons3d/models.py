@@ -336,8 +336,8 @@ def shotgun():
     pictures: idle and firing (from behind, then its long top as it kicks), the
     reload that spins it round its ring lever, the pickup, and the side drawing
     in the weapon display (Shapes collection 0, frame 47). Two barrels side by
-    side that run into one broad steel dome, a flat plate over the right one's
-    back half, a chrome loading port on each side, a ribbed wooden foreend wrapped round
+    side that run into one broad steel dome, a flat plate in between their back
+    halves (Alex; Bungie's sits over the right one), a chrome loading port on each side, a ribbed wooden foreend wrapped round
     the barrels, a big ring lever for the fingers and a wooden grip with a steel cap.
     Held like the magnum. Origin = middle of the grip; -z = muzzle."""
     def at(col, row):               # a pixel of the drawing, in (z, y)
@@ -379,7 +379,7 @@ def shotgun():
         Piece(cut(barrels, bores), SHOTGUN_STEEL, 2.2, .3),
         Piece(union(*[cyl(28.5, at(9, 0)[0], at(12, 0)[0], (x, bore)) for x in (-38, 38)]), BLACK, 3),
         Piece(box((9, 9, 186), (0, bore + 4, at(37, 0)[0]), r=3), BLACK, 3),                                             # deep between the barrels
-        Piece(box((32, 20, (back - at(36, 0)[0]) / 2), (31, bore + 18, (back + at(36, 0)[0]) / 2), r=4), SHOTGUN_STEEL, 2, .3),   # the flat plate over the right one
+        Piece(box((27, 18, (back - at(36, 0)[0]) / 2), (0, bore + 18, (back + at(36, 0)[0]) / 2), r=4), SHOTGUN_STEEL, 2, .3),    # the flat plate in between them (Alex)
         Piece(dome, SHOTGUN_STEEL, 2, .35),
         # The steel below: a box with two rods along each side.
         Piece(union(box((60, 24, (at(84.5, 0)[0] - at(56, 0)[0]) / 2), (0, at(0, 15)[1], at(70.2, 0)[0]), r=10), *[cyl(6.5, at(56, 0)[0], at(82, 0)[0], (x, at(0, row)[1]), r=3) for x in (-58, 58) for row in (16.6, 20)]), MAGNUM_FRAME, 2.4, .3),
@@ -927,8 +927,8 @@ def smg():
     """Infinity's submachine gun, one gun that fits all of its pictures: idle
     and firing (from behind), reloading (rolled to its right, from above), the
     pickup, and the side drawing in the weapon display (Shapes collection 0,
-    frame 56). A steel receiver tube with a slimmer tube on top, both closed by
-    flat caps; a ring sight with a post in front and a stub sight at the back;
+    frame 56). A steel receiver tube, closed by a flat cap, with a slimmer tube
+    on top; a ring sight with a post in front and a stub sight at the back;
     a wide olive shroud round the barrel; flared steel sides that hold the drum;
     and a black pistol grip. Origin = the receiver tube's axis at its back;
     -z = muzzle."""
@@ -945,6 +945,7 @@ def smg():
         return cut(shape, lambda p: -outline(p), k=k)
     front, back = at(53.5, 0)[0], at(104.5, 0)[0]
     top, slim = 73, 45                                      # the upper tube's axis and radius
+    sight = at(93, 0)[0]                                    # the stub sight on it
     axis = 14                                               # the shroud's
     s0, s1, s2 = (at(c, 0)[0] for c in (-7, 25, 52))
     shroud = cut(union(cone((0, axis, s0 + 26), (0, axis, s1 + 20), 88, 118), cyl(118, s1 - 14, s2, (0, axis), r=12), k=16),
@@ -968,16 +969,18 @@ def smg():
             Piece(cone((0, top + slim - 6, at(55.7, 0)[0]), (0, top + slim + 52, at(55.7, 0)[0]), 6, 3.6), BLACK, 1.8, .4),
             Piece(box((16, 9, 15), (0, top + slim - 3, at(55.8, 0)[0]), r=4), SMG_CAP, 2.4)]
     body = [
-        Piece(union(cyl(67, front, back - 34, r=4), cyl(slim, front, back - 34, (0, top), r=4), k=5), SMG_STEEL, 2.6, .35),
-        # The collars at the back, and the caps in them.
-        Piece(cut(union(cyl(71, back - 38, back, r=5), cyl(slim + 3, back - 38, back - 2, (0, top), r=5), k=4), cyl(63, back - 5, back + 20, r=2)), SMG_STEEL, 2.2, .4),
+        # The stub sight flows out of the upper tube, whose back end is round: from
+        # behind there is one small tube on top and a larger one underneath (Alex).
+        Piece(cut(union(cyl(67, front, back - 34, r=4),
+                        union(cyl(slim, front, back - 4, (0, top), r=30), cone((0, 92, sight), (0, 132, sight), 40, 31), cone((0, 122, sight), (0, 150, sight + 2), 31, 31), k=12), k=5),
+                  lambda p: 159 - p[:, 1], k=5), SMG_STEEL, 2.2, .35),
+        Piece(cyl(slim + 3.5, back - 44, back - 30, (0, top), r=4), SMG_STEEL, 2.2, .4),
+        # The collar at the back, and the cap in it.
+        Piece(cut(cyl(71, back - 38, back, r=5), cyl(63, back - 5, back + 20, r=2)), SMG_STEEL, 2.2, .4),
         Piece(cyl(63.5, back - 12, back - 4), SMG_CAP, 3),
         Piece(union(*[cone((x, y, front + 30), (x, y, back - 46), 4, 4) for x, y in ((68, 10), (-68, 10), (66, -8), (-66, -8))]), SMG_STEEL, 2, .4),   # rails along it
         Piece(cut(sides, drum_hole, cyl(66, -900, 200)), SMG_STEEL, 3, .3),
-        # The stub sight: a short round post with a hollow top and a screw at its side.
-        Piece(cut(union(cone((0, 92, at(93, 0)[0]), (0, 132, at(93, 0)[0]), 40, 31), cone((0, 122, at(93, 0)[0]), (0, 150, at(93.3, 0)[0]), 31, 31), k=10), lambda p: 159 - p[:, 1], k=5), SMG_STEEL, 2, .4),
-        Piece(place(cyl(21, -5, 5, r=2), at=(0, 157, at(93.2, 0)[0]), rx=90), BLACK, 2.4),
-        Piece(place(cyl(13, -8, 10, r=3), at=(33, 134, at(93, 0)[0]), ry=90), SMG_CAP, 2),
+        Piece(place(cyl(21, -5, 5, r=2), at=(0, 157, sight), rx=90), BLACK, 2.4),        # the sight's hollow top
         Piece(grip, SMG_GRIP, 3, .3),
         Piece(guard, SMG_GRIP, 2.2, .35),
         Piece(union(*[cone((0, *yz(*p)), (0, *yz(*q)), a, b) for p, q, a, b in zip(hook, hook[1:], (10, 9, 8, 7), (9, 8, 7, 5))], k=2), BRIGHT, 2.2, .4),
