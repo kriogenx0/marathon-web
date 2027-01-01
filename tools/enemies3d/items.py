@@ -120,8 +120,8 @@ BLUE = ramp((8, 24, 48), (20, 58, 104), (30, 84, 146), (44, 104, 176), (96, 150,
 COPPER = ramp((34, 14, 8), (88, 44, 28), (134, 68, 42), (176, 92, 58), (226, 150, 110))
 MOSS = ramp((3, 6, 4), (14, 26, 18), (28, 48, 32), (44, 74, 48), (84, 118, 86))
 MAGENTA = ramp((8, 0, 6), (46, 0, 26), (84, 2, 46), (134, 0, 66), (190, 0, 94), (244, 90, 164))
-CHITIN = ramp((9, 0, 5), (50, 0, 24), (90, 0, 43), (142, 0, 64), (202, 0, 94), (240, 26, 124))  # the alien weapon: Bungie's own magenta
-GRIPPED = ramp((5, 0, 3), (26, 0, 14), (52, 1, 28), (84, 2, 44), (122, 10, 66), (184, 64, 116))  # its handle, darker where it is held
+CHITIN = ramp((9, 0, 5), (50, 0, 24), (90, 0, 43), (142, 0, 64), (198, 0, 94), (226, 6, 110))  # the alien weapon: Bungie's own magenta
+GRIPPED = ramp((7, 0, 4), (36, 0, 18), (70, 0, 35), (108, 0, 51), (156, 4, 74), (214, 24, 112))  # its handle, darker where it is held
 CLAW = ramp((40, 22, 8), (104, 70, 26), (168, 128, 56), (214, 180, 98), (246, 226, 168))
 AMBER = ramp((40, 38, 0), (104, 100, 0), (164, 160, 0), (196, 194, 4), (232, 230, 70))
 OLIVE = ramp((10, 9, 0), (36, 32, 0), (58, 52, 2), (92, 86, 20))
@@ -735,20 +735,25 @@ def alien():
     scales = lambda p: 1.4 * (noise(p * .09, 11) - .5) * 2 + .8 * np.sin(p[:, 0] * .16 + 2 * noise(p * .04, 4))
 
     def shaded(p, n, ao, edge):
-        """Bright along the back, dark along the belly and at the foot of the clip."""
+        """As in Bungie's picture: wet and bright along the back, plum below it and nearly black
+        along the belly; the clip bright at its shoulders and black at its foot."""
         x, y, z = s.pixels(p)
-        belly = smooth(9.5, 13, y) * smooth(62, 58, x)
-        foot = smooth(25, 34, y)
-        back = smooth(8, 3.5, y)
-        return .74 * chitin(p, n, ao, edge) * (1 + .8 * back) * (1 - .7 * belly) * (1 - .75 * foot)
+        wet = noise(np.stack([x * .17, y * .55, z * .02], 1), 5)     # streaks along the gun
+        clip = smooth(13, 15, y) * smooth(59, 61, x) * smooth(77, 75, x)
+        back = smooth(6.2, 3.4, y + 5 * (wet - .5))
+        belly = smooth(8.6, 11.6, y + 1.6 * (wet - .5)) * smooth(112, 92, x)
+        body = (.25 + .22 * (.5 - wet) + .40 * back + .26 * smooth(.42, .28, wet)) * (1 - .93 * belly)
+        ribs = np.maximum(smooth(1.5, .4, np.abs(x - 67.6)), np.maximum(smooth(63, 61.6, x), smooth(72.6, 74, x)))
+        held = (.24 + .5 * ribs * smooth(24, 15, y)) * smooth(33, 22, y) + .03
+        return (body * (1 - clip) + held * clip) * (.35 + .65 * ao) + .10 * (chitin(p, n, ao, edge) - .4) * (1 - .8 * belly)
 
     def ribbed(p, n, ao, edge):
         """Tough skin in narrow rings round the handle, polished by the hand on the ridges."""
         x, y, z = s.pixels(p)
         ring = .5 + .5 * np.cos(2 * np.pi * (y + .18 * (x - 90) + 1.1 * noise(p * .05, 3)) / 1.2)
         return (.20 + .34 * ring ** 2 * (.5 + noise(p * .08, 12)) + .36 * (noise(p * .11, 8) - .5)) * (.25 + .75 * ao) + .4 * np.clip(edge - .5, 0, 1)
-    return s, [(bump(union(body, *humps, spike, stock, muzzle, k=2.2), scales), CHITIN, shaded, dict(gloss=.3, relief=.5, grain=.1)),
-               (bump(clip, scales), CHITIN, shaded, dict(gloss=.3, relief=.5, grain=.1)),
+    return s, [(bump(union(body, *humps, spike, stock, muzzle, k=2.2), scales), CHITIN, shaded, dict(gloss=.16, relief=.5, grain=.1)),
+               (bump(clip, scales), CHITIN, shaded, dict(gloss=.16, relief=.5, grain=.1)),
                (spine, AMBER, kit.level(chitin, .3, 1.15), dict(gloss=.55, relief=.4, grain=.2)),
                (keel, OLIVE, kit.level(chitin, .2, 1), dict(gloss=.4, relief=.4, grain=.2)),
                (tip, CHITIN, kit.level(chitin, .55, 1), dict(gloss=.5, relief=.3)),
