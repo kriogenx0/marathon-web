@@ -11,6 +11,9 @@ faster-whisper; a take that drops or garbles words is recorded again
 with another seed (up to 3 tries, best kept). Writes
 web/voice/GAME/KEY.m4a (AAC 48 kbps mono) and web/voice/GAME/index.json
 {key: seconds}. Safe to stop and rerun: finished clips are skipped.
+said.json beside them records what each clip says, so a clip whose line
+changed is recorded again and one whose line is gone is removed. Clips
+from before said.json existed are kept unless redo.json names them.
 
 Setup (python 3.11): pip install chatterbox-tts faster-whisper
 "setuptools<81"; ffmpeg on PATH. Uses Apple's GPU (mps) when there is one.
@@ -58,6 +61,17 @@ def main(game, limit=None):
     os.makedirs(out, exist_ok=True)
     ipath = os.path.join(out, 'index.json')
     index = json.load(open(ipath)) if os.path.exists(ipath) else {}
+    spath = os.path.join(out, 'said.json')
+    said = json.load(open(spath)) if os.path.exists(spath) else {}
+    redo = set(json.load(open(os.path.join(HERE, 'redo.json'))).get(game, []))
+    for k in list(index):
+        stale = k in said and said[k] != lines.get(k, {}).get('say')
+        if k not in lines or stale or (k not in said and k in redo):
+            del index[k]
+            if k not in lines and os.path.exists(os.path.join(out, k + '.m4a')):
+                os.remove(os.path.join(out, k + '.m4a'))
+    for k in index:
+        said.setdefault(k, lines[k]['say'])
     todo = [k for k in lines if k not in index or not os.path.exists(os.path.join(out, k + '.m4a'))]
     if limit:
         todo = todo[:int(limit)]
@@ -89,7 +103,9 @@ def main(game, limit=None):
             subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f.name, '-ac', '1',
                             '-c:a', 'aac', '-b:a', '48k', os.path.join(out, k + '.m4a')], check=True)
         index[k] = round(wav.shape[1] / tts.sr, 2)
+        said[k] = lines[k]['say']
         json.dump(index, open(ipath, 'w'), indent=0, sort_keys=True)
+        json.dump(said, open(spath, 'w'), indent=0, sort_keys=True, ensure_ascii=False)
         print(f'{game} {n + 1}/{len(todo)} {k} {index[k]}s', flush=True)
     for w in weak:
         print('check by ear:', *w)

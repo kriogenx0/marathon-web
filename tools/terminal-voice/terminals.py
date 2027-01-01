@@ -9,7 +9,9 @@ Text is split into paragraphs at blank lines, because the game shows and
 the voice reads one paragraph at a time. Each paragraph gets a key that
 the web page computes the same way from the text on screen (key() below,
 web/terminal-voice.js), so the voice finds its clip however the engine
-groups the text. Logon and logoff headers are not read.
+groups the text. Logon and logoff headers are not read, nor scrambled codes and
+paragraphs of machine garbage (hex, source code): those are listed in
+OUT-skipped.json, in case they are wanted later.
 Writes {key: {text, say, where: [...]}}.
 """
 import json, re, struct, sys
@@ -70,8 +72,27 @@ def key(t):
     return '%08x' % h
 
 
+def scrambled(word):
+    """Infinity's ^codes and runs of hex: dropped wherever they are."""
+    w = word.strip('.,;:!?()[]"\'')
+    return (word.startswith('^') or bool(re.fullmatch(r'[0-9A-Fa-f]{12,}', w))
+            or bool(re.fullmatch(r'[0-9A-F]{6,}', w) and re.search(r'\d', w) and re.search(r'[A-F]', w)))
+
+
+def machine(word):
+    """Looks like code or a dump; a paragraph mostly of these is not read."""
+    return (scrambled(word) or bool(re.search(r'[{}=\\|$_#@]', word))
+            or bool(re.fullmatch(r'[0-9A-F]{4}', word.strip('",')))
+            or bool(re.search(r'\d', word) and re.search(r'[A-Za-z]', word) and len(word) > 8))
+
+
 def say(par):
-    """What the voice reads: no system stamps (~...~, <...>), no rules of stars."""
+    """What the voice reads: no system stamps (~...~, <...>), no rules of stars,
+    no ^codes or hex; a paragraph that is mostly machine garbage is not read."""
+    words = par.split()
+    if words and sum(map(machine, words)) > len(words) / 2:
+        return ''
+    par = '\n'.join(' '.join(w for w in line.split(' ') if not scrambled(w)) for line in par.split('\n'))
     out = []
     for line in par.split('\n'):
         l = line.strip()
@@ -148,15 +169,18 @@ def main(path, out):
                     kind = TYPES[gtype] if 0 <= gtype < len(TYPES) else str(gtype)
                     if kind in SPOKEN:
                         found.append((lev, tn, gi, kind, text[start:start + length].decode('mac_roman')))
-    paras = {}
+    paras, skipped = {}, {}
     for lev, tn, gi, kind, body in found:
         for par in paragraphs(body):
             words = say(par)
             if not re.search(r'[A-Za-z]{2}', words):
+                if re.search(r'[A-Za-z]{2}', par):
+                    skipped.setdefault(key(par), par)
                 continue
             e = paras.setdefault(key(par), dict(text=par, say=words, where=[]))
             e['where'].append([lev, tn, gi, kind])
     json.dump(paras, open(out, 'w'), indent=1)
+    json.dump(skipped, open(out.replace('.json', '-skipped.json'), 'w'), indent=1)
     w = sum(len(e['say'].split()) for e in paras.values())
     print(f'{path}: {len(paras)} paragraphs, {w} words')
 

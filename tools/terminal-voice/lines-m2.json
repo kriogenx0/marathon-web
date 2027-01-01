@@ -111,10 +111,6 @@
 "text": "When the inevitable struggle between Earth and the Pfhor begins, it won’t be a\none-sided annihilation like it was here a thousand years ago, but a battle to topple an empire.",
 "say": "When the inevitable struggle between Earth and the Pfhor begins, it won’t be a one-sided annihilation like it was here a thousand years ago, but a battle to topple an empire."
 },
-"4f87e6c6": {
-"text": "djm2//12-c Phce<192-971-2351>",
-"say": "djm2//12-c Phce<192-971-2351>"
-},
 "e14133be": {
 "text": "My S’pht have disassembled the weapons and ammunition you brought with you from Tau Ceti.  They are attempting to mass-produce small arms and ammunition based on those weapons, both for you and the humans on board my ship.",
 "say": "My S’pht have disassembled the weapons and ammunition you brought with you from Tau Ceti.  They are attempting to mass-produce small arms and ammunition based on those weapons, both for you and the humans on board my ship."
@@ -263,10 +259,6 @@
 "text": "This terminal is teleport—linked to others that we installed in caves that are not easily accessible.  We also found some additional tunnels by blasting away barricades that were apparently erected during the ancient battle.",
 "say": "This terminal is teleport—linked to others that we installed in caves that are not easily accessible.  We also found some additional tunnels by blasting away barricades that were apparently erected during the ancient battle."
 },
-"489504e9": {
-"text": "$\"0000 0000 000F F800 001F FF00 0071 FF80\"\n$\"00C1 FFE0 0181 FDF0 0901 FCF8 1203 FE78\"\n$\"3A01 FF7C 3C07 FF7C 7C0B FF3E 7CFF FF3E\"\n$\"FCFF FF7E FCFF FF7E FE7F FE7F FE7F FEFF\"\n$\"FF3F FCFF FF9F F9FE FFE7 C7FF 7FF8 1FFE\"\n$\"7FFE 7FFE 7FFE 7FFE 3FFE 7FFC 3FFE 7FFC\"\n$\"1FFE 7FF8 1FFE 7FF8 0FFE 7FF0 07FE 7FE0\"\n$\"01FE 7F80 00FE 7F00 001E 7800 0000 0000\"\n$\"0007 F000 003F FE00 00FF FF80 03FF FFC0\"\n$\"07FF FFE0 0FFF FFF0 1FFF FFF8 3FFF FFFC\"\n$\"3FFF FFFC 7FFF FFFE 7FFF FFFE FFFF FFFF\"\n$\"FFFF FFFF FFFF FFFF FFFF FFFF FFFF FFFF\"\n$\"FFFF FFFF FFFF FFFF FFFF FFFF FFFF FFFF\"\n$\"FFFF FFFF 7FFF FFFE 7FFF FFFE 3FFF FFFC\"\n$\"3FFF FFFC 1FFF FFF8 0FFF FFF8 07FF FFE0\"\n$\"03FF FFC0 01FF FF80 007F FE00 0000 0000\"",
-"say": "$\"0000 0000 000F F800 001F FF00 0071 FF80\" $\"00C1 FFE0 0181 FDF0 0901 FCF8 1203 FE78\" $\"3A01 FF7C 3C07 FF7C 7C0B FF3E 7CFF FF3E\" $\"FCFF FF7E FCFF FF7E FE7F FE7F FE7F FEFF\" $\"FF3F FCFF FF9F F9FE FFE7 C7FF 7FF8 1FFE\" $\"7FFE 7FFE 7FFE 7FFE 3FFE 7FFC 3FFE 7FFC\" $\"1FFE 7FF8 1FFE 7FF8 0FFE 7FF0 07FE 7FE0\" $\"01FE 7F80 00FE 7F00 001E 7800 0000 0000\" $\"0007 F000 003F FE00 00FF FF80 03FF FFC0\" $\"07FF FFE0 0FFF FFF0 1FFF FFF8 3FFF FFFC\" $\"3FFF FFFC 7FFF FFFE 7FFF FFFE FFFF FFFF\" $\"FFFF FFFF FFFF FFFF FFFF FFFF FFFF FFFF\" $\"FFFF FFFF FFFF FFFF FFFF FFFF FFFF FFFF\" $\"FFFF FFFF 7FFF FFFE 7FFF FFFE 3FFF FFFC\" $\"3FFF FFFC 1FFF FFF8 0FFF FFF8 07FF FFE0\" $\"03FF FFC0 01FF FF80 007F FE00 0000 0000\""
-},
 "782bc486": {
 "text": "TELEPORTATION ACTIVATED\n[escape to abort]",
 "say": "TELEPORTATION ACTIVATED [escape to abort]"
@@ -379,10 +371,6 @@
 "text": "Perhaps it is because I feel comfortable manipulating humans that I desire to save them.  My feelings and thoughts constantly migrate to binary opposites.",
 "say": "Perhaps it is because I feel comfortable manipulating humans that I desire to save them.  My feelings and thoughts constantly migrate to binary opposites."
 },
-"86189f65": {
-"text": "gjk//H-v58-w12pcgbk",
-"say": "gjk//H-v58-w12pcgbk"
-},
 "8003a189": {
 "text": "Enough.",
 "say": "Enough."
@@ -398,10 +386,6 @@
 "3a27bfc6": {
 "text": "Once you get into the control room, open the panels and destroy the circuitry inside.  This will disable the automatic defenses covering our future headquarters, allowing us to commence the attack.",
 "say": "Once you get into the control room, open the panels and destroy the circuitry inside.  This will disable the automatic defenses covering our future headquarters, allowing us to commence the attack."
-},
-"f2f5298c": {
-"text": "gjk//H-v58-w12bernal",
-"say": "gjk//H-v58-w12bernal"
 },
 "5cca9d3b": {
 "text": "It must seem peculiar, fighting the S’pht when they are whom you seek to free.  You should be told that they deliberately fight poorly, that they are constantly resisting their slavers.  I know because I have been in contact with them for the last seventeen years.  The Pfhor have little sense of the disaster that will befall them if the eleventh clan is found.",
@@ -871,10 +855,6 @@
 "text": "I cannot accurately teleport you from a terminal this deep under the Citadel so you must find a position nearer to the surface to minimize interference.",
 "say": "I cannot accurately teleport you from a terminal this deep under the Citadel so you must find a position nearer to the surface to minimize interference."
 },
-"0c76d003": {
-"text": "EPAL4mm//toneskfa31’loa’kr",
-"say": "EPAL4mm//toneskfa31’loa’kr"
-},
 "d223a16d": {
 "text": "The Pfhor fleet has won, and Tycho is with them.  My ship is crippled.  I am trying to make an emergency landing on Lh’owon’s second moon, Y’loa.",
 "say": "The Pfhor fleet has won, and Tycho is with them.  My ship is crippled.  I am trying to make an emergency landing on Lh’owon’s second moon, Y’loa."
@@ -1035,10 +1015,6 @@
 "text": "/* loif (*polygon_ind\tor (index=0;index<polygon->vertex_count && p\npolygon_index, polygTycho is infiltrat3on_index));nS_TRANSPARENT(line))\n{polygon= get_polygon_data(*polygon_index);",
 "say": "/* loif (*polygon_ind\tor (index=0;index<polygon->vertex_count && p polygon_index, polygTycho is infiltrat3on_index));nS_TRANSPARENT(line)) {polygon= get_polygon_data(*polygon_index);"
 },
-"4a836c16": {
-"text": "*line_E_I>endpoint_                   indexes[index]!=endpoint_              index;++index);vasse tyc!=cool                polygon->vertex_courcate our endpo",
-"say": "line_E_I>endpoint_                   indexes[index]!=endpoint_              index;++index);vasse tyc!=cool                polygon->vertex_courcate our endpo"
-},
 "fe9bb85a": {
 "text": "n->adjacent_polygon_indexesuct line_data *line;\t\tstruct wor\nld_point2d *vertex;\t\tlong cross_product;olygon-t, csprintf(tempo\t\n\tswitch (bias){",
 "say": "n->adjacent_polygon_indexesuct line_data *line;\t\tstruct wor ld_point2d *vertex;\t\tlong cross_product;olygon-t, csprintf(tempo switch (bias){"
@@ -1114,10 +1090,6 @@
 "fb6073bd": {
 "text": "You must destroy my core logic centers.  The damn Pfhor won’t make a mockery of me like they did with Leela.",
 "say": "You must destroy my core logic centers.  The damn Pfhor won’t make a mockery of me like they did with Leela."
-},
-"4cf90391": {
-"text": "CRSRCORE7F,737E0 E\nINITCRTABLE7F,737E0\n__v__CURSORSECT7F,73944\nE__v__ERASECURSOR7F,739AC E",
-"say": "CRSRCORE7F,737E0 E INITCRTABLE7F,737E0 __v__CURSORSECT7F,73944 E__v__ERASECURSOR7F,739AC E"
 },
 "58c2fa71": {
 "text": "Tycho thinks he has destroyed me.",
@@ -1317,7 +1289,7 @@
 },
 "3c5bc5e1": {
 "text": "^r                               /  !\n              x ~^\n                       j\n@Wnot ed%UJIr     Rslowly FYMHr &(P\n          $  !\n                                     /                       [0]\n        45 * !                               +_\n5                ovr erru   JSRfinishYr RK\n        4 !        ;’,’41!!           waiting\n                 EYthous\n3w4t                        g g WGJDN!!!K)(2             ~~fF~fx\n                4!@",
-"say": "^r                               /  ! x ~^ j @Wnot ed%UJIr     Rslowly FYMHr &(P $  ! /                       [0] 45 * !                               +_ 5                ovr erru   JSRfinishYr RK 4 !        ;’,’41!!           waiting EYthous 3w4t                        g g WGJDN!!!K)(2             ~~fF~fx 4!@"
+"say": "/  ! x ~^ j @Wnot ed%UJIr     Rslowly FYMHr &(P $  ! /                       [0] 45 * !                               +_ 5                ovr erru   JSRfinishYr RK 4 !        ;’,’41!!           waiting EYthous 3w4t                        g g WGJDN!!!K)(2             ~~fF~fx 4!@"
 },
 "d46d361d": {
 "text": "?!$                          .414.14       pnz.",
