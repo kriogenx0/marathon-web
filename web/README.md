@@ -48,6 +48,10 @@ sprites, but none of its walls or skies.
   from the text on screen (`web_terminal_page` in `page.cpp`). They are
   recorded by `tools/terminal-voice` (Chatterbox, MIT licence, voice 3 in the
   steady-resolve tone Alex chose) and fetched only when a terminal is read.
+  Scrambled text (Infinity's `^` codes, hex) and paragraphs of machine
+  garbage aren't read as words: a garbled burst of the voice plays for each
+  (`web/voice/garble/glitch`, made by `tools/terminal-voice/garble.py`);
+  `GARBLE = 'static'` in `terminal-voice.js` swaps in radio static instead.
 - 3D enemies: all eleven kinds, in all their colours (`plugins/3D Enemies`;
   models made by `tools/enemies3d`). Anything without a model, or everything
   with the plugin switched off, shows the original sprites.

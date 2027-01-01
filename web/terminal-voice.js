@@ -11,11 +11,20 @@
 // the page the player chose and stops turning pages for that terminal. The
 // voice never leaves a terminal by itself. It can be turned off in settings
 // (menus.js), and then terminals are read by hand as before.
+//
+// Scrambled text (Infinity's ^codes, runs of hex) and paragraphs of machine
+// garbage aren't read as words: a garbled burst of the voice plays for each
+// (tools/terminal-voice/garble.py), or radio static if GARBLE says so. The
+// rules match scrambled() and machine() in tools/terminal-voice/terminals.py.
 (function () {
   const FOLDERS = { marathon: 'm1', marathon2: 'm2', infinity: 'inf' };
   const PAUSE_BETWEEN = 500;  // ms between paragraphs
+  const GARBLE = 'glitch';     // or 'static': what scrambled text sounds like
+  const GARBLES = 12;          // clips of each in voice/garble/
+  const MOST_GARBLES = 4;      // a long run of garbage plays no more than this
   const game = window.marathonGames && window.marathonGames.id;
   const base = `voice/${FOLDERS[game] || ''}/`;
+  const garbleBase = `voice/garble/${GARBLE}/`;
 
   let enabled = true;
   let paused = false;
@@ -43,6 +52,27 @@
     return h.toString(16).padStart(8, '0');
   }
 
+  const strip = (w) => w.replace(/^[.,;:!?()[\]"']+|[.,;:!?()[\]"']+$/g, '');
+  function scrambled(word) {
+    const w = strip(word);
+    return word.startsWith('^') || /^[0-9A-Fa-f]{12,}$/.test(w) ||
+      (/^[0-9A-F]{6,}$/.test(w) && /\d/.test(w) && /[A-F]/.test(w));
+  }
+  function machine(word) {
+    return scrambled(word) || /[{}=\\|$_#@]/.test(word) || /^[0-9A-F]{4}$/.test(word.replace(/^[",]+|[",]+$/g, '')) ||
+      (/\d/.test(word) && /[A-Za-z]/.test(word) && word.length > 8);
+  }
+  // How many garbled bursts a paragraph gets: one per scrambled word, or,
+  // for a paragraph that is mostly machine garbage, one per line.
+  function garbles(body) {
+    const words = body.split(/\s+/).filter(Boolean);
+    let n = words.filter(scrambled).length;
+    if (words.length && words.filter(machine).length > words.length / 2) {
+      n = body.split(/[\r\n\0]/).filter((l) => l.trim()).length;
+    }
+    return Math.min(n, MOST_GARBLES);
+  }
+
   // Paragraphs end at blank lines; style codes never reach this text.
   function split(text) {
     const out = [];
@@ -50,7 +80,7 @@
     let start = 0, m;
     const add = (end) => {
       const body = text.slice(start, end);
-      if (/[A-Za-z]{2}/.test(body)) out.push({ key: key(body.trim()), start, end });
+      if (/[A-Za-z]{2}/.test(body)) out.push({ key: key(body.trim()), start, end, garbles: garbles(body) });
     };
     while ((m = re.exec(text))) { add(m.index); start = m.index + m[0].length; }
     add(text.length);
@@ -69,6 +99,7 @@
 
   function stop() {
     clearTimeout(timer);
+    queue = [];
     audio.pause();
     at = -1;
   }
@@ -79,10 +110,17 @@
     Module._marathon_terminal_turn(1);
   }
 
-  // Reads paragraph i, or the next one that has a clip.
+  // Reads paragraph i, or the next one with something to hear: its clip,
+  // then a garbled burst for each scrambled word in it.
+  let queue = [];
+  function sounds(p) {
+    const q = p.key in index ? [base + p.key + '.m4a'] : [];
+    for (let j = 0; j < p.garbles; j++) q.push(garbleBase + (parseInt(p.key, 16) + j) % GARBLES + '.m4a');
+    return q;
+  }
   function read(i) {
     clearTimeout(timer);
-    while (i < paras.length && !(paras[i].key in index)) i++;
+    while (i < paras.length && !sounds(paras[i]).length) i++;
     at = i;
     if (i >= paras.length) {
       // The group is read out: go on to the next one only if it is more text.
@@ -90,16 +128,23 @@
       return;
     }
     if (paras[i].start >= page[1]) { turn(); return; }   // read on the next page
-    audio.src = base + paras[i].key + '.m4a';
+    queue = sounds(paras[i]);
+    next();
+  }
+  function next() {
+    audio.src = queue.shift();
     if (!paused) audio.play().catch(() => {});
   }
 
-  audio.addEventListener('ended', () => { timer = setTimeout(() => read(at + 1), PAUSE_BETWEEN); });
+  audio.addEventListener('ended', () => {
+    if (queue.length) next();
+    else timer = setTimeout(() => read(at + 1), PAUSE_BETWEEN);
+  });
 
   // A long paragraph runs onto the next page: turn when the voice gets there.
   audio.addEventListener('timeupdate', () => {
     const p = paras[at];
-    if (!p || byHand || !audio.duration || expected !== null) return;
+    if (!p || byHand || !audio.duration || expected !== null || !audio.src.includes(p.key)) return;
     const reached = p.start + (p.end - p.start) * (audio.currentTime / audio.duration);
     if (reached >= page[1] && page[1] < group.length) turn();
   });
