@@ -114,6 +114,7 @@
   // then a garbled burst for each scrambled word in it.
   let queue = [];
   function sounds(p) {
+    if (!Object.keys(index).length) return [];   // this game isn't recorded yet
     const q = p.key in index ? [base + p.key + '.m4a'] : [];
     for (let j = 0; j < p.garbles; j++) q.push(garbleBase + (parseInt(p.key, 16) + j) % GARBLES + '.m4a');
     return q;
