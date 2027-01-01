@@ -551,38 +551,67 @@ def rockets():
 
 
 def launcher():
-    """The SPNKR: one long black tube with two collars, a wooden grip in front and a shoulder rest behind."""
+    """The SPNKR: two long black barrels, the second below the first and behind it, in two collars
+    that run round both; a padded bar over a shoulder rest, a trigger unit and a wooden grip on the
+    side that faces you. The same gun as launcher_whole() in tools/weapons3d/models.py."""
     s = Side(6, 70, 49)
-    tube = cut(s.rod(1, 144.4, 10.2, 8.9, r=.5), s.rod(-2, 26, 10.2, 7.4, r=.2), s.rod(130, 148, 10.2, 7.4, r=.2))
-    rims = union(s.rod(1, 3.4, 10.2, 9.2, r=.4), s.rod(142.8, 145, 10.2, 9.4, r=.4))
-    rims = cut(rims, s.rod(-2, 150, 10.2, 7.4, r=.1))
-    collars = cut(union(s.rod(53.4, 63, 10.2, 10.1, r=1.3), s.rod(133, 142.6, 10.2, 10.1, r=1.3)),
-                  s.rod(40, 150, 10.2, 8.0, r=.1))
-    warheads = union(*[both(s.ball(24, y, 13, 3.5, 3.5, z=z), s.block(8, 0, 24, 20, 9, r=.1)) for y, z in ((7.6, -2.6), (12.8, 2.6))])
-    side = union(*[s.rod(79, 139.6, 17.2, 2.9, r=1.2, z=k * 6.2) for k in (-1, 1)])
-    under = s.slab([(29, 17), (80, 17), (80, 23.8), (29, 23.8)], 4.6, r=.9)
-    under = cut(under, *[s.block(x, 19.4, x + 8, 22, .7, r=.4, z=k * 4.6) for x in (62, 71) for k in (-1, 1)], k=.3)
-    pod = s.slab(bent([(34, 16.6), (57, 16.6), (58, 19.6), (57, 23.6), (36, 23.6)], ()), 6.2, r=1.4)
-    trigger = union(s.slab(bent([(38.6, 22.8), (53.4, 22.8), (52, 25.2), (47, 25.4), (46.2, 27.6), (44.2, 27), (42, 25.4)], (0, 1)), 2.6, r=.6),
-                    s.bar([(49.4, 24.4), (49.8, 26.8)], .55), k=.3)
-    grip = s.slab(bent([(51, 23.4), (60.4, 23.4), (60, 29), (60.6, 30), (59.6, 32), (57, 34.8), (55, 35), (54.2, 30.6), (52.6, 27)], (0, 1)), 3.5, r=1.4)
-    rest = s.slab(bent([(80, 19), (139, 19), (138.6, 24.4), (134, 28), (128, 31.4), (124, 35), (120.4, 38.6), (117.6, 36.4), (114.4, 30.6), (110, 27), (105, 26), (100, 28), (97, 32), (95.4, 36.6),
-                        (92.4, 38.2), (87, 36), (83.6, 31.6), (81, 26)], (0, 1)), 5.2, r=1.2,
-                  holes=[[(86, 26), (89.8, 26), (89.8, 30.2), (88, 30)]])
-    pad = s.slab(bent([(94.4, 37.4), (96, 31), (99.4, 26.8), (105, 24.8), (110.4, 25.8), (115.2, 29.8), (118.6, 37.4), (116.6, 36.8), (113.4, 31), (109.6, 28), (105, 27), (101, 28.6), (98.4, 32.6), (97, 37)], (0, 6, 7, 13)),
-                 5.7, r=.6)
-    black = kit.level(kit.metal, .10, .62)
-    return s, [(tube, IRON, black, dict(gloss=.55, relief=0, grain=.06)),
-               (rims, IRON, kit.level(kit.metal, .1, .7), dict(gloss=.55, relief=0)),
-               (collars, SILVER, kit.level(kit.metal, .0, .27), dict(gloss=.65, relief=0, grain=.06)),
-               (warheads, WAX, kit.level(paint, .05, .7), dict(gloss=.55, relief=0)),
-               (side, IRON, kit.level(kit.metal, .2, .75), dict(gloss=.5, relief=0, grain=.08)),
-               (under, IRON, kit.level(paint, .05, .5), dict(gloss=.4, relief=0, grain=.08)),
-               (pod, SILVER, kit.level(kit.metal, .05, .44), dict(gloss=.5, relief=0, grain=.1)),
-               (trigger, SILVER, kit.level(kit.metal, .4, 1), dict(gloss=.7, relief=0)),
-               (grip, MAHOGANY, kit.level(wood, 0, .6), dict(gloss=.4, relief=.3, grain=.12)),
-               (rest, SILVER, kit.level(paint, .0, .18), dict(gloss=.35, relief=0, grain=.08)),
-               (pad, MAHOGANY, kit.level(paint, .0, .3), dict(gloss=.2, relief=0, grain=.04))]
+    top, low = A([6.3, 3.0]), A([13.8, -3.7])       # row and depth of each barrel's axis
+
+    def rods(x0, x1, radius, r=.3):
+        return union(*[s.rod(x0, x1, y, radius, r=r, z=z) for y, z in (top, low)])
+
+    def hull(x0, x1, radius, r=.3):                 # round both barrels, straight between them
+        mid, half = s.at((x0 + x1) / 2, 0)[0], (x1 - x0) / 2 * s.px
+        p0, p1 = s.at(0, *top)[1:], s.at(0, *low)[1:]
+
+        def f(p):
+            t = np.clip((p[:, 1:] - p0) @ (p1 - p0) / ((p1 - p0) @ (p1 - p0)), 0, 1)
+            d = np.linalg.norm(p[:, 1:] - p0 - t[:, None] * (p1 - p0), axis=1) - (radius - r) * s.px
+            e = np.abs(p[:, 0] - mid) - half + r * s.px
+            return np.minimum(np.maximum(d, e), 0) + np.hypot(np.maximum(d, 0), np.maximum(e, 0)) - r * s.px
+        reach = A([half, radius * s.px, radius * s.px]) + 4
+        f.bounds = (A([mid, *np.minimum(p0, p1)]) - reach, A([mid, *np.maximum(p0, p1)]) + reach)
+        return f
+
+    def plate(outline, half, z, **k):               # an outline, z towards the viewer
+        return place(s.slab(outline, half, **k), at=(0, 0, z * s.px))
+
+    seams = union(*[s.block(3, y - .16, 133, y + .16, .3, r=.05, z=z + k * 5.05) for y, z in (top, low) for k in (-1, 1)])
+    barrels = cut(rods(2.4, 138.6, 5.05, .2), rods(-9, 27, 4.1, .1), seams)
+    mouths = cut(rods(1, 4, 5.12, .45), rods(-9, 20, 4.0, .1))
+    backs = cut(rods(137, 144.2, 5.05, .45), rods(141.4, 150, 4.3, .1))
+    ends = union(rods(25.6, 29, 4.4), cut(rods(139, 143.4, 4.0, .6), rods(142.9, 150, 2.4, .2)))
+    collars = cut(union(*[union(hull(x0, x1, 5.65, .4), hull(x0 + 2.6, x1 - 2.6, 5.95, .35), k=.3 * s.px) for x0, x1 in ((53, 63), (133, 143.4))]),
+                  hull(40, 150, 5.0))
+    webs = cut(union(hull(55.4, 60.8, 5.3), hull(135.4, 141, 5.3)), rods(40, 150, 4.8))
+    bar = union(s.block(79.4, 15, 139.6, 21.4, 2.5, r=1.5, z=2.4), s.block(78.6, 15.9, 140.4, 20.6, 1.9, r=.8, z=2.4), k=.5 * s.px)
+    rest = plate(bent([(80.4, 20), (138.4, 20), (138, 24.6), (134, 28), (128, 31.4), (124, 35), (120.4, 38.2), (117.6, 36.4), (114.4, 30.6), (110, 27.4), (105, 26.4), (100, 28.2), (97, 32), (95.4, 36.4),
+                       (92.4, 38), (87, 36), (83.6, 31.6), (81, 26)], (0, 1)), 1.5, 1.8, r=.6,
+                 holes=[[(86, 26), (90.2, 26), (90.2, 29.4), (88.2, 31), (86.2, 29)]])
+    pad = plate(bent([(94.6, 37.2), (96.2, 31), (99.5, 27), (105, 25.1), (110.4, 26.1), (115, 29.8), (118.4, 37.2), (116.8, 37), (113.4, 31.2), (109.6, 28.2), (105, 27.2), (101, 28.8), (98.4, 32.6), (96.8, 37)], (0, 6, 7, 13)),
+                2.1, 1.8, r=.45)
+    rail = s.block(54, 19.6, 84, 24, 1.2, r=.5, z=2.0)
+    under = union(plate(bent([(29, 17.2), (57, 17.2), (57, 21.6), (38, 21.6), (36, 24), (29, 24)], (0, 1, 2, 5)), 1.3, 2.2, r=.4),
+                  plate(bent([(47.6, 18), (58.6, 18), (59.4, 21), (57.8, 24.6), (53, 25.6), (48.4, 24.4)], ()), 1.9, 2.3, r=.5), k=.3 * s.px)
+    shine = union(plate(bent([(35, 17.4), (56.4, 17.4), (56.4, 19), (40, 19), (38.8, 20), (39, 22), (41.4, 23.4), (53, 23.4), (53, 25), (41, 25), (36.6, 23.6), (35, 21.4)], (1, 2, 7, 8)), 1.5, 3.1, r=.5),
+                  s.ball(51.4, 21, 1.5, 1.5, 1.2, z=4.1), s.block(53.6, 20.6, 58.4, 21.5, .6, r=.25, z=4.1), k=.2 * s.px)
+    trigger = s.bar([(49, 23.6), (46.6, 24.2), (45.6, 25.6), (45.4, 27.4)], .62, z=2.3)
+    grip = plate(bent([(51.4, 23.4), (59.8, 23.4), (60, 29), (60.4, 30), (59.4, 32), (57, 34.8), (55.2, 34.8), (54.2, 30.6), (52.6, 27)], (0, 1)), 2.3, 2.3, r=1.4)
+
+    def even(low, high):                            # no wear: the walls are so thin that all of them would count as edges
+        return kit.level(lambda p, n, ao, edge: kit.metal(p, n, ao, np.minimum(edge, .45)), low, high)
+    black = even(.16, .74)
+    return s, [(barrels, IRON, black, dict(gloss=.55, relief=0, grain=.06)),
+               (mouths, IRON, black, dict(gloss=.55, relief=0, grain=.06, voxel=1.1)),
+               (backs, IRON, black, dict(gloss=.55, relief=0, grain=.06)),
+               (union(ends, webs), IRON, kit.level(kit.metal, .0, .3), dict(gloss=.4, relief=0)),
+               (collars, SILVER, even(.04, .44), dict(gloss=.6, relief=0, grain=.06)),
+               (bar, IRON, kit.level(paint, .2, .85), dict(gloss=.42, relief=0, grain=.06)),
+               (rest, SILVER, kit.level(paint, .04, .31), dict(gloss=.45, relief=0, grain=.08)),
+               (pad, MAHOGANY, kit.level(paint, .0, .42), dict(gloss=.3, relief=0, grain=.04)),
+               (union(rail, under), SILVER, kit.level(kit.metal, .03, .40), dict(gloss=.5, relief=0, grain=.1)),
+               (union(shine, trigger), SILVER, kit.level(kit.metal, .4, 1), dict(gloss=.7, relief=0)),
+               (grip, MAHOGANY, kit.level(wood, 0, .7), dict(gloss=.4, relief=.3, grain=.12))]
 
 
 def tanks(s, columns, stripes):
@@ -896,7 +925,8 @@ ITEMS = {
 def make(name):
     sequence, title, shape, voxel, keep, size, yaw, px, fine = ITEMS[name]
     pieces = shape()[1]
-    parts = lambda: [Part(f, k, "Item", voxel=voxel, keep=keep, hard=38) for k, (f, *_) in enumerate(pieces)]
+    voxels = [how.pop("voxel", voxel) for *_, how in pieces]        # a small piece can ask for more detail
+    parts = lambda: [Part(f, k, "Item", voxel=v, keep=keep, hard=38) for k, ((f, *_), v) in enumerate(zip(pieces, voxels))]
     materials = [Material(colours, surface, **how) for _, colours, surface, how in pieces]
     # One shape can serve several items, each with its own place: {sequence: (across, up)}
     places = sequence if isinstance(sequence, dict) else {sequence: (0, 0)}
