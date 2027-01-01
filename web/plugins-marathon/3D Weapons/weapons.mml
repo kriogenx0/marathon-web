@@ -88,7 +88,15 @@
 
     <weapon_model collection="1" file="models/m1_rifle.a1w" sequences="4,11,8" x="0" y="-262" z="-300" pitch="21" scale="2.0">
       <part name="all" pivot_y="0" pivot_z="100"/>
+      <part name="nose" pivot_z="-300"/>
       <part name="flash" hidden="true"/>
+      <!-- the tip: slim at rest and when firing, full size in the reload, as in the original -->
+      <key sequence="4" part="nose" frame="0" scale="0.63" z="-70"/>
+      <key sequence="11" part="nose" frame="0" scale="0.63" z="-70"/>
+      <key sequence="8" part="nose" frame="0" scale="0.63" z="-70"/>
+      <key sequence="8" part="nose" frame="0.9"/>
+      <key sequence="8" part="nose" frame="1.9"/>
+      <key sequence="8" part="nose" frame="2.9" scale="0.63" z="-70"/>
       <key sequence="11" part="flash" frame="0" glow="1"/>
       <key sequence="11" part="flash" frame="1" glow="0.6" scale="1.2"/>
       <key sequence="11" part="flash" frame="2" glow="1"/>
