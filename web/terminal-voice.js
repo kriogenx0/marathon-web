@@ -138,7 +138,23 @@
     if (!paused) audio.play().catch(() => {});
   }
 
+  // Phones let an element make sound by itself only once it has played during
+  // a touch or key press, and a terminal opens a moment after one. So the
+  // first press of all plays a silent clip on it.
+  const SILENCE = 'data:audio/wav;base64,UklGRiUAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQEAAACAAA==';
+  const PRESSES = ['touchend', 'click', 'keydown'];
+  function unlock() {
+    if (!audio.src) audio.src = SILENCE;
+    else if (audio.src !== SILENCE) { locked(false); return; }   // already reading
+    audio.play().then(() => locked(false)).catch(() => {});      // or on the next press
+  }
+  function locked(on) {
+    for (const press of PRESSES) window[on ? 'addEventListener' : 'removeEventListener'](press, unlock, true);
+  }
+  locked(true);
+
   audio.addEventListener('ended', () => {
+    if (audio.src === SILENCE) return;
     if (queue.length) next();
     else timer = setTimeout(() => read(at + 1), PAUSE_BETWEEN);
   });

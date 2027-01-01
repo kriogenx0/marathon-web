@@ -166,6 +166,10 @@ jobs:
         working-directory: web/test
         run: node smoke.mjs http://127.0.0.1:8080/
 
+      - name: Check the terminal voice
+        working-directory: web/test
+        run: node voice.mjs http://127.0.0.1:8080/
+
       - name: Check the menus, terminals and failed downloads
         working-directory: web/test
         run: node menus.mjs http://127.0.0.1:8080/

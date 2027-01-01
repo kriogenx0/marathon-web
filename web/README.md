@@ -145,6 +145,7 @@ node look.mjs http://localhost:8080/    # the mouse turns and looks up, and walk
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
 node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choice of game
 node later.mjs http://localhost:8080/   # what is fetched while playing: the first level is complete, later ones wait or fill in, the loader
+node voice.mjs http://localhost:8080/   # the terminal voice reads, turns pages and stops, with stand-in clips
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
 ```
 
