@@ -131,6 +131,10 @@ Feb 15, 2002 (Br'fin (Jeremy Parsons)):
 
 #include "Music.h"
 
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
+
 // unify the save game code into one structure.
 
 /* -------- local globals */
@@ -318,6 +322,9 @@ bool load_level_from_map(
 			index_to_load= 0; /* Saved games are always index 0 */
 		} else {
 			index_to_load= level_index;
+#ifdef __EMSCRIPTEN__
+			web_wait_for_level(level_index);
+#endif
 		}
 		
 		OpenedFile MapFile;

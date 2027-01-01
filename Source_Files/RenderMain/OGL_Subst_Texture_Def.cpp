@@ -35,6 +35,13 @@
 #include <string>
 #include <boost/unordered_map.hpp>
 
+#include <algorithm>
+#include <vector>
+#include "OGL_Textures.h"
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
+
 #ifdef HAVE_OPENGL
 
 // Texture-options stuff;
@@ -45,9 +52,36 @@ typedef std::pair<short, short> TOKey;
 typedef boost::unordered_map<TOKey, OGL_TextureOptions> TOHash;
 static TOHash Collections[NUMBER_OF_COLLECTIONS];
 
+// In the browser a game starts before all of its textures have been fetched
+// (web/later.js). These are the loaded collections' that are still to come;
+// the original ones show until then.
+struct AwaitedTexture
+{
+	short Collection;
+	TOKey Key;
+};
+static std::vector<AwaitedTexture> Awaited;
+
+static void StopAwaiting(short Collection)
+{
+	Awaited.erase(std::remove_if(Awaited.begin(), Awaited.end(),
+		[&](const AwaitedTexture& texture) { return texture.Collection == Collection; }), Awaited.end());
+}
+
+static bool StillToCome(OGL_TextureOptions& Options)
+{
+#ifdef __EMSCRIPTEN__
+	// A collection's pictures all come together.
+	return Options.NormalColors != FileSpecifier() && web_still_to_come(Options.NormalColors.GetPath());
+#else
+	return false;
+#endif
+}
+
 // Deletes a collection's texture-options sequences
 void TODelete(short Collection)
 {
+	StopAwaiting(Collection);
 	Collections[Collection].clear();
 }
 
@@ -66,18 +100,38 @@ extern void OGL_ProgressCallback(int);
 
 void OGL_LoadTextures(short Collection)
 {
-
+	StopAwaiting(Collection);
 	for (TOHash::iterator it = Collections[Collection].begin(); it != Collections[Collection].end(); ++it)
 	{
-		if (!OGL_SavesMemory()) it->second.Load();
+		it->second.Awaited = StillToCome(it->second);
+		if (it->second.Awaited)
+			Awaited.push_back({Collection, it->first});
+		else if (!OGL_SavesMemory())
+			it->second.Load();
 		OGL_ProgressCallback(1);
 		
 	}
 }
 
+bool OGL_LoadArrivedTexture()
+{
+	for (auto texture = Awaited.begin(); texture != Awaited.end(); ++texture)
+	{
+		OGL_TextureOptions& Options = Collections[texture->Collection].at(texture->Key);
+		if (StillToCome(Options)) continue;
+		Options.Awaited = false;
+		if (!OGL_SavesMemory()) Options.Load();
+		OGL_ResetBitmap(texture->Collection, texture->Key.second);
+		Awaited.erase(texture);
+		return true;
+	}
+	return false;
+}
+
 
 void OGL_UnloadTextures(short Collection)
 {
+	StopAwaiting(Collection);
 	for (TOHash::iterator it = Collections[Collection].begin(); it != Collections[Collection].end(); ++it)
 	{
 		it->second.Unload();

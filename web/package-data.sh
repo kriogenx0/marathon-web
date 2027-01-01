@@ -70,8 +70,8 @@ if [ -d "$ROOT/web/plugins-$GAME" ]; then
   cp -R "$ROOT/web/plugins-$GAME"/* "$STAGE/Plugins/"
 fi
 
-# The 3D models are fetched while the game can already be played.
-python3 "$ROOT/web/pack-models.py" "$GAME" "$STAGE" "$OUT/models"
+# What the first level doesn't need is fetched while the game can already be played.
+python3 "$ROOT/web/pack-later.py" "$GAME" "$STAGE" "$OUT/packs"
 
 # Emscripten's file packager: on PATH in emsdk, or next to emcc.
 if command -v file_packager >/dev/null 2>&1; then

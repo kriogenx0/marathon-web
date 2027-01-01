@@ -150,6 +150,10 @@ bool OGL_IsActive();
 bool OGL_CheckExtension(const std::string);
 
 void OGL_StartProgress(int total_progress);
+
+// In the browser, art can arrive after its level has started (web/later.js).
+void OGL_AwaitArt();		// once a level's art is loaded: gives what is nearly there a moment to come
+void OGL_LoadArrivedArt();	// before each frame: takes in a little of what has come
 void OGL_ProgressCallback(int delta_progress);
 void OGL_StopProgress();
 
