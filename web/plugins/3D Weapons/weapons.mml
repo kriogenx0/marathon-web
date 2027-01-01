@@ -93,8 +93,8 @@
       <!-- the muzzle glows as it charges, and the lamp blinks once it is full -->
       <part name="core" charge_glow="9"/>
       <part name="charge" hidden="true"/>
-      <!-- a blue flash (Alex), then the original's kick: the muzzle swings up and settles -->
-      <part name="flash" hidden="true" red="0.1" green="0.5" blue="1"/>
+      <!-- a blue-green flash (Alex), then the original's kick: the muzzle swings up and settles -->
+      <part name="flash" hidden="true" red="0.05" green="0.75" blue="0.8"/>
       <key sequence="12" part="flash" frame="0" glow="1" scale="0.9"/>
       <key sequence="12" part="flash" frame="0.7" glow="1" scale="1.15"/>
       <key sequence="12" part="flash" frame="1.3" glow="0" scale="1.3"/>
