@@ -44,3 +44,7 @@ dns:
   provider: DigitalOcean DNS (zone dancepartygames.com)
   records:
     - {type: A, name: marathon, data: 134.199.239.22, ttl: 300, id: 1901593876}
+
+analytics:
+  service: Umami, https://analytics.homecloud.one   # no cookies; docs/features/visitor_counts.md
+  website_id: de7217ec-99ce-4e6f-af04-d3d69e6d8d93   # public, in web/shell.html

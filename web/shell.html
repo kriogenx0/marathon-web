@@ -19,6 +19,8 @@
 <meta property="og:image:height" content="800">
 <meta property="og:image:alt" content="Marathon being played in a browser">
 <meta name="twitter:card" content="summary_large_image">
+<!-- Visitor counts without cookies (analytics.js), on the live site only. -->
+<script defer src="https://analytics.homecloud.one/script.js" data-website-id="de7217ec-99ce-4e6f-af04-d3d69e6d8d93" data-domains="marathon.dancepartygames.com" data-before-send="marathonBeforeSend"></script>
 <style>
   :root { color-scheme: dark; --fg: #d8e6d0; --dim: #7f9478; --accent: #9fe870; }
   /* A game, not a document: no pinch or double-tap zoom, pull-to-refresh,
@@ -327,6 +329,7 @@
   if (marathonSaveMemory && devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
 </script>
 <script src="games.js"></script>
+<script src="analytics.js"></script>
 <script src="hub.js"></script>
 <script src="packages.js"></script>
 <script src="later.js"></script>
@@ -1023,6 +1026,7 @@
   function start(resume) {
     overlay.hidden = true;
     games.remember();
+    window.marathonCountPlay(games.id);
     if (touchMode) enterTouchFullscreen();
     canvas.focus();
     // The engine opens a saved game given after the data directory.

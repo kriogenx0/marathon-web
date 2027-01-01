@@ -115,7 +115,7 @@ web/build-deps.sh                 # once, ~5 min: OpenAL Soft, libsndfile, Boost
 make -f web/Makefile -j4          # engine -> build-web/alephone.{js,wasm}
 for g in marathon marathon2 infinity; do web/package-data.sh $g; done   # -> build-web/*.data{,.js}
 cp web/shell.html build-web/index.html
-cp web/games.js web/packages.js web/hub.js web/later.js web/menus.js web/terminal-voice.js web/hud-weapons.js web/marathon3d*.js web/icons/* build-web/
+cp web/games.js web/analytics.js web/packages.js web/hub.js web/later.js web/menus.js web/terminal-voice.js web/hud-weapons.js web/marathon3d*.js web/icons/* build-web/
 cp -R web/vendor build-web/
 cd build-web && python3 -m http.server 8080   # open http://localhost:8080/
 ```
@@ -288,6 +288,10 @@ save per player, up to 64 KB of JSON
 - **Shared browsers:** on the hub, the browser's copy (localStorage and
   IndexedDB) is kept per `dpg_player`, and only in memory without one. Progress
   made at marathon.dancepartygames.com directly stays separate.
+
+## Visitor counts
+
+See [docs/features/visitor_counts.md](../docs/features/visitor_counts.md).
 
 ## Updating from upstream
 
