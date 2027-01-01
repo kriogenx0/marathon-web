@@ -467,17 +467,9 @@
 "text": "Humbly I request retooling of Engineering Unit cutterays for completion of Alternate Footpath project as outlined in proposal.49AB3",
 "say": "Humbly I request retooling of Engineering Unit cutterays for completion of Alternate Footpath project as outlined in proposal.49AB3"
 },
-"89f5c0b7": {
-"text": "{ error: proposal.49AB3 not found }",
-"say": "{ error: proposal.49AB3 not found }"
-},
 "8fe49d45": {
 "text": "perimeter garrison 7AF\norigin: Unit Command\ndestin: 6enginneer 1st Class K’all\nref: Illegal Cutteray Requisition\nstamp: reprimand",
 "say": "perimeter garrison 7AF origin: Unit Command destin: 6enginneer 1st Class K’all ref: Illegal Cutteray Requisition stamp: reprimand"
-},
-"33724cbd": {
-"text": "{ cmd: append reply }",
-"say": "{ cmd: append reply }"
 },
 "b6b4c4df": {
 "text": "Request for misdirection of garrison resources for completion of unapproved proposal.49AB3 duly noted by Enforcement Liaison and report will be transmitted to Lh’owon Command with the endcycle packet.",
@@ -495,10 +487,6 @@
 "text": "Lh’owon command\norigin: Lh’owon Command\ndestin: Perimeter Garrison 7AF Unit Command\nref: Proposal.49AB3\nstamp: approval",
 "say": "Lh’owon command origin: Lh’owon Command destin: Perimeter Garrison 7AF Unit Command ref: Proposal.49AB3 stamp: approval"
 },
-"07e6b765": {
-"text": "{ cmd: ref appended }",
-"say": "{ cmd: ref appended }"
-},
 "de237b75": {
 "text": "This is in approval of proposal.49AB3 for Alternate Footpath to Resupply Tower 2, Perimeter Garrison 7AF.",
 "say": "This is in approval of proposal.49AB3 for Alternate Footpath to Resupply Tower 2, Perimeter Garrison 7AF."
@@ -507,17 +495,13 @@
 "text": "perimeter garrison 7AF\norigin: Engineer 3rd Class K'all\ndestin: personal log .49AF4\nref: Alternate Footpath Project (Approved)\nstamp: monitored",
 "say": "perimeter garrison 7AF origin: Engineer 3rd Class K'all destin: personal log .49AF4 ref: Alternate Footpath Project (Approved) stamp: monitored"
 },
-"afc71863": {
-"text": "{ cmd: personal log file init }",
-"say": "{ cmd: personal log file init }"
-},
 "ed4cebc1": {
 "text": "Alternate Footpath Project has been completed without use of functional cutterays. Substitution of garrison personnel demoted to Conditioned Rank (ref: psychiatric) into work detail increased efficacy of project.",
 "say": "Alternate Footpath Project has been completed without use of functional cutterays. Substitution of garrison personnel demoted to Conditioned Rank (ref: psychiatric) into work detail increased efficacy of project."
 },
 "36898de3": {
 "text": "I await formal request for status report from Unit Command prior to opening footpath to garrison personnel.\n{ cmd: expunge proposal.49AB3 }",
-"say": "I await formal request for status report from Unit Command prior to opening footpath to garrison personnel. { cmd: expunge proposal.49AB3 }"
+"say": "I await formal request for status report from Unit Command prior to opening footpath to garrison personnel."
 },
 "d60b46f6": {
 "text": "perimeter garrison 7AF\norigin: Science Officer 2nd Class St’ngr\ndestin: personal log file\nref: native xenomorph\nstamp: monitored",
@@ -551,10 +535,6 @@
 "text": "Next period of activity I inten...",
 "say": "Next period of activity I inten..."
 },
-"f69257eb": {
-"text": "{ cmd: ... }",
-"say": "{ cmd: ... }"
-},
 "9c8352c3": {
 "text": "perimeter garrison 7AF\norigin: Unit Command\ndestin: Terminal Display\nref: Aggregate Restriction\nstamp: broadcast",
 "say": "perimeter garrison 7AF origin: Unit Command destin: Terminal Display ref: Aggregate Restriction stamp: broadcast"
@@ -582,10 +562,6 @@
 "9d4aea16": {
 "text": "internal unit files (ref: science)\norigin: Engineering Unit\ndestin: Unit Command\nref: Control Schematic Water Treatment19\nstamp: records",
 "say": "internal unit files (ref: science) origin: Engineering Unit destin: Unit Command ref: Control Schematic Water Treatment19 stamp: records"
-},
-"b3b079f9": {
-"text": "{ cmd: schematic appended }",
-"say": "{ cmd: schematic appended }"
 },
 "b2f53699": {
 "text": "perimeter garrison 7AF\norigin: Science Officer 2nd Class St’ngr\ndestin: personal log file\nref: Comparitive physiology\nstamp: monitored",
@@ -619,10 +595,6 @@
 "text": "Garrison Security\norigin: unit Command\ndestin: unit broadcast\nref: missing units\nstamp: broadcast",
 "say": "Garrison Security origin: unit Command destin: unit broadcast ref: missing units stamp: broadcast"
 },
-"1b8b8019": {
-"text": "{ broadcast notice appended }",
-"say": "{ broadcast notice appended }"
-},
 "a068011f": {
 "text": "All local Units are required to post notice of Unit Reward 4th Class requisitioned for personnel providing intelligence pertinent to location and retrieval of Combatant 3rd Class Jrr’z (Aggregate) before endcycle.",
 "say": "All local Units are required to post notice of Unit Reward 4th Class requisitioned for personnel providing intelligence pertinent to location and retrieval of Combatant 3rd Class Jrr’z (Aggregate) before endcycle."
@@ -642,10 +614,6 @@
 "894b9b99": {
 "text": "internal unit communique\norigin: unit Command\ndestin: Quartermaster 5th Class Ssh’uph\nref: Access Malfunction Resupply Tower 2\nstamp: definition",
 "say": "internal unit communique origin: unit Command destin: Quartermaster 5th Class Ssh’uph ref: Access Malfunction Resupply Tower 2 stamp: definition"
-},
-"205acd60": {
-"text": "{ cmd: reply appended }",
-"say": "{ cmd: reply appended }"
 },
 "ae075468": {
 "text": "In the wake of the untimely demise of Former Perimeter Station 7AF Commander 5th Class Re’eer (Attentive), and in a spirit of renewal for local personnel, Resupply Tower 2 is heretofore renamed Commemorative Resupply Tower Re’eer in honor of our fallen comrade.",
@@ -674,10 +642,6 @@
 "4b5e7516": {
 "text": "Mobile Command Log Re’eer\norigin: Re’eer\ndestin: Mobile Command Log\nref: Narsh and Pfhoric\nstamp: personal",
 "say": "Mobile Command Log Re’eer origin: Re’eer destin: Mobile Command Log ref: Narsh and Pfhoric stamp: personal"
-},
-"ee37e2cb": {
-"text": "{ cmd : append }",
-"say": "{ cmd : append }"
 },
 "517f4cb4": {
 "text": "Until now a harmless pastime, my comparative study of Narsh and Pfhoric has driven me to feign my own death to search for greater meaning in the Ranting of Robnar the Nar High Seer. I believe that Robnar was prophetic, and that he foretold of the pfhor garrisoning of Lh’owon, and its possible destruction by those who are about to come here.",
@@ -1777,7 +1741,7 @@
 },
 "d0901da0": {
 "text": ">>---Incoming message---<<",
-"say": ">>---Incoming message---<<"
+"say": "Incoming message"
 },
 "f66d467e": {
 "text": "Time for you to prove to yourself that you are in fact a true VID-Master. Prepare to embark into the Vidmaster's Challenge!",
@@ -1825,11 +1789,11 @@
 },
 "6cc438a0": {
 "text": "---<>>-Jump Pad--Activated-<<>---\n   ---<>>DESTINATION: THE GAUNTLET<<>---",
-"say": "---<>>-Jump Pad--Activated-<<>--- ---<>>DESTINATION: THE GAUNTLET<<>---"
+"say": "Jump Pad--Activated DESTINATION: THE GAUNTLET"
 },
 "949ffaf8": {
 "text": ">>---Incoming message from Bungie---<<",
-"say": ">>---Incoming message from Bungie---<<"
+"say": "Incoming message from Bungie"
 },
 "e4792ce2": {
 "text": "What possessed you to go way out there in the lava and then find this spot? Did you remember it from two years ago or something?",
@@ -1857,7 +1821,7 @@
 },
 "458e95f5": {
 "text": "---<>> Jump Pad Activated <<>---",
-"say": "---<>> Jump Pad Activated <<>---"
+"say": "Jump Pad Activated"
 },
 "6f02067c": {
 "text": "Half way through Wuss-Boy. Did you like those A-Bobs? I know you probably had an explosive relationship.",
@@ -1873,7 +1837,7 @@
 },
 "13d27fdd": {
 "text": "---<>>-Jump Pad Activated-<<>---\n   ---<>>DESTINATION: THE ARENA<<>---",
-"say": "---<>>-Jump Pad Activated-<<>--- ---<>>DESTINATION: THE ARENA<<>---"
+"say": "Jump Pad Activated DESTINATION: THE ARENA"
 },
 "03f96c45": {
 "text": "Gee, seems like the pfhor found out what steroids are!",
@@ -1913,7 +1877,7 @@
 },
 "3930158d": {
 "text": "---<>>-Jump Pad--Activated-<<>---\n  ---<>>DESTINATION: DOWN TO HELL<<>---",
-"say": "---<>>-Jump Pad--Activated-<<>--- ---<>>DESTINATION: DOWN TO HELL<<>---"
+"say": "Jump Pad--Activated DESTINATION: DOWN TO HELL"
 },
 "d2b71fd2": {
 "text": "Most excellent work VidBoy!",
@@ -1937,7 +1901,7 @@
 },
 "caee3148": {
 "text": "---<>>-Jump Pad--Activated-<<>---\n    ---<>>DESTINATION: STARSIDE<<>---",
-"say": "---<>>-Jump Pad--Activated-<<>--- ---<>>DESTINATION: STARSIDE<<>---"
+"say": "Jump Pad--Activated DESTINATION: STARSIDE"
 },
 "c2db420a": {
 "text": "HAHAHAHAhahaha...",
@@ -1949,6 +1913,6 @@
 },
 "fb189a46": {
 "text": "::snicker::",
-"say": "::snicker::"
+"say": "snicker"
 }
 }

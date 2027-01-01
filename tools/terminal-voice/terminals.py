@@ -96,9 +96,9 @@ def say(par):
     out = []
     for line in par.split('\n'):
         l = line.strip()
-        if not l or re.fullmatch(r'[~<].*[~>]\w*', l) or re.fullmatch(r'[-=_*. ]+', l):
+        if not l or re.fullmatch(r'[~<{].*[~>}]\w*', l) or re.fullmatch(r'[-=_*. ]+', l):
             continue
-        out.append(l.strip('*').strip())
+        out.append(re.sub(r'^(?:[-<>=]{2,}|::)\s*|\s*(?:[-<>=]{2,}|::)$', '', l.strip('*').strip()))
     return ' '.join(out).strip()
 
 

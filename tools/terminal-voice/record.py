@@ -102,7 +102,10 @@ def main(game, limit=None):
         pieces = []
         for c in chunks(text):
             best = None
-            for seed in (7, 11, 23):
+            # Chatterbox pads very short lines with stray words: try more
+            # takes, and of equally good ones keep the shortest.
+            short = len(c.split()) < 5
+            for seed in (7, 11, 23, 31, 43, 59) if short else (7, 11, 23):
                 torch.manual_seed(seed)
                 wav = tts.generate(c, audio_prompt_path=os.path.join(HERE, 'voice-3.wav'),
                                    exaggeration=.55, cfg_weight=.5)
@@ -110,9 +113,9 @@ def main(game, limit=None):
                     ta.save(f.name, wav, tts.sr)
                     heard = ' '.join(s.text for s in asr.transcribe(f.name)[0])
                 score = difflib.SequenceMatcher(None, words(c), words(heard)).ratio()
-                if not best or score > best[0]:
+                if not best or score > best[0] or (score == best[0] and wav.shape[1] < best[1].shape[1]):
                     best = (score, wav)
-                if score >= .9:
+                if score >= (1 if short else .9):
                     break
             if best[0] < .9:
                 weak.append((k, round(best[0], 2), c[:60]))
