@@ -4,7 +4,8 @@
 // web/pack-models.py puts each model's files in a pack of its own, and the
 // package only lists the packs. Until a model is here its files are empty, and
 // the engine shows the original sprites; it takes the model in when told that
-// it came (OGL_LoadArrivedModel). The current level's models are fetched first.
+// it came (OGL_LoadArrivedModel). The current level's models are fetched first,
+// and on phones only those, to save memory.
 (function () {
   const PLUGIN = '/game/Plugins/3D Enemies/';
   const AT_ONCE = 4;
@@ -19,6 +20,7 @@
 
   function next() {
     const urgent = waiting.findIndex((p) => p.collections.some((c) => wanted.has(c)));
+    if (urgent < 0 && window.marathonSaveMemory) return undefined;
     return waiting.splice(Math.max(urgent, 0), 1)[0];
   }
 
@@ -74,7 +76,7 @@
       fetchAll();
     },
     // The engine starts a level that uses these collections.
-    want(collections) { wanted = new Set(collections); },
+    want(collections) { wanted = new Set(collections); fetchAll(); },
     get left() { return waiting.length + lost.length + busy; },
   };
 })();

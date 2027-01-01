@@ -63,10 +63,10 @@ struct PoseReach {
 
 class ModelPoses {
 public:
-	ModelPoses() = default;
+	ModelPoses() { all().insert(this); }
 	ModelPoses(const ModelPoses&) = delete;
 	ModelPoses& operator=(const ModelPoses&) = delete;
-	~ModelPoses() { clear(false); }
+	~ModelPoses() { clear(false); all().erase(this); }
 
 	// Draws the model with this shader, the current one, between two frames of a sequence.
 	void draw(Shader& shader, Model3D& model, short sequence, short frame, short next_frame, float mix);
@@ -98,13 +98,17 @@ public:
 private:
 	using Moment = std::tuple<short, short, short, short>; // sequence, frame, next frame, step
 	struct Pose {
-		GLuint vertices = 0;
+		GLuint buffer = 0;
+		uint64_t used = 0; // when it was last drawn
 		PoseReach reach;
 	};
 
 	void weld(Model3D& model);
 	const Pose& pose(Model3D& model, Moment moment);
 	std::array<const Pose*, 2> between(Model3D& model, short sequence, short& frame, short& next_frame, float& mix);
+	static void forget_old_poses();
+	size_t pose_bytes() const; // the size of each
+	static std::set<ModelPoses*>& all();
 	void light_flash(Shader& shader, const Model3D& model, short sequence, short frame, short next_frame, float mix) const;
 
 	std::vector<GLushort> _corners; // of each vertex, one corner in the model that has it
@@ -112,6 +116,7 @@ private:
 	float _scale = 1;
 	GLuint _index_buffer = 0, _texture_buffer = 0;
 	std::map<Moment, Pose> _poses;
+	static size_t _all_bytes; // of every model's poses
 	std::vector<bool> _gas; // of each corner in the model; none if it isn't known
 };
 

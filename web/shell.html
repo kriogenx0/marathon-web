@@ -301,8 +301,20 @@
   </div>
 </div>
 <div id="notice" role="status" hidden></div>
+<script>
+  // Phones and tablets give a page little memory, and iOS closes and reloads
+  // one that takes more, in the middle of a game. There, the picture has at
+  // most two pixels to a point, only the level's 3D models are fetched
+  // (models.js), and the engine shrinks the largest textures to these sizes
+  // (OGL_Setup.cpp), by type: walls, skies, creatures and things, weapons in
+  // hand, the on-screen display, 3D models. 0 is no limit.
+  window.marathonSaveMemory = matchMedia('(pointer: coarse)').matches;
+  window.marathonTextureLimits = marathonSaveMemory ? [512, 1024, 256, 512, 512, 512] : [];
+  if (marathonSaveMemory && devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
+</script>
 <script src="games.js"></script>
 <script src="hub.js"></script>
+<script src="packages.js"></script>
 <script src="models.js"></script>
 <script src="terminal-voice.js"></script>
 <script src="menus.js"></script>
@@ -390,13 +402,20 @@
     playButton.disabled = true;
     playButton.textContent = 'LOADING…';
   }
+  // Without its graphics memory (the phone took it back, or ran out) the game
+  // can't draw again. It can go on from where it was in a fresh page.
+  document.addEventListener('webglcontextlost', () => {
+    if (failed) return;
+    leaving();
+    fail('The picture was lost. Your game is saved: try again to continue it.');
+  }, true);
+  // The data loader asks for the game with fetch.
   const originalFetch = window.fetch;
   window.fetch = (...args) => {
-    const response = originalFetch(...args);
-    if (/\.data$/.test(String(args[0]))) {
-      response.then((r) => { if (!r.ok) fail(NO_DOWNLOAD); }, () => fail(NO_DOWNLOAD));
-    }
-    return response;
+    if (!/\.data$/.test(String(args[0]))) return originalFetch(...args);
+    const game = window.marathonFetchPackage(originalFetch.bind(window), args[0], (at, size) => Module.setStatus(`(${at}/${size})`));
+    game.catch((e) => { console.warn('Could not download the game:', e.message); fail(NO_DOWNLOAD); });
+    return game;
   };
 
   function maybeReady() {

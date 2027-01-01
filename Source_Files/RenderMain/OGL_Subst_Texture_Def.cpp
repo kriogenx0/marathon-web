@@ -27,6 +27,7 @@
 
 #include "cseries.h"
 #include "OGL_Subst_Texture_Def.h"
+#include "OGL_Setup.h"
 #include "Logging.h"
 #include "InfoTree.h"
 
@@ -68,7 +69,7 @@ void OGL_LoadTextures(short Collection)
 
 	for (TOHash::iterator it = Collections[Collection].begin(); it != Collections[Collection].end(); ++it)
 	{
-		it->second.Load();
+		if (!OGL_SavesMemory()) it->second.Load();
 		OGL_ProgressCallback(1);
 		
 	}

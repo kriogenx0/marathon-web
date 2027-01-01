@@ -203,7 +203,12 @@ void ModelPoses::find_gas(const Model3D& model, const ImageDescriptor& glow)
 const ModelPoses::Pose& ModelPoses::pose(Model3D& model, Moment moment)
 {
 	auto it = _poses.find(moment);
-	if (it != _poses.end()) return it->second;
+	if (it != _poses.end())
+	{
+		it->second.used = machine_tick_count();
+		return it->second;
+	}
+	forget_old_poses();
 
 	const auto [sequence, frame, next_frame, step] = moment;
 	if (!model.FindPositions_Sequence(true, sequence, frame, float(step) / STEPS, next_frame))
@@ -220,7 +225,9 @@ const ModelPoses::Pose& ModelPoses::pose(Model3D& model, Moment moment)
 		}
 
 	Pose& made = _poses[moment];
-	made.vertices = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
+	made.buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
+	made.used = machine_tick_count();
+	_all_bytes += pose_bytes();
 
 	PoseReach& reach = made.reach;
 	for (auto& level : reach.to) level.fill(PoseReach::NOTHING);
@@ -276,6 +283,37 @@ std::array<const PoseReach*, 2> ModelPoses::reach(Model3D& model, short sequence
 	return {&poses[0]->reach, &poses[1]->reach};
 }
 
+// A long fight goes through thousands of poses, more than a phone has room for.
+void ModelPoses::forget_old_poses()
+{
+	const size_t most = (OGL_SavesMemory() ? 32 : 128) << 20; // bytes, of all models together
+	constexpr uint64_t RECENT = MACHINE_TICKS_PER_SECOND / 4; // may still be on its way to the screen
+	if (_all_bytes < most) return;
+	std::vector<std::tuple<uint64_t, ModelPoses*, Moment>> by_age;
+	for (ModelPoses* model : all())
+		for (const auto& pose : model->_poses) by_age.push_back({pose.second.used, model, pose.first});
+	std::sort(by_age.begin(), by_age.end());
+	const uint64_t now = machine_tick_count();
+	for (const auto& [used, model, moment] : by_age)
+	{
+		if (_all_bytes < most / 4 * 3 || used + RECENT > now) break;
+		const auto old = model->_poses.find(moment);
+		glDeleteBuffersARB(1, &old->second.buffer);
+		_all_bytes -= model->pose_bytes();
+		model->_poses.erase(old);
+	}
+}
+
+size_t ModelPoses::pose_bytes() const { return _corners.size() * sizeof(PosedVertex); }
+
+size_t ModelPoses::_all_bytes = 0;
+
+std::set<ModelPoses*>& ModelPoses::all()
+{
+	static auto& models = *new std::set<ModelPoses*>; // outlives the models, some of which are static
+	return models;
+}
+
 // Tells the shader where the shot flashes. Its strength fades between frames.
 void ModelPoses::light_flash(Shader& shader, const Model3D& model, short sequence, short frame, short next_frame, float mix) const
 {
@@ -307,11 +345,11 @@ void ModelPoses::draw(Shader& shader, Model3D& model, short sequence, short fram
 	glPushMatrix();
 	glScalef(_scale, _scale, _scale);
 
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses[0]->vertices);
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses[0]->buffer);
 	glVertexPointer(3, GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, position)));
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glNormalPointer(GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, normal)));
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses[1]->vertices);
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses[1]->buffer);
 	glClientActiveTextureARB(GL_TEXTURE1_ARB);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 	glTexCoordPointer(3, GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, position)));
@@ -344,8 +382,9 @@ void ModelPoses::clear(bool delete_buffers)
 		glDeleteBuffersARB(1, &_index_buffer);
 		glDeleteBuffersARB(1, &_texture_buffer);
 		for (auto& pose : _poses)
-			glDeleteBuffersARB(1, &pose.second.vertices);
+			glDeleteBuffersARB(1, &pose.second.buffer);
 	}
+	_all_bytes -= _poses.size() * pose_bytes();
 	_corners.clear();
 	_poses.clear();
 }

@@ -227,7 +227,7 @@ OGL_ModelData *OGL_GetModelData(short Collection, short Sequence, short& ModelSe
 
 int OGL_SkinData::GetMaxSize()
 {
-	return Get_OGL_ConfigureData().ModelConfig.MaxSize;
+	return OGL_LimitTextureSize(OGL_NUMBER_OF_TEXTURE_TYPES, Get_OGL_ConfigureData().ModelConfig.MaxSize);
 }
 
 
@@ -610,6 +610,7 @@ void OGL_ModelData::Load()
 	
 	Model.AdjustNormals(NormalType,NormalSplit);
 	Model.CalculateTangents();
+	if (Lit) std::vector<vec4>().swap(Model.Tangents); // its shader has no use for them
 	
 	// Don't forget the skins; a lit model's load when they are first seen
 	if (!Lit) OGL_SkinManager::Load();
