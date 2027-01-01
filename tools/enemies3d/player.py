@@ -355,6 +355,8 @@ def held(guns, bare=False, flash=None, tank=False, **body):
     else:
         BURST.place(RIG, world, 0, 0)
     for side, far, bend in (("R", (0, 0, spread), 0), ("L", (0, -reach, 0), straight)):
+        if "Index" + side not in RIG.joint:             # the first game's player (player1.py) has stiff hands
+            continue
         r, at = world["Hand" + side]
         world["Index" + side] = (r @ turn(roll=bend), at + r @ (RIG.joint["Index" + side] - RIG.joint["Hand" + side] + far))
     kit.put_away(RIG, world, *INSIDE)

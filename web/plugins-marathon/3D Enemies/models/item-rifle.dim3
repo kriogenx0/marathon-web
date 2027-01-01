@@ -1,5 +1,5 @@
 <Model>
-<Bound_Box size="143.3,592.7,227.4" offset="-0.2,296.2,117.9"/>
+<Bound_Box size="143.2,592.5,226.9" offset="-0.2,296,118.1"/>
 <Bones>
 <Bone tag="Item" c3="0,0,0"/>
 </Bones><Packed file="item-rifle.a1m"/></Model>

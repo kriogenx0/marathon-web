@@ -227,11 +227,13 @@ def rifle():
     tubes = [along(16.5, low, high, x, z, 4) for x, z in spots for low, high in ((56, 130), (142, 214))]
     hubs = union(*[along(47, y - 5, y + 5, 0, 0, 3) for y in (50, 136, 219)], along(20, 46, 224), k=2)
     receiver = union(chain([(0, -46, 34), (0, 20, 42), (0, 60, 50)], [17, 20, 18], 8), box((14, 92, 13), (0, 132, 58), r=5), box((11, 40, 9), (0, 116, 76), r=3), k=5)
-    nose = union(along(15, 214, 262, 0, 56, 3), *[along(18, y, y + 9, 0, 56, 2) for y in (222, 240)], along(9, 256, 286, 0, 56, 2), along(7, 214, 258, 0, 26, 2), k=1)
+    nose = union(along(15, 214, 262, 0, 56, 3), along(23, 200, 230, 0, 56, 4), along(18, 240, 249, 0, 56, 2),  # the first ring is thick (Alex)
+                 along(9, 256, 286, 0, 56, 2), along(7, 214, 258, 0, 26, 2), k=1)
     stock = union(chain([(0, -36, 34), (0, -78, 26), (0, -112, 6)], [14, 14, 21], 8), box((11, 6, 34), (0, -122, 4), r=4), k=5)
     grip = union(place(box((8, 12, 28), r=5), at=(0, -4, -12), rx=14), chain([(0, 0, 24), (0, 0, 4)], [12, 10], 4), chain([(0, 10, -8), (0, 34, -14), (0, 44, 12)], [4, 4, 4], 2), k=3)
     lights = union(*[ellipsoid((3, 3, 3), (x, y, 84)) for x in (-7, 7) for y in (96, 116, 136)])
-    return [(union(*tubes, k=0), STEEL), (hubs, DARK), (receiver, DARK), (cut(nose, along(5, 276, 300, 0, 56)), STEEL), (stock, DARK), (grip, DARK), (lights, RED)]
+    sink = union(*[box((3, 11, 3), (x, 191, 71), r=.8) for x in (-9, 0, 9)], k=0)
+    return [(sink, PALE), (union(*tubes, k=0), STEEL), (hubs, DARK), (receiver, DARK), (cut(nose, along(5, 276, 300, 0, 56)), STEEL), (stock, DARK), (grip, DARK), (lights, RED)]
 
 
 def rocket():

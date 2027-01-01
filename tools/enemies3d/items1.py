@@ -136,7 +136,10 @@ def rifle():
     barrel = cut(union(s.rod(1.8, 14, 8.9, 2.1, r=.3), s.rod(4.6, 7.4, 8.9, 2.7, r=.3), k=.3), s.rod(0, 8, 8.9, 1.2, r=.1))
     lower = cut(union(s.rod(.2, 17, 17.1, 1.7, r=.3), s.rod(.1, 3.4, 17.1, 2.0, r=.3), s.block(3, 15, 16, 16.6, 1.5, r=.3), s.post(6.5, 17, 19.9, .55, r=.2), k=.3), s.rod(-2, 6, 17.1, 1.05, r=.1))
     brackets = union(s.block(5, 10, 7, 16, 1.5, r=.3), s.block(8, 11, 10.2, 16, 1.6, r=.3))
-    ring = s.rod(12, 16.4, 11, 4.7, r=.6)
+    # A thick ring around the front, and a short heat sink behind it, as on the gun in the hand (Alex).
+    high = 9.9
+    ring = union(s.rod(11.4, 16.3, high, 6.3, r=.6), both(s.rod(11.4, 20, high, 6.3, r=.6), s.block(11, 2, 21, high, 8, r=.1)), k=.3)
+    sink = union(*[s.rod(19, 24.6, high - 4.9 * np.cos(a), .85, r=.25, z=4.9 * np.sin(a)) for a in np.radians((-65, -39, -13, 13, 39, 65))], k=0)
     y0, r0 = 21.9, 12.1
     hub = union(cone(tuple(s.at(13.6, y0 + 1.6)), tuple(s.at(17, y0)), 2.8 * 6, 7.6 * 6), s.rod(15, 55, y0, 5.6, r=.4), k=1)
     plates = union(*[s.rod(a, b, y0, r0, r=.5) for a, b in ((16.2, 18.2), (34.7, 36.3), (52.7, 54.6))])
@@ -155,8 +158,9 @@ def rifle():
     ribbed = lambda p: .45 * np.sin(s.pixels(p)[1] * 3.4) * smooth(24, 26, s.pixels(p)[1])
     return s, [(body, BLACK, black, dict(gloss=.42, relief=0, grain=.12)),
                (union(display, plates, k=0), BLACK, kit.level(kit.metal, .05, .6), dict(gloss=.4, relief=0, grain=.1)),
-               (union(barrel, lower, hub, trigger), BLACK, kit.level(kit.metal, .2, .85), dict(gloss=.5, relief=0, grain=.12)),
-               (union(ring, brackets, pod), STEEL, kit.level(kit.metal, .05, .72), dict(gloss=.6, relief=0, grain=.12)),
+               (union(barrel, lower, hub, trigger, ring), BLACK, kit.level(kit.metal, .2, .85), dict(gloss=.5, relief=0, grain=.12)),
+               (union(brackets, pod), STEEL, kit.level(kit.metal, .05, .72), dict(gloss=.6, relief=0, grain=.12)),
+               (sink, SILVER, kit.level(kit.metal, .3, .95), dict(gloss=.7, relief=0, grain=.1)),
                (tubes, STEEL, chrome(.16, .80, True), dict(gloss=.66, relief=0, grain=.12)),
                (union(guard, spine), STEEL, kit.level(kit.metal, .15, .85), dict(gloss=.6, relief=0, grain=.12)),
                (union(bump(grip, ribbed), stock, k=0), BLACK, rubber, dict(gloss=.3, relief=.3, grain=.12)),

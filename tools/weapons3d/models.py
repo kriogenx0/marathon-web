@@ -1281,11 +1281,16 @@ def m1_rifle():
 
     def opened(p):
         return (np.abs(p[:, 0]) * np.cos(reach) - p[:, 1] * np.sin(reach)).astype(np.float32)
-    plates = union(cyl(112, -232, -96, r=2), *[place(box((14.5, 12, 66), (0, 117, 0), r=3), at=(0, 0, -164), rz=a) for a in np.arange(-56, 57, 16)])
+    plates = union(cyl(104, -232, -96, r=2), *[place(box((13.5, 12, 66), (0, 109, 0), r=3), at=(0, 0, -164), rz=a) for a in np.arange(-56, 57, 16)])
     drum = -190                     # its middle, below the barrel
     around = [(165 * np.sin(a), drum + 165 * np.cos(a)) for a in np.radians(np.arange(80, 320, 40))] + [(-154, -64), (154, -64)]
     front, back = at(21, 0)[0], at(67, 0)[0]
     tubes = union(*[cyl(55, front, back, p, r=22) for p in around])
+    # The ring in front of the plates: thick, and it reaches back over them, so
+    # only a short piece of the heat sink shows (Alex). Its back is in the dark,
+    # and it leaves room for the two cylinders that lie against the barrel.
+    rear_edge = -178
+    nests = [cyl(59, front - 8, back, p, r=18) for p in around[-2:]]
     outline = [at(*p) for p in ((66, 8), (72, 8), (73, 3), (86, 3), (87, 6), (93, 9), (113, 8), (114, 5.5), (117, 5.5), (118, 14), (124, 25), (125, 27.5), (122, 27),
                                 (117, 22), (94, 21.5), (92.5, 28), (94.5, 31), (98, 42), (92, 45), (86, 49), (84, 47), (83, 44), (70, 37), (66, 35))]
     fingers = [at(*p) for p in ((73, 23), (84, 23), (84, 28), (81, 30), (88.5, 37), (91, 43), (88, 45.5), (86, 45), (84, 41), (74, 31))]
@@ -1342,7 +1347,8 @@ def m1_rifle():
     body = [
         Piece(turned((-96, 420, 126)), M1_STEEL.painted(shine), 4, .2),
         Piece(plates, M1_GREY, 2.4, .3),                                             # heat sink plates (Alex)
-        Piece(cut(turned((-306, -222, 140)), both(cyl(126, -250, -200, r=1), opened)), M1_STEEL.painted(shine), 3.5, .2),  # the lip over them
+        Piece(cut(turned((-306, rear_edge, 155)), cyl(121, -250, -100, r=1), *nests), M1_STEEL.painted(shine), 3, .2),
+        Piece(cut(cyl(149, rear_edge - 6, rear_edge + 1.5, r=1.5), cyl(121, -250, -100, r=1), *nests), BLACK, 2.6, .25),
         Piece(cut(turned((-290, -98, 138)), opened), M1_STEEL.painted(shine), 3.5, .2),  # smooth on either side of the opening
         # The tip: three sizes of circle, each clearly smaller than the last (Alex).
         Piece(turned((-340, -298, 112), (-436, -384, 125)), M1_STEEL.painted(shine), 3, .2),  # the neck, and the front of the large one
