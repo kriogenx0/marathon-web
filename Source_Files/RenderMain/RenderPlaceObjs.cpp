@@ -460,7 +460,7 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 					}
 					render_object->rectangle.Azimuth = facing;
 					render_object->rectangle.Variety = object->variety / 65536.f;
-					render_object->rectangle.Creature = object;
+					render_object->rectangle.Creature = render_object->rectangle.Carrier = object;
 					render_object->rectangle.LightDepth = LightDepth;
 					objlist_copy(render_object->rectangle.LightDirection,LightDirection,3);
 				}
@@ -531,6 +531,7 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 					
 					if (parasitic_render_object)
 					{
+						parasitic_render_object->rectangle.Carrier = object;
 						// Code will now allow multiple parasites
 						// assert(!parasitic_render_object->next_object); /* one parasite only, please */
 	

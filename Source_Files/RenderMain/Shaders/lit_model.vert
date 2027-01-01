@@ -4,6 +4,11 @@ uniform float depth; // 1 puts it as far away as can be; below 0 brings it neare
 uniform float poseMix; // from the pose in gl_Vertex to the one in gl_MultiTexCoord1
 uniform vec4 flashAt; // where the creature's own shot flashes; w: how far it reaches, 0 for none
 uniform vec4 woundThin; // w: how far the model reaches at rest
+// Walls that the model would reach into, two vectors for each. The first: which way the
+// wall is, from where on the model gives way, and how much. The second: between which
+// heights the wall stands, and over how much more it fades. The next has no wall if the
+// first gives way by nothing.
+uniform vec4 walls[6];
 varying vec3 eyePos;
 varying vec3 place;
 varying vec3 eyeFlash;
@@ -14,17 +19,31 @@ varying float classicDepth;
 #ifdef CLEAR
 varying vec3 fromMiddle;
 #endif
+
+// Limbs that would reach into a wall are held closer to the body, the more the farther out.
+vec3 keptOff(vec3 p) {
+	for (int i = 0; i < 3; ++i) {
+		vec4 way = walls[2 * i], stands = walls[2 * i + 1];
+		if (way.w <= 0.0) break;
+		float past = max(dot(p.xy, way.xy) - way.z, 0.0);
+		float there = smoothstep(stands.x - stands.z, stands.x, p.z) * (1.0 - smoothstep(stands.y, stands.y + stands.z, p.z));
+		p.xy -= way.xy * there * (past - past / (1.0 + way.w * past));
+	}
+	return p;
+}
+
 void main(void) {
 	// A part that one of the two poses hides is held at the limit of its numbers.
 	// It appears or goes at once instead of flying there.
 	vec3 far = max(abs(gl_Vertex.xyz), abs(gl_MultiTexCoord1.xyz));
 	float blend = max(far.x, max(far.y, far.z)) > 32766.0 ? step(0.5, poseMix) : poseMix;
 	vec4 vertex = vec4(mix(gl_Vertex.xyz, gl_MultiTexCoord1.xyz, blend), 1.0);
+	place = vertex.xyz * length(gl_ModelViewMatrix[0].xyz);
+	if (max(max(abs(vertex.x), abs(vertex.y)), abs(vertex.z)) < 32766.0) vertex.xyz = keptOff(vertex.xyz);
 	gl_Position = gl_ModelViewProjectionMatrix * vertex;
 	classicDepth = gl_Position.z / 8192.0;
 	if (depth > 0.5) gl_Position.z = gl_Position.w * 0.99999;
 	else gl_Position.z += depth * gl_Position.z / 65536.0;
-	place = vertex.xyz * length(gl_ModelViewMatrix[0].xyz);
 #ifndef DISABLE_CLIP_VERTEX
 	gl_ClipVertex = gl_ModelViewMatrix * vertex;
 #endif

@@ -2,7 +2,8 @@
 // puts a Pfhor fighter in front of the player, and it must be drawn as a 3D
 // model while it stands and after it dies, without sending it to the graphics
 // card again every frame. The models come after the game has started (see
-// web/models.js): until the fighter's does, its sprites must show.
+// web/models.js): until the fighter's does, its sprites must show. Beside a
+// wall it must be drawn a little off it, as its limbs would reach into it.
 //
 //   node web/test/enemies.mjs [url]        (default http://127.0.0.1:8080/)
 import { chromium } from 'playwright';
@@ -15,6 +16,29 @@ mkdirSync(SHOTS, { recursive: true });
 const SCRIPT = `
 Triggers = {}
 local ticks, fighter, x, y = 0, nil, 0, 0
+local beside_wall = nil
+-- As close to a long wall as the game lets a creature come, and the player
+-- where that wall is right ahead, one world unit from the fighter.
+local function beside_a_wall()
+  local longest = 0
+  for q in Polygons() do for l in q:lines() do
+    local a, b = l.endpoints[0], l.endpoints[1]
+    local x, y = (a.x + b.x) / 2, (a.y + b.y) / 2
+    local nx, ny = (a.y - b.y) / l.length, (b.x - a.x) / l.length
+    if (q.x - x) * nx + (q.y - y) * ny < 0 then nx, ny = -nx, -ny end
+    local side = l.clockwise_side or l.counterclockwise_side
+    if l.solid and side and side.primary.transfer_mode ~= "landscape" and l.length > longest and not q.media and q.ceiling.height - q.floor.height > 1
+      and q:contains(x + 0.25 * nx, y + 0.25 * ny) and q:contains(x + 1.5 * nx, y + 1.5 * ny) then
+      longest = l.length
+      beside_wall = { q = q, x = x, y = y, nx = nx, ny = ny }
+    end
+  end end
+  for m in Monsters() do if not m.player then m:delete() end end
+  local w = beside_wall
+  fighter = Monsters.new(w.x + 0.25 * w.nx, w.y + 0.25 * w.ny, 0, w.q, "minor fighter")
+  fighter.active = false
+  print("BESIDE A WALL")
+end
 function Triggers.idle()
   ticks = ticks + 1
   local p = Players[0]
@@ -37,8 +61,16 @@ function Triggers.idle()
     fighter.yaw = (p.yaw + 180) % 360
   end
   if ticks == 600 then fighter:damage(500, "fists") end
+  if ticks == 1200 then beside_a_wall() end
+  if beside_wall then
+    local w = beside_wall
+    p:position(w.x + 1.25 * w.nx, w.y + 1.25 * w.ny, w.q.floor.height, w.q)
+    p.yaw = math.deg(math.atan(-w.ny, -w.nx)) % 360
+    p.pitch = 0
+    fighter.yaw = (p.yaw - 45) % 360     -- its staff reaches into the wall
+  end
   -- The blow can throw the body to any side: keep looking at it.
-  if ticks > 600 then
+  if ticks > 600 and not beside_wall then
     if fighter.valid then x, y = fighter.x, fighter.y end
     local dx, dy = x - p.x, y - p.y
     p.yaw = math.deg(math.atan(dy, dx)) % 360
@@ -58,6 +90,9 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.setDefaultTimeout(120_000);
 const problems = [];
 page.on('pageerror', (e) => problems.push(e.message));
+let atWall;
+const wallPhase = new Promise((resolve) => { atWall = resolve; });
+page.on('console', (m) => { if (m.text().includes('BESIDE A WALL')) atWall(); });
 
 // Counts indexed draws by size, and bytes uploaded.
 await page.addInitScript(() => {
@@ -112,6 +147,23 @@ async function watch(indices) {
   return page.evaluate(() => ({ draws: window.draws, uploaded: window.uploaded }));
 }
 
+// How far ahead of the eyes the fighter's middle is drawn, in world units, from the
+// view matrix of its draws (marathon3d-renderer.js has their layout).
+async function ahead(indices) {
+  await page.evaluate((n) => {
+    window.ahead = [];
+    const api = Module.marathon3d;
+    const frame = api.original ??= api.frame;
+    api.frame = (words, GL) => {
+      const u = new Uint32Array(words), f = new Float32Array(u.buffer);
+      for (let i = 0; i < u.length && u[i + 1]; i += u[i + 1]) if (u[i] === 1 && u[i + 248] === n) window.ahead.push(-f[i + 30 + 14] / 1024);
+      frame(words, GL);
+    };
+  }, indices);
+  await page.waitForFunction(() => window.ahead.length > 5, null, { timeout: 60_000 });
+  return page.evaluate(() => window.ahead.at(-1));
+}
+
 try {
   await page.goto(URL);
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
@@ -150,10 +202,17 @@ try {
   await page.screenshot({ path: `${SHOTS}/11-enemy-standing.png` });
   check(standing.draws[indices] > 5 && standing.uploaded < 1_000_000,
     `it stays on the graphics card (${standing.draws[indices]} draws, ${standing.uploaded} bytes sent)`);
+  const open = await ahead(indices);
+  check(Math.abs(open - 0.9) < 0.02, `with room around it, it is drawn where it stands (${open.toFixed(3)} ahead)`);
   await sleep(Math.max(0, started + 25_000 - Date.now()));   // it dies 20 s into the level
   const dead = await watch(indices);
   await page.screenshot({ path: `${SHOTS}/12-enemy-dead.png` });
   check(dead.draws[indices] > 5, `its body is a 3D model too (${dead.draws[indices] || 0} draws)`);
+  await wallPhase;                                           // 40 s into the level
+  await sleep(1_000);
+  const beside = await ahead(indices);
+  await page.screenshot({ path: `${SHOTS}/13-enemy-beside-a-wall.png` });
+  check(beside > 0.7 && beside < 0.97, `beside a wall it is drawn a little off it (${beside.toFixed(3)} ahead instead of 1)`);
   check(!(await page.evaluate(() => ABORT)), 'engine still running');
 } catch (e) {
   check(false, `exception: ${e.message}`);

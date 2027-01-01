@@ -206,6 +206,7 @@ void put_header(int kind, GLenum mode, int count) {
 	putfs(s ? s->cachedVec4(Shader::U_WoundThin) : zeros, 4);
 	putfs(s ? s->cachedVec4(Shader::U_WoundThick) : zeros, 4);
 	putfs(s ? s->cachedWounds() : zeros, 4 * Shader::MOST_WOUNDS);
+	putfs(s ? s->cachedWalls() : zeros, 8 * Shader::MOST_WALLS);
 
 	put(mode);
 	put(count);
