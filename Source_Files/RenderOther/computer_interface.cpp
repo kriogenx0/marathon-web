@@ -107,6 +107,9 @@ Jan 25, 2002 (Br'fin (Jeremy Parsons)):
 #include "map.h"
 #include "player.h"
 #include "computer_interface.h"
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 #include "screen_drawing.h"
 #include "overhead_map.h"
 #include "SoundManager.h"
@@ -133,10 +136,10 @@ Jan 25, 2002 (Br'fin (Jeremy Parsons)):
 namespace algo = boost::algorithm;
 namespace io = boost::iostreams;
 
-#define LABEL_INSET 3
+#define LABEL_INSET (3*terminal_render_scale)
 #define LOG_DURATION_BEFORE_TIMEOUT (2*TICKS_PER_SECOND)
-#define BORDER_HEIGHT 18
-#define BORDER_INSET 9
+#define BORDER_HEIGHT (18*terminal_render_scale)
+#define BORDER_INSET (9*terminal_render_scale)
 #define FUDGE_FACTOR 1
 
 #define MAC_LINE_END 13
@@ -776,11 +779,22 @@ uint32 build_terminal_action_flags(
 		if (keymap[key->keycode]) raw_flags |= key->action_flag;
 		key++;
 	}
+#ifdef __EMSCRIPTEN__
+	// Each is one page turn, not a held key, so it skips the check below.
+	const uint32 requests = web_terminal_requests();
+	const uint32 web_flags =
+		(requests & _web_terminal_next ? _terminal_next_state : 0) |
+		(requests & _web_terminal_back ? _terminal_page_up : 0) |
+		(requests & _web_terminal_leave ? _any_abort_key_mask : 0);
+#endif
 
 	/* Only catch the key the first time. */
 	flags= raw_flags^terminal->last_action_flag;
 	flags&= raw_flags;
 	terminal->last_action_flag= raw_flags;
+#ifdef __EMSCRIPTEN__
+	flags |= web_flags;
+#endif
 
 //dprintf("Flags: %x (Raw: %x Mask: %x);g", flags, raw_flags, terminal->last_action_flag);
 	return flags;
@@ -820,6 +834,41 @@ void abort_terminal_mode(
 }
 
 static uint16_t MARATHON_LOGON_SHAPE = 44;
+
+#ifdef __EMSCRIPTEN__
+// The classic hints name keys: on a touch screen or a controller, name what
+// the player has instead.
+static void web_terminal_hints(char* scrolling, char* acknowledgement)
+{
+	const char* scroll = nullptr;
+	const char* acknowledge = nullptr;
+	switch (web_input_device())
+	{
+		case _web_device_touch:
+			scroll = "Tap To Read On";
+			acknowledge = "Close Button To Leave";
+			break;
+		case _web_device_xbox:
+			scroll = "D-Pad To Scroll";
+			acknowledge = "A To Acknowledge, B To Leave";
+			break;
+		case _web_device_playstation:
+			scroll = "D-Pad To Scroll";
+			acknowledge = "Cross To Acknowledge, Circle To Leave";
+			break;
+		case _web_device_nintendo:
+			scroll = "D-Pad To Scroll";
+			acknowledge = "B To Acknowledge, A To Leave";
+			break;
+		default:
+			return;
+	}
+	if (scrolling)
+		strcpy(scrolling, scroll);
+	if (acknowledgement)
+		strcpy(acknowledgement, acknowledge);
+}
+#endif
 
 /* --------- local code */
 static void draw_logon_text(
@@ -927,6 +976,29 @@ static void _draw_computer_text(
 			done= true;
 		}
 	}
+
+#ifdef __EMSCRIPTEN__
+	// Tell the page which part of the group is on screen, so the terminal
+	// voice (web/terminal-voice.js) reads it and turns the page in step.
+	{
+		const short group_end= current_group->start_index+current_group->length;
+		short page_end= done ? group_end : start_index;
+		for(index= 0; !done && index<terminal_text->lines_per_page && page_end<group_end; ++index)
+		{
+			short line_end;
+			if(calculate_line(base_text, RECTANGLE_WIDTH(bounds), page_end, group_end, &line_end))
+				page_end= group_end;
+			else
+				page_end= std::min(line_end, group_end);
+		}
+		const terminal_groupings *next= get_indexed_grouping(terminal_text, group_index+1);
+		const bool more_text= next && (next->type==_information_group || next->type==_pict_group ||
+			next->type==_checkpoint_group);
+		web_terminal_page(base_text+current_group->start_index, current_group->length,
+			(done ? group_end : start_index)-current_group->start_index,
+			page_end-current_group->start_index, more_text);
+	}
+#endif
 
 	if(!done)
 	{
@@ -1175,8 +1247,8 @@ static void display_shape(short shape, Rect* frame)
 		Rect screen_bounds;
 
 		bounds.left = bounds.top = 0;
-		bounds.right = s->w;
-		bounds.bottom = s->h;
+		bounds.right = s->w * terminal_render_scale;
+		bounds.bottom = s->h * terminal_render_scale;
 		
 		OffsetRect(&bounds, -bounds.left, -bounds.top);
 		calculate_bounds_for_object(_center_object, &screen_bounds, &bounds);
@@ -1185,7 +1257,13 @@ static void display_shape(short shape, Rect* frame)
 
 		SDL_Rect r = { bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top };
 		SDL_SetSurfaceAlphaMod(s, 255);
-		SDL_BlitSurface(s, NULL, draw_surface, &r);
+		if (s->w == r.w && s->h == r.h)
+			SDL_BlitSurface(s, NULL, draw_surface, &r);
+		else if (SDL_Surface *s2 = rescale_surface(s, r.w, r.h))
+		{
+			SDL_BlitSurface(s2, NULL, draw_surface, &r);
+			SDL_FreeSurface(s2);
+		}
 
 		SDL_FreeSurface(s);
 		*frame = bounds;
@@ -1210,16 +1288,20 @@ static void display_picture(
 		Rect bounds;
 		Rect screen_bounds;
 
+		// A plugin's PNG or JPEG picture is already drawn at the terminal's
+		// render scale; Bungie's pictures are scaled up to it.
+		const bool sized_for_terminal = picture_resource_is_image_file(PictRsrc);
+		const int scale = sized_for_terminal ? 1 : terminal_render_scale;
 		bounds.left = bounds.top = 0;
-		bounds.right = s->w;
-		bounds.bottom = s->h;
+		bounds.right = s->w * scale;
+		bounds.bottom = s->h * scale;
 
-		int pict_header_width = get_pict_header_width(PictRsrc);
+		int pict_header_width = sized_for_terminal ? -1 : get_pict_header_width(PictRsrc);
 		bool cinemascopeHack = false;
-		if (bounds.right != pict_header_width && bounds.right == 614)
+		if (!sized_for_terminal && s->w != pict_header_width && s->w == 614)
 		{
 			cinemascopeHack = true;
-			bounds.right = pict_header_width;
+			bounds.right = pict_header_width * scale;
 		}
 		OffsetRect(&bounds, -bounds.left, -bounds.top);
 		calculate_bounds_for_object(flags, &screen_bounds, &bounds);
@@ -1255,11 +1337,12 @@ static void display_picture(
 //		warn(HGetState((Handle) picture) & 0x40); // assert it is purgable.
 
 		SDL_Rect r = {bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top};
-		if ((s->w == r.w && s->h == r.h) || cinemascopeHack)
+		if ((s->w == r.w && s->h == r.h) || (cinemascopeHack && scale == 1))
 			SDL_BlitSurface(s.get(), NULL, /*world_pixels*/draw_surface, &r);
 		else {
-			// Rescale picture
-			SDL_Surface *s2 = rescale_surface(s.get(), r.w, r.h);
+			// Rescale picture (a cinemascope one keeps its shape and is cut off
+			// at the frame, as it is unscaled)
+			SDL_Surface *s2 = cinemascopeHack ? rescale_surface(s.get(), s->w * scale, s->h * scale) : rescale_surface(s.get(), r.w, r.h);
 			if (s2) {
 				SDL_BlitSurface(s2, NULL, /*world_pixels*/draw_surface, &r);
 				SDL_FreeSurface(s2);
@@ -1490,9 +1573,17 @@ static void draw_terminal_borders(
 		_fill_screen_rectangle((screen_rectangle *) &border, _computer_border_background_text_color);
 		border.left += LABEL_INSET; border.right -= LABEL_INSET;
 		getcstr(temporary, strCOMPUTER_LABELS, bottom_left_message);
+#ifdef __EMSCRIPTEN__
+		if (bottom_left_message == _scrolling_message)
+			web_terminal_hints(temporary, nullptr);
+#endif
 		_draw_screen_text(temporary, (screen_rectangle *) &border, _center_vertical, _computer_interface_font, 
 			_computer_border_text_color);
 		getcstr(temporary, strCOMPUTER_LABELS, bottom_right_message);
+#ifdef __EMSCRIPTEN__
+		if (bottom_right_message == _acknowledgement_message)
+			web_terminal_hints(nullptr, temporary);
+#endif
 		_draw_screen_text(temporary, (screen_rectangle *) &border, _right_justified | _center_vertical, 
 			_computer_interface_font, _computer_border_text_color);
 	
@@ -1819,7 +1910,7 @@ static void present_checkpoint_text(
 
 	// draw the overhead map.
 	calculate_bounds_for_object(current_group->flags, &bounds, NULL);
-	overhead_data.scale =  1;
+	overhead_data.scale = terminal_render_scale == 2 ? 2 : 1; // one step in the map's zoom doubles it
 	
 	if(find_checkpoint_location(current_group->permutation, &overhead_data.origin, 
 		&overhead_data.origin_polygon_index))
@@ -2608,10 +2699,11 @@ static Rect get_term_rectangle(short index)
     Rect bounds;
     screen_rectangle *term_rect = get_interface_rectangle(_terminal_screen_rect);
     screen_rectangle *target_rect = get_interface_rectangle(index);
-    bounds.left = target_rect->left - term_rect->left;
-    bounds.top = target_rect->top - term_rect->top;
-    bounds.right = target_rect->right - term_rect->left;
-    bounds.bottom = target_rect->bottom - term_rect->top;
+    const int s = terminal_render_scale;
+    bounds.left = (target_rect->left - term_rect->left) * s;
+    bounds.top = (target_rect->top - term_rect->top) * s;
+    bounds.right = (target_rect->right - term_rect->left) * s;
+    bounds.bottom = (target_rect->bottom - term_rect->top) * s;
     return bounds;
 }
 

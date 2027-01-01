@@ -27,3 +27,15 @@ realesr-general-x4v3. Marathon 2's bitmaps that are the same as Infinity's use
 Infinity's files. Skies are left alone (see `make_plugin.py`).
 
 Size: collection 20 is 0.4 MB of 8-bit data and 9.2 MB as 4x PNGs (about 22x).
+
+Terminal pictures (Marathon 2 and Infinity) are PICT resources in each map's
+resource fork. `terminal_pictures.py` extracts the version each terminal
+shows, upscales it with realesr-general-x4v3 to exactly 2x (RealESRGAN_x4plus
+blurred their line drawings) (the browser's
+terminal render scale) and writes a map-patch plugin:
+
+```sh
+python3 terminal_pictures.py extract "data/Scenarios/Marathon 2/Map.sceA" m2
+python3 terminal_pictures.py upscale realesr-general-x4v3.pth m2-up m2/*.png   # about 1 s a picture on 4 cores
+python3 terminal_pictures.py plugin "data/Scenarios/Marathon 2/Map.sceA" m2-up "web/plugins-marathon2/HD Terminal Pictures"
+```

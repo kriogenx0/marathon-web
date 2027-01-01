@@ -2492,6 +2492,11 @@ void ingame_dialog_poll()
 		}
 	}
 
+#ifdef __EMSCRIPTEN__
+	// Dialogs open from the page's pause screen, and closing one returns there.
+	return;
+#endif
+
 	if (ingame_dialogs.empty() && get_game_state() == _game_in_progress)
 	{
 		set_keyboard_controller_status(true);

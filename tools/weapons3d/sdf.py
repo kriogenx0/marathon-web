@@ -272,7 +272,7 @@ def write_model(path, parts):
                 r = rec[o:o + len(v)]
                 r["p"] = np.round(np.clip(v * 16, -32767, 32767))
                 r["n"] = np.round(n * 127)
-                r["c"][:, :3] = m.rgb
+                r["c"][:, :3] = m.paint(v) if m.paint else m.rgb
                 r["c"][:, 3] = np.round(ao * 255)
                 r["m"] = [round(m.metal * 255), round(m.gloss * 255), round(m.glow * 255), m.kind]
                 o += len(v)

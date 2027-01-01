@@ -96,6 +96,16 @@ struct view_terminal_data {
 // External-data size of current terminal state
 const int SIZEOF_player_terminal_data = 20;
 
+// Terminals are drawn into a buffer this many times the size of their 640x480
+// layout, then shown at the size the screen allows. At 1 the text and pictures
+// are stretched from 640x480 and look blocky on a big screen; the browser
+// draws them at twice that, with the layout unchanged.
+#ifdef __EMSCRIPTEN__
+constexpr int terminal_render_scale = 2;
+#else
+constexpr int terminal_render_scale = 1;
+#endif
+
 /* ------------ prototypes */
 void initialize_terminal_manager(void);
 void initialize_player_terminal_info(short player_index);

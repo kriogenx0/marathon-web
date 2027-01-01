@@ -95,8 +95,11 @@ local function layout_screen()
   Screen.map_rect.x, Screen.map_rect.y = 0, 0
   Screen.map_rect.width, Screen.map_rect.height = w, h
 
-  -- Terminals keep their 640x320 shape, scaled to fit.
-  local tw = math.min(w, h * 2)
+  -- Terminals keep their 640x320 shape, scaled to fit, with room beside them
+  -- for the page's buttons on touch screens.
+  local touch = Screen.web_touch == true
+  layout.touch = touch
+  local tw = math.min(w - (touch and math.floor(h * 0.32) or 0), h * 2)
   local th = math.floor(tw / 2)
   Screen.term_rect.width, Screen.term_rect.height = tw, th
   Screen.term_rect.x = math.floor((w - tw) / 2)
@@ -166,6 +169,26 @@ local function draw_compass(x, y, s)
   end
 end
 
+-- Each kind of contact has its own shape as well as its colour: a cross for
+-- friends, a diamond for aliens, a hollow square for hostile players.
+local function draw_blip(kind, x, y, size, color)
+  local t = math.max(1, math.floor(size / 3))
+  local r = size / 2
+  if kind == "friend" then
+    Screen.fill_rect(x - r, y - t / 2, size, t, color)
+    Screen.fill_rect(x - t / 2, y - r, t, size, color)
+  elseif kind == "hostile player" then
+    Screen.frame_rect(x - r, y - r, size, size, color, t)
+  else
+    local rows = math.max(3, math.floor(size))
+    for i = 0, rows - 1 do
+      local from_middle = math.abs((i + 0.5) / rows * 2 - 1)
+      local rw = math.max(1, size * (1 - from_middle))
+      Screen.fill_rect(x - rw / 2, y - r + i * size / rows, rw, math.ceil(size / rows), color)
+    end
+  end
+end
+
 local function draw_sensor(cx, cy)
   local L = layout
   local s = L.sensor
@@ -183,7 +206,7 @@ local function draw_sensor(cx, cy)
   Screen.fill_rect(cx - d / 2, cy - d / 2, d, d, COLORS.text)
 
   local half = s / 2 - 3
-  local bs = math.max(3, math.floor(4 * L.u))
+  local bs = math.max(5, math.floor(6 * L.u))
   for i = 0, #ms.blips - 1 do
     local b = ms.blips[i]
     -- 0 degrees is to the player's right, 90 is behind them.
@@ -196,7 +219,7 @@ local function draw_sensor(cx, cy)
       local k = 1 - b.intensity / 6
       color = {color[1] * k, color[2] * k, color[3] * k}
     end
-    Screen.fill_rect(bx - bs / 2, by - bs / 2, bs, bs, color)
+    draw_blip(b.type.mnemonic, bx, by, bs, color)
   end
 end
 
@@ -290,10 +313,6 @@ local function draw_ammo_graphic(trigger, right, bottom)
   return 0, 0
 end
 
-local function touch_layout()
-  return Screen.web_touch == true
-end
-
 -- A small, faint crosshair: four short ticks around the centre with a gap.
 local function draw_crosshair(cx, cy)
   local u = layout.u
@@ -316,6 +335,15 @@ local function draw_weapon(right, bottom, picture_at)
 
   local name = weapon.name or ""
   local nw, nh = L.font:measure_text(name)
+  local index = weapon.shape and weapon.shape.texture_index
+  -- Size and place the picture from the game's own bitmap.
+  local original = weapon_picture(index)
+  if picture_at then
+    -- Touch screens: the buttons own the corners, so the ammo and name go
+    -- above the picture, centred with it.
+    bottom = picture_at.bottom - (original and original.height + math.floor(4 * L.u) or 0)
+    right = math.floor(picture_at.cx + math.max(nw, 150 * L.u) / 2)
+  end
   local y = bottom - nh
 
   local trigger = weapon.primary
@@ -343,9 +371,6 @@ local function draw_weapon(right, bottom, picture_at)
 
   L.font:draw_text(name, right - nw, y, COLORS.text)
 
-  local index = weapon.shape and weapon.shape.texture_index
-  -- Size and place the picture from the game's own bitmap.
-  local original = weapon_picture(index)
   if not original then
     web_weapon(-1)
     return
@@ -370,6 +395,14 @@ function Triggers.draw()
   local w, h = Screen.width, Screen.height
   local bottom = h - L.margin
 
+  local touch = Screen.web_touch == true
+  if touch ~= L.touch then
+    layout_screen()
+    return
+  end
+  -- A terminal there takes the whole screen, with buttons beside it.
+  if touch and Screen.term_active then return end
+
   -- Health bar, with oxygen as a thin bar beneath it.
   local x = L.margin
   local oy = bottom - L.oxy_h
@@ -377,7 +410,6 @@ function Triggers.draw()
   draw_health(x, hy)
   bar(x, oy, L.bar_w, L.oxy_h, Player.oxygen / OXYGEN_MAX, COLORS.oxygen)
 
-  local touch = touch_layout()
   -- Keep on-screen messages (top left) clear of the sensor on touch screens.
   Screen.text_margins.top = touch and (L.sensor + 2 * L.margin) or L.margin
   if touch then

@@ -1132,6 +1132,7 @@ void show_ingame_menu()
 	w_button* quit_button = new w_button("EXIT GAME", quit_callback, d.get());
 	placer->dual_add(quit_button, *d);
 	
+#ifndef __EMSCRIPTEN__	// a page has no desktop to quit to
 	const auto desktop_callback = [](void* d)
 	{
 		dialog_ok(d);
@@ -1140,6 +1141,7 @@ void show_ingame_menu()
 	
 	w_button* desktop_button = new w_button("QUIT TO DESKTOP", desktop_callback, d.get());
 	placer->dual_add(desktop_button, *d);
+#endif
 	
 	d->set_widget_placer(placer);
 	ingame_dialog_push(std::move(d));
@@ -1549,7 +1551,15 @@ void do_menu_item_command(
 					{
 					case _single_player:
 					case _network_player:
+#ifdef __EMSCRIPTEN__
+						// The page shows the menu while the game is paused.
+						if (get_keyboard_controller_status())
+							pause_game();
+						else
+							resume_game();
+#else
 						show_ingame_menu();
+#endif
 						break;
 					case _demo:
 					case _replay:
@@ -2947,6 +2957,20 @@ void handle_load_game(
 		display_main_menu();
 	}
 }
+
+#ifdef __EMSCRIPTEN__
+// A saved game picked on the page, or the one it kept (/resume).
+void handle_load_web_game(FileSpecifier& file)
+{
+	force_system_colors(false);
+	show_cursor();
+	if (!load_and_start_game(file))
+	{
+		hide_cursor();
+		display_main_menu();
+	}
+}
+#endif
 
 extern bool current_net_game_has_scores();
 

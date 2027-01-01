@@ -30,6 +30,9 @@
 #include "player.h"
 #include "render.h"
 #include "shell.h"
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 #include "interface.h"
 #include "SoundManager.h"
 #include "fades.h"
@@ -621,6 +624,12 @@ const int32 AllPlayableLevels = _single_player_entry_point | _multiplayer_carnag
 
 short get_level_number_from_user(void)
 {
+#ifdef __EMSCRIPTEN__
+	const short chosen = web_take_chosen_level();
+	if (chosen != NONE)
+		return chosen;
+#endif
+
 	// Get levels
 	vector<entry_point> levels;
 	if (!get_entry_points(levels, AllPlayableLevels)) {
@@ -1374,9 +1383,15 @@ static void process_event(const SDL_Event &event)
 		break;
 	
 	case SDL_CONTROLLERBUTTONDOWN:
-		if (get_game_state() == _game_in_progress && !get_keyboard_controller_status())
+		if (get_game_state() == _game_in_progress && !get_keyboard_controller_status()
+#ifdef __EMSCRIPTEN__
+			&& !ingame_dialog_active()
+#endif
+			)
 		{
+#ifndef __EMSCRIPTEN__	// there the controller works the page's pause screen
 			resume_game();
+#endif
 		}
 		else
 		{

@@ -3,7 +3,8 @@
 <script type="module">
 // Draws the models with the engine's own shaders and weapons.mml, the way
 // RenderMain/WeaponModels.cpp does. window.draw(options) renders one picture.
-const ROOT = '/web/plugins/3D Weapons/', SHADERS = '/Source_Files/RenderMain/Shaders/weapon_model.';
+// ?root=/web/plugins-marathon/3D Weapons/ previews another game's guns.
+const ROOT = new URLSearchParams(location.search).get('root') || '/web/plugins/3D Weapons/', SHADERS = '/Source_Files/RenderMain/Shaders/weapon_model.';
 const get = async (u) => { const r = await fetch(u); if (!r.ok) throw Error(u); return r; };
 const canvas = document.getElementById('c');
 const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: true });

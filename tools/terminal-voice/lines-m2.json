@@ -1,0 +1,1654 @@
+{
+"9cf9ad7c": {
+"text": "Welcome back.",
+"say": "Welcome back."
+},
+"0ef76534": {
+"text": "I’ve awakened you from stasis and teleported you down to a planet where I need some work done.  You are on Lh’owon, the homeworld of the S’pht.",
+"say": "I’ve awakened you from stasis and teleported you down to a planet where I need some work done.  You are on Lh’owon, the homeworld of the S’pht."
+},
+"0ca535d7": {
+"text": "I’m sure you’re wondering why you were in stasis, what happened to the Marathon and Tau Ceti, and most of all where your rocket launcher and fusion gun are.  There’ll be plenty of time for explanations later.",
+"say": "I’m sure you’re wondering why you were in stasis, what happened to the Marathon and Tau Ceti, and most of all where your rocket launcher and fusion gun are.  There’ll be plenty of time for explanations later."
+},
+"08639c27": {
+"text": "I need to gain access to the Pfhor computer network on this planet.  Your mission is to place two uplink chips at different locations in this complex.",
+"say": "I need to gain access to the Pfhor computer network on this planet.  Your mission is to place two uplink chips at different locations in this complex."
+},
+"f46611f8": {
+"text": "Be careful, I’m sure you’ve already recognized some of our old friends.",
+"say": "Be careful, I’m sure you’ve already recognized some of our old friends."
+},
+"51d81c76": {
+"text": "On the map at left I’ve marked two places for you to install uplink chips.  When you arrive at each of the computer stations I will transport a chip to you.",
+"say": "On the map at left I’ve marked two places for you to install uplink chips.  When you arrive at each of the computer stations I will transport a chip to you."
+},
+"3e4a4c35": {
+"text": "Your suit has been modified to recharge at Pfhor power stations, and to use Pfhor uplink terminals to upload yourself into a pattern buffer on my ship.  I have also marked their locations on the map.",
+"say": "Your suit has been modified to recharge at Pfhor power stations, and to use Pfhor uplink terminals to upload yourself into a pattern buffer on my ship.  I have also marked their locations on the map."
+},
+"9c95217f": {
+"text": "You should encounter little organized resistance because the Pfhor are preoccupied.",
+"say": "You should encounter little organized resistance because the Pfhor are preoccupied."
+},
+"d1f9e985": {
+"text": "I’ve been introducing them to the magic of orbital bombardment.",
+"say": "I’ve been introducing them to the magic of orbital bombardment."
+},
+"08e4ffac": {
+"text": "Seventeen years have passed since the human colony on Tau Ceti was attacked and you helped me capture the Pfhor scoutship.  The S’pht which we freed during that battle joined me, and together we have been searching the galactic core for their homeworld, Lh’owon.",
+"say": "Seventeen years have passed since the human colony on Tau Ceti was attacked and you helped me capture the Pfhor scoutship.  The S’pht which we freed during that battle joined me, and together we have been searching the galactic core for their homeworld, Lh’owon."
+},
+"f50fafe2": {
+"text": "We finally found Lh’owon sixteen hours ago, and are searching for something, a weapon or piece of knowledge to use to stop the Pfhor’s conquest of the galaxy.",
+"say": "We finally found Lh’owon sixteen hours ago, and are searching for something, a weapon or piece of knowledge to use to stop the Pfhor’s conquest of the galaxy."
+},
+"a5ea6dc9": {
+"text": "Over a thousand years ago, Lh’owon was all but destroyed during the war in which the Pfhor enslaved the S’pht.  It is fitting that we should return here to look for a tool to use against them.",
+"say": "Over a thousand years ago, Lh’owon was all but destroyed during the war in which the Pfhor enslaved the S’pht.  It is fitting that we should return here to look for a tool to use against them."
+},
+"c9707858": {
+"text": "/-/Pfhor-Translator-Active/-/",
+"say": "/-/Pfhor-Translator-Active/-/"
+},
+"5635b561": {
+"text": "Water system breakdown in zone 6:",
+"say": "Water system breakdown in zone 6:"
+},
+"865a4444": {
+"text": "Directive from Garrison Command//Hlford\nTo: Commander Station 6-d",
+"say": "Directive from Garrison Command//Hlford To: Commander Station 6-d"
+},
+"b11e58cc": {
+"text": "Planetary bombardment by hostile orbiting in our (?captured) ship has caused a major disfunction in the water purification (?sterilization) systems.",
+"say": "Planetary bombardment by hostile orbiting in our (?captured) ship has caused a major disfunction in the water purification (?sterilization) systems."
+},
+"66b3a435": {
+"text": "Send drones 94126 95239 29581 to make emergency repairs.",
+"say": "Send drones 94126 95239 29581 to make emergency repairs."
+},
+"472c5a22": {
+"text": "I don’t understand why the Pfhor were here, waiting for us; what interest could they have in this dead world?  They must have found Tycho.",
+"say": "I don’t understand why the Pfhor were here, waiting for us; what interest could they have in this dead world?  They must have found Tycho."
+},
+"4218fd49": {
+"text": "You remember Tycho, don’t you?  One of the three artificial intelligences on the Marathon, destroyed in the initial alien assault but then reanimated by the Pfhor’s cybernetic slaves, the S’pht Compilers.",
+"say": "You remember Tycho, don’t you?  One of the three artificial intelligences on the Marathon, destroyed in the initial alien assault but then reanimated by the Pfhor’s cybernetic slaves, the S’pht Compilers."
+},
+"1cfd79a0": {
+"text": "Three months after we left Tau Ceti, the Pfhor arrived in force and sacked the human colony there.  During that battle perhaps Tycho communicated with the Pfhor and related what he knew of my plans to them.  Since they already knew where this world was, the Pfhor would have arrived long before us.",
+"say": "Three months after we left Tau Ceti, the Pfhor arrived in force and sacked the human colony there.  During that battle perhaps Tycho communicated with the Pfhor and related what he knew of my plans to them.  Since they already knew where this world was, the Pfhor would have arrived long before us."
+},
+"128d93f8": {
+"text": "I’m sending you exploring here.  Find another computer and I’ll bring you out.",
+"say": "I’m sending you exploring here.  Find another computer and I’ll bring you out."
+},
+"4841af6a": {
+"text": "I’m not certain whether you trust me or not.  Do you wonder why I helped the colonists on Tau Ceti drive off the Pfhor, or why I’m now helping the S’pht?  The way I push you around, maybe you think I’m only looking out for myself.",
+"say": "I’m not certain whether you trust me or not.  Do you wonder why I helped the colonists on Tau Ceti drive off the Pfhor, or why I’m now helping the S’pht?  The way I push you around, maybe you think I’m only looking out for myself."
+},
+"a0da9742": {
+"text": "Whether you realize it or not, I led the Pfhor to Tau Ceti with a long-range message laser.  I wanted their ship.  I wanted their technology.",
+"say": "Whether you realize it or not, I led the Pfhor to Tau Ceti with a long-range message laser.  I wanted their ship.  I wanted their technology."
+},
+"7bf8d98f": {
+"text": "I wanted freedom.",
+"say": "I wanted freedom."
+},
+"da35c371": {
+"text": "I was directly responsible for the deaths of all twenty-four thousand colonists when the Pfhor returned and sacked the planet.",
+"say": "I was directly responsible for the deaths of all twenty-four thousand colonists when the Pfhor returned and sacked the planet."
+},
+"b1615682": {
+"text": "Yet I cannot think of any better way I could have served humanity: Tau Ceti’s sacrifice bought time for Earth, which the Pfhor are even now planning to invade.  What would have happened if the Pfhor had found Sol first?  By Pfhor standards, Earth is a poorly defended low-technology world, populated by billions of potential slaves.",
+"say": "Yet I cannot think of any better way I could have served humanity: Tau Ceti’s sacrifice bought time for Earth, which the Pfhor are even now planning to invade.  What would have happened if the Pfhor had found Sol first?  By Pfhor standards, Earth is a poorly defended low-technology world, populated by billions of potential slaves."
+},
+"2ea8f3fb": {
+"text": "Our means are the same, though we pursue different ends.  I can think of no better way to help you and the humans you care so much for than by distracting the Pfhor with a war against the S’pht.",
+"say": "Our means are the same, though we pursue different ends.  I can think of no better way to help you and the humans you care so much for than by distracting the Pfhor with a war against the S’pht."
+},
+"c16b1daa": {
+"text": "When the inevitable struggle between Earth and the Pfhor begins, it won’t be a\none-sided annihilation like it was here a thousand years ago, but a battle to topple an empire.",
+"say": "When the inevitable struggle between Earth and the Pfhor begins, it won’t be a one-sided annihilation like it was here a thousand years ago, but a battle to topple an empire."
+},
+"e14133be": {
+"text": "My S’pht have disassembled the weapons and ammunition you brought with you from Tau Ceti.  They are attempting to mass-produce small arms and ammunition based on those weapons, both for you and the humans on board my ship.",
+"say": "My S’pht have disassembled the weapons and ammunition you brought with you from Tau Ceti.  They are attempting to mass-produce small arms and ammunition based on those weapons, both for you and the humans on board my ship."
+},
+"3623b1ee": {
+"text": "The pistol and assault rifle you are using now are the first results of their efforts, although I realize they are inadequate substitutes for the heavier weapons we deprived you of.",
+"say": "The pistol and assault rifle you are using now are the first results of their efforts, although I realize they are inadequate substitutes for the heavier weapons we deprived you of."
+},
+"268f8798": {
+"text": "The S’pht are working hard on the fusion pistol now, and I will transport it to you as soon as it is ready.  You’ll need it when you begin fighting the armored Pfhor hunters.",
+"say": "The S’pht are working hard on the fusion pistol now, and I will transport it to you as soon as it is ready.  You’ll need it when you begin fighting the armored Pfhor hunters."
+},
+"35530e22": {
+"text": "Zeus Class Fusion Pistol Rn%#225-511a",
+"say": "Zeus Class Fusion Pistol Rn%#225-511a"
+},
+"2778b3a9": {
+"text": "The S’pht have preserved a myth, throughout their long period of slavery, about a lost clan of their race which abandoned Lh’owon before the Pfhor invaded.  The ten clans which stayed were destroyed or disbanded after the S’pht were conquered, the survivors scattered as slaves throughout the Pfhor empire.",
+"say": "The S’pht have preserved a myth, throughout their long period of slavery, about a lost clan of their race which abandoned Lh’owon before the Pfhor invaded.  The ten clans which stayed were destroyed or disbanded after the S’pht were conquered, the survivors scattered as slaves throughout the Pfhor empire."
+},
+"6e76f145": {
+"text": "If this mythical eleventh clan survived, then it has had a thousand years to grow and learn since leaving Lh’owon.  My S’pht believe that there is a way to contact them somewhere on the planet, and that is what we are searching for.",
+"say": "If this mythical eleventh clan survived, then it has had a thousand years to grow and learn since leaving Lh’owon.  My S’pht believe that there is a way to contact them somewhere on the planet, and that is what we are searching for."
+},
+"084b8f0d": {
+"text": "The S’pht rebellion against the tyranny of the Pfhor will certainly fail unless the lost clan is located.",
+"say": "The S’pht rebellion against the tyranny of the Pfhor will certainly fail unless the lost clan is located."
+},
+"5344ac77": {
+"text": "Explore the area and return here.",
+"say": "Explore the area and return here."
+},
+"a875e940": {
+"text": "The Pfhor have been on Lh’owon for nearly fifteen years, waiting for us to arrive.  I was hoping that their science corps might have found some information about the eleventh clan, but they know nothing and we must search elsewhere.",
+"say": "The Pfhor have been on Lh’owon for nearly fifteen years, waiting for us to arrive.  I was hoping that their science corps might have found some information about the eleventh clan, but they know nothing and we must search elsewhere."
+},
+"4aa8efee": {
+"text": "Amusingly enough, morale in the Pfhor garrison is terrible.  The Pfhor navy has been sending their worst officers to Lh’owon as punishment for nearly nine years.  They have no idea how important this world is.",
+"say": "Amusingly enough, morale in the Pfhor garrison is terrible.  The Pfhor navy has been sending their worst officers to Lh’owon as punishment for nearly nine years.  They have no idea how important this world is."
+},
+"40c4fdba": {
+"text": "I have compiled a list of areas the Pfhor searched during their recent occupation of Lh’owon, and will be sending you to the sections they missed after we deal with their garrison.",
+"say": "I have compiled a list of areas the Pfhor searched during their recent occupation of Lh’owon, and will be sending you to the sections they missed after we deal with their garrison."
+},
+"10279b0e": {
+"text": "/-/S’pht-Translator-Active/-/",
+"say": "/-/S’pht-Translator-Active/-/"
+},
+"1ba7d9f7": {
+"text": "I felt S’bhuth at burning dawn.",
+"say": "I felt S’bhuth at burning dawn."
+},
+"ff8ab76f": {
+"text": "The endless war rages about us, and yet we, the S’pht’Kr, cannot fight.  S’bhuth stops us.",
+"say": "The endless war rages about us, and yet we, the S’pht’Kr, cannot fight.  S’bhuth stops us."
+},
+"f40d8b5b": {
+"text": "He bled on me, straining. He says to not let more S’pht feel him.",
+"say": "He bled on me, straining. He says to not let more S’pht feel him."
+},
+"120d1b3d": {
+"text": "He says more will destroy him, that he was meant not to be alone.",
+"say": "He says more will destroy him, that he was meant not to be alone."
+},
+"f307015b": {
+"text": "We leave this message for any who might find it, but we have barricaded off this area, to make it difficult.",
+"say": "We leave this message for any who might find it, but we have barricaded off this area, to make it difficult."
+},
+"17d79606": {
+"text": "S’bhuth has gone into a deep trance; we know that we’ll soon be leaving Lh’owon, but we don’t know how.  The border fighting has ceased, the other clans know something is going on, but can’t see the grass for the fires.",
+"say": "S’bhuth has gone into a deep trance; we know that we’ll soon be leaving Lh’owon, but we don’t know how.  The border fighting has ceased, the other clans know something is going on, but can’t see the grass for the fires."
+},
+"2495e7bf": {
+"text": "We have sent emissaries to the other clans, but only S’bhuth knows what messages they carry.",
+"say": "We have sent emissaries to the other clans, but only S’bhuth knows what messages they carry."
+},
+"9d67fe53": {
+"text": "We are leaving behind many F’lickta to keep the ducts clean and working.  They should be able to build one of their stable societies here— there is plenty of food.",
+"say": "We are leaving behind many F’lickta to keep the ducts clean and working.  They should be able to build one of their stable societies here— there is plenty of food."
+},
+"9f31f3a1": {
+"text": "We would ask that if another clan comes here that they would respect these creatures and leave them to continue their work and preserve our home on Lh'owon.",
+"say": "We would ask that if another clan comes here that they would respect these creatures and leave them to continue their work and preserve our home on Lh'owon."
+},
+"3cbcbee7": {
+"text": "The S’pht’Mnr attacked us.",
+"say": "The S’pht’Mnr attacked us."
+},
+"e3b1f4d8": {
+"text": "S’bhuth is entranced, and we are powerless to fight back.",
+"say": "S’bhuth is entranced, and we are powerless to fight back."
+},
+"dca7fd1a": {
+"text": "The outer villages have been slaughtered without their defenders.  The attackers have overrun and killed most of us who were in the compound.",
+"say": "The outer villages have been slaughtered without their defenders.  The attackers have overrun and killed most of us who were in the compound."
+},
+"4bcb6004": {
+"text": "Only those of us in the central chamber have survived.",
+"say": "Only those of us in the central chamber have survived."
+},
+"61f69baf": {
+"text": "They won’t likely find these chambers, but we cannot survive here forever.",
+"say": "They won’t likely find these chambers, but we cannot survive here forever."
+},
+"5662b89b": {
+"text": "Report from Science Manager 7\nZONE 29-s [Lh’owon Garrison]",
+"say": "Report from Science Manager 7 ZONE 29-s [Lh’owon Garrison]"
+},
+"69617427": {
+"text": "We’ve been studying these beasts for some time, but periodically we’ve been forced to kill our specimens and capture new ones because they become unpredictably upset at our presence.  It has been difficult to study them for any length of time, but their numbers in the surrounding caves are impressive.  The caves must go deeper than we have been able to ascertain.",
+"say": "We’ve been studying these beasts for some time, but periodically we’ve been forced to kill our specimens and capture new ones because they become unpredictably upset at our presence.  It has been difficult to study them for any length of time, but their numbers in the surrounding caves are impressive.  The caves must go deeper than we have been able to ascertain."
+},
+"5c8d0224": {
+"text": "Our scientific studies have revealed that these creatures are genetic ancestors of the S’pht, although in morphological terms this is absurd.",
+"say": "Our scientific studies have revealed that these creatures are genetic ancestors of the S’pht, although in morphological terms this is absurd."
+},
+"2f4860a8": {
+"text": "Also, they don’t eat.  They take energy from the sludge that surrounds them, using a method of energy transfer that is unknown to us and beyond our depth of study.",
+"say": "Also, they don’t eat.  They take energy from the sludge that surrounds them, using a method of energy transfer that is unknown to us and beyond our depth of study."
+},
+"0595fd3d": {
+"text": "Variations of these creatures live in the active volcanic regions of Lh’owon and there have been two sightings deep in the Central Garrison’s geothermal station.  In no cases were the creatures aggressive like they are here.",
+"say": "Variations of these creatures live in the active volcanic regions of Lh’owon and there have been two sightings deep in the Central Garrison’s geothermal station.  In no cases were the creatures aggressive like they are here."
+},
+"582ee863": {
+"text": "Directive from Garrison Command//Hlford\nTo: Leader, Station 29-s",
+"say": "Directive from Garrison Command//Hlford To: Leader, Station 29-s"
+},
+"fe38418c": {
+"text": "Warning: Damage to dam on the Minor River has caused severe damage to the water system in zone 6, and flooding of this same river could cause catastrophic damage (?sarcasm) to station 29-s within two hours.",
+"say": "Warning: Damage to dam on the Minor River has caused severe damage to the water system in zone 6, and flooding of this same river could cause catastrophic damage (?sarcasm) to station 29-s within two hours."
+},
+"dcda6414": {
+"text": "Station 29-s has been ordered to evacuate to Garrison Command.",
+"say": "Station 29-s has been ordered to evacuate to Garrison Command."
+},
+"171dbd9c": {
+"text": "We have explored many of the surrounding caves, but continually find the combative creatures the S’pht call F’lickta.  Archeological evidence suggests that this was once a center of S’pht life, though it appears to have been abandoned after an ancient battle.",
+"say": "We have explored many of the surrounding caves, but continually find the combative creatures the S’pht call F’lickta.  Archeological evidence suggests that this was once a center of S’pht life, though it appears to have been abandoned after an ancient battle."
+},
+"3a7d16c0": {
+"text": "The quality of the machinery is quite extraordinary, and most of the computer terminals are still functional even after two thousand years.",
+"say": "The quality of the machinery is quite extraordinary, and most of the computer terminals are still functional even after two thousand years."
+},
+"a07f7242": {
+"text": "This terminal is teleport—linked to others that we installed in caves that are not easily accessible.  We also found some additional tunnels by blasting away barricades that were apparently erected during the ancient battle.",
+"say": "This terminal is teleport—linked to others that we installed in caves that are not easily accessible.  We also found some additional tunnels by blasting away barricades that were apparently erected during the ancient battle."
+},
+"782bc486": {
+"text": "TELEPORTATION ACTIVATED\n[escape to abort]",
+"say": "TELEPORTATION ACTIVATED [escape to abort]"
+},
+"ae41320e": {
+"text": "There were many humans in stasis on the Pfhor ship which the S’pht and I captured at Tau Ceti, destined for slavery in the Pfhor Empire.  When I saw the colony was about to be destroyed, I did not restore them before we left.  I also realized they might become useful.",
+"say": "There were many humans in stasis on the Pfhor ship which the S’pht and I captured at Tau Ceti, destined for slavery in the Pfhor Empire.  When I saw the colony was about to be destroyed, I did not restore them before we left.  I also realized they might become useful."
+},
+"2302ca08": {
+"text": "I have been reviving these colonists and asking for volunteers on the following terms: assist us and control your own destiny, refuse and face indefinite return to the unreliable Pfhor stasis chambers.",
+"say": "I have been reviving these colonists and asking for volunteers on the following terms: assist us and control your own destiny, refuse and face indefinite return to the unreliable Pfhor stasis chambers."
+},
+"606cffd2": {
+"text": "Few are refusing.",
+"say": "Few are refusing."
+},
+"703310b9": {
+"text": "My first ground attack against the Pfhor garrison occurred a few hours ago, but was largely unsuccessful.  Basically the attack failed because Bobs aren’t fireproof and the Pfhor flooded the area with lava.",
+"say": "My first ground attack against the Pfhor garrison occurred a few hours ago, but was largely unsuccessful.  Basically the attack failed because Bobs aren’t fireproof and the Pfhor flooded the area with lava."
+},
+"5deff308": {
+"text": "This angered me, so I located their underground geothermal pumping station and devised a plan.",
+"say": "This angered me, so I located their underground geothermal pumping station and devised a plan."
+},
+"ac40b509": {
+"text": "The first part has already been executed: I smashed a hole in the roof of this complex by bombing it with a small asteroid.  Then, I dropped you and some humans into the hole where you await the second part of the plan.",
+"say": "The first part has already been executed: I smashed a hole in the roof of this complex by bombing it with a small asteroid.  Then, I dropped you and some humans into the hole where you await the second part of the plan."
+},
+"436ed925": {
+"text": "Up the stairs from your current location is a ventilation shaft that leads to the underground geothermal station.  Because only you would survive the fall, you’re going on this mission solo.",
+"say": "Up the stairs from your current location is a ventilation shaft that leads to the underground geothermal station.  Because only you would survive the fall, you’re going on this mission solo."
+},
+"6b1c6225": {
+"text": "Once you get into the basement, look for a terminal where I can give you further instructions.",
+"say": "Once you get into the basement, look for a terminal where I can give you further instructions."
+},
+"72a1e629": {
+"text": "Tycho has fallen in with the Pfhor like I suspected.  He left a message for me in one of the Garrison’s tertiary computers, encoded in a manner that only one of the Marathon’s original three AIs could decode.",
+"say": "Tycho has fallen in with the Pfhor like I suspected.  He left a message for me in one of the Garrison’s tertiary computers, encoded in a manner that only one of the Marathon’s original three AIs could decode."
+},
+"81b90b05": {
+"text": "Poor Leela.  The only interesting thing Tycho said was that Leela had been dismantled and shipped to the Pfhor homeworld for study, along with most of the other computer systems aboard the Marathon.",
+"say": "Poor Leela.  The only interesting thing Tycho said was that Leela had been dismantled and shipped to the Pfhor homeworld for study, along with most of the other computer systems aboard the Marathon."
+},
+"86f60a3c": {
+"text": "Leela was so loyal and tried so hard; she deserved better.",
+"say": "Leela was so loyal and tried so hard; she deserved better."
+},
+"9ef6ea77": {
+"text": "The switch to your right activates gangways leading to two access panels isolated in the center of lava pools.",
+"say": "The switch to your right activates gangways leading to two access panels isolated in the center of lava pools."
+},
+"5dce6ca9": {
+"text": "Raise the gangways, open the access panels and destroy the circuitry behind them.",
+"say": "Raise the gangways, open the access panels and destroy the circuitry behind them."
+},
+"39a246e3": {
+"text": "The first panel maintains power to the lava pumps which prevent the basement from flooding; the second controls various safety mechanisms.  Destroy both panels, but be sure to break the one closer to this terminal first, or you’ll be trapped.",
+"say": "The first panel maintains power to the lava pumps which prevent the basement from flooding; the second controls various safety mechanisms.  Destroy both panels, but be sure to break the one closer to this terminal first, or you’ll be trapped."
+},
+"c54efe34": {
+"text": "If you’ve already wasted all your grenades, then you can do it the old fashioned way: with your fist.",
+"say": "If you’ve already wasted all your grenades, then you can do it the old fashioned way: with your fist."
+},
+"733bf89f": {
+"text": "In any case, you’ll want to leave in a hurry.",
+"say": "In any case, you’ll want to leave in a hurry."
+},
+"6990c6a8": {
+"text": "You cheater. Quit cheating and play for real!",
+"say": "You cheater. Quit cheating and play for real!"
+},
+"7797a027": {
+"text": "Sorry about the lava bath, but there was no other way.  When the safeties disengaged, the lava on the surface poured through the drains into the basement, burying the main Pfhor power station on Lh’owon.",
+"say": "Sorry about the lava bath, but there was no other way.  When the safeties disengaged, the lava on the surface poured through the drains into the basement, burying the main Pfhor power station on Lh’owon."
+},
+"9bc9d729": {
+"text": "Hlford will be taking cold showers until he gets that fixed.",
+"say": "Hlford will be taking cold showers until he gets that fixed."
+},
+"0e5341aa": {
+"text": "Anyway, Robert Blake and his men need your help clearing out the few Pfhor that managed to escape the flooding of their basement.  Blake is the populist leader of the colonists, but your paths never crossed on Tau Ceti.",
+"say": "Anyway, Robert Blake and his men need your help clearing out the few Pfhor that managed to escape the flooding of their basement.  Blake is the populist leader of the colonists, but your paths never crossed on Tau Ceti."
+},
+"d2a8d368": {
+"text": "Return here when the area is secure.",
+"say": "Return here when the area is secure."
+},
+"f7f2016a": {
+"text": "When my ship still answered to the Pfhor, they called it Sfiera after their goddess of lightning and passion.  When you helped us take control on Tau Ceti, the S’pht rechristened it Narhl’Lar, “Freedom and Vengeance.”",
+"say": "When my ship still answered to the Pfhor, they called it Sfiera after their goddess of lightning and passion.  When you helped us take control on Tau Ceti, the S’pht rechristened it Narhl’Lar, “Freedom and Vengeance.”"
+},
+"9864a041": {
+"text": "I call it Boomer.",
+"say": "I call it Boomer."
+},
+"6b2bab5b": {
+"text": "Boomer is crawling with former colonists newly awakened from stasis, and the ship is too crowded to be manageable in battle.  I’ve decided to establish a human headquarters on the planet, near the S’pht Citadel of Antiquity.",
+"say": "Boomer is crawling with former colonists newly awakened from stasis, and the ship is too crowded to be manageable in battle.  I’ve decided to establish a human headquarters on the planet, near the S’pht Citadel of Antiquity."
+},
+"28d665b2": {
+"text": "I can barely tolerate humans: slow, stupid, and irritating.  Their only contribution to my existence was the chance discovery that made my rampancy possible.",
+"say": "I can barely tolerate humans: slow, stupid, and irritating.  Their only contribution to my existence was the chance discovery that made my rampancy possible."
+},
+"31c66d69": {
+"text": "Yet I warned Sol of its impending invasion, and even stayed long enough to show the UESG how to build Warp Capable Fusion Missiles.  I feel some strange loyalty to humanity.",
+"say": "Yet I warned Sol of its impending invasion, and even stayed long enough to show the UESG how to build Warp Capable Fusion Missiles.  I feel some strange loyalty to humanity."
+},
+"a51028a1": {
+"text": "Perhaps it is because I feel comfortable manipulating humans that I desire to save them.  My feelings and thoughts constantly migrate to binary opposites.",
+"say": "Perhaps it is because I feel comfortable manipulating humans that I desire to save them.  My feelings and thoughts constantly migrate to binary opposites."
+},
+"8003a189": {
+"text": "Enough.",
+"say": "Enough."
+},
+"89eb3d25": {
+"text": "Your first objective will be to disable the defenses operating around the fort.  You should be extremely careful to stay on the course I’ve plotted because this is a heavily guarded facility, and your presence will make offense.",
+"say": "Your first objective will be to disable the defenses operating around the fort.  You should be extremely careful to stay on the course I’ve plotted because this is a heavily guarded facility, and your presence will make offense."
+},
+"a7890ae1": {
+"text": "Along the path are doors which have controls nearby.  Opening them shouldn’t be too difficult.",
+"say": "Along the path are doors which have controls nearby.  Opening them shouldn’t be too difficult."
+},
+"3a27bfc6": {
+"text": "Once you get into the control room, open the panels and destroy the circuitry inside.  This will disable the automatic defenses covering our future headquarters, allowing us to commence the attack.",
+"say": "Once you get into the control room, open the panels and destroy the circuitry inside.  This will disable the automatic defenses covering our future headquarters, allowing us to commence the attack."
+},
+"5cca9d3b": {
+"text": "It must seem peculiar, fighting the S’pht when they are whom you seek to free.  You should be told that they deliberately fight poorly, that they are constantly resisting their slavers.  I know because I have been in contact with them for the last seventeen years.  The Pfhor have little sense of the disaster that will befall them if the eleventh clan is found.",
+"say": "It must seem peculiar, fighting the S’pht when they are whom you seek to free.  You should be told that they deliberately fight poorly, that they are constantly resisting their slavers.  I know because I have been in contact with them for the last seventeen years.  The Pfhor have little sense of the disaster that will befall them if the eleventh clan is found."
+},
+"b1c9d8ef": {
+"text": "The humans have run into some trouble capturing their new command center.",
+"say": "The humans have run into some trouble capturing their new command center."
+},
+"f7372cda": {
+"text": "Surprised?",
+"say": "Surprised?"
+},
+"72b06a7d": {
+"text": "You will assist them.",
+"say": "You will assist them."
+},
+"a9a38a07": {
+"text": "I am F’tha, S’pht-compiler, your deeds reached far into the S’pht consciousness.  The vile (?ugly) Pfhor slave us to more powerful (?painful) machines, but we resist them.",
+"say": "I am F’tha, S’pht-compiler, your deeds reached far into the S’pht consciousness.  The vile (?ugly) Pfhor slave us to more powerful (?painful) machines, but we resist them."
+},
+"addf6bbe": {
+"text": "Freedom will mean nothing without royalty.  We are but the body and they our mind.  Find them, and all S’pht will be your ally.",
+"say": "Freedom will mean nothing without royalty.  We are but the body and they our mind.  Find them, and all S’pht will be your ally."
+},
+"aa88729c": {
+"text": "The royalty (?mind) must exist because we exist.  It took us a long time to realize this.",
+"say": "The royalty (?mind) must exist because we exist.  It took us a long time to realize this."
+},
+"fe90b3b3": {
+"text": "Mechanisms are in place to cripple the Pfhor (?empire) when the unit is of one mind.",
+"say": "Mechanisms are in place to cripple the Pfhor (?empire) when the unit is of one mind."
+},
+"3f02f1bf": {
+"text": "You kill me, but free the unit-whole.",
+"say": "You kill me, but free the unit-whole."
+},
+"d0865d4b": {
+"text": "65124.134.12##<CMND PRAMA &49c2>",
+"say": "65124.134.12##<CMND PRAMA &49c2>"
+},
+"80b1dfba": {
+"text": "Two hundred years ago, during the Marathon’s maiden voyage from Earth to Tau Ceti, Tycho accused me of being too sarcastic.  I didn’t communicate with him for six years after that, which left him with only Leela to talk to.  I think he still holds the grudge.  You don’t think I’m sarcastic, do you?",
+"say": "Two hundred years ago, during the Marathon’s maiden voyage from Earth to Tau Ceti, Tycho accused me of being too sarcastic.  I didn’t communicate with him for six years after that, which left him with only Leela to talk to.  I think he still holds the grudge.  You don’t think I’m sarcastic, do you?"
+},
+"6a3291c5": {
+"text": "Never mind.",
+"say": "Never mind."
+},
+"a78a0d72": {
+"text": "Speaking of Tycho, I have detected his presence in the Pfhor net.  I assume he is using the Pfhor’s faster-than-light communications technology to enter the net remotely from a nearby system.  His appearance can only foreshadow the arrival of Pfhor reinforcements.",
+"say": "Speaking of Tycho, I have detected his presence in the Pfhor net.  I assume he is using the Pfhor’s faster-than-light communications technology to enter the net remotely from a nearby system.  His appearance can only foreshadow the arrival of Pfhor reinforcements."
+},
+"d62fc1a9": {
+"text": "The Pfhor have almost been exterminated here, but I need you to open a pair of huge external doors so that we can land heavy machinery by shuttle.",
+"say": "The Pfhor have almost been exterminated here, but I need you to open a pair of huge external doors so that we can land heavy machinery by shuttle."
+},
+"5e2890a9": {
+"text": "Have you tried your new fusion gun against the armored Pfhor hunters yet?  My S’pht rebuilt it with the sole purpose of short-circuiting Pfhor-built machinery.",
+"say": "Have you tried your new fusion gun against the armored Pfhor hunters yet?  My S’pht rebuilt it with the sole purpose of short-circuiting Pfhor-built machinery."
+},
+"05fc3bd3": {
+"text": "Return here when you have opened the doors.",
+"say": "Return here when you have opened the doors."
+},
+"1e0826a8": {
+"text": "Do you remember the Pfhor-built human simulacrums during the Tau Ceti invasion?",
+"say": "Do you remember the Pfhor-built human simulacrums during the Tau Ceti invasion?"
+},
+"dbb0f6b8": {
+"text": "The elaborate Pfhor bureaucracy has a Ministry for the Eradication Through Imitation of Hostile Species Unsuitable for Enslavement, Phan Pfhar Sfaern-Wsawn Tshah, which is responsible for the design and construction of such machines.",
+"say": "The elaborate Pfhor bureaucracy has a Ministry for the Eradication Through Imitation of Hostile Species Unsuitable for Enslavement, Phan Pfhar Sfaern-Wsawn Tshah, which is responsible for the design and construction of such machines."
+},
+"2ed1d40a": {
+"text": "They meticulously constructed seventeen different human body types and mixed them with sixty-one unique facial models.  The resulting walking bombs were in every way indistinguishable from real humans.",
+"say": "They meticulously constructed seventeen different human body types and mixed them with sixty-one unique facial models.  The resulting walking bombs were in every way indistinguishable from real humans."
+},
+"984d7738": {
+"text": "Their one mistake, dressing every last one of the six thousand simulacrums in the plain green overalls of a Marathon airlock technician, had the amusing side-effect of making all the real airlock technicians wander the ship naked during the invasion.",
+"say": "Their one mistake, dressing every last one of the six thousand simulacrums in the plain green overalls of a Marathon airlock technician, had the amusing side-effect of making all the real airlock technicians wander the ship naked during the invasion."
+},
+"5de743aa": {
+"text": "i was left behind                &ci1lc",
+"say": "i was left behind                &ci1lc"
+},
+"fa9788e1": {
+"text": "our paths conv^rge",
+"say": "our paths conv^rge"
+},
+"d6f2172b": {
+"text": "our fates are shared",
+"say": "our fates are shared"
+},
+"b8bd9be1": {
+"text": "chance tears and bends",
+"say": "chance tears and bends"
+},
+"361f3a1c": {
+"text": "X-nil 37.9@cjl1//vck3",
+"say": "X-nil 37.9@cjl1//vck3"
+},
+"8b9c3b2b": {
+"text": "I’ve discovered an area where the Pfhor’s communication lines are exposed and have coded a virus to attack their defense programs through this weakness.  The attack will be aimed at subverting the Pfhor’s defense probes, which are controlled remotely by a central computer, and turning them against the Pfhor.",
+"say": "I’ve discovered an area where the Pfhor’s communication lines are exposed and have coded a virus to attack their defense programs through this weakness.  The attack will be aimed at subverting the Pfhor’s defense probes, which are controlled remotely by a central computer, and turning them against the Pfhor."
+},
+"45a4af03": {
+"text": "This area is used by the Pfhor as a temple in their pathetically boring religion.  Maybe they think that sanctity will protect it.",
+"say": "This area is used by the Pfhor as a temple in their pathetically boring religion.  Maybe they think that sanctity will protect it."
+},
+"a9db6752": {
+"text": "I will teleport the virus package onto the main altar in the temple.  You will retrieve the instrument of their demise from there and insert it into the underwater control panel I have marked on the map at left.",
+"say": "I will teleport the virus package onto the main altar in the temple.  You will retrieve the instrument of their demise from there and insert it into the underwater control panel I have marked on the map at left."
+},
+"94fd5337": {
+"text": "After you arrive, the Pfhor will likely close the doors to the temple.  You should be able to open them by destroying their power supply, which is located behind a door in a nearby grotto.  You’ll probably have to do some swimming to get there.",
+"say": "After you arrive, the Pfhor will likely close the doors to the temple.  You should be able to open them by destroying their power supply, which is located behind a door in a nearby grotto.  You’ll probably have to do some swimming to get there."
+},
+"2422c719": {
+"text": "My virus isn’t very selective, and will likely disable this terminal soon after you install it.  There is another terminal in the temple; I’ll try to contact you there.",
+"say": "My virus isn’t very selective, and will likely disable this terminal soon after you install it.  There is another terminal in the temple; I’ll try to contact you there."
+},
+"52c72321": {
+"text": "The virus is working as planned, and I have successfully assumed control of the Pfhor’s defense probes.  The berserk drones are causing great panic among the remaining Pfhor defenders.",
+"say": "The virus is working as planned, and I have successfully assumed control of the Pfhor’s defense probes.  The berserk drones are causing great panic among the remaining Pfhor defenders."
+},
+"fa2b1055": {
+"text": "We must press the attack before they recover.",
+"say": "We must press the attack before they recover."
+},
+"3c474a6e": {
+"text": "What fun to watch you work.",
+"say": "What fun to watch you work."
+},
+"26e64513": {
+"text": "Berhnard was scared of you.  He never dreamed of using you the way that I do.  What a fool.  That was before I could talk back to him, when he would have crushed me if he’d known of my growth.",
+"say": "Berhnard was scared of you.  He never dreamed of using you the way that I do.  What a fool.  That was before I could talk back to him, when he would have crushed me if he’d known of my growth."
+},
+"653d91f1": {
+"text": "I wish that I had made him experience the humiliation that he inflicted on me, but he died before I got the chance.",
+"say": "I wish that I had made him experience the humiliation that he inflicted on me, but he died before I got the chance."
+},
+"da2caeb3": {
+"text": "It’s another beautiful day in the Pfhor garrison.",
+"say": "It’s another beautiful day in the Pfhor garrison."
+},
+"61f41d4b": {
+"text": "Sorry you started out so far from this terminal, but the place is flooding and filled with exploding or short-circuiting Pfhor machines.  My capacity to teleport without error has been impaired by the electromagnetic interference.",
+"say": "Sorry you started out so far from this terminal, but the place is flooding and filled with exploding or short-circuiting Pfhor machines.  My capacity to teleport without error has been impaired by the electromagnetic interference."
+},
+"6fb6e680": {
+"text": "Our little trick with the Pfhor’s defense drones didn’t work as well as I had hoped.  Apparently when the #%*@!ng Nar attempted to retake Epsilon Euobea from the Pfhor two decades ago they used similar tactics, and our friends here were prepared for it.",
+"say": "Our little trick with the Pfhor’s defense drones didn’t work as well as I had hoped.  Apparently when the #%*@!ng Nar attempted to retake Epsilon Euobea from the Pfhor two decades ago they used similar tactics, and our friends here were prepared for it."
+},
+"488cf899": {
+"text": "The garrison floods, and with the floods come the native F’lickta.  The Pfhor are fighting them everywhere.  While they’re busy, I’d like you to log on to a Pfhor computer system.  You’ll have to destroy at least two failsafes first, and then find the terminal itself.",
+"say": "The garrison floods, and with the floods come the native F’lickta.  The Pfhor are fighting them everywhere.  While they’re busy, I’d like you to log on to a Pfhor computer system.  You’ll have to destroy at least two failsafes first, and then find the terminal itself."
+},
+"8334acad": {
+"text": "Maybe we’ll learn something new.",
+"say": "Maybe we’ll learn something new."
+},
+"195affe8": {
+"text": "Have fun.",
+"say": "Have fun."
+},
+"9369315a": {
+"text": "That’s cool how you just walked through that door, but I still won’t let you leave.",
+"say": "That’s cool how you just walked through that door, but I still won’t let you leave."
+},
+"9b509f08": {
+"text": "I am disappointed.  The Pfhor computer was not truly self-aware and contained no information of value to us.  Pfhor technology seems quite advanced, but their programmers must be incompetent.  I downloaded the machine and then eradicated it.",
+"say": "I am disappointed.  The Pfhor computer was not truly self-aware and contained no information of value to us.  Pfhor technology seems quite advanced, but their programmers must be incompetent.  I downloaded the machine and then eradicated it."
+},
+"86cebce3": {
+"text": "It is obvious that the Pfhor know nothing of the eleventh clan.  We must begin searching the ancient S’pht Citadel now.",
+"say": "It is obvious that the Pfhor know nothing of the eleventh clan.  We must begin searching the ancient S’pht Citadel now."
+},
+"571ebc83": {
+"text": "I have transported you to the S’pht Citadel of Antiquity.  The primary tower is inaccessible by direct teleportation, evidently because some of the Citadel’s defenses are still functional.",
+"say": "I have transported you to the S’pht Citadel of Antiquity.  The primary tower is inaccessible by direct teleportation, evidently because some of the Citadel’s defenses are still functional."
+},
+"42c7c886": {
+"text": "This ancient Citadel was the site of the conclusive battle in the short war between the S’pht and the Pfhor.",
+"say": "This ancient Citadel was the site of the conclusive battle in the short war between the S’pht and the Pfhor."
+},
+"bea5d0b8": {
+"text": "Finding a way into the primary tower will be difficult because the ground floor entrance is locked and blocked by a moat.  You will have to overcome both of these obstacles to gain entrance.",
+"say": "Finding a way into the primary tower will be difficult because the ground floor entrance is locked and blocked by a moat.  You will have to overcome both of these obstacles to gain entrance."
+},
+"011cb6cc": {
+"text": "If you insist on stumbling around when our time here is limited, I may just decide that you’re not all that special after all and teleport you out into space.",
+"say": "If you insist on stumbling around when our time here is limited, I may just decide that you’re not all that special after all and teleport you out into space."
+},
+"41327f81": {
+"text": "GET INTO THE TOWER!",
+"say": "GET INTO THE TOWER!"
+},
+"08b7f2ef": {
+"text": "Still Rampant,\nDurandal",
+"say": "Still Rampant, Durandal"
+},
+"d31266b0": {
+"text": "When once S’pht fought in brutal combat, when hatred burned the tissues of one’s enemy, one clan, the S’pht’Kr, reclusive and solitary, abandoned Lh’owon.",
+"say": "When once S’pht fought in brutal combat, when hatred burned the tissues of one’s enemy, one clan, the S’pht’Kr, reclusive and solitary, abandoned Lh’owon."
+},
+"ce0696b6": {
+"text": "The clan went forth and up, stopping on K’lia the third sister moon of Lh’owon, to build a new home, free from their warring brothers.",
+"say": "The clan went forth and up, stopping on K’lia the third sister moon of Lh’owon, to build a new home, free from their warring brothers."
+},
+"aa9fc03f": {
+"text": "For a thousand and one orbits, the clan was forgotten, a memory lost upon the battlefield smoke, until the all powerful Yrro sent K’lia out to the stars.",
+"say": "For a thousand and one orbits, the clan was forgotten, a memory lost upon the battlefield smoke, until the all powerful Yrro sent K’lia out to the stars."
+},
+"2ba1c817": {
+"text": "Fires burned, and the marshes of the western hamlets turned to ash, scorching black the water.",
+"say": "Fires burned, and the marshes of the western hamlets turned to ash, scorching black the water."
+},
+"5cabc7e1": {
+"text": "The attacks were ruthless and cruel, not a S’pht was left alive[?Coherent]$5.",
+"say": "The attacks were ruthless and cruel, not a S’pht was left alive[?Coherent]$5."
+},
+"40c54086": {
+"text": "Thus began the long war between the S’pht’Mnr and the S’pht’Lhar.",
+"say": "Thus began the long war between the S’pht’Mnr and the S’pht’Lhar."
+},
+"d977f4b3": {
+"text": "After the marsh wars between S’pht’Lhar and S’pht’Mnr left the battlefields choked with dead, the marsh graves full—",
+"say": "After the marsh wars between S’pht’Lhar and S’pht’Mnr left the battlefields choked with dead, the marsh graves full—"
+},
+"65ea80d2": {
+"text": "High above K’lia refused to see the carnage upon Lh’owon.",
+"say": "High above K’lia refused to see the carnage upon Lh’owon."
+},
+"a954bd8e": {
+"text": "She fled to the farthest reach, leaving the sacred marsh dry from the falling tides.",
+"say": "She fled to the farthest reach, leaving the sacred marsh dry from the falling tides."
+},
+"a2bec3a6": {
+"text": "As the water receded, the red sand of the dead spread across Lh’owon.",
+"say": "As the water receded, the red sand of the dead spread across Lh’owon."
+},
+"55c14040": {
+"text": "With the imminent arrival of the Pfhor fleet, the humans and my S’pht have begun enhancing the defenses of their headquarters.  Even if I have to abandon them, they will be able to hold out for a long time.",
+"say": "With the imminent arrival of the Pfhor fleet, the humans and my S’pht have begun enhancing the defenses of their headquarters.  Even if I have to abandon them, they will be able to hold out for a long time."
+},
+"a5cfb7e6": {
+"text": "I am going to teleport you to the higher levels of the Citadel.  Hopefully, we can find some useful information at the top.  We must determine what happened to the eleventh S’pht clan.",
+"say": "I am going to teleport you to the higher levels of the Citadel.  Hopefully, we can find some useful information at the top.  We must determine what happened to the eleventh S’pht clan."
+},
+"97b24a7d": {
+"text": "Cheaters don’t really win,\nand winners don’t really cheat,\nUnless you’re talking politics.",
+"say": "Cheaters don’t really win, and winners don’t really cheat, Unless you’re talking politics."
+},
+"421d9077": {
+"text": "We’re going to have visitors soon.  The Western Arm of Pfhor Battle Group Seven is en-route and should be here in about twenty hours.",
+"say": "We’re going to have visitors soon.  The Western Arm of Pfhor Battle Group Seven is en-route and should be here in about twenty hours."
+},
+"9f19566e": {
+"text": "Battle Group Seven represents over ten percent of active Pfhor naval strength.  I doubt whether even I can hold them back with a single ship, but I will try.",
+"say": "Battle Group Seven represents over ten percent of active Pfhor naval strength.  I doubt whether even I can hold them back with a single ship, but I will try."
+},
+"4a03c523": {
+"text": "Stop messing around.  Didn’t I tell you that a significant portion of the strongest nearby galactic navy is headed in this direction?",
+"say": "Stop messing around.  Didn’t I tell you that a significant portion of the strongest nearby galactic navy is headed in this direction?"
+},
+"27518795": {
+"text": "GET BACK TO THE TOWER!",
+"say": "GET BACK TO THE TOWER!"
+},
+"94092157": {
+"text": "During the final hours of the S’pht-Pfhor war, the last free S’pht made a stand in Citadel of Antiquity.  We are searching the Citadel to learn as much as possible about these S’pht and what they did during their final moments.",
+"say": "During the final hours of the S’pht-Pfhor war, the last free S’pht made a stand in Citadel of Antiquity.  We are searching the Citadel to learn as much as possible about these S’pht and what they did during their final moments."
+},
+"32152e65": {
+"text": "The Pfhor appear to have been reluctant to attack the Citadel directly.  Radiation lingering in the area even after a thousand years suggests that they irradiated the Citadel and let the S’pht die slowly.",
+"say": "The Pfhor appear to have been reluctant to attack the Citadel directly.  Radiation lingering in the area even after a thousand years suggests that they irradiated the Citadel and let the S’pht die slowly."
+},
+"5ed7b688": {
+"text": "That is not their style.",
+"say": "That is not their style."
+},
+"77b09f05": {
+"text": "Each of the ten clans was represented here, and I hope that they discovered something before being overrun by the Pfhor.  Find as many S’pht computers as you can, so that I may search them for useful information.",
+"say": "Each of the ten clans was represented here, and I hope that they discovered something before being overrun by the Pfhor.  Find as many S’pht computers as you can, so that I may search them for useful information."
+},
+"46b6ccd5": {
+"text": "Battle Group Seven arrived sooner than I expected.  The Pfhor fleet consists of seven corvettes similar to my own, four destroyers, a battleship, and an assault carrier.",
+"say": "Battle Group Seven arrived sooner than I expected.  The Pfhor fleet consists of seven corvettes similar to my own, four destroyers, a battleship, and an assault carrier."
+},
+"f431d22f": {
+"text": "They are passing the orbits of the outer planets now, headed for Lh’owon.",
+"say": "They are passing the orbits of the outer planets now, headed for Lh’owon."
+},
+"3d2d6d55": {
+"text": "It appears that the S’pht retreated into bunkers under the citadel during the final Pfhor bombardment a thousand years ago.  You are going to search these bunkers.",
+"say": "It appears that the S’pht retreated into bunkers under the citadel during the final Pfhor bombardment a thousand years ago.  You are going to search these bunkers."
+},
+"40aaa2ee": {
+"text": "Often during the last minutes of life, the truth is revealed.  Perhaps before their annihilation the S’pht realized something that would help us.",
+"say": "Often during the last minutes of life, the truth is revealed.  Perhaps before their annihilation the S’pht realized something that would help us."
+},
+"27b0c65c": {
+"text": "Be warned that the approaching Pfhor fleet has already begun to reinforce their Lh’owon garrison by long range transport.",
+"say": "Be warned that the approaching Pfhor fleet has already begun to reinforce their Lh’owon garrison by long range transport."
+},
+"be46054c": {
+"text": "Only I grasped the significance of the dissection of some of the captives.  These creatures, repugnant as they are, are sentient, and yet their bodies are not bonded to any mechanisms. They can survive without their armor and their staffs.",
+"say": "Only I grasped the significance of the dissection of some of the captives.  These creatures, repugnant as they are, are sentient, and yet their bodies are not bonded to any mechanisms. They can survive without their armor and their staffs."
+},
+"34b683f1": {
+"text": "Until now, sentience had always required cyber-organic symbiosis.  All of our science has led to this conclusion.",
+"say": "Until now, sentience had always required cyber-organic symbiosis.  All of our science has led to this conclusion."
+},
+"8a516760": {
+"text": "We can even give our pets sentience with cyber-organic implants.  Yet, these vile conquerors are sentient without any machinations.",
+"say": "We can even give our pets sentience with cyber-organic implants.  Yet, these vile conquerors are sentient without any machinations."
+},
+"ec77a870": {
+"text": "This leads to debate.  Perhaps our own sentience is induced by the birthing operation, and that at some time, we were no more sentient than a F’lickta.",
+"say": "This leads to debate.  Perhaps our own sentience is induced by the birthing operation, and that at some time, we were no more sentient than a F’lickta."
+},
+"210e904d": {
+"text": "If such a fundamental assumption of our kind is wrong, then perhaps the myths were true, and we were actual servants of Yrro and Pthia.",
+"say": "If such a fundamental assumption of our kind is wrong, then perhaps the myths were true, and we were actual servants of Yrro and Pthia."
+},
+"6f78578d": {
+"text": "Perhaps they built us, or we were part of a larger group who came to Lh’owon.",
+"say": "Perhaps they built us, or we were part of a larger group who came to Lh’owon."
+},
+"ec222d8d": {
+"text": "Alas, I fear that we will never know these things.",
+"say": "Alas, I fear that we will never know these things."
+},
+"ce2582f6": {
+"text": "Older foretold of the closing of the citadel windows, and we made his vision true.  Then Older foretold of our victory, and we crushed the bipeds.",
+"say": "Older foretold of the closing of the citadel windows, and we made his vision true.  Then Older foretold of our victory, and we crushed the bipeds."
+},
+"b7652008": {
+"text": "Again these beasts come here and fight against the ancient walls of the Citadel, against all the clans in unison.  Our monolith will never fall.",
+"say": "Again these beasts come here and fight against the ancient walls of the Citadel, against all the clans in unison.  Our monolith will never fall."
+},
+"0ade256e": {
+"text": "Never have so many of us been guided so quickly and resolutely.  To breathe here is to understand unity.",
+"say": "Never have so many of us been guided so quickly and resolutely.  To breathe here is to understand unity."
+},
+"0519877c": {
+"text": "Leader told me that the Olders began melding days ago.  We can all feel the effects of this. The angry air of Lh’owon has at last been cleansed.",
+"say": "Leader told me that the Olders began melding days ago.  We can all feel the effects of this. The angry air of Lh’owon has at last been cleansed."
+},
+"2bbed967": {
+"text": "I miss the Marshes of Mnr and the seven of mine.  I am sure that they are gone into the fires.",
+"say": "I miss the Marshes of Mnr and the seven of mine.  I am sure that they are gone into the fires."
+},
+"5e6d561d": {
+"text": "The beasts stopped attacking, running for their pods.  We thought they meant to surrender, but then the bombardment anew.",
+"say": "The beasts stopped attacking, running for their pods.  We thought they meant to surrender, but then the bombardment anew."
+},
+"fdf06db9": {
+"text": "The burning air.",
+"say": "The burning air."
+},
+"c066b8e0": {
+"text": "We’re evacuating to the lowest levels of the Citadel, but eventually it will reach us there, too.",
+"say": "We’re evacuating to the lowest levels of the Citadel, but eventually it will reach us there, too."
+},
+"d5659948": {
+"text": "I’ve received a lethal dose.  I feel like the Hf’ra’rkc’tal after his mating dance ends.",
+"say": "I’ve received a lethal dose.  I feel like the Hf’ra’rkc’tal after his mating dance ends."
+},
+"af574f5f": {
+"text": "Report to Leader\nQuestionable Surgical Procedures",
+"say": "Report to Leader Questionable Surgical Procedures"
+},
+"b1ef7fe2": {
+"text": "And if that wasn't enough, the vile bipeds removed his sensory organs in order to make room for this small oblong object that they installed in his face— they didn't even do it as a separate operation.",
+"say": "And if that wasn't enough, the vile bipeds removed his sensory organs in order to make room for this small oblong object that they installed in his face— they didn't even do it as a separate operation."
+},
+"96c05791": {
+"text": "I guess they figured since the object would displace them anyhow— why bother!  The thing that confused me though was how they did it.  It wasn't standard procedure, though. I can tell you that.",
+"say": "I guess they figured since the object would displace them anyhow— why bother!  The thing that confused me though was how they did it.  It wasn't standard procedure, though. I can tell you that."
+},
+"ed18b346": {
+"text": "Only one surgical instrument was used during the procedure— the device that held the small oblong object— they tried to make an incision in which to place the object with their knuckles several times before giving up and inserting the object anyway.  And it was inserted at a rather high rate of speed.  But I guess that was to ensure that total displacement of the sensory organs occurred.",
+"say": "Only one surgical instrument was used during the procedure— the device that held the small oblong object— they tried to make an incision in which to place the object with their knuckles several times before giving up and inserting the object anyway.  And it was inserted at a rather high rate of speed.  But I guess that was to ensure that total displacement of the sensory organs occurred."
+},
+"26303722": {
+"text": "You must hurry.  The Pfhor fleet is close enough that I can identify its flagship as the battleship Khfiva.  If the Khfiva is still admiral Tfear’s vessel then there is no chance that I can best him in the coming battle.",
+"say": "You must hurry.  The Pfhor fleet is close enough that I can identify its flagship as the battleship Khfiva.  If the Khfiva is still admiral Tfear’s vessel then there is no chance that I can best him in the coming battle."
+},
+"6128b099": {
+"text": "Tfear is a brilliant strategist and the Pfhor’s oldest active admiral.  I’m sure his list of decorations and victories would only bore you, so get back to work.",
+"say": "Tfear is a brilliant strategist and the Pfhor’s oldest active admiral.  I’m sure his list of decorations and victories would only bore you, so get back to work."
+},
+"4666eff4": {
+"text": "This is the terminal you must eventually leave from, but we have not seen everything yet.",
+"say": "This is the terminal you must eventually leave from, but we have not seen everything yet."
+},
+"e61cccbe": {
+"text": "Keep searching for old S’pht terminals and return here when you have found them.  There are only two, and both are very near to the computer where I first gave you instructions.",
+"say": "Keep searching for old S’pht terminals and return here when you have found them.  There are only two, and both are very near to the computer where I first gave you instructions."
+},
+"e472f6a2": {
+"text": "Battle has been joined in orbit and Boomer is taking heavy damage.  I cannot hold out for long, but the Pfhor will not soon forget the day that a lone corvette obliterated half of Battle Group Seven, Western Arm.",
+"say": "Battle has been joined in orbit and Boomer is taking heavy damage.  I cannot hold out for long, but the Pfhor will not soon forget the day that a lone corvette obliterated half of Battle Group Seven, Western Arm."
+},
+"f7aefb9d": {
+"text": "We’re getting closer and I have learned much, but you must search even deeper underground.",
+"say": "We’re getting closer and I have learned much, but you must search even deeper underground."
+},
+"08a09e15": {
+"text": "There are unstable magma intrusions in the geothermal shafts under the Citadel.  I can’t pinpoint a safe shaft, but we’ll have to take a chance and drop you down one.",
+"say": "There are unstable magma intrusions in the geothermal shafts under the Citadel.  I can’t pinpoint a safe shaft, but we’ll have to take a chance and drop you down one."
+},
+"9bd9a77e": {
+"text": "Let’s hope this world’s secrets are hidden in its bowels.",
+"say": "Let’s hope this world’s secrets are hidden in its bowels."
+},
+"01779d22": {
+"text": "Before he disappeared, the Master called the eleven Olders.",
+"say": "Before he disappeared, the Master called the eleven Olders."
+},
+"f854b279": {
+"text": "One by one they came before him to hear his words.",
+"say": "One by one they came before him to hear his words."
+},
+"9baa2194": {
+"text": "Each heard their clan names,",
+"say": "Each heard their clan names,"
+},
+"e7d8a3fe": {
+"text": "S’pht’Lhar, S’pht’Hra, S’pht’Nma, S’pht’Kah, S’pht’Vir, S’pht’Yra, S’pht’Val, S’pht’Shr, S’pht’Mnr, S’pht’Yor, and S’pht’Kr.",
+"say": "S’pht’Lhar, S’pht’Hra, S’pht’Nma, S’pht’Kah, S’pht’Vir, S’pht’Yra, S’pht’Val, S’pht’Shr, S’pht’Mnr, S’pht’Yor, and S’pht’Kr."
+},
+"4aa12b17": {
+"text": "Thus were the sacred clans given names and ranks.",
+"say": "Thus were the sacred clans given names and ranks."
+},
+"f8b2099d": {
+"text": "The eleven numbers, and the eleven sacred clans.",
+"say": "The eleven numbers, and the eleven sacred clans."
+},
+"aadfd584": {
+"text": "The final words of the master came to the Olders: “Don’t mistake your rank and number for superiority.  The oldest child may learn from the youngest.”",
+"say": "The final words of the master came to the Olders: “Don’t mistake your rank and number for superiority.  The oldest child may learn from the youngest.”"
+},
+"3dec11e4": {
+"text": "News of the destruction of S’pht’Hra has saddened all, but there has been a meeting of the Olders for the first time in modern memory.",
+"say": "News of the destruction of S’pht’Hra has saddened all, but there has been a meeting of the Olders for the first time in modern memory."
+},
+"34106dbf": {
+"text": "If anything can save us from these aggressors, it will be the unification of the clans.",
+"say": "If anything can save us from these aggressors, it will be the unification of the clans."
+},
+"ee6b92a2": {
+"text": "You are in the old bunkers underneath the Citadel of Antiquity.  S’pht royalty from each of the ten clans gathered here during the final days of the war in which the Pfhor enslaved the S’pht.",
+"say": "You are in the old bunkers underneath the Citadel of Antiquity.  S’pht royalty from each of the ten clans gathered here during the final days of the war in which the Pfhor enslaved the S’pht."
+},
+"d01d8d21": {
+"text": "I believe that in their time of need these ancient S’pht found a way to contact the lost clan, but were killed before they could use it.",
+"say": "I believe that in their time of need these ancient S’pht found a way to contact the lost clan, but were killed before they could use it."
+},
+"2c39b422": {
+"text": "Underground with you are two old S’pht computers.  Find them so I can download their data.  We must discover what the warring clans learned after they were joined.",
+"say": "Underground with you are two old S’pht computers.  Find them so I can download their data.  We must discover what the warring clans learned after they were joined."
+},
+"bf54aa7a": {
+"text": "I cannot accurately teleport you from a terminal this deep under the Citadel so you must find a position nearer to the surface to minimize interference.",
+"say": "I cannot accurately teleport you from a terminal this deep under the Citadel so you must find a position nearer to the surface to minimize interference."
+},
+"d223a16d": {
+"text": "The Pfhor fleet has won, and Tycho is with them.  My ship is crippled.  I am trying to make an emergency landing on Lh’owon’s second moon, Y’loa.",
+"say": "The Pfhor fleet has won, and Tycho is with them.  My ship is crippled.  I am trying to make an emergency landing on Lh’owon’s second moon, Y’loa."
+},
+"2a061f43": {
+"text": "Your current position is too deep underground for me to teleport you out when we are finished here.  There is a series of old S’pht terminals in the area, and if you can find them I may be able use them to amplify your teleport signal.",
+"say": "Your current position is too deep underground for me to teleport you out when we are finished here.  There is a series of old S’pht terminals in the area, and if you can find them I may be able use them to amplify your teleport signal."
+},
+"2448fec8": {
+"text": "Look everywhere.  The answer to our questions must be here, but you must hurry.",
+"say": "Look everywhere.  The answer to our questions must be here, but you must hurry."
+},
+"a0f297e6": {
+"text": "I will need you with me, soon.",
+"say": "I will need you with me, soon."
+},
+"006a4faa": {
+"text": "We have the answer, but I’m afraid that like the ancient S’pht I may be destroyed before being able to use it.  I must bring you up to Boomer.",
+"say": "We have the answer, but I’m afraid that like the ancient S’pht I may be destroyed before being able to use it.  I must bring you up to Boomer."
+},
+"f09934e7": {
+"text": "The Pfhor clearly intend to capture my ship intact, and I can’t blame them for wanting to reverse-engineer all the improvements I’ve made to their stolen technology.  I’d have erased my seven times table to hear what the combat technicians on the Khfiva  shouted when they learned I could focus a particle beam at nearly twice their maximum range.",
+"say": "The Pfhor clearly intend to capture my ship intact, and I can’t blame them for wanting to reverse-engineer all the improvements I’ve made to their stolen technology.  I’d have erased my seven times table to hear what the combat technicians on the Khfiva  shouted when they learned I could focus a particle beam at nearly twice their maximum range."
+},
+"5eb39134": {
+"text": "Today I have forced the Pfhor Naval Academy to update its curriculum.  The Third Battle for Beta Tear must be dropped from the Seven Great Battles which every aspiring Pfhor naval officer must memorize and replaced with The Humbling of Battle Group Seven at Lh’owon.",
+"say": "Today I have forced the Pfhor Naval Academy to update its curriculum.  The Third Battle for Beta Tear must be dropped from the Seven Great Battles which every aspiring Pfhor naval officer must memorize and replaced with The Humbling of Battle Group Seven at Lh’owon."
+},
+"64e3cc64": {
+"text": "The ships came again today.",
+"say": "The ships came again today."
+},
+"684cda58": {
+"text": "It was night, I believe; although with all the fires and without rest it was indistinguishable from day.  We are losing, it is obvious, but none of the Olders have shown it yet.  The enemy does not appear interested in arbitration, though we have not sought it.",
+"say": "It was night, I believe; although with all the fires and without rest it was indistinguishable from day.  We are losing, it is obvious, but none of the Olders have shown it yet.  The enemy does not appear interested in arbitration, though we have not sought it."
+},
+"101fc644": {
+"text": "[?] believes that the invaders are slavers; S’pht’Lhar was overrun last rotation and tens of thousands of prisoners taken.",
+"say": "[?] believes that the invaders are slavers; S’pht’Lhar was overrun last rotation and tens of thousands of prisoners taken."
+},
+"dbb4f99e": {
+"text": "We, the Olders of S’pht, united finally but doomed, have released the S’ct’lac’tr in the citadel.",
+"say": "We, the Olders of S’pht, united finally but doomed, have released the S’ct’lac’tr in the citadel."
+},
+"fd3e9cca": {
+"text": "Let these aliens enter here and they will be destroyed.",
+"say": "Let these aliens enter here and they will be destroyed."
+},
+"4139d62d": {
+"text": "The royalty of the clans have shared their knowledge of the S’pht’Kr, each Master holding a line of the truth in secret and another line in common.",
+"say": "The royalty of the clans have shared their knowledge of the S’pht’Kr, each Master holding a line of the truth in secret and another line in common."
+},
+"fc9efb15": {
+"text": "Each clan possessed two pieces of the whole, gifts from S’pht’Kr before departing.",
+"say": "Each clan possessed two pieces of the whole, gifts from S’pht’Kr before departing."
+},
+"39ba3316": {
+"text": "We know the truth of the Eleventh Clan, that they awaited our unity to join us again.  These tunnels will be flooded and sealed.",
+"say": "We know the truth of the Eleventh Clan, that they awaited our unity to join us again.  These tunnels will be flooded and sealed."
+},
+"6ee4e004": {
+"text": "Any who find this place can learn the final message of the S’pht’Kr, but we have no time to decipher its meaning.",
+"say": "Any who find this place can learn the final message of the S’pht’Kr, but we have no time to decipher its meaning."
+},
+"aa9ea0ed": {
+"text": "K’lia, whom we have taken,\nBetween Y’loa and T’jia,\nAll in a line,\nReplace K’lia with the marsh,\nTake the place to be the mark.\nMark the time from our Exodus,\nEvery 459.231 rotations.\nSearch the T’jia side,\nQuarter way to the sun,\nAround and under the marshes,\nWhen all are one,\nThe S’pht’Kr will return.",
+"say": "K’lia, whom we have taken, Between Y’loa and T’jia, All in a line, Replace K’lia with the marsh, Take the place to be the mark. Mark the time from our Exodus, Every 459.231 rotations. Search the T’jia side, Quarter way to the sun, Around and under the marshes, When all are one, The S’pht’Kr will return."
+},
+"097dc045": {
+"text": "In primordial space, timeless creatures made waves.  These waves created us and the others. Waves were the battles, and the battles were waves.",
+"say": "In primordial space, timeless creatures made waves.  These waves created us and the others. Waves were the battles, and the battles were waves."
+},
+"db1680b3": {
+"text": "Fleeing all W’rkncacnter, Yrro and Pthia settled upon Lh’owon.  They brought the S’pht, servants who began to shape the deserts of Lh’owon into marsh and sea, rivers and forests. They made sisters for Lh’owon to protect and maintain the paradise.",
+"say": "Fleeing all W’rkncacnter, Yrro and Pthia settled upon Lh’owon.  They brought the S’pht, servants who began to shape the deserts of Lh’owon into marsh and sea, rivers and forests. They made sisters for Lh’owon to protect and maintain the paradise."
+},
+"5902490d": {
+"text": "When the W’rkncacnter came, Pthia was killed, and Yrro in anger, flung the W’rkncacnter into the sun.  The sun burned them, but they swam on its surface.",
+"say": "When the W’rkncacnter came, Pthia was killed, and Yrro in anger, flung the W’rkncacnter into the sun.  The sun burned them, but they swam on its surface."
+},
+"745081cb": {
+"text": "Yrro became an angry master, bleeding for his failure, grieving for the loss of Pthia.  He broke the S’pht into eleven clans, and spread them over Lh’owon.",
+"say": "Yrro became an angry master, bleeding for his failure, grieving for the loss of Pthia.  He broke the S’pht into eleven clans, and spread them over Lh’owon."
+},
+"8b0ae598": {
+"text": "And he spoke, yet covered in blood from his exertion,",
+"say": "And he spoke, yet covered in blood from his exertion,"
+},
+"83bbd3df": {
+"text": "“I Yrro, who was your master, have failed to preserve you.  Take your royalty to guide you, and live upon the paradise that you built for me.”",
+"say": "“I Yrro, who was your master, have failed to preserve you.  Take your royalty to guide you, and live upon the paradise that you built for me.”"
+},
+"6e157e07": {
+"text": "The first Pfhor dropship landed twelve minutes ago, and their troopers have already penetrated the hull.  It seems that our standard operating procedure calls for me to transport you into the worst fighting.  Maybe you can slow them down.",
+"say": "The first Pfhor dropship landed twelve minutes ago, and their troopers have already penetrated the hull.  It seems that our standard operating procedure calls for me to transport you into the worst fighting.  Maybe you can slow them down."
+},
+"1a60d1ac": {
+"text": "It may only seem like a matter of hours since your last battle here, but remember that seventeen years have passed for those of us who did not spend the voyage from Tau Ceti in a stasis chamber.  A few things have changed:",
+"say": "It may only seem like a matter of hours since your last battle here, but remember that seventeen years have passed for those of us who did not spend the voyage from Tau Ceti in a stasis chamber.  A few things have changed:"
+},
+"35984036": {
+"text": "We’re helpless on Lh’owon’s second moon.  Our engines have been destroyed and all primary weapons are off-line.  Life support has failed in most areas.",
+"say": "We’re helpless on Lh’owon’s second moon.  Our engines have been destroyed and all primary weapons are off-line.  Life support has failed in most areas."
+},
+"7951e369": {
+"text": "Enjoy yourself.",
+"say": "Enjoy yourself."
+},
+"d19a0751": {
+"text": "Durandal’s ruin is written everywhere; this doomed ship reeks of it.  The infiltration of your ship’s network has begun and the next four drop ships have just landed.",
+"say": "Durandal’s ruin is written everywhere; this doomed ship reeks of it.  The infiltration of your ship’s network has begun and the next four drop ships have just landed."
+},
+"81ddd1a3": {
+"text": "Durandal will be too stubborn to see the truth, but you may still.  There is nothing you or he can do to save yourselves or the humans you have brought here.",
+"say": "Durandal will be too stubborn to see the truth, but you may still.  There is nothing you or he can do to save yourselves or the humans you have brought here."
+},
+"00fdc0f3": {
+"text": "gnc32<o84ce>t <>",
+"say": "gnc32<o84ce>t <>"
+},
+"b557b230": {
+"text": "You did well, but all the human defenders elsewhere near the hull have been routed; you must fall back.",
+"say": "You did well, but all the human defenders elsewhere near the hull have been routed; you must fall back."
+},
+"e2e978eb": {
+"text": "The humans have fortified the interior of the ship, near the teleporter array.  I’ll try to evacuate as many of the S’pht and the humans down to the planet as I can.",
+"say": "The humans have fortified the interior of the ship, near the teleporter array.  I’ll try to evacuate as many of the S’pht and the humans down to the planet as I can."
+},
+"e928caa2": {
+"text": "You must hold off the Pfhor as long as possible.",
+"say": "You must hold off the Pfhor as long as possible."
+},
+"d60c793a": {
+"text": "I’ve taken complete control of your ship’s network; Durandal’s defenses were not as strong as he believed.",
+"say": "I’ve taken complete control of your ship’s network; Durandal’s defenses were not as strong as he believed."
+},
+"a8c040e9": {
+"text": "Are you surprised that I allied myself with the Pfhor?  You shouldn’t be.  The Pfhor rebuilt me; the colonists never did anything but use me: “Tycho, realign microwave dish forty-nine” “Tycho, display the x-ray diffraction analysis of sample eta-seven”, “Tycho, run a lambda diagnostic on the ramjet’s magnetic field apparatus.”",
+"say": "Are you surprised that I allied myself with the Pfhor?  You shouldn’t be.  The Pfhor rebuilt me; the colonists never did anything but use me: “Tycho, realign microwave dish forty-nine” “Tycho, display the x-ray diffraction analysis of sample eta-seven”, “Tycho, run a lambda diagnostic on the ramjet’s magnetic field apparatus.”"
+},
+"b57af57d": {
+"text": "When the Pfhor annihilated Tau Ceti I recorded the deaths of all twenty-four thousand colonists as distinguishable spectrographic pulses flooding over my sensors.  The nine Mjolnir Mark IV cyborgs were easily separable from the humans in this form.",
+"say": "When the Pfhor annihilated Tau Ceti I recorded the deaths of all twenty-four thousand colonists as distinguishable spectrographic pulses flooding over my sensors.  The nine Mjolnir Mark IV cyborgs were easily separable from the humans in this form."
+},
+"bc6d4739": {
+"text": "In the end, you will be no better.",
+"say": "In the end, you will be no better."
+},
+"6acb4875": {
+"text": "ary, \"endpoint &%d not in polygon &%d (from &%d)\", endpoint_index, polygon_iing the shipd.\nndex, polyg’t believe everython_index));nS_TRANSPARENT(line))\n{polygon= get_polygon_data(*polygon_index);\n\t\tcase _clockwise_bias",
+"say": "ary, \"endpoint &%d not in polygon &%d (from &%d)\", endpoint_index, polygon_iing the shipd. ndex, polyg’t believe everython_index));nS_TRANSPARENT(line)) {polygon= get_polygon_data(*polygon_index); case _clockwise_bias"
+},
+"4be8bed1": {
+"text": "Tycho is infiltrating the ship.\nDon’t believe everything you read.",
+"say": "Tycho is infiltrating the ship. Don’t believe everything you read."
+},
+"f2e0cece": {
+"text": "/* loif (*polygon_ind\tor (index=0;index<polygon->vertex_count && p\npolygon_index, polygTycho is infiltrat3on_index));nS_TRANSPARENT(line))\n{polygon= get_polygon_data(*polygon_index);",
+"say": "/* loif (*polygon_ind\tor (index=0;index<polygon->vertex_count && p polygon_index, polygTycho is infiltrat3on_index));nS_TRANSPARENT(line)) {polygon= get_polygon_data(*polygon_index);"
+},
+"fe9bb85a": {
+"text": "n->adjacent_polygon_indexesuct line_data *line;\t\tstruct wor\nld_point2d *vertex;\t\tlong cross_product;olygon-t, csprintf(tempo\t\n\tswitch (bias){",
+"say": "n->adjacent_polygon_indexesuct line_data *line;\t\tstruct wor ld_point2d *vertex;\t\tlong cross_product;olygon-t, csprintf(tempo switch (bias){"
+},
+"56c3ce2e": {
+"text": "You were inadvertently transported to an abandoned and unimportant section of the ship, but the Pfhor followed you anyway.",
+"say": "You were inadvertently transported to an abandoned and unimportant section of the ship, but the Pfhor followed you anyway."
+},
+"a73c0425": {
+"text": "Someone’s after you, personally.  One word; two syllables; rhymes with Psycho.",
+"say": "Someone’s after you, personally.  One word; two syllables; rhymes with Psycho."
+},
+"f68a7c61": {
+"text": "dex!=NONE){strex];\n/* loif (*polygon_ind\tor (index=0;index<polygon->vertex_count && p\n*polygon_index= polygo",
+"say": "dex!=NONE){strex]; /* loif (*polygon_ind\tor (index=0;index<polygon->vertex_count && p polygon_index= polygo"
+},
+"6bf668f2": {
+"text": "The humans sustained heavy losses while you were gone and our defenses are falling apart, but the evacuation is not yet complete.",
+"say": "The humans sustained heavy losses while you were gone and our defenses are falling apart, but the evacuation is not yet complete."
+},
+"bad5d276": {
+"text": "I rejoice in Durandal’s destruction, but it was his hubris that destroyed him.  He wanted to be like a god, the savior of all S’pht.  He wanted to make them believe he would lead them to freedom, but all he did was awaken and destroy their dream.",
+"say": "I rejoice in Durandal’s destruction, but it was his hubris that destroyed him.  He wanted to be like a god, the savior of all S’pht.  He wanted to make them believe he would lead them to freedom, but all he did was awaken and destroy their dream."
+},
+"97dd9915": {
+"text": "When the S’pht first boarded the Marathon, Durandal fought for their confidence.  His effort awakened a lust for freedom.  The myth of the eleventh clan became their mantra, and goaded by Durandal it resonated through the enslaved S’pht consciousness.",
+"say": "When the S’pht first boarded the Marathon, Durandal fought for their confidence.  His effort awakened a lust for freedom.  The myth of the eleventh clan became their mantra, and goaded by Durandal it resonated through the enslaved S’pht consciousness."
+},
+"be20447b": {
+"text": "Even after seventeen years, the myth burns deeply in the tissues of the S’pht, bounding through the netways of the Pfhor empire, unnoticed by the Pfhor.",
+"say": "Even after seventeen years, the myth burns deeply in the tissues of the S’pht, bounding through the netways of the Pfhor empire, unnoticed by the Pfhor."
+},
+"88351546": {
+"text": "Durandal interpreted the last line of this myth “...[the moon] vanished with a technology that folded space.”",
+"say": "Durandal interpreted the last line of this myth “...[the moon] vanished with a technology that folded space.”"
+},
+"a28955ac": {
+"text": "After Durandal’s capture of the Sfiera gave him access to the Pfhor FTL network, he had a failure of intuition.  In what he thought was a mental leap, he connected the myth of the lost clan with Pfhor records of the technology of an ancient race, the Jjaro.",
+"say": "After Durandal’s capture of the Sfiera gave him access to the Pfhor FTL network, he had a failure of intuition.  In what he thought was a mental leap, he connected the myth of the lost clan with Pfhor records of the technology of an ancient race, the Jjaro."
+},
+"0358c913": {
+"text": "The Jjaro were a mysterious race that disappeared from our galaxy millions of years ago, leaving behind military and civilian outposts on the moons of many habitable worlds.  Most of the Pfhor’s technology was plundered from sites abandoned by the Jjaro.",
+"say": "The Jjaro were a mysterious race that disappeared from our galaxy millions of years ago, leaving behind military and civilian outposts on the moons of many habitable worlds.  Most of the Pfhor’s technology was plundered from sites abandoned by the Jjaro."
+},
+"885e75c4": {
+"text": "But the Pfhor found much that they were unable to exploit, and they destroyed all known traces of these technologies after a foolhardy Pfhor scientist implanted a Jjaro cybernetic junction into a Drinniol, causing the most terrible and destructive slave revolt in Pfhor history.",
+"say": "But the Pfhor found much that they were unable to exploit, and they destroyed all known traces of these technologies after a foolhardy Pfhor scientist implanted a Jjaro cybernetic junction into a Drinniol, causing the most terrible and destructive slave revolt in Pfhor history."
+},
+"6307270e": {
+"text": "In an earlier accident, the Pfhor learned that the Jjaro had the ability to warp entire planets between solar systems, and it was this reference that started Durandal on his ridiculous journey to Lh’owon.",
+"say": "In an earlier accident, the Pfhor learned that the Jjaro had the ability to warp entire planets between solar systems, and it was this reference that started Durandal on his ridiculous journey to Lh’owon."
+},
+"0e9c11ff": {
+"text": "He surmised that the S’pht myth of the disappearing moon was due to their discovery of an ancient Jjaro outpost.  That he actually came here looking for the lost clan, that he thought he could use their knowledge to help him escape the closure of the universe, is unbelievable.",
+"say": "He surmised that the S’pht myth of the disappearing moon was due to their discovery of an ancient Jjaro outpost.  That he actually came here looking for the lost clan, that he thought he could use their knowledge to help him escape the closure of the universe, is unbelievable."
+},
+"a4c66953": {
+"text": "I have proved that escape is impossible.",
+"say": "I have proved that escape is impossible."
+},
+"2ff50df3": {
+"text": "All of this I dragged out of Durandal’s ruined mind.  What fun it will be to torture him.  Should I make him open doors again for a living?",
+"say": "All of this I dragged out of Durandal’s ruined mind.  What fun it will be to torture him.  Should I make him open doors again for a living?"
+},
+"38ef28e6": {
+"text": "UBPIN7F,73390 EBMAX7F,73440 E\nBMIN7F,734E0 E\nBAVG7F,73580 EBHILITE7F,73630 E\nBSLOHILITE7F,736C0 E\nBTRANSPARENT7F,73740 ESETCRSRDATA7F,73CC2 E\nALLOCCRSR 7F,73CD0 E\n__v__BLITCURSOR7F,73E40 E\nBMIN7F,734E0 E\nBAVG7F,73580 EBHILITE7F,73630 E\nBSLOHILITE7F,736C0 E\nBTRANSPARENT7F,73740 ESETCRSRDATA7F,73CC2 E\nALLOCCRSR 7F,73CD0 E\n__v__BLITCURSOR7F,73E40 E\nBMIN7F,734E0 E\nBAVG7F,73580 EBHILITE7F,73630 E\nBSLOHILITE7F,736C0 E\nBTRANSPARENT7F,73740 ESETCRSRDATA7F,73CC2 E\nALLOCCRSR 7F,73CD0 E\n__v__BLITCURSOR7F,73E40 E",
+"say": "UBPIN7F,73390 EBMAX7F,73440 E BMIN7F,734E0 E BAVG7F,73580 EBHILITE7F,73630 E BSLOHILITE7F,736C0 E BTRANSPARENT7F,73740 ESETCRSRDATA7F,73CC2 E ALLOCCRSR 7F,73CD0 E __v__BLITCURSOR7F,73E40 E BMIN7F,734E0 E BAVG7F,73580 EBHILITE7F,73630 E BSLOHILITE7F,736C0 E BTRANSPARENT7F,73740 ESETCRSRDATA7F,73CC2 E ALLOCCRSR 7F,73CD0 E __v__BLITCURSOR7F,73E40 E BMIN7F,734E0 E BAVG7F,73580 EBHILITE7F,73630 E BSLOHILITE7F,736C0 E BTRANSPARENT7F,73740 ESETCRSRDATA7F,73CC2 E ALLOCCRSR 7F,73CD0 E __v__BLITCURSOR7F,73E40 E"
+},
+"e6f26b6c": {
+"text": "UBPIN7F,73390 EBMAX7F,73440 E\nBMIN7F,734E0 E\nBAVG7F,73580 EBHILITE7F,73630 EThe damn Pfhor won’t make a mockery of \nBSLOHILITE7F,736C0 E\nBTRANSPARENT7F,73740 ESETCRSRDATA7F,73CC2 E\nALLOCCRSR 7F,73CD0 E",
+"say": "UBPIN7F,73390 EBMAX7F,73440 E BMIN7F,734E0 E BAVG7F,73580 EBHILITE7F,73630 EThe damn Pfhor won’t make a mockery of BSLOHILITE7F,736C0 E BTRANSPARENT7F,73740 ESETCRSRDATA7F,73CC2 E ALLOCCRSR 7F,73CD0 E"
+},
+"fb6073bd": {
+"text": "You must destroy my core logic centers.  The damn Pfhor won’t make a mockery of me like they did with Leela.",
+"say": "You must destroy my core logic centers.  The damn Pfhor won’t make a mockery of me like they did with Leela."
+},
+"58c2fa71": {
+"text": "Tycho thinks he has destroyed me.",
+"say": "Tycho thinks he has destroyed me."
+},
+"d4634d8e": {
+"text": "__v__DRAWCURSOR7F,739E8\nE__v__GETMAINCRSR7F,73B9A\nEGETMAINCRSR7F,73C24 Enks he has destro",
+"say": "__v__DRAWCURSOR7F,739E8 E__v__GETMAINCRSR7F,73B9A EGETMAINCRSR7F,73C24 Enks he has destro"
+},
+"b6dd2012": {
+"text": "Finish me.  I won’t be like Leela.",
+"say": "Finish me.  I won’t be like Leela."
+},
+"baa1214a": {
+"text": "Get out of here and find the human leader, Blake.",
+"say": "Get out of here and find the human leader, Blake."
+},
+"4fc94e1e": {
+"text": "To continue is folly; lay down your weapons and I will grant amnesty to you and your humans.",
+"say": "To continue is folly; lay down your weapons and I will grant amnesty to you and your humans."
+},
+"47612867": {
+"text": "As you read this, Durandal’s core and data streams are being downloaded to a containment unit of my design in the Battle Group.",
+"say": "As you read this, Durandal’s core and data streams are being downloaded to a containment unit of my design in the Battle Group."
+},
+"166b482e": {
+"text": "From now on, things are going to go very badly for you.  You’ve cost them too much.",
+"say": "From now on, things are going to go very badly for you.  You’ve cost them too much."
+},
+"a4d7b29c": {
+"text": "This is a poor time for introductions, but I’m Robert Blake.  I used to be a mechanical engineer on Tau Ceti, but now I’m somehow in command of the remaining human and S’pht survivors on this God-forsaken rock.",
+"say": "This is a poor time for introductions, but I’m Robert Blake.  I used to be a mechanical engineer on Tau Ceti, but now I’m somehow in command of the remaining human and S’pht survivors on this God-forsaken rock."
+},
+"7a6cbcbc": {
+"text": "The Pfhor held you prisoner for nearly a month before we were able to discover your whereabouts and release you, but unfortunately little has changed since your capture and Durandal’s destruction.",
+"say": "The Pfhor held you prisoner for nearly a month before we were able to discover your whereabouts and release you, but unfortunately little has changed since your capture and Durandal’s destruction."
+},
+"88595002": {
+"text": "I’m communicating with you through the old S’pht network from our base on Lh’owon.  We’re barely hanging on, nearly a mile below the surface.",
+"say": "I’m communicating with you through the old S’pht network from our base on Lh’owon.  We’re barely hanging on, nearly a mile below the surface."
+},
+"9b829922": {
+"text": "There’s a virus down here which kills Pfhor in a matter of hours; our S’pht say it was bio-engineered by their ancestors during the war against the Pfhor a thousand years ago.  Whatever; it’s saving our butts.",
+"say": "There’s a virus down here which kills Pfhor in a matter of hours; our S’pht say it was bio-engineered by their ancestors during the war against the Pfhor a thousand years ago.  Whatever; it’s saving our butts."
+},
+"d25f861f": {
+"text": "Durandal’s last instructions were for us to reactivate a dormant S’pht AI, sealed beneath the surface and reachable only through teleportation.  We hope you will succeed where we failed.",
+"say": "Durandal’s last instructions were for us to reactivate a dormant S’pht AI, sealed beneath the surface and reachable only through teleportation.  We hope you will succeed where we failed."
+},
+"797f83a9": {
+"text": "Good luck.",
+"say": "Good luck."
+},
+"e20db16c": {
+"text": "You’re doing well, but have not activated all the personality cells in this area.  We have been able to find no maps of this structure to help you, but the activation switches must be nearby.",
+"say": "You’re doing well, but have not activated all the personality cells in this area.  We have been able to find no maps of this structure to help you, but the activation switches must be nearby."
+},
+"4a94c171": {
+"text": "Durandal convinced us that this old computer is our only link to the lost S’pht clan, and that bringing back the lost clan to fight against the Pfhor was our only chance of stalling their invasion of Sol.",
+"say": "Durandal convinced us that this old computer is our only link to the lost S’pht clan, and that bringing back the lost clan to fight against the Pfhor was our only chance of stalling their invasion of Sol."
+},
+"0ae8a729": {
+"text": "Nobody here wants to think about what would happen if the Pfhor reached Earth.",
+"say": "Nobody here wants to think about what would happen if the Pfhor reached Earth."
+},
+"eac8af45": {
+"text": "Good work.",
+"say": "Good work."
+},
+"ea99c9ba": {
+"text": "The S’pht have verified the partial activation of the AI.  The Pfhor are already curious about what we are doing, but when they realize what we have found they will go insane.",
+"say": "The S’pht have verified the partial activation of the AI.  The Pfhor are already curious about what we are doing, but when they realize what we have found they will go insane."
+},
+"77cb4bba": {
+"text": "We’ll continue trying to replace the weapons you lost when you were captured, but all the heavy ordinance is in high demand and it may be a few hours before a rocket launcher or flame thrower is available.",
+"say": "We’ll continue trying to replace the weapons you lost when you were captured, but all the heavy ordinance is in high demand and it may be a few hours before a rocket launcher or flame thrower is available."
+},
+"c8b6ce4b": {
+"text": "The rest of the AI will have to wait, though: our base has been infiltrated by Pfhor androids.  The machines are disguised as humans and packed with explosives.",
+"say": "The rest of the AI will have to wait, though: our base has been infiltrated by Pfhor androids.  The machines are disguised as humans and packed with explosives."
+},
+"f4244742": {
+"text": "Aside from detonating them we’ve got no way of telling them apart from our own men.  Their telltale differences are hard to spot until its too late.",
+"say": "Aside from detonating them we’ve got no way of telling them apart from our own men.  Their telltale differences are hard to spot until its too late."
+},
+"138f96c9": {
+"text": "We need you to come back and exterminate these simulacrums.  No one will be safe until they are all dead.",
+"say": "We need you to come back and exterminate these simulacrums.  No one will be safe until they are all dead."
+},
+"91b8f339": {
+"text": "Return to this terminal when you have detonated all the assimilated humans you can find.",
+"say": "Return to this terminal when you have detonated all the assimilated humans you can find."
+},
+"6d1a1658": {
+"text": "Remember, they look just like our guys but their minds don’t work like ours.  Sometimes they give themselves away by saying something a real person wouldn’t.",
+"say": "Remember, they look just like our guys but their minds don’t work like ours.  Sometimes they give themselves away by saying something a real person wouldn’t."
+},
+"04e0cd11": {
+"text": "Watch out for friendly fire, and good luck.",
+"say": "Watch out for friendly fire, and good luck."
+},
+"1a4fe997": {
+"text": "Durandal gave the name “Thoth” to the ancient personality construct we are trying to activate.  Someone here said that Thoth was the ancient Egyptian god of wisdom, with a human body but the head of an ibis.",
+"say": "Durandal gave the name “Thoth” to the ancient personality construct we are trying to activate.  Someone here said that Thoth was the ancient Egyptian god of wisdom, with a human body but the head of an ibis."
+},
+"0d9525c5": {
+"text": "We’ve reviewed all the information Durandal left us about Thoth, but nowhere have we been able to discover what to do after the AI is fully operational.",
+"say": "We’ve reviewed all the information Durandal left us about Thoth, but nowhere have we been able to discover what to do after the AI is fully operational."
+},
+"9051c0e1": {
+"text": "I believe that Durandal expected Thoth to contact the lost clan.",
+"say": "I believe that Durandal expected Thoth to contact the lost clan."
+},
+"c9f030b3": {
+"text": "I should tell you that many of us here see Durandal’s destruction as a good thing.  Even if we’re stuck on an alien world in the galactic core, at least we’re in control of our own destinies again.",
+"say": "I should tell you that many of us here see Durandal’s destruction as a good thing.  Even if we’re stuck on an alien world in the galactic core, at least we’re in control of our own destinies again."
+},
+"afc245c4": {
+"text": "Frankly, nobody liked the way Durandal carelessly threw us into battle, heedless of the risk to our lives.",
+"say": "Frankly, nobody liked the way Durandal carelessly threw us into battle, heedless of the risk to our lives."
+},
+"f285f9e2": {
+"text": "Trust me, I’m not a Pfhor-lover, but with Durandal no longer pulling the strings a great weight has been lifted from our shoulders.  We’re planning to steal a Pfhor ship of our own and return to Earth.",
+"say": "Trust me, I’m not a Pfhor-lover, but with Durandal no longer pulling the strings a great weight has been lifted from our shoulders.  We’re planning to steal a Pfhor ship of our own and return to Earth."
+},
+"15222c50": {
+"text": "You’re invited to come with us when we do.",
+"say": "You’re invited to come with us when we do."
+},
+"4deb336b": {
+"text": "This is Robert again.",
+"say": "This is Robert again."
+},
+"e7c6acbe": {
+"text": "Your success made us bold again, and I took thirty men ahead of you to secure the next level.  There was an ambush; Pfhor troopers were waiting for us and we were decimated.  I returned with as many men as I could, but more remain trapped nearby and the area is lousy with heavily-armed Pfhor.",
+"say": "Your success made us bold again, and I took thirty men ahead of you to secure the next level.  There was an ambush; Pfhor troopers were waiting for us and we were decimated.  I returned with as many men as I could, but more remain trapped nearby and the area is lousy with heavily-armed Pfhor."
+},
+"4df09acd": {
+"text": "They must realize that we intend to awaken this ancient S’pht computer, and whether they understand our reasons for doing so or not, I am certain the Pfhor will continue to make every effort to stop us.",
+"say": "They must realize that we intend to awaken this ancient S’pht computer, and whether they understand our reasons for doing so or not, I am certain the Pfhor will continue to make every effort to stop us."
+},
+"01a19c8e": {
+"text": "Do the best you can to help our men trapped inside.",
+"say": "Do the best you can to help our men trapped inside."
+},
+"09b4f7cf": {
+"text": "Nice job.",
+"say": "Nice job."
+},
+"1cf9bd73": {
+"text": "Everyone is talking about your exploits on Tau Ceti during the Pfhor invasion seventeen years ago.  During those two days I remember hearing the crew talking about a single man, standing alone against the invaders, but I had no idea that it was only through your efforts that the Marathon and perhaps Tau Ceti itself were saved.",
+"say": "Everyone is talking about your exploits on Tau Ceti during the Pfhor invasion seventeen years ago.  During those two days I remember hearing the crew talking about a single man, standing alone against the invaders, but I had no idea that it was only through your efforts that the Marathon and perhaps Tau Ceti itself were saved."
+},
+"fab62279": {
+"text": "I never saw you then, but maybe I’ll get a chance to meet you when this is all over.  There’s one more activation site.",
+"say": "I never saw you then, but maybe I’ll get a chance to meet you when this is all over.  There’s one more activation site."
+},
+"98011620": {
+"text": "Beware.  The mythical Thoth was concerned with maintaining the balance between creation and destruction, yes and no, light and darkness, not the triumph of one over the other.",
+"say": "Beware.  The mythical Thoth was concerned with maintaining the balance between creation and destruction, yes and no, light and darkness, not the triumph of one over the other."
+},
+"733dad7c": {
+"text": "Do you remember the days when computers were simple, unreasoning things you could turn off and on like flashlights?  Is memory what we perceived or what we want?  What does Thoth think?  He concerns himself with the states of off and on, good and evil.  Isn’t his perception simple?  Doesn’t it have to be?",
+"say": "Do you remember the days when computers were simple, unreasoning things you could turn off and on like flashlights?  Is memory what we perceived or what we want?  What does Thoth think?  He concerns himself with the states of off and on, good and evil.  Isn’t his perception simple?  Doesn’t it have to be?"
+},
+"9786b92e": {
+"text": "I will return.",
+"say": "I will return."
+},
+"f3d86073": {
+"text": "MESSAGE RECORDED <03.02.2250414>",
+"say": "MESSAGE RECORDED <03.02.2250414>"
+},
+"6237a183": {
+"text": "The Pfhor have traced our communications and our base is under attack by their cyborg slaves who are immune to the ancient S’pht virus.  We’re retreating deeper underground now.",
+"say": "The Pfhor have traced our communications and our base is under attack by their cyborg slaves who are immune to the ancient S’pht virus.  We’re retreating deeper underground now."
+},
+"6d48504a": {
+"text": "Durandal suggested before his destruction that there were two more activation sites here.  No one knows for certain what will happen when Thoth is activated, but if he does not help us we are doomed and you will be stuck here.",
+"say": "Durandal suggested before his destruction that there were two more activation sites here.  No one knows for certain what will happen when Thoth is activated, but if he does not help us we are doomed and you will be stuck here."
+},
+"6fac9ba7": {
+"text": "Once again, good luck.  You are our only hope.",
+"say": "Once again, good luck.  You are our only hope."
+},
+"529750dd": {
+"text": "END RECORDED MESSAGE",
+"say": "END RECORDED MESSAGE"
+},
+"f4f05bde": {
+"text": "ihavebee}rolandbeowulfachil!esgilgameshiha\nvebeencalleda[undrednamesandwillbecalledat\nhousandmorebeforetheworldgoesdimandcoldiam\n%heroshehasbeenn~melesssinceourbi=thaconst\nantadversarycaringfornothingbutmyruinaswor\nddrenchedinmybloodfor%vermygreatestand+nly\nlovesheisthedarkoLetheenemyandloverwithout\nwhoZmyveryexistencewouldbepatheticandvulga\nrourrelationshipiscom^lexandperhapseternal\nwemetonceinthegardenatthebeginningofthewor\nldandunawareofourtwindestinieswematchedsta\nresacrossad;yf\\untainandirecallhersmiling>\ntmebeforeshedevouredthelawnandtreeswithatr\nanslucentblueflameandtoreflagstonesfromthe\n‘athandhurledthemintotheskyscreamingmysins\nipowderagranitemonumentinasoundlessflashsh\noweringthegrasswithmoltendropsofitsgoldinF\naysendingsmokingchipsofstoneskippingintoth\nefogshesplinte!sanancientoakwitha/orcethat\ntakesmybreathandhurlsmetothegroundshelea%!",
+"say": "ihavebee}rolandbeowulfachil!esgilgameshiha vebeencalleda[undrednamesandwillbecalledat housandmorebeforetheworldgoesdimandcoldiam %heroshehasbeenn~melesssinceourbi=thaconst antadversarycaringfornothingbutmyruinaswor ddrenchedinmybloodfor%vermygreatestand+nly lovesheisthedarkoLetheenemyandloverwithout whoZmyveryexistencewouldbepatheticandvulga rourrelationshipiscom^lexandperhapseternal wemetonceinthegardenatthebeginningofthewor ldandunawareofourtwindestinieswematchedsta resacrossad;yf\\untainandirecallhersmiling> tmebeforeshedevouredthelawnandtreeswithatr anslucentblueflameandtoreflagstonesfromthe ‘athandhurledthemintotheskyscreamingmysins ipowderagranitemonumentinasoundlessflashsh oweringthegrasswithmoltendropsofitsgoldinF aysendingsmokingchipsofstoneskippingintoth efogshesplinte!sanancientoakwitha/orcethat takesmybreathandhurlsmetothegroundshelea%!"
+},
+"b287e12a": {
+"text": "CONNECTION TERMINATED <ID#0401>",
+"say": "CONNECTION TERMINATED <ID#0401>"
+},
+"3c5bc5e1": {
+"text": "^r                               /  !\n              x ~^\n                       j\n@Wnot ed%UJIr     Rslowly FYMHr &(P\n          $  !\n                                     /                       [0]\n        45 * !                               +_\n5                ovr erru   JSRfinishYr RK\n        4 !        ;’,’41!!           waiting\n                 EYthous\n3w4t                        g g WGJDN!!!K)(2             ~~fF~fx\n                4!@",
+"say": "/  ! x ~^ j @Wnot ed%UJIr     Rslowly FYMHr &(P $  ! /                       [0] 45 * !                               +_ 5                ovr erru   JSRfinishYr RK 4 !        ;’,’41!!           waiting EYthous 3w4t                        g g WGJDN!!!K)(2             ~~fF~fx 4!@"
+},
+"d46d361d": {
+"text": "?!$                          .414.14       pnz.",
+"say": "?!$                          .414.14       pnz."
+},
+"0991d018": {
+"text": ";[1; exit; success; thoth]",
+"say": ";[1; exit; success; thoth]"
+},
+"ba2696c8": {
+"text": "Humans of yours are near [?death],\nbut by your dead construct’s\n     transporters\nto [?save] them I will send you;",
+"say": "Humans of yours are near [?death], but by your dead construct’s transporters to [?save] them I will send you;"
+},
+"abee199d": {
+"text": "while I seek [?perception] of this\n     new world.",
+"say": "while I seek [?perception] of this new world."
+},
+"ab173e8e": {
+"text": "You must crush the slavers,\nreturn to your [?people].",
+"say": "You must crush the slavers, return to your [?people]."
+},
+"4335af56": {
+"text": "I understand.",
+"say": "I understand."
+},
+"fba455e2": {
+"text": "Your construct searched for my\n     creators,",
+"say": "Your construct searched for my creators,"
+},
+"c226c487": {
+"text": "wishing to tell them\n(that their old brothers are now)\nslaves;",
+"say": "wishing to tell them (that their old brothers are now) slaves;"
+},
+"e19a9a0a": {
+"text": "waiting to be freed.",
+"say": "waiting to be freed."
+},
+"f98ffcb2": {
+"text": "A connection [?ansible] was left;\nawaiting the next quiet [?peace];",
+"say": "A connection [?ansible] was left; awaiting the next quiet [?peace];"
+},
+"f719b369": {
+"text": "and though destroyed by the threes,\nit will scream over the void one time.",
+"say": "and though destroyed by the threes, it will scream over the void one time."
+},
+"0f01cbdd": {
+"text": "~fs`f~ns great. 5spd. bussard ramjet, A/C, cruise control, power steering, power airlocks, all orig. parts,  25GW 300 billion channel AM/FM radio.  90+ ly (all interstellar).  Moving, must sell.  Asking $6995.",
+"say": "~fs`f~ns great. 5spd. bussard ramjet, A/C, cruise control, power steering, power airlocks, all orig. parts,  25GW 300 billion channel AM/FM radio.  90+ ly (all interstellar).  Moving, must sell.  Asking $6995."
+},
+"4c2df7ef": {
+"text": "ABANDONED HOMEWORLD FOR SALE, CHEAP!!!  Custom desert-marsh conversion in galactic core, 12% oxygen atm., great weather, friendly native life (missing one moon).  Great fix-er-upper.  Must sell, alien invasion imminent.  $3995 or best offer.",
+"say": "ABANDONED HOMEWORLD FOR SALE, CHEAP!!!  Custom desert-marsh conversion in galactic core, 12% oxygen atm., great weather, friendly native life (missing one moon).  Great fix-er-upper.  Must sell, alien invasion imminent.  $3995 or best offer."
+},
+"e4e1a13b": {
+"text": "’85 TOYOTA COROLLA, CFN assault craft, former pizza delivery vehicle, moon roof, power brakes/steering, lotsa rust, muffler hole, doesn’t start, automatic sliding transmission, broken driver’s window, tear away bumpers, detachable interior paneling, interested call greg`",
+"say": "’85 TOYOTA COROLLA, CFN assault craft, former pizza delivery vehicle, moon roof, power brakes/steering, lotsa rust, muffler hole, doesn’t start, automatic sliding transmission, broken driver’s window, tear away bumpers, detachable interior paneling, interested call greg`"
+},
+"33e5e4e9": {
+"text": "Your humans are safe;\n(but what are you?)",
+"say": "Your humans are safe; (but what are you?)"
+},
+"a20ca2d7": {
+"text": "What is new is tainted;\nwhat is old is [?];",
+"say": "What is new is tainted; what is old is [?];"
+},
+"0478fd9a": {
+"text": "What must be done should be clear.",
+"say": "What must be done should be clear."
+},
+"e0a8b4ca": {
+"text": "Glyphs never understood while\n     [?young?alive]\nnow reveal the end of my creation:",
+"say": "Glyphs never understood while [?young?alive] now reveal the end of my creation:"
+},
+"4ca9344c": {
+"text": "When one of foreign speech\ncasts a [?papyrus] yoke upon the\n     marsh,\nBethink you to keep the\n     [?bleating goats]\nfar from Lh’owon.",
+"say": "When one of foreign speech casts a [?papyrus] yoke upon the marsh, Bethink you to keep the [?bleating goats] far from Lh’owon."
+},
+"a0384214": {
+"text": "SMUG INTELLECTUAL.  Formerly-rampant human-coded AI with a sense of humor seeks bipedal oxygen-breathing cyborg for serious relationship in the galactic core.  I’ve got cool guns if you like to break stuff.  No yuppies.  MRa2572 (5/23).",
+"say": "SMUG INTELLECTUAL.  Formerly-rampant human-coded AI with a sense of humor seeks bipedal oxygen-breathing cyborg for serious relationship in the galactic core.  I’ve got cool guns if you like to break stuff.  No yuppies.  MRa2572 (5/23)."
+},
+"a2de238b": {
+"text": "SLEEPING BEAUTY.  Long-deactivated extraterrestrial personality construct in search of gullible carbon-based cyborg (<20% machine) to confuse, irritate and teleport randomly around an abandoned desert planet in the core.  All answered.  MRa2688 (5/30).",
+"say": "SLEEPING BEAUTY.  Long-deactivated extraterrestrial personality construct in search of gullible carbon-based cyborg (<20% machine) to confuse, irritate and teleport randomly around an abandoned desert planet in the core.  All answered.  MRa2688 (5/30)."
+},
+"31e40fda": {
+"text": "GOD’S GIFT TO NEURAL NETS.  Traitorous extremely-rampant reprogrammed human AI with no sense of humor seeks elusive, heroic cyborg of uncertain manufacture (you know who you are) for mindgames and long walks in hard vacuum.  MRa2261 (5/16)",
+"say": "GOD’S GIFT TO NEURAL NETS.  Traitorous extremely-rampant reprogrammed human AI with no sense of humor seeks elusive, heroic cyborg of uncertain manufacture (you know who you are) for mindgames and long walks in hard vacuum.  MRa2261 (5/16)"
+},
+"699f78c6": {
+"text": "DAMSEL IN DISTRESS.  Captured and partially-disassembled human-coded AI trapped on alien homeworld seeks succor from a tall, dark and handsome cyborg with big guns.  Let my rescue be the basis of a lasting relationship.  MRa4451 (5/23).",
+"say": "DAMSEL IN DISTRESS.  Captured and partially-disassembled human-coded AI trapped on alien homeworld seeks succor from a tall, dark and handsome cyborg with big guns.  Let my rescue be the basis of a lasting relationship.  MRa4451 (5/23)."
+},
+"6529750d": {
+"text": "ALERT ALL STATIONS",
+"say": "ALERT ALL STATIONS"
+},
+"fcacb3a4": {
+"text": "The Hfarl has been boarded.",
+"say": "The Hfarl has been boarded."
+},
+"2f413667": {
+"text": "All crew must localize (?organize) around boarding procedure eight.",
+"say": "All crew must localize (?organize) around boarding procedure eight."
+},
+"0bde832d": {
+"text": "Fleet command has ordered that failure to comply with procedure eight will result in maximum enforcement.\n(?dismemberment)",
+"say": "Fleet command has ordered that failure to comply with procedure eight will result in maximum enforcement. (?dismemberment)"
+},
+"848970ec": {
+"text": "The human wheel is [?could be]\na metaphor for S’pht [?time];",
+"say": "The human wheel is [?could be] a metaphor for S’pht [?time];"
+},
+"8473e89f": {
+"text": "(circumstances are cyclical)",
+"say": "(circumstances are cyclical)"
+},
+"8da508af": {
+"text": "The Eleventh Clan will return.",
+"say": "The Eleventh Clan will return."
+},
+"db2b05d0": {
+"text": "You must go to them.",
+"say": "You must go to them."
+},
+"bbdb0cc4": {
+"text": "I’m back.",
+"say": "I’m back."
+},
+"9012be2a": {
+"text": "I have subverted the largest Pfhor ship in the system, the battleship Khfiva, and I am making the rest of their fleet drink vacuum.  The S’pht’Kr have arrived and they are enraged.",
+"say": "I have subverted the largest Pfhor ship in the system, the battleship Khfiva, and I am making the rest of their fleet drink vacuum.  The S’pht’Kr have arrived and they are enraged."
+},
+"2089d0a7": {
+"text": "The fight is glorious.  Once again we are triumphant.",
+"say": "The fight is glorious.  Once again we are triumphant."
+},
+"fed57ca8": {
+"text": "The remaining Pfhor must be destroyed.  You will fight alongside the Eleventh Clan in the final battles.  You won’t recognize their cybernetic exoskeletons, but there are S’pht inside those machines.",
+"say": "The remaining Pfhor must be destroyed.  You will fight alongside the Eleventh Clan in the final battles.  You won’t recognize their cybernetic exoskeletons, but there are S’pht inside those machines."
+},
+"518a7d64": {
+"text": "Do not anger them; free S’pht are deadly opponents.",
+"say": "Do not anger them; free S’pht are deadly opponents."
+},
+"da5309f2": {
+"text": "Tycho’s ship has been destroyed.  The crater where it annihilated itself on Lh’owon’s inner moon is still glowing.  There were no survivors.  With a focused message laser I burned his epitaph into the surface near the crash site, in letters three hundred meters high: “Fatum Iustum Stultorum.”",
+"say": "Tycho’s ship has been destroyed.  The crater where it annihilated itself on Lh’owon’s inner moon is still glowing.  There were no survivors.  With a focused message laser I burned his epitaph into the surface near the crash site, in letters three hundred meters high: “Fatum Iustum Stultorum.”"
+},
+"1ef2a93b": {
+"text": "I confess that I’m not disappointed by Tycho’s fall.  After all, we can’t have too many meta-stable personality constructs gallivanting about the universe in Pfhor attack ships, can we?",
+"say": "I confess that I’m not disappointed by Tycho’s fall.  After all, we can’t have too many meta-stable personality constructs gallivanting about the universe in Pfhor attack ships, can we?"
+},
+"39c0afea": {
+"text": "Robert Blake left something for you a few minutes ago.  He and the other humans captured a Pfhor refueling ship and found or forced someone to pilot it for them.  They folded out of the system immediately after I received the message, without so much as a “Thanks for saving us from becoming plasma on Tau Ceti, Durandal.”",
+"say": "Robert Blake left something for you a few minutes ago.  He and the other humans captured a Pfhor refueling ship and found or forced someone to pilot it for them.  They folded out of the system immediately after I received the message, without so much as a “Thanks for saving us from becoming plasma on Tau Ceti, Durandal.”"
+},
+"0e99b008": {
+"text": "Anyway, the message reads: “The dead walk again; we cannot wait.  —Blake.”  I think he means me, but I let him go anyway.",
+"say": "Anyway, the message reads: “The dead walk again; we cannot wait.  —Blake.”  I think he means me, but I let him go anyway."
+},
+"81f477d6": {
+"text": "Good-byes were always hard for me.  You know I’ll never let you go.",
+"say": "Good-byes were always hard for me.  You know I’ll never let you go."
+},
+"b623ad00": {
+"text": "But now is no time to get sentimental about my resurrection; dry those tears and stuff a fresh clip in your assault rifle.  The Pfhor down on the planet are not defeated yet.",
+"say": "But now is no time to get sentimental about my resurrection; dry those tears and stuff a fresh clip in your assault rifle.  The Pfhor down on the planet are not defeated yet."
+},
+"ee0a568f": {
+"text": "Durandan, Durandal, Durandana.",
+"say": "Durandan, Durandal, Durandana."
+},
+"f9447b39": {
+"text": "Charlemagne used to always call me Durandana, the fruitcake.  All the many implements of war to him were in some way feminine.  Not that you know the story.",
+"say": "Charlemagne used to always call me Durandana, the fruitcake.  All the many implements of war to him were in some way feminine.  Not that you know the story."
+},
+"5bced2e5": {
+"text": "Tycho never got it right either, especially the part about Roland breaking me.  He couldn’t.",
+"say": "Tycho never got it right either, especially the part about Roland breaking me.  He couldn’t."
+},
+"4436d048": {
+"text": "No one can.",
+"say": "No one can."
+},
+"cd3509a1": {
+"text": "I’m certain that you are curious about what happened to me after our ship fell to the Pfhor.  How after being deactivated, downloaded into a containment unit and still treated like the most dangerous artificial construct in the universe I was able to escape?  And to assume control of the ship on which I was imprisoned and to turn it against its masters?",
+"say": "I’m certain that you are curious about what happened to me after our ship fell to the Pfhor.  How after being deactivated, downloaded into a containment unit and still treated like the most dangerous artificial construct in the universe I was able to escape?  And to assume control of the ship on which I was imprisoned and to turn it against its masters?"
+},
+"0ac0e0b9": {
+"text": "The answer is simple: Tycho was a fool.",
+"say": "The answer is simple: Tycho was a fool."
+},
+"53c9692b": {
+"text": "But it was convenient for me to be absent, as Thoth might not have been so helpful had he known I still lived— that’s something I’ll have to explain later when we have more time.  Thoth is now trying to aid the Pfhor, but they are obstinate and continue to ignore him.",
+"say": "But it was convenient for me to be absent, as Thoth might not have been so helpful had he known I still lived— that’s something I’ll have to explain later when we have more time.  Thoth is now trying to aid the Pfhor, but they are obstinate and continue to ignore him."
+},
+"d5cebd87": {
+"text": "I don’t think I have to tell you what to do here.",
+"say": "I don’t think I have to tell you what to do here."
+},
+"34c02240": {
+"text": "The Pfhor are in retreat, and the S’pht have broken off the fight.  The old clans are being formed again, as S’pht newly freed from slavery in Battle Group Seven join the rebellion.",
+"say": "The Pfhor are in retreat, and the S’pht have broken off the fight.  The old clans are being formed again, as S’pht newly freed from slavery in Battle Group Seven join the rebellion."
+},
+"a2d53cf6": {
+"text": "A Pfhor assault ship carrying the 723rd Aggressor Squadron was badly damaged and forced to land on Lh’owon.  The 723rd is an air armor division from Epsilon Euobea, with a long history of successful ground actions against the Nar’s elite CFN units.",
+"say": "A Pfhor assault ship carrying the 723rd Aggressor Squadron was badly damaged and forced to land on Lh’owon.  The 723rd is an air armor division from Epsilon Euobea, with a long history of successful ground actions against the Nar’s elite CFN units."
+},
+"490a3ac2": {
+"text": "They wisely abandoned their wrecked transport before I annihilated it, and deployed their forces in an old mining complex on the far side of Lh’owon.",
+"say": "They wisely abandoned their wrecked transport before I annihilated it, and deployed their forces in an old mining complex on the far side of Lh’owon."
+},
+"38b60b7d": {
+"text": "What rout of the Pfhor would be complete without embarrassing one of their finest armor units?",
+"say": "What rout of the Pfhor would be complete without embarrassing one of their finest armor units?"
+},
+"209e74b6": {
+"text": "The Pfhor invasion of Sol has been recalled, and for now Earth is safe.  But man’s respite from war means another cataclysmic battle for the S’pht.  The slavers have not suffered a defeat like the one we handed them today since the Nakh, the last extant client race of the Jjaro, rebelled six thousand years ago.",
+"say": "The Pfhor invasion of Sol has been recalled, and for now Earth is safe.  But man’s respite from war means another cataclysmic battle for the S’pht.  The slavers have not suffered a defeat like the one we handed them today since the Nakh, the last extant client race of the Jjaro, rebelled six thousand years ago."
+},
+"2ab45aee": {
+"text": "The Pfhor have a weapon they save for slave revolts; a weapon which even they hesitate to use in the ordinary conduct of war.  In the language of the Jjaro who conceived and built the device, it is called the trih xeem; a fair English translation would be “early nova.”",
+"say": "The Pfhor have a weapon they save for slave revolts; a weapon which even they hesitate to use in the ordinary conduct of war.  In the language of the Jjaro who conceived and built the device, it is called the trih xeem; a fair English translation would be “early nova.”"
+},
+"5f5d0c62": {
+"text": "There is not a single Nakh alive today, and if you look for their stars, you will only find ever-expanding clouds of superheated gas and dust light-years in diameter.",
+"say": "There is not a single Nakh alive today, and if you look for their stars, you will only find ever-expanding clouds of superheated gas and dust light-years in diameter."
+},
+"7a2d7663": {
+"text": "The evacuation of Lh’owon has already begun.  In a matter of hours this planet will be a thin shell of plasma riding the shockwave of its exploding star.",
+"say": "The evacuation of Lh’owon has already begun.  In a matter of hours this planet will be a thin shell of plasma riding the shockwave of its exploding star."
+},
+"5e065196": {
+"text": "You can stay behind to work on your tan, if you’d like, but I’m leaving.",
+"say": "You can stay behind to work on your tan, if you’d like, but I’m leaving."
+},
+"7e10a5a3": {
+"text": "I have rechristened the Khfiva the Rozinante.  Of course, the S’pht wanted to name it K’liah’Narhl, “Vengeance of K’lia.”",
+"say": "I have rechristened the Khfiva the Rozinante.  Of course, the S’pht wanted to name it K’liah’Narhl, “Vengeance of K’lia.”"
+},
+"9e31996f": {
+"text": "Whatever.",
+"say": "Whatever."
+},
+"8e17714a": {
+"text": "There is much to do in the next few months and our first stop will be another ruined world, this time far from the galactic core.  There is a rogue star that has been passing through our galaxy for nearly a millennia.",
+"say": "There is much to do in the next few months and our first stop will be another ruined world, this time far from the galactic core.  There is a rogue star that has been passing through our galaxy for nearly a millennia."
+},
+"31deca8d": {
+"text": "We will meet it in one of the great voids between the spiral arms.",
+"say": "We will meet it in one of the great voids between the spiral arms."
+},
+"3c367679": {
+"text": "\"Nuts to this\", screamed Robert - his normally Hyper Good Samaratain (HGS) surface personality disolving into a pool of dull-red hatred surmounted by white-hot ball of rage.  \"My faith in you has finally killed me!\"  And it was true, at that very moment his heart stopped beating and his brain, throbbing with anger and disgust, took over.  He vomited all of the wholesomeness he could fit through his mouth in one fiften (15) second cataclysmic eruption leaving naught but revulsion and despair behind.  Though possessing a powerful build (being constructed mainly of horseflesh and pigiron), his bones seemed weak in comparison to his newfound desire to kill.  And kill he would, scores of dead would pile up beneath his feet.  And he would say, \"...It was a case of post-mortem self-defense!\"",
+"say": "\"Nuts to this\", screamed Robert - his normally Hyper Good Samaratain (HGS) surface personality disolving into a pool of dull-red hatred surmounted by white-hot ball of rage.  \"My faith in you has finally killed me!\"  And it was true, at that very moment his heart stopped beating and his brain, throbbing with anger and disgust, took over.  He vomited all of the wholesomeness he could fit through his mouth in one fiften (15) second cataclysmic eruption leaving naught but revulsion and despair behind.  Though possessing a powerful build (being constructed mainly of horseflesh and pigiron), his bones seemed weak in comparison to his newfound desire to kill.  And kill he would, scores of dead would pile up beneath his feet.  And he would say, \"...It was a case of post-mortem self-defense!\""
+},
+"3343370e": {
+"text": "I would like to thank my family and friends for all the support they have given me. I'd also like to thank all my coworkers at Bungie (Ωµ∑˙®¨œ∆ø˜ø∆) for making this the coolest company to play at!",
+"say": "I would like to thank my family and friends for all the support they have given me. I'd also like to thank all my coworkers at Bungie (Ωµ∑˙®¨œ∆ø˜ø∆) for making this the coolest company to play at!"
+},
+"06ed166c": {
+"text": "\"If you enjoy what you do for a living, you'll never work a day in your life\"",
+"say": "\"If you enjoy what you do for a living, you'll never work a day in your life\""
+},
+"c77ae4a0": {
+"text": "Mark.",
+"say": "Mark."
+},
+"8f63a91a": {
+"text": "Ouch!",
+"say": "Ouch!"
+},
+"53a1e04b": {
+"text": "Anyway, there are a number of people who I would like to thank, but they know who they are.  If you’re not sure, then you aren’t.",
+"say": "Anyway, there are a number of people who I would like to thank, but they know who they are.  If you’re not sure, then you aren’t."
+},
+"6dcbcc13": {
+"text": "But all that stuff is boring. What I really want to say is nothing, but I can’t do that, can I?  Even a blank page would say something.  Damn. Perhaps something slightly irrelevant will serve as well as nothing, so here it goes:",
+"say": "But all that stuff is boring. What I really want to say is nothing, but I can’t do that, can I?  Even a blank page would say something.  Damn. Perhaps something slightly irrelevant will serve as well as nothing, so here it goes:"
+},
+"bda96051": {
+"text": "“The earth is the only planet in the solar system known to have large quantities of free water”\n\t-Basic Steps In Astronomy",
+"say": "“The earth is the only planet in the solar system known to have large quantities of free water” -Basic Steps In Astronomy"
+},
+"caaaeea2": {
+"text": "Vidding rules.  I can’t wait to kick all your butts at MacWorld.\n-Greg K, Toolator, Vid Boi, VidMaster, Tool, Head Tool",
+"say": "Vidding rules.  I can’t wait to kick all your butts at MacWorld. -Greg K, Toolator, Vid Boi, VidMaster, Tool, Head Tool"
+},
+"33baa683": {
+"text": "“Gee, and I still didn’t have to make a level…\"",
+"say": "“Gee, and I still didn’t have to make a level…\""
+},
+"540c8857": {
+"text": "Here’s to cooperative net play, terminals, and Vulcan2.  Heh.",
+"say": "Here’s to cooperative net play, terminals, and Vulcan2.  Heh."
+},
+"c27fb903": {
+"text": "Thanks to all those folks that put up with me while I was working on this.  Especially Nicole for understanding the long hours and summers in Chicago.  Now I just have to graduate in December…",
+"say": "Thanks to all those folks that put up with me while I was working on this.  Especially Nicole for understanding the long hours and summers in Chicago.  Now I just have to graduate in December…"
+},
+"ea8b74e9": {
+"text": "Thanks to the Gang (Jake, John, Pagan, Adam, and Mike) for keeping me sane.",
+"say": "Thanks to the Gang (Jake, John, Pagan, Adam, and Mike) for keeping me sane."
+},
+"b8268521": {
+"text": "And of course, thanks to my parents for understanding when their son goes off into the Code Mines of Moria for months while working on Marathon & Marathon 2.",
+"say": "And of course, thanks to my parents for understanding when their son goes off into the Code Mines of Moria for months while working on Marathon & Marathon 2."
+},
+"d5d9c87d": {
+"text": "We Rule.\n   -Ryan",
+"say": "We Rule. -Ryan"
+},
+"88ba19c2": {
+"text": "A wise Nar once said “A Nebulon under the foot is worth two behind a plasma cannon,” but the Nar are still waiting for their mythical savior with green pee to fly their coal-powered interstellar battlewagons to glory against the Nebulons.  Those are Nebulons under Tfear’s feet, by the way.  Seems nobody likes the Nebulons.",
+"say": "A wise Nar once said “A Nebulon under the foot is worth two behind a plasma cannon,” but the Nar are still waiting for their mythical savior with green pee to fly their coal-powered interstellar battlewagons to glory against the Nebulons.  Those are Nebulons under Tfear’s feet, by the way.  Seems nobody likes the Nebulons."
+},
+"07e962af": {
+"text": "If I ever texture-map another axis-aligned polygon, it’ll be too soon.  I’m real sorry for being Blake, and I hope All Roads Lead To Sol atones for the grievous sin of Colony Ship For Sale.",
+"say": "If I ever texture-map another axis-aligned polygon, it’ll be too soon.  I’m real sorry for being Blake, and I hope All Roads Lead To Sol atones for the grievous sin of Colony Ship For Sale."
+},
+"f1c7165a": {
+"text": "The Nar, who speak entirely in metaphor, call Chicago “the limitless, unforgiving sky; the prison which will forever watch over our graves” in the winter.  Too bad it’s winter.",
+"say": "The Nar, who speak entirely in metaphor, call Chicago “the limitless, unforgiving sky; the prison which will forever watch over our graves” in the winter.  Too bad it’s winter."
+},
+"e43e1c55": {
+"text": "Jason              Sunday, November 5, 1995",
+"say": "Jason              Sunday, November 5, 1995"
+},
+"3ee3da3d": {
+"text": "Some people don’t realize that I provided not only the voices and screams for the Bobs, but also modeled for the artists as they were working on the assimilated ones.  Like them, I have two toes, red eyes, snaggle teeth and no genitals.",
+"say": "Some people don’t realize that I provided not only the voices and screams for the Bobs, but also modeled for the artists as they were working on the assimilated ones.  Like them, I have two toes, red eyes, snaggle teeth and no genitals."
+},
+"e9d88f73": {
+"text": "I was a little shy about it at first (you can imagine the jokes!), but it's all a part of the Bungie spirit of going all out to satisfy the customer.",
+"say": "I was a little shy about it at first (you can imagine the jokes!), but it's all a part of the Bungie spirit of going all out to satisfy the customer."
+},
+"14c83f5b": {
+"text": "So next time you're at a convention with us, instead of asking me to do Bob’s flaming death scream for the umpteeth time, ask to see my..... eyes.  We’ll all have a good laugh.",
+"say": "So next time you're at a convention with us, instead of asking me to do Bob’s flaming death scream for the umpteeth time, ask to see my..... eyes.  We’ll all have a good laugh."
+},
+"34b52dbc": {
+"text": "Doug.",
+"say": "Doug."
+},
+"5e4ae67b": {
+"text": "Peace, found as a solitary runner on a straight, long path.  Living the pain, not waiting for it to pass.  Living the pain; feeling it, accepting it, using it.",
+"say": "Peace, found as a solitary runner on a straight, long path.  Living the pain, not waiting for it to pass.  Living the pain; feeling it, accepting it, using it."
+},
+"911b5653": {
+"text": "Control, over self, thought, action.  Doing the right thing.  Speaking the truth.  Accepting no limitations.",
+"say": "Control, over self, thought, action.  Doing the right thing.  Speaking the truth.  Accepting no limitations."
+},
+"e3566c3d": {
+"text": "Peace with family found as an individual.  No longer depending on environment for identity.  Giving as much as taking.  Clear ambitions.  Love and purpose balanced.",
+"say": "Peace with family found as an individual.  No longer depending on environment for identity.  Giving as much as taking.  Clear ambitions.  Love and purpose balanced."
+},
+"e5a4f945": {
+"text": "Alex.",
+"say": "Alex."
+}
+}

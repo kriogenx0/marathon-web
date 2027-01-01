@@ -62,6 +62,9 @@ Jan 31, 2001 (Loren Petrich):
 
 #include "cseries.h"
 #include "fades.h"
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 #include "screen.h"
 #include "interface.h"
 #include "map.h" // for TICKS_PER_SECOND
@@ -543,6 +546,12 @@ static void recalculate_and_display_color_table(
 	{
 		struct fade_definition *definition= get_fade_definition(type);
 
+#ifdef __EMSCRIPTEN__
+		// Fades to and from black stay as they are; damage, pickups, static
+		// and the like flash the view, so they turn into a faint tint.
+		if (type >= _fade_red && web_reduce_flashing())
+			transparency /= 6;
+#endif
 		definition->proc(original_color_table, animated_color_table, &definition->color, transparency);	
 		full_screen= (definition->flags&_full_screen_flag) ? true : false;
 
