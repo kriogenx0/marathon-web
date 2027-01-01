@@ -508,10 +508,13 @@ export function createRenderer(engineCanvas, textureMirror) {
   // newest one is drawn, once per animation frame: drawing every one queued
   // more work than a software GPU could do, until the page stopped answering.
   let pending = null;
+  let room = new Uint32Array(0); // for the newest frame; a new one for each would be much for a phone to clear away
   function frame(words, GL) {
     // Copy now: the engine reuses its memory as soon as this returns.
     if (!pending) requestAnimationFrame(drawPending);
-    pending = { u32: new Uint32Array(words), GL };
+    if (room.length < words.length) room = new Uint32Array(Math.ceil(words.length * 1.5));
+    room.set(words);
+    pending = { u32: room.subarray(0, words.length), GL };
   }
 
   function drawPending() {
@@ -524,7 +527,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     const width = engineCanvas.width, height = engineCanvas.height;
     if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
 
-    const f = { u32, f32: new Float32Array(u32.buffer), i32: new Int32Array(u32.buffer) };
+    const f = { u32, f32: new Float32Array(u32.buffer, 0, u32.length), i32: new Int32Array(u32.buffer, 0, u32.length) };
 
     // Pass 1: gather the triangles of every draw into one vertex buffer.
     let floats = 0;

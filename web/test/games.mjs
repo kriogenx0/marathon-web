@@ -185,11 +185,17 @@ async function phone(id) {
       await page.evaluate(() => Module._marathon_pause_command(5));   // save and exit
       await page.waitForSelector('#mainmenu:not([hidden])');
     }
-    await page.evaluate((n) => {
-      Module._marathon_choose_level(JSON.parse(UTF8ToString(Module._marathon_levels()))[n].number);
+    const name = await page.evaluate((n) => {
+      const level = JSON.parse(UTF8ToString(Module._marathon_levels()))[n];
+      Module._marathon_choose_level(level.number);
       Module._marathon_menu_command(20);
+      return level.name;
     }, number);
+    // On the menu, the key that skips chapter pictures would start the first level.
+    await page.waitForSelector('#mainmenu', { state: 'hidden' });
+    await sleep(3_000);
     const at = await onLevel(page);
+    check(at === name, `${id}: ${name} was chosen on a phone, and ${at} starts`);
     await sleep(5_000);
     const mb = await page.evaluate(() => ({ engine: HEAPU8.length / 1048576, textures: window.textureBytes / 1048576 }));
     check(mb.engine <= PHONE_MB.engine && mb.textures <= PHONE_MB.textures,

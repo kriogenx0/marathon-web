@@ -198,7 +198,7 @@ GLuint ModelPoses::pose(Model3D& model, Moment moment)
 // A long fight goes through thousands of poses, more than a phone has room for.
 void ModelPoses::forget_old_poses()
 {
-	const size_t most = (OGL_SavesMemory() ? 16 : 128) << 20; // bytes, of all models together
+	const size_t most = (OGL_SavesMemory() ? 32 : 128) << 20; // bytes, of all models together
 	constexpr uint64_t RECENT = MACHINE_TICKS_PER_SECOND / 4; // may still be on its way to the screen
 	if (_all_bytes < most) return;
 	std::vector<std::tuple<uint64_t, ModelPoses*, Moment>> by_age;
