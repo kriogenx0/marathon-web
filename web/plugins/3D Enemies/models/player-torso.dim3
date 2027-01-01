@@ -43,7 +43,8 @@
 <Bone tag="Flash11" c3="0,800,400" parent="Muzzle"/>
 <Bone tag="Tank" c3="-70,0,590" parent="Chest"/>
 <Bone tag="Breast" c3="-5,0,509" parent="Chest"/>
-<Bone tag="Index" c3="24,274,428" parent="Chest"/>
+<Bone tag="IndexR" c3="24,274,428" parent="Chest"/>
+<Bone tag="IndexL" c3="24,-274,428" parent="Chest"/>
 <Bone tag="Spray0" c3="0,0,0"/>
 <Bone tag="Spray1" c3="0,0,0"/>
 <Bone tag="Spray2" c3="0,0,0"/>

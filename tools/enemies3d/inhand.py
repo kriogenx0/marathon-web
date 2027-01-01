@@ -214,7 +214,7 @@ RIFLE = Gun(items.rifle, 3.1, (90, 29), (5.5, 15), voxel=2.6, keep={None: .17, 2
 LAUNCHER = Gun(items.launcher, 3.05, (85.4, 30.6), (1, 4), mirror=True, drop=(0, 1, 2, 3), voxel=2.2, keep={None: .15, 5: .07}, fine={10: 1.6}, more=tubes)
 # The tanks and the hose are on the player's back (see tank() in player.py).
 FLAMER = Gun(items.flamethrower, 3.4, (42, 37), (3, 16), thin={4: .85}, cuts={3: lambda s: s.block(48, 30, 70, 60, 20)}, drop=(5, 6, 7), voxel={None: 2.2, 0: 1.8})
-ALIEN = Gun(items.alien, 3.5, (90, 23), (5, 15), thin={0: slim(78, 98, 15, 33, .7)}, voxel=3.0)
+ALIEN = Gun(items.alien, 3.5, (90, 22.8), (4, 14), thin={5: .74}, voxel={None: 3.0, 5: 2.2, 6: 1.4, 7: 1.5}, keep={None: .15, 5: .24, 6: .3, 7: .3})
 SHOTGUN = Gun(items.shotgun, 3.2, (80, 21), (5, 9), thin={6: slim(70, 90, 8, 34, .68)}, drop=(0,), voxel=2.4, keep={None: .15, 1: .12, 5: .08}, more=pair)
 SMG = Gun(items.smg, 3.4, (82, 40), (9, 20), thin={6: .75}, drop=(2, 3), voxel=2.4, more=receiver)
 TAKEN = {"Magnum": MAGNUM, "Magnum2": MAGNUM, "Fusion": FUSION, "Rifle": RIFLE, "Rocket": LAUNCHER, "Flamer": FLAMER, "Alien": ALIEN,

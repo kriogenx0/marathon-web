@@ -121,6 +121,8 @@ COPPER = ramp((34, 14, 8), (88, 44, 28), (134, 68, 42), (176, 92, 58), (226, 150
 MOSS = ramp((3, 6, 4), (14, 26, 18), (28, 48, 32), (44, 74, 48), (84, 118, 86))
 MAGENTA = ramp((8, 0, 6), (46, 0, 26), (84, 2, 46), (134, 0, 66), (190, 0, 94), (244, 90, 164))
 CRIMSON = ramp((10, 0, 2), (70, 0, 8), (130, 0, 14), (190, 3, 20), (234, 12, 26), (255, 54, 48))  # redder than Bungie's, as Alex likes it
+GRIPPED = ramp((5, 0, 1), (30, 1, 4), (62, 3, 7), (98, 8, 12), (140, 24, 24), (196, 84, 70))  # the alien weapon's handle, darker where it is held
+CLAW = ramp((40, 22, 8), (104, 70, 26), (168, 128, 56), (214, 180, 98), (246, 226, 168))
 AMBER = ramp((40, 38, 0), (104, 100, 0), (164, 160, 0), (196, 194, 4), (232, 230, 70))
 OLIVE = ramp((10, 9, 0), (36, 32, 0), (58, 52, 2), (92, 86, 20))
 YELLOW = ramp((44, 42, 0), (108, 106, 0), (170, 168, 4), (206, 202, 10), (232, 228, 60))
@@ -701,7 +703,8 @@ def chitin(p, n, ao, edge):
 
 
 def alien():
-    """The alien weapon: a grown crimson body with humps along its back and a golden spine."""
+    """The alien weapon: a grown crimson body with humps along its back and a golden spine. Under it a handle
+    for a hand, with hollows for three fingers, and a claw of a trigger that the first one pulls (Alex)."""
     s = Side(6, 60, 39)
     body = s.slab(bent([(0, 17), (0, 9.6), (2.4, 5.2), (6, 3.4), (12, 3), (74, 3), (81, 5), (90, 7), (92, 13), (83, 16), (79, 18), (60, 18), (30, 17.6), (14, 19), (10, 21.8), (5, 21.8), (2, 20)], ()),
                   lambda x, y: (6.4 + 1.8 * smooth(14, 4, x)) * np.sqrt(np.clip(1 - ((y - 11.4) / 11) ** 2, .15, 1)), r=1.8)
@@ -711,7 +714,19 @@ def alien():
                    lambda x, y: 4.0 + .8 * smooth(100, 120, x), r=1.8)
     clip = s.slab(bent([(60.4, 13), (75, 13), (75, 35), (73, 37), (69.8, 39), (65, 39), (62, 37), (60.4, 35.4)], (0, 1)), round_(24, 40, 5.4, .1), r=1.8)
     clip = cut(clip, *[s.bar([(x, 17), (x + b, 25), (x, 33)], .7, z=k * 5.0) for x, b in ((64.8, .6), (71, -.6)) for k in (-1, 1)], k=1.2)
-    grip = s.slab(bent([(79, 12), (90, 12), (92, 16.6), (95, 20), (96, 25), (94, 29), (91, 30), (88, 30), (86, 27), (85, 23), (82, 18)], (0, 1)), 4.0, r=1.8)
+    rows = np.linspace(12.6, 30.4, 60)
+    hollows = .6 * np.cos(2 * np.pi * (rows - 20.3) / 2.8) * smooth(18.4, 19.8, rows) * smooth(29.4, 28, rows)
+    front = np.interp(rows, (12.6, 17, 20, 23, 26, 28, 29, 29.8, 30.4), (80, 82.4, 84.3, 85.5, 86.2, 86.6, 87.1, 88.4, 90.6)) - hollows
+    back = np.interp(rows, (12.6, 15, 17, 18.5, 20, 21.5, 23, 26, 27.6, 28.8, 29.8, 30.4), (92, 91.2, 92.4, 93.8, 95, 95.9, 96.3, 95.9, 95.7, 95, 93.5, 91.6))
+
+    def palm(x, y):
+        """Round for the hand: slimmer under the body, full in the palm and flared at its foot."""
+        a, b = np.interp(y, rows, front), np.interp(y, rows, back)
+        full = np.interp(y, (13, 17, 23, 27, 29, 30), (4.6, 4.0, 4.9, 4.3, 4.9, 4.4))
+        return full * np.sqrt(np.clip(1 - ((x - (a + b) / 2) / ((b - a) * .53)) ** 2, .08, 1))
+    grip = s.slab([*zip(front, rows), *zip(back[::-1], rows[::-1])], palm, r=1.0)
+    claw = chain([tuple(s.at(x, y)) for x, y in ((79.0, 15.6), (80.3, 17.8), (80.5, 19.4), (79.9, 21.0), (78.9, 22.0))], [7.0, 6.2, 5.2, 4.0, 2.6], 1)
+    sinew = chain([tuple(s.at(x, y)) for x, y in ((73.4, 21), (75.6, 23), (78.4, 24.2), (81.4, 23.7), (83.8, 21.8), (86.4, 20.2))], [7.5, 5.2, 4.2, 4.2, 5.2, 7.5], 1)
     spine = s.slab(bent([(17, 3.6), (18, 2), (79, 2.2), (100, 2.8), (112, 3.6), (120, 5), (120.4, 11), (116, 10.4), (105, 7.6), (96, 6.2), (80, 5.4), (74, 3.8)], (5, 6)),
                    lambda x, y: 1.6 + 2.6 * smooth(72, 100, x), r=.8)
     keel = s.slab(bent([(11, 16), (60.6, 14.6), (60.6, 18.8), (49, 19), (39, 20), (28, 21), (20, 21.8), (11, 22)], (0, 1, 2)), 3.6, r=1.0)
@@ -726,11 +741,20 @@ def alien():
         foot = smooth(25, 34, y)
         back = smooth(8, 3.5, y)
         return .74 * chitin(p, n, ao, edge) * (1 + .8 * back) * (1 - .7 * belly) * (1 - .75 * foot)
-    return s, [(bump(union(body, *humps, spike, stock, grip, muzzle, k=2.2), scales), CRIMSON, shaded, dict(gloss=.3, relief=.5, grain=.1)),
+
+    def ribbed(p, n, ao, edge):
+        """Tough skin in narrow rings round the handle, polished by the hand on the ridges."""
+        x, y, z = s.pixels(p)
+        ring = .5 + .5 * np.cos(2 * np.pi * (y + .18 * (x - 90) + 1.1 * noise(p * .05, 3)) / 1.2)
+        return (.20 + .34 * ring ** 2 * (.5 + noise(p * .08, 12)) + .36 * (noise(p * .11, 8) - .5)) * (.25 + .75 * ao) + .4 * np.clip(edge - .5, 0, 1)
+    return s, [(bump(union(body, *humps, spike, stock, muzzle, k=2.2), scales), CRIMSON, shaded, dict(gloss=.3, relief=.5, grain=.1)),
                (bump(clip, scales), CRIMSON, shaded, dict(gloss=.3, relief=.5, grain=.1)),
                (spine, AMBER, kit.level(chitin, .3, 1.15), dict(gloss=.55, relief=.4, grain=.2)),
                (keel, OLIVE, kit.level(chitin, .2, 1), dict(gloss=.4, relief=.4, grain=.2)),
-               (tip, CRIMSON, kit.level(chitin, .55, 1), dict(gloss=.5, relief=.3))]
+               (tip, CRIMSON, kit.level(chitin, .55, 1), dict(gloss=.5, relief=.3)),
+               (grip, GRIPPED, ribbed, dict(gloss=.3, relief=.6, grain=.1, voxel=2.6)),
+               (claw, CLAW, kit.level(kit.horn, .2, 1), dict(gloss=.6, relief=.3, grain=.05, voxel=1.8)),
+               (sinew, CRIMSON, kit.level(chitin, .25, .9), dict(gloss=.4, relief=.4, grain=.1, voxel=1.8))]
 
 
 def powerup():

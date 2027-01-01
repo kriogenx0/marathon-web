@@ -35,7 +35,7 @@ class Player(Figure):
 
 
 WHO = Player({name: (None, tuple(at)) for name, at in LIES.items()} | {"Muzzle": (None, tuple(FLASH_AT))} | BURST.bones("Muzzle")
-             | {"Tank": ("Chest", (0, 590, -70)), "Breast": ("Chest", tuple(BASE)), "Index": ("Chest", (-274, 428, 24))} | {f"Spray{i}": (None, (0, 0, 0)) for i in range(3)})
+             | {"Tank": ("Chest", (0, 590, -70)), "Breast": ("Chest", tuple(BASE)), "IndexR": ("Chest", (-274, 428, 24)), "IndexL": ("Chest", (274, 428, 24))} | {f"Spray{i}": (None, (0, 0, 0)) for i in range(3)})
 RIG, ARM = WHO.rig, WHO.arm
 K, S, E, W = (WHO.human.joint[n + "L"] for n in ("Shin", "UArm", "LArm", "Hand"))
 HEAD = A([0, 768.0, 14])
@@ -52,18 +52,18 @@ def upward(*bones):
     return hang
 
 
-def pointing(hang):
-    """The right hand with its first finger on a bone of its own, which can spread from the others."""
+def pointing(hang, side):
+    """A hand with its first finger on a bone of its own, which can spread from the others or reach for a trigger."""
     j = WHO.human.joint
 
     def near(p, *names):
-        ends = [j[n] for n in names]
+        ends = [j[n + side] for n in names]
         return np.min([np.linalg.norm(p - a - np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)[:, None] * (b - a), axis=1) for a, b in zip(ends, ends[1:])], axis=0)
 
     def bones(p):
         first, second, share = hang(p)
-        on = smooth(-2, 3, near(p, "HandR", "31R", "32R", "33R") - near(p, "21R", "22R", "23R")) * smooth(-2, 4, near(p, "HandR", "11R", "12R", "13R") - near(p, "21R", "22R", "23R"))
-        out = [(a, b, s) if w < .01 else ("HandR", "Index", w) for a, b, s, w in zip(first, second, share, on)]
+        on = smooth(-2, 3, near(p, "Hand", "31", "32", "33") - near(p, "21", "22", "23")) * smooth(-2, 4, near(p, "Hand", "11", "12", "13") - near(p, "21", "22", "23"))
+        out = [(a, b, s) if w < .01 else ("Hand" + side, "Index" + side, w) for a, b, s, w in zip(first, second, share, on)]
         return [o[0] for o in out], [o[1] for o in out], A([o[2] for o in out], float)
     return bones
 
@@ -224,8 +224,8 @@ MUZZLES = dict(inhand.MUZZLES)
 # ---- both models ----
 
 def upper(scale=1.0, index=False):
-    """What the torso and the dying body share. index: the right hand's first finger can move."""
-    finger = lambda side: pointing(hang) if index and side == "R" else hang
+    """What the torso and the dying body share. index: the first fingers can move."""
+    finger = lambda side: pointing(hang, side) if index else hang
     hang, arms = WHO.hang, WHO.human.hang("LArmL", "LArmR")
     v = lambda x: x * scale
     return [
@@ -306,16 +306,18 @@ SIDE_R = dict(hand_r=(-112, 470, 92), elbow_r=(-.35, -.6, -1))
 
 def held(guns, bare=False, flash=None, tank=False, **body):
     """guns: {name: dict(prop=, prop_way=, prop_side=, l=hold or None, r=hold or None)}
-    index: how far the first finger of the right hand is spread from the others
+    index: how far the first finger of the right hand is spread from the others; trigger: how far the left hand's one
+    reaches forward, and how much it straightens
     bare: only place the hands, as if they held these, and leave the guns out."""
     body = {**STAND, **body}
     world, spread = None, max([g.get("index", 0) for g in guns.values()], default=0)
+    reach, straight = next((g["trigger"] for g in guns.values() if "trigger" in g), (0, 0))
     if guns:  # a free hand is a loose fist, as if around a bar
         for side, grip in (("l", GRIP_L), ("r", GRIP_R)):
             if "hand_" + side in body:
                 guns = {**guns, "~" + side: {side: grip, "prop": body["hand_" + side], "prop_way": (0, -.35, 1), "prop_side": (0, 1, .35)}}
     for name, g in guns.items():
-        g = {k: v for k, v in g.items() if k != "index"}
+        g = {k: v for k, v in g.items() if k not in ("index", "trigger")}
         l, r = g.pop("l", None), g.pop("r", None)
         turned = aim([0, 1, 0], [0, 0, 1], unit(g["prop_way"]), g["prop_side"])
         hold = {}
@@ -352,9 +354,9 @@ def held(guns, bare=False, flash=None, tank=False, **body):
         BURST.place(RIG, world, strength, 12)
     else:
         BURST.place(RIG, world, 0, 0)
-    if "Index" in RIG.names:
-        r, at = world["HandR"]
-        world["Index"] = (r, at + r @ (RIG.joint["Index"] - RIG.joint["HandR"] + [0, 0, spread]))
+    for side, far, bend in (("R", (0, 0, spread), 0), ("L", (0, -reach, 0), straight)):
+        r, at = world["Hand" + side]
+        world["Index" + side] = (r @ turn(roll=bend), at + r @ (RIG.joint["Index" + side] - RIG.joint["Hand" + side] + far))
     kit.put_away(RIG, world, *INSIDE)
     scatter(RIG, world, None)
     return world
@@ -406,13 +408,13 @@ def sequences_torso():
     fusion_up = {**one_hand(inhand.FUSION)[0], "r": around(inhand.FUSION, "r", nudge=(0, 3, 0)), "index": 6}
     low = {**fusion_up, "prop": (-88, 560, 232), **OUT}
     # Long guns: the left hand has the handle, the right one carries the barrel.
-    def long_gun(gun, under, up, out):
+    def long_gun(gun, under, up, out, **more):
         """Across the chest, and aimed from the hip; under: the spot in its picture that the right hand carries."""
-        hands = dict(l=around(gun, "l"), r=below_r(*gun.spot(*under)[1:]))
+        hands = dict(l=around(gun, "l"), r=below_r(*gun.spot(*under)[1:]), **more)
         return ({**hands, "prop": up, "prop_way": (-.86, .51, .06), "prop_side": (.42, .88, -.2)},
                 {**hands, "prop": out, "prop_way": (-.06, 0, 1), "prop_side": (0, 1, 0)})
     rifle_up, rifle_out = long_gun(inhand.RIFLE, (46, 28), (-10, 616, 146), (66, 556, 96))
-    alien_up, alien_out = long_gun(inhand.ALIEN, (50, 19.5), (-2, 612, 150), (70, 552, 100))
+    alien_up, alien_out = long_gun(inhand.ALIEN, (50, 19.5), (-2, 612, 150), (70, 552, 100), trigger=(9, -14))
     smg_up, smg_out = long_gun(inhand.SMG, (36, 25.8), (-4, 614, 146), (66, 560, 104))
     # The launcher rests on the shoulder: the right hand has the grip and the trigger, the left one the plate before the shoulder.
     rocket_ = dict(l=around(inhand.LAUNCHER, "l"), r=around(inhand.LAUNCHER, "r", (56.4, 29.9, 2.3), (1.6, 11)),
