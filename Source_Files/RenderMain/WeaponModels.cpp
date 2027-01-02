@@ -23,6 +23,7 @@
 #ifdef HAVE_OPENGL
 
 #include "WeaponModels.h"
+#include "TracedLight.h"
 
 #include "InfoTree.h"
 #include "Logging.h"
@@ -588,6 +589,15 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	s->setFloat(Shader::U_Pitch, float(wrap_degrees(view.virtual_pitch * DEGREES_PER_FIXED_ANGLE) * 3.14159265358979 / 180));
 	s->setFloat(Shader::U_Time, float(now % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
 	s->setFloat(Shader::U_Effect, effect);
+	float around[24] = {};
+	if (effect == 0 && !lighting.glow_pass && !(rect.flags & _SHADELESS_BIT))
+	{
+		TracedLight::Around(current_player, view.origin, view.origin_polygon_index, float(view.virtual_yaw * RADIANS_PER_FIXED_ANGLE), lighting.room, true, around);
+		// What the player carries or fires keeps its own colour.
+		const float share = lighting.room / std::max(lighting.room + carried, 0.01f);
+		for (int i = 0; i < 24; ++i) if (i % 4 != 3) around[i] = 1 + (around[i] - 1) * share;
+	}
+	s->setAround(around);
 
 	// Glitches jump some twenty times a second, at uneven strength.
 	float glitch = std::clamp(f.all.v[Pose::Glitch], 0.f, 1.f);

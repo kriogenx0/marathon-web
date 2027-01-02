@@ -74,6 +74,43 @@ vec3 with_traced_light(vec3 own, float now) {
 	return sqrt(own * own * OWN + falls * mix(1.0, bright / max(dot(falls, vec3(1.0 / 3.0)), 0.0001), PAINTED));
 }
 
+#ifdef FINISHED // for the browser's finish of the whole picture (web/marathon3d-finish.js)
+varying vec3 eyeAcross;
+varying vec3 eyeUpward;
+varying vec3 eyeOut;
+varying float level_;
+
+// How deep the joints and dents in a wall are, in tiles.
+const float DEEP = 0.015;
+
+// Where the eye meets the wall, whose joints lie deeper than its face. The renderer puts the
+// height in the map's alpha.
+vec2 into_relief(vec2 at, vec3 toEye) {
+	// How the picture lies on the wall, from one pixel to the next.
+	vec3 across = dFdx(place), along = dFdy(place);
+	vec2 acrossAt = dFdx(at), alongAt = dFdy(at);
+	float turned = acrossAt.x * alongAt.y - acrossAt.y * alongAt.x;
+	float far = length(toEye);
+	float deep = DEEP * relief * (1.0 - smoothstep(3000.0, 7000.0, far));
+	if (abs(turned) < 1e-12 || deep < 0.001) return at;
+	vec3 x = (across * alongAt.y - along * acrossAt.y) / turned, y = (along * acrossAt.x - across * alongAt.x) / turned;
+	vec3 look = normalize(place - eyeAt);
+	float steep = max(abs(dot(look, normalize(cross(x, y)))), 0.22);
+	vec2 move = vec2(dot(look, x) / dot(x, x), dot(look, y) / dot(y, y)) * length(x) * deep / steep;
+	float lod = max(0.0, 0.5 * log2(max(dot(acrossAt, acrossAt), dot(alongAt, alongAt)) * 1048576.0));
+	const int STEPS = 20;
+	float before = 0.0, last = 1.0 - textureLod(texture1, at, lod).a;
+	for (int i = 1; i <= STEPS; ++i) {
+		float t = float(i) / float(STEPS), down = 1.0 - textureLod(texture1, at + move * t, lod).a;
+		if (down <= t) {
+			float a = last - before, b = t - down;
+			return at + move * mix(before, t, a / max(a + b, 0.0001));
+		}
+		before = t, last = down;
+	}
+	return at + move;
+}
+#endif
 varying vec3 viewXY;
 varying vec3 viewDir;
 varying vec4 vertexColor;
@@ -122,7 +159,15 @@ void main (void) {
 	// surface by the player's own light: diffuse falloff with angle plus a
 	// rough-metal highlight, both scaled by the room's light so dark areas
 	// stay dark, and a slow world-scale variation so tiles don't repeat.
+#ifdef FINISHED
+	// The size of a pixel is the flat wall's: at the edge of a joint the place jumps, which would
+	// pick far too small a picture there and make the edge ragged.
+	vec2 pixelX = dFdx(texCoords.xy), pixelY = dFdy(texCoords.xy);
+	if (relief > 0.0 && glow <= 0.001) { texCoords.xy = into_relief(texCoords.xy, viewDir); }
+	vec4 mat = textureGrad(texture1, texCoords.xy, pixelX, pixelY);
+#else
 	vec4 mat = texture2D(texture1, texCoords.xy);
+#endif
 	vec2 nxy = mat.rg * 2.0 - 1.0;
 	vec3 norm = vec3(nxy, sqrt(max(0.0, 1.0 - dot(nxy, nxy))));
 	float macro = macroNoise(gl_TexCoord[0].xy);
@@ -134,7 +179,11 @@ void main (void) {
 	// shading used to fake. Flat surfaces keep the room's brightness.
 	vec3 key = vec3(0.0, 0.55, 0.835);
 	float diffuse = 0.25 + 0.95 * max(dot(norm, key), 0.0);
+#ifdef FINISHED
+	vec4 color = textureGrad(texture0, texCoords.xy, pixelX, pixelY);
+#else
 	vec4 color = texture2D(texture0, texCoords.xy);
+#endif
 	if (glow > 0.001) { color.a *= levels(texCoords.xy); }
 	color.rgb *= 0.92 + macro * 0.16;
 	// GGX with the light at the eye: half vector = view vector.
@@ -165,6 +214,21 @@ void main (void) {
 	float fogFactor = getFogFactor(length(viewDir));
 	vec3 lit = color.rgb * intensity + spec * light * light;
 	gl_FragColor = vec4(mix(gl_Fog.color.rgb, lit, fogFactor), vertexColor.a * color.a);
+#ifdef FINISHED
+	if (glow <= 0.001) {
+		vec3 out_ = normalize(eyeAcross) * norm.x + normalize(eyeUpward) * norm.y + normalize(eyeOut) * norm.z;
+		// What is polished mirrors the room, and worn floors are smoother than walls.
+		float polish = clamp(1.15 - rough, 0.0, 1.0);
+		polish = min(polish * polish * (0.35 + 0.65 * metal), 0.35);
+		// Feet have polished the floors, more in some places.
+		if (level_ > 0.5) { polish = max(polish, (0.45 + 0.7 * macro) * smoothstep(1.1, 0.4, rough)); }
+		// A lamp is brighter than white.
+		float lamp = clamp(traced.w - 1.0, 0.0, 1.0) * smoothstep(0.12, 0.45, max(color.r, max(color.g, color.b)));
+		gl_FragColor.rgb += color.rgb * light * lamp * 1.1 * fogFactor;
+		polish *= 1.0 - lamp;
+		finish(normalize(out_), polish, color.rgb * diffuse, gl_FragColor.a);
+	}
+#endif
 }
 
 )"

@@ -5,6 +5,9 @@ varying vec3 worldPos;
 varying vec3 worldEye;
 varying float facing;
 varying vec4 vertexColor;
+varying vec3 eyeEast; // the map's axes as the eye sees them
+varying vec3 eyeSouth;
+varying vec3 eyeUp;
 void main(void) {
 	gl_Position  = gl_ModelViewProjectionMatrix * gl_Vertex;
 	gl_Position.z = gl_Position.z + depth*gl_Position.z/65536.0;
@@ -17,6 +20,9 @@ void main(void) {
 	worldEye = (gl_ModelViewMatrixInverse * vec4(0.0, 0.0, 0.0, 1.0)).xyz / 1024.0;
 	facing = gl_Normal.z;
 	vertexColor = gl_Color;
+	eyeEast = gl_NormalMatrix * vec3(1.0, 0.0, 0.0);
+	eyeSouth = gl_NormalMatrix * vec3(0.0, 1.0, 0.0);
+	eyeUp = gl_NormalMatrix * vec3(0.0, 0.0, 1.0);
 }
 
 )"

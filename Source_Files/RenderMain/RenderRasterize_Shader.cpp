@@ -26,6 +26,7 @@
 #include "ContactShade.h"
 #include "TracedLight.h"
 #include "LitModels.h"
+#include "ShotLights.h"
 #include "OGL_Faders.h"
 #include "OGL_Textures.h"
 #include "OGL_Shader.h"
@@ -240,9 +241,20 @@ void RenderRasterize_Shader::render_tree() {
 	ForgetUnseenBlood();
 	BeginContactShade(*RSPtr);
 	TracedLight::Begin();
+	ShotLights::Begin(view->origin);
+#ifdef __EMSCRIPTEN__
+	GLCapture::World(current_player->infravision_duration != 0, view->under_media_boundary, get_fps_target());
+#endif
 
 	weaponFlare = PIN(view->maximum_depth_intensity - NATURAL_LIGHT_INTENSITY, 0, FIXED_ONE)/float(FIXED_ONE);
 	selfLuminosity = PIN(NATURAL_LIGHT_INTENSITY, 0, FIXED_ONE)/float(FIXED_ONE);
+	if (weaponFlare > 0)
+	{
+		// The flash of the player's own gun, a little ahead.
+		const double turn = view->virtual_yaw * FixedAngleToRadians;
+		const float color[3] = {1.1f * weaponFlare, .75f * weaponFlare, .42f * weaponFlare};
+		ShotLights::Add(view->origin.x + 250 * cos(turn), view->origin.y + 250 * sin(turn), view->origin.z - 60, view->origin_polygon_index, 4096, color);
+	}
 
 	Shader* s = Shader::get(Shader::S_Invincible);
 	s->enable();
@@ -993,7 +1005,7 @@ void RenderRasterize_Shader::render_node_floor_or_ceiling(clipping_window_data *
 		glTexCoordPointer(2, GL_FLOAT, 0, texcoord_array);
 
 		if (cornered) ShadeFloorOrCeiling(*Shader::get(Shader::S_Bump), polygon_index, ceil);
-		const bool traced = cornered && TracedLight::FloorOrCeiling(polygon_index, ceil, surface->lightsource_index, vertex_array, vertex_count);
+		const bool traced = cornered && TracedLight::FloorOrCeiling(polygon_index, ceil, texture, surface->lightsource_index, vertex_array, vertex_count);
 		glDrawArrays(GL_POLYGON, 0, vertex_count);
 		if (traced) TracedLight::End();
 
@@ -1123,7 +1135,7 @@ void RenderRasterize_Shader::render_node_side(clipping_window_data *window, vert
 			glTexCoordPointer(2, GL_FLOAT, 0, texcoord_array);
 			
 			if (cornered) ShadeWall(*Shader::get(Shader::S_Bump), polygon_index, vertex[0], vertex[1], vertices[2].z, vertices[0].z);
-			const bool traced = cornered && TracedLight::Wall(surface->side_index, surface->lightsource_index, surface->ambient_delta, vertex_array, vertex_count);
+			const bool traced = cornered && TracedLight::Wall(surface->side_index, texture, surface->lightsource_index, surface->ambient_delta, vertex_array, vertex_count);
 			glDrawArrays(GL_QUADS, 0, vertex_count);
 			if (traced) TracedLight::End();
 

@@ -36,6 +36,9 @@ void main (void) {
 	vec4 color = texture2D(texture0, gl_TexCoord[0].xy);
 	float fogFactor = getFogFactor(length(viewDir));
 	gl_FragColor = vec4(mix(gl_Fog.color.rgb, color.rgb * intensity, fogFactor), vertexColor.a * color.a);
+#ifdef FINISHED
+	if (glow <= 0.001) finish(vec3(0.0, 0.0, 1.0), 0.0, color.rgb, gl_FragColor.a);
+#endif
 }
 
 )"

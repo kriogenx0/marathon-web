@@ -10,7 +10,8 @@ games share the packs that are the same. The game's files get later.json
 instead, which lists the packs in the order to fetch them:
 
     pack      its file name
-    kind      model, art (pictures of walls, skies and sprites), gun, music,
+    kind      model, art (pictures of walls, skies and sprites), light (of a
+              level, traced by tools/light), gun, music,
               terminal (pictures in terminals), sound,
               level or picture (of chapters, and terminals' originals)
     size      in bytes
@@ -237,7 +238,7 @@ class Packer:
 
     def finish(self):
         # What the first level can use comes first, then the small things any level can.
-        kinds = ["terminal", "gun", "level", "picture", "art", "model", "sound", "music"]
+        kinds = ["terminal", "gun", "level", "picture", "art", "light", "model", "sound", "music"]
         creatures = ("shot", "item", "scenery")     # models of these come after creatures and people
 
         def order(pack):
@@ -262,6 +263,7 @@ def main(game, stage, out):
     packer.models()
     packer.art()
     packer.one_by_one("gun", "Plugins/3D Weapons/models", first["guns"])
+    packer.one_by_one("light", "Light", ["lamps.txt", "00.jpg"] if os.environ.get("FIRST_LEVEL") != "none" else ["lamps.txt"])
     packer.one_by_one("music", "Music")
     packer.terminals()
     packer.sounds("Sounds.sndA")

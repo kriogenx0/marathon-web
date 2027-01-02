@@ -22,6 +22,8 @@
 #ifdef HAVE_OPENGL
 
 #include "LitModels.h"
+#include "TracedLight.h"
+#include "ShotLights.h"
 
 #include "blood.h"
 #include "csmisc.h"
@@ -611,6 +613,14 @@ void ModelPoses::light_flash(Shader& shader, const Model3D& model, const rectang
 			color[r] = flash->color[r] * strength;
 		}
 		at[3] = flash->reach;
+		if (rect.Creature && strength > 0.05f)
+		{
+			// The room gets it too.
+			const float turn = rect.Azimuth * 2 * float(M_PI) / FULL_CIRCLE, c = std::cos(turn), s = std::sin(turn);
+			const float x = at[0] * _scale, y = at[1] * _scale, much = 1.4f * std::min(strength, 1.f);
+			const float light[3] = {flash->color[0] * much, flash->color[1] * much, flash->color[2] * much};
+			ShotLights::Add(rect.Position.x + x * c - y * s, rect.Position.y + x * s + y * c, rect.Position.z + at[2] * _scale, rect.Creature->polygon, 3072, light);
+		}
 	}
 	shader.setVector4(Shader::U_FlashAt, at);
 	shader.setVector4(Shader::U_FlashColor, color);
@@ -1108,6 +1118,9 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		tint[1] = std::clamp((rect.ModelFrame + rect.MixFrac) / std::max(model.Model.NumSeqFrames(rect.ModelSequence) - 1, 1), 0.f, 1.f);
 		tint[2] = model.SkinSpan * model.Scale;
 	}
+	float around[24] = {};
+	if (effect == 0 && !glow_pass && !model.Backdrop && !(rect.flags & _SHADELESS_BIT) && rect.Carrier)
+		TracedLight::Around(rect.Carrier, rect.Position, rect.Carrier->polygon, rect.Azimuth * 2 * float(M_PI) / FULL_CIRCLE, light, false, around);
 	const auto draw = [&](Shader::ShaderType type, float depth) {
 		if (effect == 0) tint[3] = type == Shader::S_LitModel ? float(glass) : float(varied);
 		Shader* s = Shader::get(type);
@@ -1120,6 +1133,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		s->setFloat(Shader::U_Time, float(machine_tick_count() % (64 * MACHINE_TICKS_PER_SECOND)) / MACHINE_TICKS_PER_SECOND);
 		s->setFloat(Shader::U_Depth, depth);
 		s->setWalls(kept.walls[0][0]);
+		s->setAround(around);
 		show_wounds(*s, rect, model);
 		model.Poses->draw(*s, model.Model, rect);
 	};
@@ -1278,6 +1292,8 @@ void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_lum
 	s->setVector4(Shader::U_FlashColor, nothing);
 	s->setVector4(Shader::U_WoundThick, nothing);
 	s->setWalls(KeptOff().walls[0][0]);
+	const float around[24] = {};
+	s->setAround(around);
 
 	glPushMatrix();
 	glTranslatef(0, 0, rises);

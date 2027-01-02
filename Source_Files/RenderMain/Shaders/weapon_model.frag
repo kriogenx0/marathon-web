@@ -11,6 +11,7 @@ uniform float wobble;  // how hard the weapon glitches, 0 to 1
 uniform float pulsate; // a number that changes each time the glitch jumps
 uniform float pass;    // 0 draws the bands that stay in place, 1 those that jump sideways
 uniform vec4 tint;     // flash or effect 1 colour; alpha is the opacity for 2 and 3
+varying vec3 roomLight;
 varying vec3 eyePos;
 varying vec3 eyeNormal;
 varying vec3 grain;
@@ -175,7 +176,7 @@ void main(void) {
 	vec3 col = base * diffuse * (1.0 - metal) * mix(0.45, 1.0, ao) * (1.0 - fresnel * 0.5)
 	         + mirror * envF * (0.55 + 0.6 * gloss)
 	         + spec * mix(0.3, 1.0, ao);
-	col *= light;
+	col *= light * roomLight;
 
 	// The muzzle flash lights what faces forwards and up.
 	col += (base * 1.6 + 0.10 * gloss) * vec3(1.0, 0.62, 0.22) * fire

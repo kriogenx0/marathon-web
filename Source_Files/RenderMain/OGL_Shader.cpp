@@ -101,7 +101,8 @@ const char* Shader::_uniform_names[NUMBER_OF_UNIFORM_LOCATIONS] =
 	"woundThin",
 	"woundThick",
 	"wounds",
-	"walls"
+	"walls",
+	"around"
 };
 
 const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] = 
@@ -302,6 +303,7 @@ void Shader::init() {
 	std::fill_n(_cached_mat4, 16, 0.0f);
 	std::fill_n(_cached_wounds, 4 * MOST_WOUNDS, 0.0f);
 	std::fill_n(_cached_walls, 8 * MOST_WALLS, 0.0f);
+	std::fill_n(_cached_around, 24, 0.0f);
 	_source_vert = _vert;
 	_source_frag = _frag;
 #endif
@@ -400,6 +402,14 @@ void Shader::setWalls(const float *f) {
 #endif
 
 	glUniform4fvARB(getUniformLocation(U_Walls), 2 * MOST_WALLS, f);
+}
+
+void Shader::setAround(const float *f) {
+#ifdef __EMSCRIPTEN__
+	std::copy(f, f + 24, _cached_around);
+#endif
+
+	glUniform4fvARB(getUniformLocation(U_Around), 6, f);
 }
 
 Shader::~Shader() {

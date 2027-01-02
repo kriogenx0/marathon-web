@@ -78,6 +78,7 @@ public:
 		U_WoundThick,
 		U_Wounds,
 		U_Walls,
+		U_Around,
 		NUMBER_OF_UNIFORM_LOCATIONS
 	};
 
@@ -137,6 +138,7 @@ private:
 	float _cached_mat4[16];
 	float _cached_wounds[4 * MOST_WOUNDS];
 	float _cached_walls[8 * MOST_WALLS];
+	float _cached_around[24];
 	std::string _source_vert;
 	std::string _source_frag;
 	static Shader* _current;
@@ -169,6 +171,7 @@ public:
 	void setVector4(UniformName name, const float *f);
 	void setWounds(const float *f); // that many vectors of 4
 	void setWalls(const float *f); // two vectors of 4 for each
+	void setAround(const float *f); // six vectors of 4
 
 	int16 passes();
 
@@ -182,6 +185,7 @@ public:
 	const float* cachedMat4() const { return _cached_mat4; }
 	const float* cachedWounds() const { return _cached_wounds; }
 	const float* cachedWalls() const { return _cached_walls; }
+	const float* cachedAround() const { return _cached_around; }
 	const std::string& sourceVert() const { return _source_vert; }
 	const std::string& sourceFrag() const { return _source_frag; }
 	static const char* uniformName(int i) { return _uniform_names[i]; }
