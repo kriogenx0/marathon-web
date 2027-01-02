@@ -350,15 +350,19 @@ void GLCapture::World(bool plain, bool liquid, int pictures_a_second) {
 	world_seen = true;
 }
 
-// kCmdWorld, length, what World() was told, how many lights, and each of them (ShotLights.h).
+// kCmdWorld, length, what World() was told, how many lights, each of them, how many fires, and each of those (ShotLights.h).
 static void put_world() {
 	const auto& lights = ShotLights::All();
 	constexpr int SIZE = sizeof(ShotLights::Light) / sizeof(float);
 	put(kCmdWorld);
-	put(38 + lights.size() * SIZE);
+	const auto& fires = ShotLights::Fires();
+	constexpr int FIRE = sizeof(ShotLights::Fire) / sizeof(float);
+	put(39 + lights.size() * SIZE + fires.size() * FIRE);
 	putfs(world, 35);
 	put(lights.size());
 	for (const auto& light : lights) putfs(reinterpret_cast<const float*>(&light), SIZE);
+	put(fires.size());
+	for (const auto& fire : fires) putfs(reinterpret_cast<const float*>(&fire), FIRE);
 }
 
 void GLCapture::EndFrame() {

@@ -37,7 +37,8 @@ void main (void) {
 	float fogFactor = getFogFactor(length(viewDir));
 	gl_FragColor = vec4(mix(gl_Fog.color.rgb, color.rgb * intensity, fogFactor), vertexColor.a * color.a);
 #ifdef FINISHED
-	if (glow <= 0.001) finish(vec3(0.0, 0.0, 1.0), 0.0, color.rgb, gl_FragColor.a);
+	// A flare of -2: what burns in flames that the finish draws, and is charred.
+	if (glow <= 0.001) finish(vec3(0.0, 0.0, 1.0), 0.0, color.rgb * (flare < -1.5 ? 0.04 : 1.0), gl_FragColor.a);
 #endif
 }
 

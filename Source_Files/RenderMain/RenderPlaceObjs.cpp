@@ -54,6 +54,7 @@ May 3, 2003 (Br'fin (Jeremy Parsons))
 #include "lightsource.h"
 #include "media.h"
 #include "RenderPlaceObjs.h"
+#include "ShotLights.h"
 #include "OGL_Setup.h"
 #include "ChaseCam.h"
 #include "player.h"
@@ -470,6 +471,8 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 				}
 #endif
 				render_object->rectangle.Effect = GET_OBJECT_OWNER(object) == _object_is_effect;
+				render_object->rectangle.Fire = ShotLights::KindOf(object->shape);
+				render_object->rectangle.FireAge = data.Frame * data.Ticks + data.Phase;
 				// need this for new rendering pipeline
 				render_object->rectangle.WorldLeft = shape_information->world_left;
 				render_object->rectangle.WorldBottom = shape_information->world_bottom;
