@@ -6,6 +6,8 @@
                 it sits. Units: the screen is 1024 high at the weapon's
                 distance; x right, y up, z towards the viewer; angles in
                 degrees, pitch up, yaw left, roll anticlockwise.
+                finish: a sequence whose keys play to their end even when the
+                game goes back to the weapon at rest sooner.
   part          One part of the model. x, y, z: its rest position. pivot_x,
                 pivot_y, pivot_z: the point it turns about. hidden: only drawn
                 while a key shows it. red, green, blue: a muzzle flash's colour.
@@ -22,13 +24,13 @@
 -->
 <marathon>
   <opengl>
+    <!-- the punch: pull back low, drive the arm forward with the palm turning down, pull back in -->
     <weapon_model collection="1" file="models/fist.a1w" sequences="0,1" x="45" y="205" z="0" scale="2.85833">
-      <key sequence="1" part="all" frame="0" x="-29" y="-12" z="0" yaw="0" pitch="0" roll="0"/>
-      <key sequence="1" part="all" frame="1" x="-46" y="16" z="0" yaw="54" pitch="37" roll="-52"/>
-      <key sequence="1" part="all" frame="2" x="12" y="37" z="0" yaw="156" pitch="68" roll="47"/>
-      <key sequence="1" part="all" frame="3" x="-15" y="50" z="0" yaw="156" pitch="68" roll="47"/>
-      <key sequence="1" part="all" frame="4" x="7" y="25" z="0" yaw="156" pitch="68" roll="47"/>
-      <key sequence="1" part="all" frame="5" x="54" y="13" z="0" yaw="156" pitch="68" roll="47"/>
+      <key sequence="1" part="all" frame="0" x="0" y="0" z="0" yaw="0" pitch="0" roll="0"/>
+      <key sequence="1" part="all" frame="0.6" x="12" y="-19" z="105" yaw="67" pitch="20" roll="-46"/>
+      <key sequence="1" part="all" frame="1.8" x="110" y="104" z="-98" yaw="104" pitch="71" roll="-45"/>
+      <key sequence="1" part="all" frame="2.5" x="110" y="104" z="-98" yaw="104" pitch="71" roll="-45"/>
+      <key sequence="1" part="all" frame="4.4" x="12" y="-19" z="105" yaw="67" pitch="20" roll="-46"/>
       <key sequence="1" part="all" frame="6" x="0" y="0" z="0" yaw="0" pitch="0" roll="0"/>
     </weapon_model>
 

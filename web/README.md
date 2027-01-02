@@ -253,6 +253,8 @@ Engine changes for the browser:
   `GameWorld/weapons.cpp` passes it how far each weapon's animation is.
   A part can follow the ammo left in the magazine (`ammo_roll`), for dials, and
   glow as the weapon charges up (`charge_glow`), for the fusion pistol's lights.
+  With `finish` a sequence's keys play to their end even when the game goes back
+  to the weapon at rest sooner, as the first Marathon does halfway a punch.
 
 - `RenderMain/LitModels.cpp`: draws the models Aleph One can show in place of
   sprites (`<opengl><model>` in MML) from vertex buffers with light that follows
