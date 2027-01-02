@@ -131,6 +131,16 @@ static struct physics_constants physics_models[NUMBER_OF_PHYSICS_MODELS];
 static fixed_yaw_pitch vir_aim_delta = {0, 0};
 static aim_total accepted_aim = {0, 0};
 
+/* How far up and down the player can look: the physics files say 30 degrees. At 55 the picture's
+	edge is almost straight up or down, which is as far as the renderer finds what is visible. */
+#define FURTHER_ELEVATION ((FULL_CIRCLE*55/360)*FIXED_ONE)
+
+static _fixed get_maximum_elevation(
+	const struct physics_constants *constants)
+{
+	return film_profile.look_further ? MAX(constants->maximum_elevation, FURTHER_ELEVATION) : constants->maximum_elevation;
+}
+
 /* every other field in the player structure should be valid when this call is made */
 void initialize_player_physics_variables(
 	short player_index)
@@ -285,8 +295,8 @@ void get_absolute_pitch_range(
 {
 	struct physics_constants *constants= get_physics_constants_for_model(static_world->physics_model, 0);
 	
-	*minimum= -constants->maximum_elevation;
-	*maximum= constants->maximum_elevation;
+	*maximum= get_maximum_elevation(constants);
+	*minimum= -*maximum;
 }
 
 void kill_player_physics_variables(
@@ -802,6 +812,10 @@ static void physics_update(
 		variables->external_velocity.k+= constants->climbing_acceleration;
 	}
 
+	// The dead still fall back only as far as they used to, unless they died looking further.
+	const _fixed maximum_elevation= PLAYER_IS_DEAD(player) ?
+		std::max(constants->maximum_elevation, std::abs(variables->elevation)) : get_maximum_elevation(constants);
+
 	// Apply vertical angular velocity
 	variables->elevation+= variables->vertical_angular_velocity;
 	
@@ -809,8 +823,8 @@ static void physics_update(
 	// (this won't enlarge the virtual pitch delta)
 	if (player_is_local)
 	{
-		const fixed_angle min_pitch = FIXED_INTEGERAL_PART(-constants->maximum_elevation) * FIXED_ONE;
-		const fixed_angle max_pitch = FIXED_INTEGERAL_PART(constants->maximum_elevation) * FIXED_ONE;
+		const fixed_angle min_pitch = FIXED_INTEGERAL_PART(-maximum_elevation) * FIXED_ONE;
+		const fixed_angle max_pitch = FIXED_INTEGERAL_PART(maximum_elevation) * FIXED_ONE;
 		const fixed_angle unclamped_physical_pitch = FIXED_INTEGERAL_PART(variables->elevation) * FIXED_ONE;
 		const fixed_angle unclamped_virtual_pitch = unclamped_physical_pitch + vir_aim_delta.pitch;
 		const fixed_angle clamped_physical_pitch = A1_PIN(unclamped_physical_pitch, min_pitch, max_pitch);
@@ -822,7 +836,7 @@ static void physics_update(
 	
 	// Clamp high-precision physical pitch to physics model limits
 	// (note that the low-precision pitch can slightly violate a non-integral lower bound due to rounding toward -inf)
-	variables->elevation= PIN(variables->elevation, -constants->maximum_elevation, constants->maximum_elevation);
+	variables->elevation= PIN(variables->elevation, -maximum_elevation, maximum_elevation);
 	
 	// If we're explicitly recentering and have reached or passed 0 pitch, stop at 0
 	if ((variables->flags&_RECENTERING_BIT) && !(action_flags&_absolute_pitch_mode))

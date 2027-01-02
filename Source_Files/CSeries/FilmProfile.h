@@ -118,6 +118,8 @@ struct FilmProfile
 	bool hotkey_fix; // hotkeys no longer work when player is dead or carrying the ball
 	bool finally_respawn; // the player can respawn after 15 seconds regardless of being stationary
 	bool overhead_map_terminal; // allow to enter terminals with the overhead map active
+
+	bool look_further; // the browser version looks further up and down than the physics files say
 };
 
 extern FilmProfile film_profile;
@@ -132,6 +134,7 @@ enum FilmProfileType {
 	FILM_PROFILE_ALEPH_ONE_1_4,
 	FILM_PROFILE_ALEPH_ONE_1_7,
 	FILM_PROFILE_DEFAULT,
+	FILM_PROFILE_ALEPH_ONE_1_11, // only for films; preferences stop at the default
 	//!\\ if you add a film profile, make sure to connect it in interface.cpp!
 };
 

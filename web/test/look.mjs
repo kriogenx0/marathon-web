@@ -1,6 +1,6 @@
 // Looking around: with settings saved by an older version, the mouse turns the
 // player and looks up, and walking leaves the view where the player looks.
-// Looking up as far as it goes stops there, without springing back.
+// Looking up as far as it goes stops at 55 degrees, without springing back.
 //
 //   node web/test/look.mjs [url]          (default http://127.0.0.1:8080/)
 //
@@ -99,7 +99,7 @@ try {
     await sleep(1_500);
     const seen = await page.evaluate(() => drawn.slice());
     const end = seen.at(-1), furthest = way < 0 ? Math.max(...seen) : Math.min(...seen);
-    check(seen.length > 5 && Math.abs(end) > 25 && Math.abs(furthest - end) < 0.1,
+    check(seen.length > 5 && Math.abs(end) > 54 && Math.abs(furthest - end) < 0.1,
       `looking ${way < 0 ? 'up' : 'down'} stops at the limit (furthest ${furthest.toFixed(2)}, then ${end.toFixed(2)})`);
   }
 } catch (e) {

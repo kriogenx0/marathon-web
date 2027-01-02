@@ -271,6 +271,9 @@ Engine changes for the browser:
   - `GameWorld/interpolated_world.cpp`: the picture follows the mouse and touch
     on the next frame, not after the next game tick or two. The game itself
     gets the same motion at the same time as before.
+  - `GameWorld/physics.cpp`: looking up and down goes to 55° instead of the 30°
+    in the physics files (`look_further` in `CSeries/FilmProfile.h`). Older
+    films keep 30°, so they still play back as recorded.
   - `Misc/vbl.cpp`: the glance left and right keys do nothing until quick looks
     are turned on (a setting on the page).
 

@@ -180,9 +180,10 @@ enum recording_version {
 	RECORDING_VERSION_ALEPH_ONE_1_4 = 11,
 	RECORDING_VERSION_ALEPH_ONE_1_7 = 12,
 	RECORDING_VERSION_ALEPH_ONE_1_11 = 13,
+	RECORDING_VERSION_BROWSER_LOOK_FURTHER = 113,	// well clear of Aleph One's next ones
 };
-const short default_recording_version = RECORDING_VERSION_ALEPH_ONE_1_11;
-const short max_handled_recording= RECORDING_VERSION_ALEPH_ONE_1_11;
+const short default_recording_version = RECORDING_VERSION_BROWSER_LOOK_FURTHER;
+const short max_handled_recording= RECORDING_VERSION_BROWSER_LOOK_FURTHER;
 
 #include "screen_definitions.h"
 #include "interface_menus.h"
@@ -2755,6 +2756,9 @@ static bool begin_game(
 						load_film_profile(FILM_PROFILE_ALEPH_ONE_1_7);
 						break;
 					case RECORDING_VERSION_ALEPH_ONE_1_11:
+						load_film_profile(FILM_PROFILE_ALEPH_ONE_1_11);
+						break;
+					case RECORDING_VERSION_BROWSER_LOOK_FURTHER:
 						load_film_profile(FILM_PROFILE_DEFAULT);
 						break;
 					default:
