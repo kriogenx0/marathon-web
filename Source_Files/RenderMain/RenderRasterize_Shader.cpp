@@ -24,6 +24,7 @@
 #include "weapons.h"
 #include "AnimatedTextures.h"
 #include "ContactShade.h"
+#include "TracedLight.h"
 #include "LitModels.h"
 #include "OGL_Faders.h"
 #include "OGL_Textures.h"
@@ -238,6 +239,7 @@ void RenderRasterize_Shader::render_tree() {
 
 	ForgetUnseenBlood();
 	BeginContactShade(*RSPtr);
+	TracedLight::Begin();
 
 	weaponFlare = PIN(view->maximum_depth_intensity - NATURAL_LIGHT_INTENSITY, 0, FIXED_ONE)/float(FIXED_ONE);
 	selfLuminosity = PIN(NATURAL_LIGHT_INTENSITY, 0, FIXED_ONE)/float(FIXED_ONE);
@@ -991,7 +993,9 @@ void RenderRasterize_Shader::render_node_floor_or_ceiling(clipping_window_data *
 		glTexCoordPointer(2, GL_FLOAT, 0, texcoord_array);
 
 		if (cornered) ShadeFloorOrCeiling(*Shader::get(Shader::S_Bump), polygon_index, ceil);
+		const bool traced = cornered && TracedLight::FloorOrCeiling(polygon_index, ceil, surface->lightsource_index, vertex_array, vertex_count);
 		glDrawArrays(GL_POLYGON, 0, vertex_count);
+		if (traced) TracedLight::End();
 
 		// see note 2 above; pulsate uniform should stay set from setupWall call
 		if (setupGlow(view, TMgr, 0, intensity, weaponFlare, selfLuminosity, offset, renderStep)) {
@@ -1119,7 +1123,9 @@ void RenderRasterize_Shader::render_node_side(clipping_window_data *window, vert
 			glTexCoordPointer(2, GL_FLOAT, 0, texcoord_array);
 			
 			if (cornered) ShadeWall(*Shader::get(Shader::S_Bump), polygon_index, vertex[0], vertex[1], vertices[2].z, vertices[0].z);
+			const bool traced = cornered && TracedLight::Wall(surface->side_index, surface->lightsource_index, surface->ambient_delta, vertex_array, vertex_count);
 			glDrawArrays(GL_QUADS, 0, vertex_count);
+			if (traced) TracedLight::End();
 
 			if (setupGlow(view, TMgr, wobble, intensity, weaponFlare, selfLuminosity, offset, renderStep)) {
 				glDrawArrays(GL_QUADS, 0, vertex_count);

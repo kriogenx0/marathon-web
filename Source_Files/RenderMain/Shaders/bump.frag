@@ -2,6 +2,7 @@ R"(
 
 uniform sampler2D texture0;
 uniform sampler2D texture1;
+uniform sampler2D texture2; // the light that falls here from elsewhere (TracedLight.cpp)
 uniform float pulsate;
 uniform float wobble;
 uniform float glow;
@@ -51,6 +52,17 @@ float openness(void) {
 		if (away < REACH) closed += (edge.x - x) * nearness(away) * atan(max(turned, 0.01), dot(a, b)) * 0.63662;
 	}
 	return exp(-flashAt.w * closed);
+}
+
+varying vec4 traced;
+const float OWN = 0.45; // how much of a surface's own light is left: the rest is BOUNCE in TracedLight.cpp
+
+// What falls here from all around. Its own light source may be brighter or darker than usual now.
+vec3 traced_light(float now) {
+	vec4 kept = texture2D(texture2, traced.xy);
+	float own = min(now / traced.z, 4.0);
+	vec3 falls = kept.rgb * kept.rgb * 4.0;
+	return falls * falls * mix(1.0, own * own, kept.a);
 }
 
 varying vec3 viewXY;
@@ -133,6 +145,7 @@ void main (void) {
 	else {
 		// What shines itself is not darker in a corner.
 		float shines = smoothstep(0.75, 1.0, max(color.r, max(color.g, color.b)));
+		if (traced.z > 0.001) { intensity = mix(sqrt(intensity * intensity * OWN + traced_light(vertexColor.r)), intensity, shines); }
 		intensity *= mix(openness(), 1.0, shines);
 	}
 	vec3 light = clamp(intensity, glow, 1.0);

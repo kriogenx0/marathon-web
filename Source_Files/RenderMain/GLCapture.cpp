@@ -214,6 +214,11 @@ void put_header(int kind, GLenum mode, int count) {
 	GLint viewport[4];
 	glGetIntegerv(GL_VIEWPORT, viewport);
 	for (int i = 0; i < 4; ++i) put(viewport[i]);
+
+	unit = get_int(GL_ACTIVE_TEXTURE);
+	glActiveTexture(GL_TEXTURE2);
+	put(get_int(GL_TEXTURE_BINDING_2D));
+	glActiveTexture(unit);
 }
 
 void finish_record(size_t start) {

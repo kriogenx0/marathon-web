@@ -276,7 +276,7 @@ void RenderShadows(short polygon_index)
 		for (int i = 0; i < polygon->vertex_count && !shape.empty(); ++i)
 		{
 			const auto &a = corners[i], &b = corners[(i + 1) % polygon->vertex_count];
-			const auto inside = [&](const Corner& p) { return winds * (b[0] - a[0]) * (p.at[1] - a[1]) - (b[1] - a[1]) * (p.at[0] - a[0]); };
+			const auto inside = [&](const Corner& p) { return winds * ((b[0] - a[0]) * (p.at[1] - a[1]) - (b[1] - a[1]) * (p.at[0] - a[0])); };
 			rest.clear();
 			for (size_t k = 0; k < shape.size(); ++k)
 			{
