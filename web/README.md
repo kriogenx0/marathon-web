@@ -137,6 +137,19 @@ Or build the same image CI deploys: `docker build -t marathon-web .` and
 `.webp` and `.jpg` (16:10, 640x400 and 1280x800). The Dance Party Games site
 loads its picture of the game from there, so keep the names when replacing them.
 
+## The picture on shared links
+
+`web/dpg/link-preview.jpg` (1200x630, `og:image` in `web/shell.html`) is what chats
+and social sites show with a link to the game. `tools/link-preview/make.mjs`
+stages it in the running game and puts the title on it:
+
+```sh
+node tools/link-preview/make.mjs https://marathon.dancepartygames.com/
+```
+
+Those sites keep the old picture for days under the same address. Give a new
+picture a new file name to have it shown at once.
+
 ## Test
 
 `web/test/smoke.mjs` plays the build in headless Chromium: the page loads, the
