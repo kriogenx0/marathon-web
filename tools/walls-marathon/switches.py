@@ -348,31 +348,40 @@ def alien_save_terminal(w):
         w.ink += (rgb("8a5c30") * .8) * k[..., None]
     # The dome in its worn lip.
     w.up(disc(cx, cy, r + 2.6), 2.2, 2).paint(ring(cx, cy, r + 1, 2), "a87840", .8, mat="hide", bare=.5)
-    glass = disc(cx, cy, r)
+    glass = disc(cx, cy, r) + .15 * noise(w.n(60), 4, 60, 1.3)     # chipped, not turned on a lathe
     u, v = (X - cx) / r, (Y - cy) / r
     k = np.sqrt(np.clip(1 - u * u - v * v, 0, 1))
     w.h = np.where(glass < 0, w.h - 1.5 + 9 * k, w.h)
     w.edge(glass)
-    room = .62 * np.exp(-((u + .56) ** 2 + (v + .52) ** 2) / .075) + .34 * step(.74, 1.0, 1 - k) * step(-.1, .9, (u + v) / 1.4)
+    room = .62 * np.exp(-((u + .56) ** 2 + (v + .52) ** 2) / .075) + .6 * step(.5, 1.0, 1 - k) * step(-.1, .9, (u + v) / 1.4)
     w.paint(glass, rgb("060706") + rgb("a8723c") * (room * (1 + .06 * noise(w.n(61), 3, 40)))[..., None], mat="glass", bare=.3)
-    # What it shows: Bungie's figures, and his writing in its own shapes.
-    green, red = "08753f", "d80a08"
-    lines = either(path([(64.5, 11), (64.5, 94)], .8), path([(80.5, 29), (80.5, 51.3), (65, 51.3)], .9), path([(80.5, 34), (90, 34)], .9),
-                   path([(88.4, 29), (90, 35), (90, 59.5)], 1.3), ring(61.5, 25.7, 9, 1.3), ring(61.5, 25.7, 5.5, 1.4), disc(61.5, 25.7, 2.7),
-                   abs(disc(35, 65.2, 4, 5.5)) - .6, path([(39, 65.6), (49, 66.4)], 1.2), box(48, 65.1, 80, 67.7, .3))
-    marks = either(poly((93.6, 49.6), (91, 55.8), (96.3, 55.8)), poly((85.6, 69), (83, 74.2), (88.2, 74.2)), disc(33.6, 65.1, 1.5, 2.1),
-                   *(box(a - 1.1, b - 1.1, a + 1.1, b + 1.1, .3) for a, b in ((59.3, 47.2), (57, 51), (61.6, 51))))
-    faint = either(*(box(a - .8, b - .8, a + .8, b + .8, .3) for a, b in ((96, 63.6), (94.3, 66.4), (97.1, 66.6))))
-    p = before(w)
-    ink = blur(p[..., 1] - p[..., 0] * 1.05, .16)
-    script = both((.13 - ink) * 25, less(grow(glass, -1.2), grow(either(lines, marks), 1.7)))
-    for d, c, a in ((either(lines, script), green, 1), (marks, red, 1), (faint, red, .5)):
-        d = both(d, grow(glass, -.3))
-        bloom = step(3.2, 0, d) ** 2 * inside(glass)
-        w.ink += (rgb(c) * .16 * a) * bloom[..., None]
-        w.paint(d, c, a, edge=False, bare=0)
-        w.light = np.maximum(w.light, a * inside(d))
-        w.glow = w.glow + rgb(c) * (a * np.maximum(inside(d), .14 * bloom))[..., None]
+    # What it shows: Bungie's own strokes, as if painted by hand. Alex likes them
+    # uneven ("this feels more like a drawing and i like that", 2027-01-02), so
+    # nothing here is a ruled line or a true circle: the outline, the thickness
+    # and the light and dark along a stroke are the earlier picture's.
+    p = np.asarray(Image.open(w.before).convert("RGB").resize((N, N), Image.BICUBIC), np.float32) / 255
+    p = np.clip(p + .8 * (p - blur(p, .5)), 0, 1)
+    shown = inside(grow(glass, -.9), .5)
+    rough = .012 * noise(w.n(62), 30, 260, .6)     # a dry brush's edge
+    bristles = 1 + .1 * noise(w.n(63), 12, 220, .7) + .05 * noise(w.n(64), 60, 400, .3)
+    for strength, tint, low, high, usual in (
+            (p[..., 1] - 1.05 * p[..., 0], "087a3a", .1, .145, .36),
+            (p[..., 0] - 1.75 * np.maximum(p[..., 1], p[..., 2]), "d80c08", .2, .32, .9)):
+        full = np.maximum(strength, 0)
+        m = step(low, high, full + rough * (full > low * .5)) * shown
+        # Light and dark along the stroke, a little stronger than it was.
+        local = blur(full * m, .4) / np.maximum(blur(m, .4), .02)
+        shade = np.clip(np.maximum(local / usual, 0) ** 1.25, .3, 1.6) * np.clip(bristles, .7, 1.3)
+        c = np.clip((.45 * rgb(tint) * shade[..., None] + .5 * p * np.clip(bristles, .7, 1.3)[..., None]), 0, 1)
+        bloom = np.clip(blur(m, 1.3), 0, 1) * shown
+        w.ink = w.ink + rgb(tint) * .1 * bloom[..., None]
+        w.ink = w.ink * (1 - m[..., None]) + c * m[..., None]
+        w.light = np.maximum(w.light, m)
+        w.glow = w.glow * (1 - m[..., None]) + c * m[..., None] + rgb(tint) * (.08 * bloom * (1 - m))[..., None]
+    # The red that shows through between the rings.
+    hint = blur(np.clip(p[..., 0] - .9 * p[..., 1] - .02, 0, .2), .3) * inside(disc(61.5, 25.7, 8.6), .8) * (1 - w.light) * 1.6
+    w.ink += hint[..., None] * rgb("ff2a20")
+    w.glow = w.glow + hint[..., None] * rgb("ff2a20") * .8
 
 
 MARATHON[24][3] = (lambda w: (alien_save_terminal(w), weather(w)), "hide", dict(tone=2, keep=.9, drip=.5))
