@@ -20,8 +20,9 @@ vec4 picture(float u, float v) {
 	float low = floor(offsety);
 	float inside = clamp(v, low + 0.001, low + 0.999);
 	float past = abs(v - inside);
+	vec4 edge = texture2D(texture0, vec2(u, repeat > 0.5 ? v : inside));
 	if (repeat > 0.5 || past == 0.0)
-		return texture2D(texture0, vec2(u, v));
+		return edge;
 	float spread = min(past, 0.04) * 0.25;
 	vec4 sum = vec4(0.0);
 	for (int i = -6; i <= 6; i++)
@@ -29,7 +30,9 @@ vec4 picture(float u, float v) {
 	vec4 even = vec4(0.0);
 	for (int i = 0; i < 16; i++)
 		even += texture2D(texture0, vec2((float(i) + 0.5) / 16.0, inside));
-	return mix(sum / 13.0, even / 16.0, smoothstep(0.0, 0.2, past));
+	// Right at the edge these may come from too coarse a copy of the picture,
+	// as a pixel beside them takes the other way: a thin line.
+	return mix(edge, mix(sum / 13.0, even / 16.0, smoothstep(0.0, 0.2, past)), smoothstep(0.004, 0.02, past));
 }
 // How far the sky moves down as the player looks up. Past 30 degrees it keeps
 // up with the walls.

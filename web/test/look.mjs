@@ -45,6 +45,8 @@ const move = (x, y) => page.evaluate(({ x, y }) => document.getElementById('canv
 try {
   await page.goto(URL);
   await page.waitForFunction(() => typeof FS !== 'undefined' && !document.getElementById('play').disabled);
+  // The button comes on before the engine has its memory.
+  await until(() => page.evaluate(() => { try { FS.writeFile('/tmp/ready', 'yes'); return true; } catch { return false; } }), 60_000);
   await page.evaluate(({ prefs, lua }) => {
     FS.mkdirTree('/home/web_user/.alephone');
     FS.writeFile('/home/web_user/.alephone/Marathon Infinity Preferences', prefs);
