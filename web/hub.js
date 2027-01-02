@@ -391,5 +391,8 @@
     return sending;
   }
 
-  window.marathonHub = { on, player, load, save, pack, unpack, revertTarget, toBase64, fromBase64, RESUME, SAVE_DIRS };
+  window.marathonHub = {
+    get canSave() { return canSave; },
+    on, player, load, save, pack, unpack, revertTarget, toBase64, fromBase64, RESUME, SAVE_DIRS,
+  };
 })();

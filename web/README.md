@@ -10,7 +10,9 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
 
 One page and one engine play all three (`games.js`). The page loads the game in
 `?game=marathon`, `?game=marathon2` or `?game=infinity`, or else the one played
-last in that browser. A first visit, or `?choose`, asks which.
+last in that browser. A first visit, or `?choose`, asks which. OTHER GAMES on the
+pause screen and the main menu saves the game in progress and goes back to that
+choice.
 
 | | Marathon | Marathon 2 | Marathon Infinity |
 | --- | --- | --- | --- |

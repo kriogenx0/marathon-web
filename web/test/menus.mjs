@@ -2,11 +2,12 @@
 // download offers a retry; by touch, a terminal can be read and left, the pause
 // screen, settings, level and saved-game lists work, and every button is big
 // enough; exiting a game keeps it for CONTINUE; a game controller works the
-// menus and changes the hints; captions, fewer flashes and the full screen.
+// menus and changes the hints; another game can be chosen and gone back from;
+// captions, fewer flashes and the full screen.
 //
 //   node web/test/menus.mjs [url] [part...]   (default http://127.0.0.1:8080/, all parts)
 //
-// Parts: download, touch, desktop, controller. They are independent, so they
+// Parts: download, touch, desktop, games, controller. They are independent, so they
 // can run side by side. Needs the same setup as smoke.mjs.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
@@ -260,6 +261,55 @@ const parts = {
     // Saved while playing, without pausing or leaving.
     await page.evaluate(() => localStorage.removeItem('marathon.resume.game'));
     check(await until('a save', () => page.evaluate(() => !!localStorage.getItem('marathon.resume.game')), 40_000), 'the game in progress is saved every 30 seconds');
+    check(!page.problems.length, `no page errors (${page.problems})`);
+    await page.context().close();
+  },
+
+  // From a game in progress to another game and back, by way of the pause
+  // screen and then the main menu, without losing anything.
+  async games() {
+    const page = await open(PHONE);
+    const size = await page.evaluate(() => [innerWidth, innerHeight].join());
+    const loaded = (id) => page.waitForFunction((id) => window.marathonGames?.id === id &&
+      document.getElementById('play')?.disabled === false, id, { timeout: 180_000 });
+    const choosing = () => page.waitForFunction(() => window.marathonGames?.id === null && document.querySelectorAll('#games a').length === 3);
+    const paused = async () => {
+      await page.evaluate(() => Module._marathon_touch_menu());
+      return until('the pause screen', () => visible(page, '#pause'), 10_000);
+    };
+    check(await newGame(page), `a game starts (${size})`);
+    check(await until('a save', () => page.evaluate(() => Module._marathon_resume_save() === 1), 20_000), 'there is a game to keep');
+    await paused();
+
+    // Storage that is full: nothing is lost without asking.
+    await page.evaluate(() => {
+      window.setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw new Error('full'); };
+    });
+    await page.tap('#pause-games');
+    check(await until('a warning', () => page.evaluate(() => /could not be saved/.test(document.getElementById('notice').textContent)), 15_000) &&
+      await visible(page, '#pause') && await page.isEnabled('#pause-games'), 'a game that can’t be saved isn’t left without asking');
+    await shot(page, 'games-warning');
+    await page.evaluate(() => { Storage.prototype.setItem = window.setItem; });
+
+    await page.tap('#pause-games');
+    await choosing();
+    check(true, 'OTHER GAMES on the pause screen goes to the choice of games');
+    await shot(page, 'games-choice');
+    await page.tap('#games a[data-game="marathon"]');
+    await loaded('marathon');
+    check(await page.textContent('#play') === 'PLAY', 'another game loads from there, with nothing to continue');
+    await press(page, '#play');
+    await until('the main menu', async () => { await page.keyboard.press('Escape'); await sleep(500); return visible(page, '#mainmenu'); }, 90_000);
+    check(/Marathon 2, Infinity/.test(await page.textContent('#othergames')), 'its main menu names the other two');
+    await shot(page, 'games-mainmenu');
+    await page.tap('#othergames');
+    await choosing();
+    await page.tap('#games a[data-game="infinity"]');
+    await loaded('infinity');
+    check(await page.textContent('#play') === 'CONTINUE', 'going back to the first game offers to continue it');
+    await press(page, '#play');
+    check(await until('the game', async () => await visible(page, '#pause') || await playing(page), 90_000), 'and it continues');
     check(!page.problems.length, `no page errors (${page.problems})`);
     await page.context().close();
   },
