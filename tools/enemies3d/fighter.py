@@ -1,6 +1,7 @@
 """The Pfhor fighter, modelled after its sprites (Shapes collection 9)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Biped, Creature, Glow, Material, chain, gem, loft_y, mirrored, noise, scatter, sides, slim, smooth, tear, tube
 from rig import Part, Skeleton, aim, turn, unit
@@ -365,6 +366,17 @@ def remains(yaw=0.0):
     return w
 
 
+def soft(keys):
+    return kit.play(RIG, pose(**GUARD), keys, 4)
+
+
+def others(mesh):
+    body = falls.Body(RIG, mesh, BODY, pose, props=["Staff"], loose=["Shock", *TRAIL])
+    ways = body.ways(REEL, soft) + [falls.turned_over(RIG, soft, dying_soft())]
+    burst = falls.scattered(RIG, sequences()[1][1])
+    return {3: ways, 5: falls.last_of(ways), 1: burst, 6: falls.last_of(burst)}
+
+
 def sequences():
     corpses = [lying(knees=1.15)] * 6
     return {0: ("moving", run()), 1: ("dying (hard)", kit.play(RIG, pose(**GUARD), dying_hard(), 3)), 2: ("attacking", attack()),
@@ -428,5 +440,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("fighter", "The Pfhor fighter", 9, RIG, parts, sequences(), MATERIALS, scale=.95,
+    Creature("fighter", "The Pfhor fighter", 9, RIG, parts, sequences(), MATERIALS, others=others, scale=.95,
              stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.", detail=1.4, flash=(SHOCK, (.5, .48, .32), 300)).main()

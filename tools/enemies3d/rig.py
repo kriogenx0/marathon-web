@@ -361,10 +361,10 @@ def colour(value, material, ramps):
 
 # ---- file ----
 
-def write_dim3(path, poses_path, mesh, skeleton, sequences):
+def write_dim3(path, poses_path, mesh, skeleton, sequences, others=()):
     """The mesh and the poses, in two files because the engine can only place
     bones in a pose once it has read all bones. sequences: lists of world poses,
-    one for each of the sprite's frames."""
+    one for each of the sprite's frames. others: more of them, which don't count for its size."""
     v, n = mesh.v @ TO_ENGINE.T, mesh.n @ TO_ENGINE.T
     everything = np.concatenate([mesh.posed(skeleton, w)[0] for s in sequences for w in s]) @ TO_ENGINE.T
     everything = everything[np.abs(everything).max(1) < 1e5]  # not what is put away
@@ -383,21 +383,20 @@ def write_dim3(path, poses_path, mesh, skeleton, sequences):
     size = _write_packed(packed, v, n, mesh, skeleton)
     size += _write(path, out)
 
+    packed = os.path.splitext(path)[0] + ".a1p"
+    size += write_packed_poses(packed, skeleton, [*sequences, *others])
+    return size + _write(poses_path, [f'<Model><Packed file="{os.path.basename(packed)}"/></Model>'])
+
+
+def write_packed_poses(path, skeleton, sequences):
+    """For each pose, for each bone, its turns and its move, in the format that Dim3_Loader.cpp describes."""
     poses = []
     for world in (w for s in sequences for w in s):
         local = skeleton.local(world)
         poses.append([[*dim3_angles(TO_ENGINE @ r @ TO_ENGINE.T), *(TO_ENGINE @ move)]
                       for r, move in (local[name] for name in skeleton.names)])
-    packed = os.path.splitext(path)[0] + ".a1p"
-    size += write_packed_poses(packed, [len(s) for s in sequences], np.round(poses, 2))
-    return size + _write(poses_path, [f'<Model><Packed file="{os.path.basename(packed)}"/></Model>'])
-
-
-def write_packed_poses(path, counts, poses):
-    """counts: how many poses each sequence has. poses: for each, for each bone,
-    its turns and its move, in the format that Dim3_Loader.cpp describes."""
-    poses = np.asarray(poses, "<f4")
-    data = b"A1P1" + np.array([poses.shape[1], len(counts), *counts], "<u4").tobytes() + poses.tobytes()
+    poses = np.round(poses, 2).astype("<f4")
+    data = b"A1P1" + np.array([poses.shape[1], len(sequences), *map(len, sequences)], "<u4").tobytes() + poses.tobytes()
     with open(path, "wb") as file:
         file.write(data)
     return len(data)
@@ -419,6 +418,25 @@ def _write_packed(path, v, n, mesh, skeleton):
     with open(path, "wb") as fh:
         fh.write(b"A1M1" + np.array([len(v), len(turns)], "<u4").tobytes() + vertices.tobytes() + corners.tobytes())
     return os.path.getsize(path)
+
+
+class PackedMesh:
+    """The mesh of a model that is already written, to add poses to it: making it
+    again takes minutes and changes its skin."""
+
+    def __init__(self, path, skeleton):
+        data = open(path, "rb").read()
+        assert data[:4] == b"A1M1", path
+        count, corners = np.frombuffer(data, "<u4", 2, 4)
+        kind = [("at", "<f4", 3), ("normal", "i1", 3), ("bones", "u1", 2), ("share", "u1"), ("pad", "u1", 2)]
+        vertices = np.frombuffer(data, kind, count, 12)
+        self.v, self.n = vertices["at"] @ TO_ENGINE, vertices["normal"] / 127.0 @ TO_ENGINE
+        names = skeleton.names
+        self.bones = [(names[a], names[b] if b != 255 else None, share / 100) for (a, b), share in zip(vertices["bones"], vertices["share"])]
+        ends = np.frombuffer(data, [("vertex", "<u2"), ("uv", "<u2", 2)], corners, 12 + vertices.nbytes)
+        self.t, self.uv = ends["vertex"].reshape(-1, 3).astype(int), ends["uv"].reshape(-1, 3, 2) / 65535.0
+
+    posed = Mesh.posed
 
 
 def _write(path, lines):

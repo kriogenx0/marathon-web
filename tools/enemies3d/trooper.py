@@ -1,6 +1,7 @@
 """The Pfhor trooper, modelled after its sprites (Shapes collection 8)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Biped, Burst, Creature, Material, chain, fold, loft_y, noise, scatter, sides, smooth, tear
 from rig import Part, Skeleton, turn, unit
@@ -277,10 +278,13 @@ def lying(yaw=0.0, knees=1.0, arms=0):
     return pose(**{**kit.lying(yaw, knees, arms, .87, 104), "prop_side": (0, 1, 0), "grip_r": -88})
 
 
+REEL = dict(gores="bleed", pelvis=(0, 430, -50), hips=turn(-10, 10), chest=turn(-24, 14), foot_l=(50, 96, 90), toes_l=turn(-20), foot_r=(-40, 0, -20),
+            prop=(-190, 520, 90), prop_way=(-.7, .5, .5), prop_side=(0, .4, 1), grip_r=-88, hand_l=(220, 640, 40), elbow_l=(.4, -1, -.3))
+
+
 def dying():
     return [
-        pose(gores="bleed", pelvis=(0, 430, -50), hips=turn(-10, 10), chest=turn(-24, 14), foot_l=(50, 96, 90), toes_l=turn(-20), foot_r=(-40, 0, -20),
-             prop=(-190, 520, 90), prop_way=(-.7, .5, .5), prop_side=(0, .4, 1), grip_r=-88, hand_l=(220, 640, 40), elbow_l=(.4, -1, -.3)),
+        pose(**REEL),
         pose(gores="bleed", pelvis=(0, 330, -70), hips=turn(-20, 6), chest=turn(-34, 6), foot_l=(90, 0, 90), foot_r=(-66, 0, 40),
              prop=(-230, 200, 90), prop_way=(-.95, .1, .3), prop_side=(0, .4, 1), hand_l=(180, 420, 90), hand_r=(-190, 470, 60),
              elbow_l=(.4, -1, -.3), elbow_r=(-.4, -1, -.3)),
@@ -289,6 +293,15 @@ def dying():
              elbow_l=(.4, -1, -.3), elbow_r=(-.4, -1, -.3)),
         lying(0, 1.1, 0),
     ]
+
+
+def soft(keys):
+    return kit.play(RIG, pose(**AIM), keys, 4)
+
+
+def others(mesh):
+    ways = falls.Body(RIG, mesh, BODY, pose, props=["Gun"]).ways(REEL, soft) + [falls.turned_over(RIG, soft, dying())]
+    return {3: ways, 7: falls.last_of(ways)}
 
 
 def sequences():
@@ -365,6 +378,6 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("trooper", "The Pfhor trooper", 8, RIG, parts, sequences(), MATERIALS, scale=1.02,
+    Creature("trooper", "The Pfhor trooper", 8, RIG, parts, sequences(), MATERIALS, others=others, scale=1.02,
              stays="The grenade (5) and the blood splash (8) stay sprites.", detail=1.25,
              flash=(MUZZLE, (2.5, 1.7, .12), 360)).main()

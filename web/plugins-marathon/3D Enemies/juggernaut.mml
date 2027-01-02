@@ -12,6 +12,12 @@
       <seq_map seq="2" model_seq="2"/>  <!-- missile shot -->
       <seq_map seq="5" model_seq="3"/>  <!-- dying -->
       <seq_map seq="6" model_seq="4"/>  <!-- exploding -->
+      <seq_map seq="5" model_seq="5" other="true"/>
+      <seq_map seq="5" model_seq="6" other="true"/>
+      <seq_map seq="5" model_seq="7" other="true"/>
+      <seq_map seq="6" model_seq="8" other="true"/>
+      <seq_map seq="6" model_seq="9" other="true"/>
+      <seq_map seq="6" model_seq="10" other="true"/>
       <flash model_seq="1" frame="0" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
       <flash model_seq="1" frame="1" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>
       <flash model_seq="1" frame="2" x="860" y="0" z="720" reach="330" red="0.46" green="0.37" blue="0.02"/>

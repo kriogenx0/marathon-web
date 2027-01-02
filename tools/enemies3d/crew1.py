@@ -2,6 +2,7 @@
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+import falls
 import kit
 from kit import A, MARATHON, Collection, Creature, Material, chain, noise, smooth, tube
 from human import Human
@@ -13,6 +14,7 @@ CLOTH, LEATHER, SKIN, HAIR, EYE, PATCH, GORE, GUT, WOUND = range(9)
 
 # What bursts hangs on bones of its own: the body's own bones stay, for what they carry.
 BLEEDS = ("Soak", "Exit", "Exit2", "Cough", "Cough2", "Burst", "Burst2")
+TORN = ("UArmL", "UArmR", *(f"Gore{i}" for i in range(5)))  # when he bursts
 LOOSE = {"Breast": "Chest", "Hip": "Pelvis", "CapL": "UArmL", "CapR": "UArmR"}
 
 
@@ -409,11 +411,22 @@ def bled(poses, hard=False):
     return poses
 
 
+def soft(keys):
+    return bled(kit.play(RIG, pose(**STAND), keys, 4))
+
+
+def others(mesh):
+    """The crew's other deaths, and the body that each leaves."""
+    ways = falls.Body(RIG, mesh, WHO.body, pose, loose=BLEEDS, on=LOOSE).ways(HURT, soft) + [falls.turned_over(RIG, soft, [pose(**HURT), pose(**THROWN), fallen()])]
+    burst = falls.scattered(RIG, sequences()[3][1], TORN)
+    return {1: ways, 2: falls.last_of(ways), 3: burst, 4: falls.last_of(burst)}
+
+
 def sequences():
     still = pose(**STAND)
-    soft = bled(kit.play(RIG, still, [pose(**HURT), pose(**THROWN), fallen()], 4))
+    down = soft([pose(**HURT), pose(**THROWN), fallen()])
     hard = bled(kit.play(RIG, still, dying_hard(), 3), hard=True)
-    return {0: ("running", run()), 1: ("dying", soft), 2: ("dead", [soft[-1]] * 4), 3: ("dying (hard)", hard), 4: ("dead (hard)", [hard[-1]] * 2), 5: ("standing", [still]), 7: ("exploding", 3)}
+    return {0: ("running", run()), 1: ("dying", down), 2: ("dead", [down[-1]] * 4), 3: ("dying (hard)", hard), 4: ("dead (hard)", [hard[-1]] * 2), 5: ("standing", [still]), 7: ("exploding", 3)}
 
 
 # ---- surfaces ----
@@ -487,4 +500,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("crew1", "The first game's crew", 12, RIG, parts, sequences(), MATERIALS, first=True, stays="Its blood splash (6) stays a sprite.", detail=1.0, size=1024).main()
+    Creature("crew1", "The first game's crew", 12, RIG, parts, sequences(), MATERIALS, others=others, first=True, stays="Its blood splash (6) stays a sprite.", detail=1.0, size=1024).main()

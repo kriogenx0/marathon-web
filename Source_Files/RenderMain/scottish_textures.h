@@ -165,10 +165,11 @@ struct rectangle_definition
 	float Variety;				// Tells the object from others of its kind, 0 to 1
 	const struct object_data* Creature;	// Whose wounds show on the model
 	const struct object_data* Carrier;	// The same, or what carries it, as legs do a torso
+	const struct ModelMotion* Motion;	// How a creature gets from one action to the next (see ModelMotion.h)
 	bool Effect;				// An explosion, a hit or a splash, which can be right at a wall
 	world_point3d Position;		// In overall world coordinates
 	short ProjDistance;			// Of centroid, from view plane
-	short Azimuth;				// Facing angle
+	float Azimuth;				// Facing angle
 	float Scale;				// how big
 	float HorizScale;			// For teleporting
 	short LiquidRelHeight;		// Relative to object location
@@ -179,7 +180,7 @@ struct rectangle_definition
 
 	// Constructor required defaults
 	rectangle_definition() :
-		LowLevelShape(0), Variety(0), Creature(nullptr), Carrier(nullptr), Effect(false) {}
+		LowLevelShape(0), Variety(0), Creature(nullptr), Carrier(nullptr), Motion(nullptr), Effect(false) {}
 };
 
 struct polygon_definition

@@ -3,6 +3,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation
 
+import falls
 import kit
 from kit import A, Creature, Glow, Material, chain, loft_y, rest, sides, smooth, tube
 from rig import Part, Skeleton, noise, turn, unit
@@ -306,6 +307,15 @@ def bursting(count=10):
     return out
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    down, apart = falling(), bursting()
+    down2, apart2 = falls.mirrored(RIG, down), falls.mirrored(RIG, apart)
+    pieces = ("Wing", "Jet", "Head", "Jaw")
+    ways = [apart2, falls.spun(falls.flung(RIG, apart, 1.3, 1, pieces), 130), falls.spun(falls.flung(RIG, apart2, 1.3, 2, pieces), -100)]
+    return {2: [down2, down, down2], 3: ways, 4: falls.last_of(ways, RIG, "Puff", "Turn")}
+
+
 def sequences():
     return {0: ("moving", [pose()]), 1: ("firing", firing()),
             2: ("dying", falling()), 3: ("exploding", bursting()),
@@ -349,5 +359,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("hummer", "The flying drone", 15, RIG, parts, sequences(), MATERIALS, stays="Its bolt (5), the bolt's burst (6) and the sparks (7) stay sprites.", detail=1.2,
+    Creature("hummer", "The flying drone", 15, RIG, parts, sequences(), MATERIALS, others=others, stays="Its bolt (5), the bolt's burst (6) and the sparks (7) stay sprites.", detail=1.2,
              flash=(SHOT, (.08, 1.1, .15), 40)).main()

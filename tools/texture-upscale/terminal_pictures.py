@@ -12,6 +12,9 @@ directly (picture_to_surface).
   python3 terminal_pictures.py upscale MODEL.pth OUT IN.png...
   python3 terminal_pictures.py plugin MAP UPSCALED_DIR PLUGIN_DIR
 
+A PNG already in the plugin is kept instead of the upscaled picture: the
+logos that tools/terminals/logos.py redraws.
+
 Model: realesr-general-x4v3.pth (github.com/xinntao/Real-ESRGAN releases
 v0.2.5.0); RealESRGAN_x4plus blurred line drawings and small numbers. Needs
 torch, spandrel, pillow, numpy (see README.md).
@@ -161,6 +164,9 @@ def plugin(map_path, upscaled, out):
     os.makedirs(os.path.join(out, 'pictures'), exist_ok=True)
     entries = []
     for i in shown(picts(map_path)):
+        if os.path.exists(os.path.join(out, 'pictures', '%d.png' % i)):
+            entries.append('    <resource type="PICT" id="%d" data="pictures/%d.png"/>' % (i, i))
+            continue
         src = os.path.join(upscaled, '%d.png' % i)
         if not os.path.exists(src):
             print('missing', src); continue

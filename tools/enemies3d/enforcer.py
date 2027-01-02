@@ -1,6 +1,7 @@
 """The Pfhor enforcer, modelled after its sprites (Shapes collection 14)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Biped, Burst, Creature, Material, carry, chain, loft_y, scatter, sides, tear
 from rig import Part, Skeleton, aim, noise, turn, unit
@@ -363,6 +364,17 @@ def remains(yaw=0.0):
     return blown(w)
 
 
+def soft(keys):
+    return kit.play(RIG, pose(**HOLD), keys, 4)
+
+
+def others(mesh):
+    body = falls.Body(RIG, mesh, BODY, pose, props=["Gun"])
+    ways = body.ways(REEL, soft, cloak_l=(turn(-4, 0, 6), (0, 0, 0)), cloak_r=(turn(-4, 0, -6), (0, 0, 0)), gown=(turn(), (0, 0, 0))) + [falls.turned_over(RIG, soft, dying_soft())]
+    burst = falls.scattered(RIG, sequences()[6][1])
+    return {3: ways, 4: falls.last_of(ways), 6: burst, 7: falls.last_of(burst)}
+
+
 def sequences():
     return {0: ("stationary", [pose(**HOLD)]), 1: ("moving", glide()), 2: ("firing", fire()), 3: ("dying (soft)", kit.play(RIG, pose(**HOLD), dying_soft(), 4)),
             4: ("dead (soft)", [lying(0, 1.2)] * 2), 6: ("dying (hard)", kit.play(RIG, pose(**HOLD), dying_hard(), 4, gush=(.12, .9))), 7: ("dead (hard)", [remains()] * 2)}
@@ -409,5 +421,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("enforcer", "The Pfhor enforcer", 14, RIG, parts, sequences(), MATERIALS, stays="The blood splash (5) stays a sprite.", detail=1.15,
+    Creature("enforcer", "The Pfhor enforcer", 14, RIG, parts, sequences(), MATERIALS, others=others, stays="The blood splash (5) stays a sprite.", detail=1.15,
              flash=(MUZZLE, (1.5, 1.0, .2), 340)).main()

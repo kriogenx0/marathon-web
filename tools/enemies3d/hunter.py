@@ -1,6 +1,7 @@
 """The Pfhor hunter, modelled after its sprites (Shapes collection 5)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Biped, Burst, Creature, Material, chain, fold, loft_y, noise, scatter, sides, smooth, tear
 from rig import Part, Skeleton, turn, unit
@@ -300,6 +301,16 @@ def remains(yaw=0.0):
     return w
 
 
+def soft(keys):
+    return kit.play(RIG, pose(**STAND), keys, 4)
+
+
+def others(mesh):
+    ways = falls.Body(RIG, mesh, BODY, pose).ways(REEL, soft) + [falls.turned_over(RIG, soft, dying_soft())]
+    burst = falls.scattered(RIG, sequences()[3][1])
+    return {9: ways, 10: falls.last_of(ways), 3: burst, 6: falls.last_of(burst)}
+
+
 def sequences():
     return {0: ("running", run()), 1: ("standing", [pose(**STAND)]), 2: ("firing", [fire(0), fire(0.0), fire(1.0)]),
             3: ("dying (hard)", kit.play(RIG, pose(**STAND), dying_hard(), 4)), 6: ("dead (hard)", [remains()] * 2), 7: ("being hit", [pose(**HIT)]),
@@ -335,6 +346,6 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("hunter", "The Pfhor hunter", 5, RIG, parts, sequences(), MATERIALS,
+    Creature("hunter", "The Pfhor hunter", 5, RIG, parts, sequences(), MATERIALS, others=others,
              stays="The bolt (5), its explosion (4) and the sparks (8) stay sprites.", detail=1.25,
              flash=(MUZZLE, (1.0, 2.6, .1), 330)).main()

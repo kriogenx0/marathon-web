@@ -14,6 +14,15 @@
       <seq_map seq="6" model_seq="4"/>  <!-- exploding -->
       <seq_map seq="7" model_seq="5"/>  <!-- teleporting -->
       <seq_map seq="8" model_seq="6"/>  <!-- dead -->
+      <seq_map seq="5" model_seq="7" other="true"/>
+      <seq_map seq="5" model_seq="8" other="true"/>
+      <seq_map seq="5" model_seq="9" other="true"/>
+      <seq_map seq="6" model_seq="10" other="true"/>
+      <seq_map seq="6" model_seq="11" other="true"/>
+      <seq_map seq="6" model_seq="12" other="true"/>
+      <seq_map seq="8" model_seq="13" other="true"/>
+      <seq_map seq="8" model_seq="14" other="true"/>
+      <seq_map seq="8" model_seq="15" other="true"/>
       <flash model_seq="1" frame="1" x="460" y="0" z="560" reach="520" red="4.5" green="0.45" blue="0.05"/>
       <flash model_seq="2" frame="2" x="140" y="0" z="1790" reach="800" red="4.5" green="0.45" blue="0.05"/>
       <skin clut="0" normal_image="models/juggernaut0.jpg" glow_image="models/juggernaut-surface.jpg"/>

@@ -123,5 +123,6 @@
   <mml file="trooper.mml"/>
   <mml file="vacsuit.mml"/>
   <mml file="yeti.mml"/>
+  <mml file="holes.mml"/>
   <mml file="blood.mml"/>
 </plugin>

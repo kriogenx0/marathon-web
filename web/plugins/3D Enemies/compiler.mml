@@ -12,6 +12,9 @@
       <seq_map seq="2" model_seq="2"/>  <!-- dying -->
       <seq_map seq="3" model_seq="3"/>  <!-- moving -->
       <seq_map seq="7" model_seq="4"/>  <!-- being hit -->
+      <seq_map seq="2" model_seq="5" other="true"/>
+      <seq_map seq="2" model_seq="6" other="true"/>
+      <seq_map seq="2" model_seq="7" other="true"/>
       <flash model_seq="1" frame="3" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
       <flash model_seq="1" frame="4" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
       <flash model_seq="1" frame="5" x="160" y="0" z="703" reach="210" red="1.25" green="1.2" blue="0.1"/>
@@ -39,6 +42,36 @@
       <flash model_seq="2" frame="10" x="144" y="-2" z="748" reach="210" red="1.25" green="1.2" blue="0.1"/>
       <flash model_seq="2" frame="11" x="142" y="-1" z="750" reach="210" red="1.25" green="1.2" blue="0.1"/>
       <flash model_seq="2" frame="12" x="141" y="0" z="752" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="3" x="155" y="9" z="715" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="4" x="154" y="1" z="720" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="5" x="152" y="-5" z="727" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="6" x="151" y="-7" z="732" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="7" x="149" y="-5" z="738" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="8" x="147" y="-1" z="742" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="9" x="146" y="2" z="746" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="10" x="144" y="2" z="748" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="11" x="142" y="1" z="750" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="5" frame="12" x="141" y="0" z="752" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="3" x="148" y="-14" z="720" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="4" x="143" y="-9" z="728" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="5" x="136" y="-4" z="737" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="6" x="128" y="-1" z="746" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="7" x="118" y="0" z="755" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="8" x="108" y="1" z="762" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="9" x="98" y="3" z="769" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="10" x="91" y="7" z="772" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="11" x="88" y="11" z="774" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="6" frame="12" x="86" y="13" z="775" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="3" x="159" y="23" z="711" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="4" x="160" y="26" z="715" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="5" x="161" y="31" z="719" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="6" x="159" y="41" z="723" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="7" x="154" y="54" z="729" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="8" x="145" y="67" z="734" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="9" x="137" y="77" z="739" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="10" x="130" y="82" z="742" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="11" x="127" y="84" z="744" reach="210" red="1.25" green="1.2" blue="0.1"/>
+      <flash model_seq="7" frame="12" x="127" y="82" z="746" reach="210" red="1.25" green="1.2" blue="0.1"/>
       <skin clut="0" normal_image="models/compiler0.jpg" glow_image="models/compiler-surface.jpg"/>
       <skin clut="1" normal_image="models/compiler1.jpg" glow_image="models/compiler-surface.jpg"/>
       <skin clut="2" normal_image="models/compiler2.jpg" glow_image="models/compiler-surface.jpg"/>

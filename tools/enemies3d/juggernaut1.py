@@ -5,6 +5,7 @@ shoulders, a long skull that hangs before the chest, two pods with rotary guns a
 spheres that carry it."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Creature, Glow, Material, chain, loft_y, noise, put_away, rest, sides, smooth, tube
 from rig import Part, Skeleton, turn, unit
@@ -440,6 +441,12 @@ def left():
     return w
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    down = falls.mirrored(RIG, dying())
+    return {5: [down, dying(), down], 6: [falls.spun([w, w], yaw)[1:] for w, yaw in ((falls.mirror(RIG, left()), 95), (left(), 190), (falls.mirror(RIG, left()), 280))]}
+
+
 def sequences():
     return {0: ("idle", [pose()]), 1: ("firing", firing()), 2: ("missile shot", launching()), 5: ("dying", dying()), 6: ("exploding", [left()])}
 
@@ -528,5 +535,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("juggernaut", "The first game's juggernaut", 21, RIG, parts, sequences(), MATERIALS, first=True, scale=.93, stays="Its sparks (3) and its missile (4) are missile.mml.", detail=.8,
+    Creature("juggernaut", "The first game's juggernaut", 21, RIG, parts, sequences(), MATERIALS, others=others, first=True, scale=.93, stays="Its sparks (3) and its missile (4) are missile.mml.", detail=.8,
              flash=(GLOW, (.46, .37, .02), 330)).main()

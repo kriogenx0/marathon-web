@@ -24,6 +24,21 @@
   const RESUME = 'resume/';          // names of the game in progress's files
   const SAVE_DIRS = ['Quick Saves', 'Saved Games'];   // in ~/.alephone; quick saves are in a folder per scenario
 
+  // --- The hub's menu ---
+
+  // Alt+M (Option+M on a Mac) opens it. A key pressed in the game never reaches
+  // the hub, so it's passed on; the first message lets the menu name the shortcut.
+  if (on) {
+    addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyM' || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (document.exitPointerLock) document.exitPointerLock();   // the menu needs the mouse
+      window.parent.postMessage({ type: 'dpg:menu' }, HUB);
+    }, true);
+    window.parent.postMessage({ type: 'dpg:menu-key' }, HUB);
+  }
+
   // --- Messages to the hub ---
 
   let lastId = 0;

@@ -124,7 +124,17 @@ struct Tracer {
 	float was, at;       // how far it came, a tick ago and now
 	float length;
 	int32_t moved;       // the last tick in which it did
+	static constexpr int FADES = 9; // in so many ticks once the bullet has hit, or it would be gone before one sees it
 	std::vector<Piece> pieces;
+};
+
+// The light of a bullet's hit.
+struct Glow {
+	int16_t polygon;
+	uint8_t kind;
+	Vec at;
+	int32_t born;
+	static constexpr int FADES = 8;
 };
 
 // What lies in a polygon.
@@ -134,10 +144,27 @@ struct Room {
 	bool stale = true;
 };
 
+// Where a bullet went into a wall, floor or ceiling.
+struct Hole {
+	int16_t polygon, edge;   // edge: NONE if it is no wall
+	Vec at, normal, up;
+	float size, low, high;   // low, high: from where to where the wall goes
+	uint8_t shape;
+};
+struct Pierced {
+	std::vector<uint32_t> holes;
+	std::vector<BloodMesh> meshes;
+	bool stale = true;
+};
+
 std::vector<BloodKind> kinds;
+std::map<uint32_t, Hole> holes; // the oldest first
+uint32_t next_hole;
+std::unordered_map<int16_t, Pierced> pierced; // by polygon
 std::vector<Drop> drops, sprayed;
 std::vector<Crown> crowns;
 std::vector<Tracer> tracers;
+std::vector<Glow> glows;
 std::map<uint32_t, Splat> splats; // the oldest first
 uint32_t next_splat;
 std::unordered_map<int16_t, Room> rooms;
@@ -694,15 +721,84 @@ void update_splats()
 	}
 }
 
+// ---- bullet holes ----
+
+// Moves the middle of a hole so that all of it lies within its polygon. A few units are too little to notice.
+bool fit_in(const polygon_data& polygon, Vec& at, float size)
+{
+	for (int tries = 0; tries < 4; ++tries)
+	{
+		bool fits = true;
+		for (int i = 0; i < polygon.vertex_count; ++i)
+		{
+			const Vec a = corner(polygon, i), side = (corner(polygon, i + 1) - a).unit(), in{-side.y, side.x, 0};
+			const float far = Vec{at.x - a.x, at.y - a.y, 0}.dot(in);
+			if (far >= size - 0.5f) continue;
+			at = at + in * (size - far);
+			fits = false;
+		}
+		if (fits) return true;
+	}
+	return false;
+}
+
+void remove_hole(std::map<uint32_t, Hole>::iterator it)
+{
+	const auto in = pierced.find(it->second.polygon);
+	auto& ids = in->second.holes;
+	ids.erase(std::remove(ids.begin(), ids.end(), it->first), ids.end());
+	in->second.stale = true;
+	if (ids.empty()) pierced.erase(in);
+	holes.erase(it);
+}
+
+// A hole in a door, a lift or what stands on one moves along, as their pictures do, and goes where they go.
+void update_holes()
+{
+	for (auto it = holes.begin(); it != holes.end();)
+	{
+		const auto here = it++;
+		auto& hole = here->second;
+		const auto& polygon = *get_polygon_data(hole.polygon);
+		if (hole.edge == NONE)
+		{
+			if (polygon.floor_height >= polygon.ceiling_height) remove_hole(here);
+			continue;
+		}
+		const auto& line = *get_line_data(polygon.line_indexes[hole.edge]);
+		if (!LINE_IS_VARIABLE_ELEVATION(&line) && polygon.type != _polygon_is_platform) continue;
+
+		// What hangs down ends at its lower edge, and what stands up at its upper one.
+		const float floor = polygon.floor_height, ceiling = polygon.ceiling_height;
+		const float step = std::clamp<float>(line.highest_adjacent_floor, floor, ceiling), lintel = std::clamp<float>(line.lowest_adjacent_ceiling, floor, ceiling);
+		const bool hangs = hole.low > floor + 1 || (hole.high >= ceiling - 1 && hole.low != step && lintel < ceiling);
+		float moved = 0;
+		if (hangs && lintel != hole.low)
+		{
+			moved = lintel - hole.low;
+			hole.low = lintel;
+		}
+		else if (!hangs && hole.high < ceiling - 1 && step != hole.high)
+		{
+			moved = step - hole.high;
+			hole.high = step;
+		}
+		if (moved == 0) continue;
+		hole.at.z += moved;
+		pierced[hole.polygon].stale = true;
+	}
+}
+
 // ---- shapes in the air ----
 
 BloodMesh& mesh_for(std::vector<BloodMesh>& meshes, uint8_t kind, int16_t light, BloodMesh::Follows follows = BloodMesh::nothing, float height = 0)
 {
-	const auto shape = kinds[kind].shape;
+	const auto shape = kind < kinds.size() ? kinds[kind].shape : shape_descriptor(UNONE); // a hole is of no kind
+	const bool liquid = kind < kinds.size() && kinds[kind].liquid;
 	for (auto& mesh : meshes)
 		if (mesh.shape == shape && mesh.light == light && mesh.follows == follows && mesh.height == height && mesh.vertices.size() < 60000) return mesh;
 	static uint32_t last_id = 0;
-	meshes.push_back({++last_id, shape, light, kinds[kind].liquid, kinds[kind].shines, follows, height, {}, {}});
+	meshes.push_back({++last_id, shape, light, liquid, kind < kinds.size() && kinds[kind].shines, follows, height, {}, {}});
 	return meshes.back();
 }
 
@@ -879,41 +975,60 @@ void add_crown(BloodMesh& mesh, const Crown& crown, float fraction)
 		}
 }
 
+// A round light that faces the eye.
+void add_light(BloodMesh& mesh, const Vec& at, float size, float bright, const Vec& eye)
+{
+	constexpr int sides = 14;
+	const Vec toward = (eye - at).unit();
+	const Vec across = (std::fabs(toward.z) < 0.9f ? toward.cross({0, 0, 1}) : toward.cross({1, 0, 0})).unit(), up = across.cross(toward);
+	const auto first = uint16_t(mesh.vertices.size());
+	mesh.vertices.push_back(vertex(at, toward, bright));
+	for (const auto& [far, dim] : {std::pair{0.4f, 0.62f}, std::pair{1.f, 0.f}})
+		for (int s = 0; s < sides; ++s)
+			mesh.vertices.push_back(vertex(at + (across * std::cos(s * TAU / sides) + up * std::sin(s * TAU / sides)) * (size * far), toward, bright * dim));
+	for (int s = 0; s < sides; ++s)
+	{
+		const auto in = uint16_t(first + 1 + s), next = uint16_t(first + 1 + (s + 1) % sides), out = uint16_t(in + sides), last = uint16_t(next + sides);
+		mesh.triangles.insert(mesh.triangles.end(), {first, in, next, in, out, next, next, out, last});
+	}
+}
+
 // The part of the trail that lies in a polygon. It is brightest and widest at its head.
 void add_tracer(BloodMesh& mesh, const Tracer& tracer, const Tracer::Piece& piece, float fraction, const Vec& eye)
 {
 	// One's own shots start at the eye. They are drawn from the gun below it, and soon fly where they really do.
-	constexpr float GUN = 450, BELOW = 62, JOINS = 1300;
+	constexpr float GUN = 260, BELOW = 62, JOINS = 1500;
 	const float head = tracer.was + (tracer.at - tracer.was) * fraction, tail = head - tracer.length;
 	const float from = std::max({tail, piece.from, tracer.own ? GUN : 60.f}), to = std::min(head, piece.to);
 	if (to - from < 1) return;
+	const float fade = tracer.moved == now ? 1 : std::max(1 - (now - tracer.moved - 1 + fraction) / (Tracer::FADES - 1), 0.f);
 
 	const auto where = [&](float far) {
 		Vec at = tracer.begun + tracer.way * far;
 		if (tracer.own) at.z -= BELOW * std::clamp((JOINS - far) / (JOINS - GUN), 0.f, 1.f);
 		return at;
 	};
-	const Vec one = (std::fabs(tracer.way.z) < 0.9f ? tracer.way.cross({0, 0, 1}) : tracer.way.cross({1, 0, 0})).unit(), two = tracer.way.cross(one);
-	constexpr int rows = 7, sides = 4;
+	// A ribbon that faces the eye, and is dark at its edges.
+	constexpr int rows = 9;
 	const auto first = uint16_t(mesh.vertices.size());
 	for (int r = 0; r < rows; ++r)
 	{
-		const float far = from + (to - from) * r / (rows - 1), bright = (far - tail) / tracer.length;
-		const Vec middle = where(far);
-		// Never thinner than a pixel, or it would fall apart into dots.
-		const float wide = std::max(1.3f, 0.0011f * (middle - eye).length()) * (0.4f + 0.6f * bright);
-		for (int s = 0; s < sides; ++s)
-		{
-			const Vec out = one * std::cos(s * TAU / sides) + two * std::sin(s * TAU / sides);
-			mesh.vertices.push_back(vertex(middle + out * wide, out, bright));
-		}
+		const float far = from + (to - from) * r / (rows - 1), bright = (far - tail) / tracer.length * fade;
+		const Vec middle = where(far), toward = (eye - middle).unit();
+		// Never thinner than a few pixels: seen from behind the gun it is short, and has to stand out.
+		const Vec out = (where(far + 8) - middle).cross(toward).unit() * std::max(5.f, 0.011f * (middle - eye).length());
+		mesh.vertices.push_back(vertex(middle - out, toward, 0));
+		mesh.vertices.push_back(vertex(middle, toward, bright));
+		mesh.vertices.push_back(vertex(middle + out, toward, 0));
 	}
-	const auto at = [&](int r, int s) { return uint16_t(first + r * sides + s % sides); };
 	for (int r = 0; r + 1 < rows; ++r)
-		for (int s = 0; s < sides; ++s)
-			mesh.triangles.insert(mesh.triangles.end(), {at(r, s), at(r, s + 1), at(r + 1, s), at(r + 1, s), at(r, s + 1), at(r + 1, s + 1)});
-	// Seen from behind, all there is of it is its end.
-	for (int r : {0, rows - 1}) mesh.triangles.insert(mesh.triangles.end(), {at(r, 0), at(r, 1), at(r, 2), at(r, 0), at(r, 2), at(r, 3)});
+		for (int side = 0; side < 2; ++side)
+		{
+			const auto at = [&](int down, int over) { return uint16_t(first + (r + down) * 3 + side + over); };
+			mesh.triangles.insert(mesh.triangles.end(), {at(0, 0), at(0, 1), at(1, 0), at(1, 0), at(0, 1), at(1, 1)});
+		}
+	// Seen from right behind, all there is of it is its head.
+	if (tracer.moved == now && head <= piece.to) add_light(mesh, where(head), std::max(9.f, 0.016f * (where(head) - eye).length()), 1, eye);
 }
 
 std::unordered_map<const object_data*, std::vector<Wound>> wounds;
@@ -985,9 +1100,12 @@ void init_blood()
 	sprayed.clear();
 	splats.clear();
 	rooms.clear();
+	holes.clear();
+	pierced.clear();
 	flying.clear();
 	crowns.clear();
 	tracers.clear();
+	glows.clear();
 	standing.clear();
 	next_splat = 0;
 	now = 0;
@@ -1129,14 +1247,16 @@ void trace_bullet(int16_t projectile_index, const world_point3d& from, int16_t p
 	const float far = (end - start).length();
 	if (far < 1) return;
 
-	auto it = std::find_if(tracers.begin(), tracers.end(), [&](const Tracer& t) { return t.projectile == projectile_index; });
 	// The number can belong to another bullet by now.
-	if (it == tracers.end() || it->moved != now || (it->begun + it->way * it->at - start).length() > 8)
+	auto it = std::find_if(tracers.begin(), tracers.end(), [&](const Tracer& t) {
+		return t.projectile == projectile_index && t.moved == now && (t.begun + t.way * t.at - start).length() <= 8;
+	});
+	if (it == tracers.end())
 	{
-		if (it == tracers.end()) it = tracers.insert(it, Tracer{});
+		if (tracers.size() >= 64) tracers.erase(tracers.begin());
 		BloodKind kind{hit};
 		kind.shines = true;
-		*it = {projectile_index, find_kind(kind), own, start, (end - start).unit(), 0, 0, length, now, {}};
+		it = tracers.insert(tracers.end(), {projectile_index, find_kind(kind), own, start, (end - start).unit(), 0, 0, length, now, {}});
 	}
 	Tracer& tracer = *it;
 	tracer.was = tracer.at;
@@ -1160,10 +1280,98 @@ void trace_bullet(int16_t projectile_index, const world_point3d& from, int16_t p
 	}
 }
 
+void light_hit(const world_point3d& at, int16_t polygon_index, shape_descriptor hit)
+{
+	if (polygon_index == NONE) return;
+	if (glows.size() >= 32) glows.erase(glows.begin());
+	BloodKind kind{hit};
+	kind.shines = true;
+	glows.push_back({polygon_index, find_kind(kind), {float(at.x), float(at.y), float(at.z)}, now});
+}
+
+void pierce(const world_point3d& from, int16_t polygon_index, const world_point3d& to, float size, size_t most)
+{
+	if (polygon_index == NONE || !most) return;
+	const Vec start{float(from.x), float(from.y), float(from.z)}, end{float(to.x), float(to.y), float(to.z)};
+	const Vec way = end - start;
+	if (way.length() < 1) return;
+	const Hit hit = fly(polygon_index, start, end + way.unit() * 40);
+	if (hit.what == Hit::air || hit.what == Hit::gone || (hit.at - end).length() > 80) return;
+
+	const auto& polygon = *get_polygon_data(hit.polygon);
+	Dice dice(new_seed());
+	Hole hole{hit.polygon, NONE, hit.at, {0, 0, hit.what == Hit::floor ? 1.f : -1.f}, {}, size * dice(0.8f, 1.2f), 0, 0, uint8_t(dice(0, 63.99f))};
+	if (hit.what == Hit::wall)
+	{
+		const int16_t side = polygon.side_indexes[hit.edge];
+		Section section;
+		// Screens and switches stay readable.
+		if (side == NONE || SIDE_IS_CONTROL_PANEL(get_side_data(side)) || !find_section(polygon, hit.edge, hit.at.z, section)) return;
+		const Vec a = corner(polygon, hit.edge), along = corner(polygon, hit.edge + 1) - a, one = along.unit();
+		if (along.length() < 2 * hole.size || section.high - section.low < 2 * hole.size) return;
+		const float at = std::clamp(Vec{hit.at.x - a.x, hit.at.y - a.y, 0}.dot(one), hole.size, along.length() - hole.size);
+		hole.at = a + one * at;
+		hole.at.z = std::clamp(hit.at.z, section.low + hole.size, section.high - hole.size);
+		hole.edge = int16_t(hit.edge);
+		hole.normal = {-one.y, one.x, 0};
+		hole.up = {0, 0, 1};
+		hole.low = section.low;
+		hole.high = section.high;
+	}
+	else
+	{
+		const float a = dice(0, TAU);
+		hole.up = {std::cos(a), std::sin(a), 0};
+		if (!fit_in(polygon, hole.at, hole.size)) return;
+	}
+
+	auto& in = pierced[hit.polygon];
+	// Right in another one there is nothing left to break.
+	for (uint32_t id : in.holes)
+		if (const auto& other = holes.at(id); other.edge == hole.edge && (other.at - hole.at).length() < size * 0.2f) return;
+	in.holes.push_back(next_hole);
+	in.stale = true;
+	holes.emplace(next_hole++, hole);
+	while (holes.size() > most) remove_hole(holes.begin());
+}
+
+const std::vector<BloodMesh>& bullet_holes(int16_t polygon_index)
+{
+	static const std::vector<BloodMesh> none;
+	const auto it = pierced.find(polygon_index);
+	if (it == pierced.end()) return none;
+	auto& in = it->second;
+	if (!in.stale) return in.meshes;
+
+	in.stale = false;
+	in.meshes.clear();
+	const auto& polygon = *get_polygon_data(polygon_index);
+	for (uint32_t id : in.holes)
+	{
+		const auto& hole = holes.at(id);
+		const bool rides = polygon.type == _polygon_is_platform && hole.edge == NONE;
+		auto& mesh = mesh_for(in.meshes, 0, 0, !rides ? BloodMesh::nothing : hole.normal.z > 0 ? BloodMesh::floor : BloodMesh::ceiling, rides ? hole.at.z : 0);
+		const Vec across = hole.up.cross(hole.normal);
+		const auto first = uint16_t(mesh.vertices.size());
+		static const float corners[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+		for (const auto& c : corners)
+		{
+			const Vec p = hole.at + hole.normal + (across * c[0] + hole.up * c[1]) * hole.size;
+			mesh.vertices.push_back({{p.x, p.y, p.z}, {hole.normal.x, hole.normal.y, hole.normal.z}, {c[0] + 4 * (hole.shape % 8), c[1] + 4 * (hole.shape / 8)}});
+		}
+		for (int v : {0, 1, 2, 0, 2, 3}) mesh.triangles.push_back(uint16_t(first + v));
+	}
+	return in.meshes;
+}
+
 void update_blood()
 {
 	++now;
-	tracers.erase(std::remove_if(tracers.begin(), tracers.end(), [](const Tracer& t) { return t.moved != now; }), tracers.end());
+	tracers.erase(std::remove_if(tracers.begin(), tracers.end(), [](const Tracer& t) { return now - t.moved >= Tracer::FADES; }), tracers.end());
+	glows.erase(std::remove_if(glows.begin(), glows.end(), [](const Glow& g) { return now - g.born >= Glow::FADES; }), glows.end());
+	for (auto& tracer : tracers)
+		if (tracer.moved != now) tracer.was = tracer.at;
+	if (!holes.empty()) update_holes();
 	standing.clear();
 	if (drops.empty() && splats.empty() && crowns.empty()) return;
 	clear_landed();
@@ -1195,7 +1403,7 @@ void update_blood()
 
 bool blood_in_polygon(int16_t polygon_index)
 {
-	return flying.count(polygon_index) || rooms.count(polygon_index);
+	return flying.count(polygon_index) || pierced.count(polygon_index) || rooms.count(polygon_index);
 }
 
 bool splash_in_polygon(int16_t polygon_index)
@@ -1204,6 +1412,8 @@ bool splash_in_polygon(int16_t polygon_index)
 	for (const auto& tracer : tracers)
 		for (const auto& piece : tracer.pieces)
 			if (piece.polygon == polygon_index) return true;
+	for (const auto& glow : glows)
+		if (glow.polygon == polygon_index) return true;
 	const auto it = flying.find(polygon_index);
 	return it != flying.end() && std::any_of(it->second.begin(), it->second.end(), [](size_t i) { return kinds[drops[i].kind].liquid; });
 }
@@ -1245,6 +1455,15 @@ const std::vector<BloodMesh>& flying_blood(int16_t polygon_index, float fraction
 		for (const auto& tracer : tracers)
 			for (const auto& piece : tracer.pieces)
 				if (piece.polygon == polygon_index) add_tracer(mesh_for(meshes, tracer.kind, light), tracer, piece, fraction, viewer);
+	if (liquid)
+		for (const auto& glow : glows)
+			if (glow.polygon == polygon_index)
+			{
+				// Off the wall a little, or half of it would be in there.
+				const Vec toward = viewer - glow.at;
+				const float far = toward.length(), fade = std::clamp(1 - (now - glow.born - 1 + fraction) / (Glow::FADES - 1), 0.f, 1.f);
+				add_light(mesh_for(meshes, glow.kind, light), glow.at + toward.unit() * std::min(40.f, far / 2), std::max(70.f, 0.045f * far) * (0.6f + 0.4f * fade), fade, viewer);
+			}
 
 	const auto it = flying.find(polygon_index);
 	if (it == flying.end()) return meshes;

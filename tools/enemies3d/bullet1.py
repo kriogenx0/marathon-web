@@ -24,13 +24,13 @@ from rig import Mesh, Part, Skeleton, bake, colour, draw, turn, unit, write_dim3
 TICKS = 16
 CHIPS = 14
 CHIP = 2  # the material after blood.SPARK and blood.FLASH
-TRACER = 700  # world units
+TRACER = 2400  # world units
 AFAR = [blood.around(i, CHIPS, .4) * blood.SPREAD * .8 for i in range(CHIPS)]
 RIG = Skeleton(blood.BONES | {f"Chip{i}": (None, tuple(AFAR[i])) for i in range(CHIPS)})
 
 YELLOW = kit.ramp("4a1a00", "7a3c00", "9c6200", "b08414", "c4a85a")  # dark, because its glow is added to the light it stands in
 GREY = kit.ramp("2a2a2c", "4c4c50", "74747a", "9a9aa0", "c4c4ca")
-TRAIL = kit.ramp("000000", "0a0502", "1e1206", "4a3210", "745a2a")  # light is added, so black is nothing
+TRAIL = kit.ramp("000000", "24140a", "6a4214", "c08c34", "ffe6a0")  # light is added, so black is nothing
 
 
 def chip(i):
@@ -56,7 +56,7 @@ def hit(seed):
         way = unit([np.cos(a) * off, np.sin(a) * off + .3, -np.sqrt(max(1 - off * off, .05))])
         thrown.append((way * 520 * r.lognormal(0, .4), r.uniform(-900, 900, 3), r.uniform(.3, .55)))
     out = []
-    for k, w in enumerate(blood.glint(seed, fast=850, bright=1.0, ticks=TICKS)):
+    for k, w in enumerate(blood.glint(seed, fast=1150, bright=.55, ticks=TICKS)):
         now = (k + .7) / 30
         for i, (speed, spin, gone) in enumerate(thrown):
             w[f"Chip{i}"] = (turn(*(spin * now)), blood.flown(A([0, 0, 0.0]), speed, now)[0]) if now < gone else kit.AWAY
@@ -74,7 +74,7 @@ if __name__ == "__main__":
     options = argparse.ArgumentParser()
     options.add_argument("--look")
     options = options.parse_args()
-    mesh = Mesh([*blood.parts(.45), *[chip(i) for i in range(CHIPS)]])
+    mesh = Mesh([*blood.parts(.6), *[chip(i) for i in range(CHIPS)]])
     mesh.uv = np.asarray(mesh.uv) * blood.SHEET
     print(len(mesh.t), "triangles", len(mesh.v), "vertices")
     sequences = [hit(40 + k) for k in range(blood.KINDS)]

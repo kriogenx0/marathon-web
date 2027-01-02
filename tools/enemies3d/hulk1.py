@@ -6,6 +6,7 @@ import numpy as np
 
 import fighter1
 import hunter1
+import falls
 import kit
 from fighter1 import ramp
 from kit import A, Biped, Creature, Material, chain, fold, loft_y, noise, put_away, sides, smooth, tube
@@ -379,9 +380,14 @@ def lying(yaw=0.0):
     return w
 
 
-def dying():
-    """It drops to one knee, then to both and its hands, retching blood, and falls on its face."""
-    poses = kit.play(BASE, pose(**STAND), [pose(runs=True, **REEL), pose(runs=True, **DOWN), lying()], 7, gush=(2, 3))
+def fall():
+    """It drops to one knee, then to both and its hands, and falls on its face."""
+    return [pose(runs=True, **REEL), pose(runs=True, **DOWN), lying()]
+
+
+def dying(keys, ticks=7):
+    """All the while it retches blood."""
+    poses = kit.play(BASE, pose(**STAND), keys, ticks, gush=(2, 3))
     last = len(poses) - 1
     out = []
     for i, w in enumerate(poses):
@@ -404,9 +410,23 @@ def dying():
     return out
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    def bleeding(gores=None, **body):
+        w = pose(runs=True, **{**body, "flap": body["hips"]})
+        if gores == "lie":  # in the pool that ran out of its mouth
+            r, at = w["Head"]
+            w["Puddle"] = w["Puddle2"] = (turn(), (at + r @ (MOUTH - J["Head"])) * [1, 0, 1])
+        return w
+
+    body = falls.Body(RIG, mesh, BODY, bleeding, loose=[*DRIPS, "Pour"])
+    ways = body.ways(REEL, lambda keys: dying(keys, 5)) + [falls.turned_over(RIG, dying, fall())]
+    return {3: ways, 4: falls.last_of(ways)}
+
+
 def sequences():
     stand = pose(**STAND)
-    return {0: ("walking", walk()), 1: ("striking", strike()), 2: ("standing", [stand]), 3: ("dying", dying()), 4: ("dead", [lying()] * 6)}
+    return {0: ("walking", walk()), 1: ("striking", strike()), 2: ("standing", [stand]), 3: ("dying", dying(fall())), 4: ("dead", [lying()] * 6)}
 
 
 # ---- skin ----
@@ -455,4 +475,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("hulk", "The first game's hulk", 15, RIG, parts, sequences(), MATERIALS, first=True, scale=.95, stays="The blood splash (5) stays a sprite.", detail=1.0).main()
+    Creature("hulk", "The first game's hulk", 15, RIG, parts, sequences(), MATERIALS, others=others, first=True, scale=.95, stays="The blood splash (5) stays a sprite.", detail=1.0).main()

@@ -7,6 +7,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 import fighter1
+import falls
 import kit
 from fighter import ramp
 from kit import A, Biped, Creature, Glow, Material, chain, fold, loft_y, noise, put_away, scatter, sides, smooth, tear, tube
@@ -570,9 +571,20 @@ def remains(yaw=0.0):
     return bled(w, q)
 
 
+def soft(keys):
+    return shocked(kit.play(BASE, pose(**STAND), keys, 5), 1)
+
+
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    ways = falls.Body(RIG, mesh, BODY, lambda **k: shocked([pose(**k)], 1)[0], loose=["Arc"]).ways(REEL, soft) + [falls.turned_over(RIG, soft, shocked(dying_soft(), 1))]
+    burst = falls.scattered(RIG, sequences()[2][1], ("Head", "UArmL", "UArmR", "ShinL", "ThighR", "Gore2", "Gore3"))
+    return {1: ways, 8: falls.last_of(ways), 2: burst, 9: falls.last_of(burst)}
+
+
 def sequences():
     stand = pose(**STAND)
-    out = {0: ("running", run()), 1: ("dying (soft)", kit.play(BASE, stand, dying_soft(), 5)), 2: ("dying (hard)", kit.play(BASE, stand, dying_hard(), 4)),
+    out = {0: ("running", run()), 1: ("dying (soft)", soft(dying_soft())), 2: ("dying (hard)", kit.play(BASE, stand, dying_hard(), 4)),
             3: ("standing", [stand]), 4: ("firing", [fire(f, b) for f, b in ((.5, 0), (.8, .1), (.95, .3), (1, 1), (1, .9), (.7, .6), (.3, .3), (0, .1))]),
             8: ("dead (soft)", [lying()] * 4), 9: ("dead (hard)", [remains()] * 2)}
     return {k: (name, shocked(poses) if k == 2 else shocked(poses, 1)) for k, (name, poses) in out.items()}
@@ -628,5 +640,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("hunter", "The first game's Pfhor hunter", 5, RIG, parts, sequences(), MATERIALS, first=True,
+    Creature("hunter", "The first game's Pfhor hunter", 5, RIG, parts, sequences(), MATERIALS, others=others, first=True,
              stays="The spark (5), the bolt (6) and its explosion (7) stay sprites.", detail=1.0, flash=(SHOT, (.06, .8, .08), 180)).main()

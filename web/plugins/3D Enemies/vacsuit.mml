@@ -18,6 +18,20 @@
       <seq_map seq="10" model_seq="7"/>  <!-- being hit -->
       <seq_map seq="11" model_seq="8"/>  <!-- assimilated, exploding -->
       <seq_map seq="13" model_seq="9"/>  <!-- firing a charge -->
+      <seq_map seq="1" model_seq="10" other="true"/>
+      <seq_map seq="1" model_seq="11" other="true"/>
+      <seq_map seq="1" model_seq="12" other="true"/>
+      <seq_map seq="1" model_seq="13" other="true"/>
+      <seq_map seq="3" model_seq="14" other="true"/>
+      <seq_map seq="3" model_seq="15" other="true"/>
+      <seq_map seq="3" model_seq="16" other="true"/>
+      <seq_map seq="3" model_seq="17" other="true"/>
+      <seq_map seq="2" model_seq="18" other="true"/>
+      <seq_map seq="2" model_seq="19" other="true"/>
+      <seq_map seq="2" model_seq="20" other="true"/>
+      <seq_map seq="4" model_seq="21" other="true"/>
+      <seq_map seq="4" model_seq="22" other="true"/>
+      <seq_map seq="4" model_seq="23" other="true"/>
       <flash model_seq="5" frame="6" x="383" y="10" z="716" reach="280" red="1.1" green="1.25" blue="1.9"/>
       <flash model_seq="5" frame="7" x="383" y="10" z="716" reach="280" red="1.1" green="1.25" blue="1.9"/>
       <flash model_seq="9" frame="30" x="383" y="10" z="716" reach="280" red="1.1" green="1.25" blue="1.9"/>

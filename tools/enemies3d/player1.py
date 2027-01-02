@@ -9,6 +9,7 @@ import sys
 import numpy as np
 
 import crew1 as crew
+import falls
 import kit
 import player as later
 import sdf
@@ -537,9 +538,24 @@ def strides():
     return [only_legs(pose(hips=turn(5), **kit.between(keys[i], keys[(i + 1) % 4], u))) for i in range(4) for u in (0, .33, .67)]
 
 
+def die(keys):
+    return crew.bled(kit.play(RIG, pose(**{**STAND, "hand_l": (112, 520, 110), "hand_r": (-112, 520, 110)}), keys, 3))
+
+
+def fall():
+    return [pose(**crew.HURT), pose(**crew.THROWN), crew.fallen(pose)]
+
+
+def others_body(mesh):
+    """The player's other deaths, and the body that each leaves."""
+    ways = falls.Body(RIG, mesh, WHO.body, pose, loose=crew.BLEEDS, on=crew.LOOSE).ways(crew.HURT, die) + [falls.turned_over(RIG, die, fall())]
+    burst = falls.scattered(RIG, sequences_body()[7][1], crew.TORN)
+    return {8: ways, 10: falls.last_of(ways), 7: burst, 9: falls.last_of(burst)}
+
+
 def sequences_body():
     still = pose(**{**STAND, "hand_l": (112, 520, 110), "hand_r": (-112, 520, 110)})
-    soft = crew.bled(kit.play(RIG, still, [pose(**crew.HURT), pose(**crew.THROWN), crew.fallen(pose)], 3))
+    soft = die(fall())
     hard = crew.bled(kit.play(RIG, still, crew.dying_hard(pose, RIG), 4), hard=True)
     fly = dict(pelvis=(0, 406, -26), foot_l=(24, 40, 170), foot_r=(-26, 176, -300), toes_l=turn(28, 4), toes_r=turn(74, -4), knee_l=(.06, 0, 1), knee_r=(-.08, 0, 1), hips=turn(4))
     return {4: ("standing", [only_legs(pose())]), 0: ("running", strides()), 3: ("in the air", [only_legs(pose(**fly))]),
@@ -610,7 +626,7 @@ if __name__ == "__main__":
     only = [sys.argv.pop(1)] if sys.argv[1:2] in (["legs"], ["torso"]) else ["legs", "torso"]
     detail = sdf.DETAIL
     if "legs" in only:
-        Creature("player1", "The first game's player: the legs, and the player dying,", 6, RIG, body_parts, sequences_body(), MATERIALS, first=True).main()
+        Creature("player1", "The first game's player: the legs, and the player dying,", 6, RIG, body_parts, sequences_body(), MATERIALS, others=others_body, first=True).main()
     sdf.DETAIL = detail
     if "torso" in only:
         Creature("player1-torso", "The first game's player from the belt up, with every gun,", 6, RIG, torso_parts, sequences_torso(), MATERIALS, first=True, detail=1,

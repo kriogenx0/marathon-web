@@ -1,6 +1,7 @@
 """The crew in vacuum suits, modelled after their sprites (Shapes collection 13)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Burst, Creature, Material, chain, loft_y, noise, scatter, sides, smooth, tear
 from people import Figure, Poses, bursting, leather, ribs, ruin
@@ -299,6 +300,39 @@ def dying():
     return choking() + [stoop, curled()]
 
 
+def choked(mesh):
+    """Other ways to choke to death: it topples off its knees to either side, or falls on its face."""
+    body = falls.Body(RIG, mesh, BODY, pose, loose=["Blood"])
+    gun = {"prop": (-40, 26, 190), "prop_way": (.9, 0, .4)}
+    throat = lambda at, q: {"hand_l": at + q @ A([44, -18, 72]), "hand_r": at + q @ A([-46, -26, 72]), "elbow_l": q @ A([.45, -.9, .7]), "elbow_r": q @ A([-.45, -.9, .7])}
+
+    def held(args):
+        """With both hands at its throat still."""
+        r, at = pose(**args)["Head"]
+        return {**args, **throat(at, r)}
+
+    start = {"gores": "bleed", **GONE}
+    kneel = held({k: v for k, v in body.forward(start, {})[2].items() if not k.startswith(("hand", "elbow"))} | {"chest": turn(16, 6), "head": turn(8, 10)})
+    out = []
+    for side, tuck in ((-1, 1.0), (1, .3)):
+        last = held(body.settle(**{**GONE, **body.on_side(side, 74 if side < 0 else 62, yaw=-14 * side, tuck=tuck)}))
+        both = set(kneel) & set(last) - {"gores"}
+        mid = kit.between({k: kneel[k] for k in both}, last, .45)
+        mid["pelvis"] = mid["pelvis"] * [1, 1.15, 1]
+        out.append(choking()[:3] + [pose(blood=True, **{**key, **gun, "gores": "lie" if key is last else "bleed"}) for key in (kneel, mid, last)])
+    last = body.settle(**{**GONE, **body.prone(-1, 50, 1)})
+    lunge = body.forward(start, {})[3]
+    out.append(choking()[:3] + [pose(blood=True, **{**key, **gun}) for key in (kneel, lunge, last)])
+    return [body.above_ground(die(keys)) for keys in out]
+
+
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    ways = choked(mesh) + [falls.spun(die(choking() + [dying()[4], curled(0, -1)]), 50)]
+    burst = falls.scattered(RIG, sequences()[2][1])
+    return {1: ways, 3: falls.last_of(ways), 2: burst, 4: falls.last_of(burst)}
+
+
 def remains(yaw=0.0):
     w = pose(**Poses.human_lying(yaw, .3))
     kit.strew(RIG, w, yaw, .86)
@@ -392,6 +426,6 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("vacsuit", "The crew in vacuum suits", 13, RIG, parts, sequences(), MATERIALS, scale=1.06,
+    Creature("vacsuit", "The crew in vacuum suits", 13, RIG, parts, sequences(), MATERIALS, others=others, scale=1.06,
              stays="Teleporting out (8) and the sparks (7, 12) stay sprites.", detail=1.09,
              flash=(MUZZLE, (1.1, 1.25, 1.9), 280)).main()
