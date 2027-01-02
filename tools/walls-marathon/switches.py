@@ -710,6 +710,36 @@ def flesh_lever(w, on):
     lit(w, disc(39.5, 44.5, 1.1), LIT_YELLOW, on, .25)
 
 
+def ruin(w, on, star_):
+    """Infinity's star is carved in old stone: broken outlines in red, cracked
+    and worn down, and a star that fades into the surface. The shapes are the
+    earlier picture's, with edges cut sharp."""
+    d = box(.6, 64.6, 63.4, 127.4, .6)
+    m = inside(d)
+    n = lambda k, *a, **kw: noise(w.n(k), *a, **kw)
+    p = before(w)
+    red = blur(p[..., 0] - np.maximum(p[..., 1], p[..., 2]), .22)
+    chips = .045 * n(80, 20, 160, .7) + .03 * n(81, 80, 400, .3)
+    piece = step(.36, .45, red + chips)                     # what is left of the red
+    cut = step(.13, .05, lum(p) + .5 * chips)               # the carved grooves
+    ragged = abs(n(82, 3, 70, 1.25))
+    crack = step(.05, .012, ragged) * step(-.1, .5, n(83, 2, 9)) * (1 - .5 * cut)
+    pit = step(1.9, 2.5, n(84, 30, 200, .5))
+    grain = 1 + .09 * n(85, 6, 90, .7) + .07 * n(86, 90, 500, .1)
+    stone = p * 1.3 + rgb("1a0503") * .9
+    bright = np.stack([np.clip(red * 1.15 + .2, 0, .86), .09 * piece + p[..., 1] * .5, .06 * piece + p[..., 2] * .5], -1)
+    col = stone * (1 - piece[..., None]) + bright * piece[..., None]
+    col = col * (grain * (1 - .6 * crack) * (1 - .45 * pit) * (1 - .45 * cut * (not on)))[..., None]
+    w.paint(d, np.clip(col, 0, 1), mat="rock", bare=.45, edge=False)
+    w.ignore(d)
+    w.h += m * (1.5 * blur(piece, .18) - 1.3 * blur(cut, .2) - .8 * crack - .5 * pit + .16 * n(87, 8, 120, 1))
+    worn = np.clip(-(star_ + .7 * w.warp[0]) / 2.6, 0, 1)
+    w.h += 1.5 * np.sin(worn * np.pi / 2)
+    if on:
+        green = np.clip(p[..., 1] - p[..., 0], 0, 1) * m
+        w.light = np.maximum(w.light, np.clip(green * 1.3, 0, .6))
+
+
 def star(w, on, octagon):
     """A red wheel, and a star of glass over it that glows green."""
     cx, cy = 32, 96
@@ -721,19 +751,22 @@ def star(w, on, octagon):
     point = 9.5 + 17.5 * np.clip(1 - abs(((a + np.pi / 8) % (np.pi / 4)) - np.pi / 8) / (np.pi / 8), 0, 1) ** 2.2
     long_ = np.where(np.round(a / (np.pi / 4)).astype(int) % 2 == 0, 1.06, 1)
     star_ = (np.hypot(x, y) - point * long_) * .55
-    rim = both(np.maximum(20.3 - r, r - 26.3), 1.5 - spoke)
-    hub = both(np.maximum(9 - r, r - 17.5), 2.2 - spoke)
-    w.up(r - 27.4, -1.6, 1.4, area=False)
-    for d, c in ((rim, "e01510"), (hub, "a8120e")):
-        w.up(d, 2, 1.2, area=False).paint(d, c, mat="gloss", bare=.4)
-        w.light = np.maximum(w.light, .5 * inside(d))
-    w.up(star_, 3, 2.2, area=False)
-    if on:
-        k = np.exp(-(np.hypot(x, y) / 8.5) ** 1.5)[..., None]       # only the middle glows
-        w.paint(star_, rgb("0b3d10") * (1 - k) + rgb("25c832") * k, mat="glass", bare=0)
-        w.light = np.maximum(w.light, .7 * k[..., 0] * inside(star_))
+    if octagon:
+        ruin(w, on, star_)
     else:
-        w.paint(star_, "0c0d0d", mat="glass", bare=.3)
+        rim = both(np.maximum(20.3 - r, r - 26.3), 1.5 - spoke)
+        hub = both(np.maximum(9 - r, r - 17.5), 2.2 - spoke)
+        w.up(r - 27.4, -1.6, 1.4, area=False)
+        for d, c in ((rim, "e01510"), (hub, "a8120e")):
+            w.up(d, 2, 1.2, area=False).paint(d, c, mat="gloss", bare=.4)
+            w.light = np.maximum(w.light, .5 * inside(d))
+        w.up(star_, 3, 2.2, area=False)
+        if on:
+            k = np.exp(-(np.hypot(x, y) / 8.5) ** 1.5)[..., None]       # only the middle glows
+            w.paint(star_, rgb("0b3d10") * (1 - k) + rgb("25c832") * k, mat="glass", bare=0)
+            w.light = np.maximum(w.light, .7 * k[..., 0] * inside(star_))
+        else:
+            w.paint(star_, "0c0d0d", mat="glass", bare=.3)
     # A round hub in the middle: a collar that catches the light from above
     # left, and a polished boss with a glint. Lit, the star is only a smooth
     # glow, as Bungie's is.
