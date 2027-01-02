@@ -53,8 +53,9 @@ constexpr int TALLEST = 4096;
 constexpr int MOST_ACROSS = 256;         // of one surface; larger ones have their points farther apart
 constexpr int RAYS = 192;                // from each point
 constexpr float USUAL = 0.13f;           // the share of light that Marathon's surfaces give back, on average
-constexpr float LAMP = 9.f;              // how much light a lamp sheds, for how bright its picture is
+constexpr float LAMP = 20.f;             // how much light a lamp sheds, for how bright its picture is
 constexpr float SKY = 3.5f;
+constexpr float LIQUID = 2.5f;           // how much more than a wall a liquid sheds
 constexpr float BOUNCE = 0.55f;          // and everything else: as much as bump.frag takes off a surface's own
 constexpr float GREY = 0.15f;            // how much of the colour is lost
 constexpr float BRIGHTEST = 4.f;         // what the picture can hold
@@ -292,7 +293,9 @@ Hit look(Place at, const float (&way)[3])
 			if (wet)
 			{
 				const media_data* media = get_media_data(polygon->media_index);
-				return seen(media->texture, _xfer_normal, polygon->media_lightsource_index, 0);
+				Hit hit = seen(media->texture, _xfer_normal, polygon->media_lightsource_index, 0);
+				hit.light = {hit.light.r * LIQUID, hit.light.g * LIQUID, hit.light.b * LIQUID};
+				return hit;
 			}
 			return seen(polygon->floor_texture, polygon->floor_transfer_mode, polygon->floor_lightsource_index, 0);
 		}
