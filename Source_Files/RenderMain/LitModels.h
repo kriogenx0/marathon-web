@@ -117,11 +117,13 @@ private:
 	};
 	struct Shown { const Pose *from, *to; float share; };
 	struct BentVertex { float position[3], normal[3]; };
+	struct SkinVertex { float position[3] = {}, normal[3] = {}; uint16_t first = 0, second = 0; float blend = 0; }; // at rest, and its bones
 
 	void weld(Model3D& model);
 	// Where the bones take each vertex; where it is at rest without them.
 	void bend(Model3D& model, const std::vector<BonePose>* bones, std::vector<BentVertex>& vertices) const;
-	void fill(Pose& pose, Model3D& model, const std::vector<BonePose>* bones);
+	// quick: for a pose that is gone with the next tick, its reach is measured at some vertices only.
+	void fill(Pose& pose, Model3D& model, const std::vector<BonePose>* bones, bool quick = false);
 	const Pose& pose(Model3D& model, PoseMoment moment);
 	const Pose& pose(Model3D& model, const ModelMotion::Shown& shown);
 	Shown shown(Model3D& model, const rectangle_definition& rect);
@@ -133,6 +135,7 @@ private:
 	std::vector<GLushort> _indices;
 	std::vector<short> _parents; // of each bone
 	std::vector<GLushort> _corners; // of each vertex, one corner in the model that has it
+	std::vector<SkinVertex> _skin; // none if the model has no bones
 	GLsizei _index_count = 0;
 	float _scale = 1;
 	GLuint _index_buffer = 0, _texture_buffer = 0;

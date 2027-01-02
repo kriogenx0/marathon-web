@@ -121,6 +121,9 @@ def laid_down(rig, mesh, world, root, limbs, sink=4.0, rounds=24, stiff=.5):
 
 # ---- a body on two legs ----
 
+CLOTH = ("Cloak", "Gown", "Flap")  # may lie partly under it, or sink into the floor
+
+
 class Body:
     """Measures a creature by its mesh, and lays it on the ground."""
 
@@ -145,7 +148,7 @@ class Body:
             self.groups |= {"Foot" + s: group("Foot" + s), "Hand" + s: group("Hand" + s, "LArm" + s), "Leg" + s: group("Thigh" + s, "Shin" + s),
                             "UArm" + s: group("UArm" + s)}
         self.rest = group(*rest) if rest else np.zeros(len(mesh.v), bool)
-        self.solid = group(*[n for n in rig.names if n not in gone and n not in self.props])
+        self.solid = group(*[n for n in rig.names if n not in gone and n not in self.props and not n.startswith(CLOTH)])
         for p in self.props:
             self.groups[p] = self.of[p]
         v = mesh.v[self.groups["Chest"]]
@@ -199,8 +202,8 @@ class Body:
         wide = np.array([max(need[max(i - 1, 0):i + 2]) for i in range(len(need))])
         need = np.maximum(need, (np.roll(wide, 1) + wide + np.roll(wide, -1)) / 3)
         need[0] = 0
-        if settled:
-            need[-1] = 0
+        if settled:  # and comes to rest softly
+            need *= 1 - kit.smooth(len(need) - 5, len(need) - 1, np.arange(len(need)))
         out = []
         for w, y in zip(poses, need):
             out.append({n: (r, at + [0, y, 0]) if there((r, at)) and not n.startswith("Puddle") and n not in self.props else (r, at) for n, (r, at) in w.items()})

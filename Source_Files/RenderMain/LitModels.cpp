@@ -39,6 +39,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <unordered_map>
 #include "GLCapture.h" // browser: the three.js renderer records these draws
 
@@ -64,6 +65,16 @@ struct PosedVertex {
 const GLvoid* offset(size_t bytes)
 {
 	return reinterpret_cast<const GLvoid*>(bytes);
+}
+
+// To the nearest whole number, for up to 32767. Each model in motion takes tens of
+// thousands of these, which a check of the range for each would make twice as slow.
+GLshort to_short(float number)
+{
+	number += 3 << 22; // from there on, the lowest bits of a float are whole numbers
+	int32_t bits;
+	std::memcpy(&bits, &number, sizeof(bits));
+	return GLshort(bits);
 }
 
 GLuint fill_buffer(GLenum target, const void* data, size_t bytes)
@@ -134,6 +145,26 @@ void ModelPoses::weld(Model3D& model)
 		coordinates[i][3] = share(i, 2);
 	}
 	_texture_buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, coordinates.data(), coordinates.size() * sizeof(coordinates[0]));
+
+	_skin.clear();
+	if (model.VtxSrcIndices.empty()) return;
+	const size_t bones = model.Bones.size();
+	_skin.resize(_corners.size());
+	for (size_t i = 0; i < _corners.size(); ++i)
+	{
+		SkinVertex& vertex = _skin[i];
+		vertex.first = vertex.second = bones;
+		const size_t index = model.VtxSrcIndices[_corners[i]];
+		if (index >= model.VtxSources.size()) continue;
+		const auto& source = model.VtxSources[index];
+		std::copy_n(source.Position, 3, vertex.position);
+		if (!model.NormSources.empty()) std::copy_n(&model.NormSources[_corners[i] * 3], 3, vertex.normal);
+		if (source.Bone0 < 0 || size_t(source.Bone0) >= bones) continue;
+		vertex.first = vertex.second = source.Bone0;
+		if (source.Bone1 < 0 || size_t(source.Bone1) >= bones || source.Blend == 0) continue;
+		vertex.second = source.Bone1;
+		vertex.blend = source.Blend;
+	}
 }
 
 static void find_turn(const GLshort (&angles)[3], float (&turn)[4])
@@ -256,7 +287,7 @@ float ModelPoses::first_flash(const Model3D& model, short sequence) const
 void ModelPoses::bend(Model3D& model, const std::vector<BonePose>* bones, std::vector<BentVertex>& vertices) const
 {
 	vertices.resize(_corners.size());
-	if (model.VtxSrcIndices.empty())
+	if (_skin.empty())
 	{
 		// It has nothing that could bend.
 		const bool normals = model.Normals.size() == model.Positions.size();
@@ -310,28 +341,22 @@ void ModelPoses::bend(Model3D& model, const std::vector<BonePose>* bones, std::v
 		}
 	}
 
-	const bool normals = !model.NormSources.empty();
-	for (size_t i = 0; i < _corners.size(); ++i)
+	for (size_t i = 0; i < _skin.size(); ++i)
 	{
-		const size_t corner = _corners[i], index = model.VtxSrcIndices[corner];
-		static const Model3D_VertexSource nowhere{{0, 0, 0}, NONE, NONE, 0};
-		const auto& source = index < model.VtxSources.size() ? model.VtxSources[index] : nowhere;
-		const size_t first = source.Bone0 >= 0 && size_t(source.Bone0) < count ? source.Bone0 : count;
-		const bool two = first < count && source.Bone1 >= 0 && size_t(source.Bone1) < count && source.Blend != 0;
-		const GLfloat *p = source.Position, *n = normals ? &model.NormSources[corner * 3] : nullptr;
-		const Matrix &a = places[first], &na = turns[first];
+		const auto& [p, n, first, second, blend] = _skin[i];
+		const auto &a = places[first].M, &na = turns[first].M;
+		auto& [at, way] = vertices[i];
 		for (int c = 0; c < 3; ++c)
 		{
-			float at = a.M[c][0] * p[0] + a.M[c][1] * p[1] + a.M[c][2] * p[2] + a.M[c][3];
-			float way = n ? na.M[c][0] * n[0] + na.M[c][1] * n[1] + na.M[c][2] * n[2] : 0;
-			if (two)
-			{
-				const Matrix &b = places[source.Bone1], &nb = turns[source.Bone1];
-				at += (b.M[c][0] * p[0] + b.M[c][1] * p[1] + b.M[c][2] * p[2] + b.M[c][3] - at) * source.Blend;
-				if (n) way += (nb.M[c][0] * n[0] + nb.M[c][1] * n[1] + nb.M[c][2] * n[2] - way) * source.Blend;
-			}
-			vertices[i].position[c] = at;
-			vertices[i].normal[c] = way;
+			at[c] = a[c][0] * p[0] + a[c][1] * p[1] + a[c][2] * p[2] + a[c][3];
+			way[c] = na[c][0] * n[0] + na[c][1] * n[1] + na[c][2] * n[2];
+		}
+		if (first == second) continue;
+		const auto &b = places[second].M, &nb = turns[second].M;
+		for (int c = 0; c < 3; ++c)
+		{
+			at[c] += (b[c][0] * p[0] + b[c][1] * p[1] + b[c][2] * p[2] + b[c][3] - at[c]) * blend;
+			way[c] += (nb[c][0] * n[0] + nb[c][1] * n[1] + nb[c][2] * n[2] - way[c]) * blend;
 		}
 	}
 }
@@ -454,23 +479,28 @@ const ModelPoses::Pose& ModelPoses::pose(Model3D& model, const ModelMotion::Show
 			it = _moving.erase(it);
 		}
 	Pose& pose = known == _moving.end() ? _moving[shown.id] : known->second;
-	if (known == _moving.end()) fill(pose, model, &shown.bones);
+	if (known == _moving.end()) fill(pose, model, &shown.bones, true);
 	pose.used = machine_tick_count();
 	return pose;
 }
 
-void ModelPoses::fill(Pose& pose, Model3D& model, const std::vector<BonePose>* bones)
+void ModelPoses::fill(Pose& pose, Model3D& model, const std::vector<BonePose>* bones, bool quick)
 {
 	static std::vector<BentVertex> bent;
 	static std::vector<PosedVertex> vertices;
 	bend(model, bones, bent);
 	vertices.resize(bent.size());
+	const float size = 1 / _scale;
 	for (size_t i = 0; i < bent.size(); ++i)
+	{
+		const auto& [at, way] = bent[i];
+		const bool hidden = std::fabs(at[0]) + std::fabs(at[1]) + std::fabs(at[2]) >= extent();
 		for (int c = 0; c < 3; ++c)
 		{
-			vertices[i].position[c] = GLshort(std::clamp(bent[i].position[c] / _scale, -32767.f, 32767.f));
-			vertices[i].normal[c] = GLshort(std::clamp(bent[i].normal[c], -1.f, 1.f) * 32767);
+			vertices[i].position[c] = to_short(hidden ? std::clamp(at[c] * size, -32767.f, 32767.f) : at[c] * size);
+			vertices[i].normal[c] = to_short(way[c] * 32000);
 		}
+	}
 	pose.buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
 	_all_bytes += pose_bytes();
 
@@ -478,7 +508,7 @@ void ModelPoses::fill(Pose& pose, Model3D& model, const std::vector<BonePose>* b
 	for (auto& level : reach.to) level.fill(PoseReach::NOTHING);
 	static std::vector<const GLfloat*> solid;
 	solid.clear();
-	for (size_t i = 0; i < bent.size(); ++i)
+	for (size_t i = 0; i < bent.size(); i += quick ? 4 : 1)
 	{
 		const GLfloat* p = bent[i].position;
 		if (std::max({std::fabs(p[0]), std::fabs(p[1]), std::fabs(p[2])}) >= extent() || (_corners[i] < _gas.size() && _gas[_corners[i]])) continue;
