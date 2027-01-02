@@ -7,6 +7,7 @@
 - **Games:** Marathon Infinity, plus Marathon 1 and 2 (see web/README.md).
 
 - **View:** slightly wider than the original (90° on a 16:9 screen) and with true perspective when looking up and down, and it stays where the player looks (Alex, 2027-01-01: field of view and looking around "slightly" better). Aiming limits, turning speed and the guns on screen are unchanged.
+- **Save terminals are checkpoints** (Alex, 2027-01-02: "perhaps they are just checkpoints"): using one saves at once, without a dialog or a file name, and the screen says "Checkpoint saved". Each use makes a new saved game, so none is ever replaced; dying and CONTINUE go back to it.
 - **Quick looks** (the glance left/right keys, Q and E or the D-pad) are off until turned on in Settings (Alex, 2027-01-02).
 
 ### Realistic look so far
@@ -15,7 +16,7 @@
 - Walls of all three games: material maps (normal, roughness, scanned wear) from `tools/texture-upscale/make_material_maps.py`, drawn by `Source_Files/RenderMain/Shaders/bump.frag` with lighting that responds to view angle, a rough-metal highlight from the player's light, and slow variation that breaks up repeating tiles. `add_material_maps.py` adds them to a game's plugin; it keeps the lit screens of switches and terminals as drawn.
 - Marathon 1's walls: drawn anew as real materials at 1024 pixels by `tools/walls-marathon` (Alex, 2027-01-01: "the wall textures could be remastered more for marathon 1"). Same layout, colours and lettering as Bungie's; terminals, recharge stations, stars, slime and lava are not part of it.
 - Switches, chip slots and breakable wire panels of all three games: drawn anew the same way by `tools/walls-marathon/switches.py` (Alex, 2027-01-02: "Switches need remastering too"). On and off differ as in Bungie's pictures.
-- Terminals and save points in the walls: redrawn by `tools/terminals/fronts.py` with everything where Bungie has it: casings in relief, domed lenses, and dark glass with sharp lit marks that also show in the dark. Bungie's illegible dashes are real names and numbers from the terminals' top and bottom lines.
+- Terminals and save points in the walls: redrawn by `tools/terminals/fronts.py` with everything where Bungie has it: casings in relief, domed lenses, and dark glass with sharp lit marks that also show in the dark. Bungie's illegible dashes are real names and numbers from the terminals' top and bottom lines. The aliens' save terminal in Marathon 1 (24:3) is drawn by `tools/walls-marathon/switches.py`.
 - The Marathon logos that open a terminal: vector drawings over Bungie's (`tools/terminals/logos`; Alex, 2027-01-02).
 - Skies: new pictures drawn by `tools/skies` (2048x1024, everything where Bungie's has it); Marathon 1's star tile too.
 - Liquids: `Source_Files/RenderMain/Shaders/liquid.frag` gives water, sewage, goo and Jjaro liquid moving waves, rings from splashes and waders, reflections of the sky or ceiling, kept soft (Alex, 2026-12-31: the highlight was too strong), and depth; lava has a cooling crust (`tools/liquids/lava.py`). Splashes are flying drops and a crown of liquid in 3D instead of the old pictures (`Source_Files/GameWorld/blood.cpp`). Height, currents and swimming are untouched.

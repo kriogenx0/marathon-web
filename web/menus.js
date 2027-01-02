@@ -224,7 +224,7 @@
     function openSaves() {
       openSheet('LOAD GAME', () => {
         const saves = list('marathon_saved_games').sort((a, b) => b.time - a.time);
-        if (!saves.length) body.append(el('p', { className: 'device' }, 'No saved games yet. Save at a pattern buffer in the game.'));
+        if (!saves.length) body.append(el('p', { className: 'device' }, 'No saved games yet. Use a save terminal in the game to make one.'));
         body.append(...saves.map((save) => button(save.name, () => {
           closeSheet();
           page.call('marathon_load_saved_game', save.index);

@@ -2,14 +2,15 @@
 // game in a frame of a stand-in hub that keeps saves the way the real one does
 // (https://dancepartygames.com/developers), and checks that a game continues on
 // another device, that players sharing a browser stay apart, that the three
-// games keep each other's progress in the one save, and that a save that can't
-// be read is never replaced.
+// games keep each other's progress in the one save, that a save terminal sends the
+// game at once, and that a save that can't be read is never replaced.
 //
 //   node web/test/hub.mjs [url]            (default http://127.0.0.1:8080/)
 //
 // Needs the same setup as smoke.mjs. Nothing reaches the real hub: its address
 // is answered here.
 import { chromium } from 'playwright';
+import { install, useTerminal, watch } from './save-terminal.mjs';
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8080/';
 const HUB = 'https://dancepartygames.com/';
@@ -183,6 +184,33 @@ async function threeGames() {
   await two.close();
 }
 
+// Using a save terminal sends the game and its saved game right away, and
+// another device continues from there.
+async function checkpoint() {
+  const one = await device(), two = await device();
+  const a = await open(one, 'fay');
+  const spot = watch(a.page);
+  await install(a.game);
+  await start(a);
+  await until(() => spot.ready, 'the save terminal');
+  const before = clock;
+  await useTerminal(a.page);
+  await until(() => clock > before && files('fay').length === 3, 'the save from the terminal', 8_000);
+  check(true, `a save terminal saves to the hub at once (${files('fay').join(', ')})`);
+  const sent = structuredClone(saves.get('fay'));
+  await a.page.close();
+  saves.set('fay', sent);   // not what closing the page sent
+  const b = await open(two, 'fay');
+  const where = watch(b.page);
+  await install(b.game);
+  check(b.button === 'CONTINUE', 'another device offers to continue from it');
+  await b.game.click('#play');
+  await until(async () => where.away !== null && where.away < 0.3, 'the save terminal on the other device');
+  check(true, 'and starts at the save terminal');
+  await one.close();
+  await two.close();
+}
+
 async function trouble() {
   const context = await device();
   saves.set('cat', { data: { v: 99 }, progress: 'Later', savedAt: 'then' });
@@ -210,7 +238,7 @@ async function trouble() {
 
 // Each part has its own players, so they run at once.
 const attempt = (steps) => steps().catch((e) => check(false, `exception: ${e.message}`));
-await Promise.all([attempt(async () => { await play(); await trouble(); }), attempt(threeGames)]);
+await Promise.all([attempt(async () => { await play(); await trouble(); }), attempt(threeGames), attempt(checkpoint)]);
 check(problems.length === 0, `no page errors${problems.length ? ':\n  ' + problems.join('\n  ') : ''}`);
 await browser.close();
 process.exit(failed ? 1 : 0);
