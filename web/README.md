@@ -249,6 +249,8 @@ Engine changes for the browser:
   - `GameWorld/interpolated_world.cpp`: the picture follows the mouse and touch
     on the next frame, not after the next game tick or two. The game itself
     gets the same motion at the same time as before.
+  - `Misc/vbl.cpp`: the glance left and right keys do nothing until quick looks
+    are turned on (a setting on the page).
 
 - `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
   3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.

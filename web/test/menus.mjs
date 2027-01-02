@@ -82,6 +82,13 @@ function Triggers.idle()
   if Level.index == 0 and ticks == 45 then Players[0]:activate_terminal(0) end
 end`;
 
+// Tells the page how far the player looks away from where they walk.
+const GLANCE = `Triggers = {}
+function Triggers.idle()
+  local p = Players[0]
+  print(string.format("GLANCE %.1f", math.abs((p.head_direction - p.direction + 180) % 360 - 180)))
+end`;
+
 const parts = {
   async download() {
     // Blocked: an error and a retry that works once the network is back.
@@ -189,15 +196,38 @@ const parts = {
 
   async desktop() {
     const page = await open({ viewport: { width: 1280, height: 800 } });
-    check(await newGame(page), 'a game starts');
+    let glance = null;
+    page.on('console', (m) => { const t = m.text().match(/GLANCE (\S+)/); if (t) glance = Math.max(glance, +t[1]); });
+    check(await newGame(page, GLANCE), 'a game starts');
     const items = await page.evaluate(() => [...document.querySelectorAll('#mainmenu button')].map((b) => b.textContent).join());
     check(!/NETWORK/.test(items), 'no network games are offered');
     const get = (id) => page.evaluate((id) => Module._marathon_get_setting(id), id);
     check(await get(3) === 60, `60 frames a second by default (${await get(3)})`);
     check(await get(7) === 90, `a field of view of 90° by default (${await get(7)})`);
 
+    // Q looks left only once quick looks are turned on.
+    const pressQ = async () => {
+      glance = null;
+      await page.keyboard.down('q');
+      const looked = await until('a quick look', () => glance > 5, 3_000);
+      await page.keyboard.up('q');
+      return looked;
+    };
+    const looks = (on) => page.evaluate((on) => Module._marathon_set_setting(8, on), on).then(() => sleep(500));
+    check(await get(8) === 0 && !(await pressQ()) && glance !== null, 'Q leaves the view alone by default');
+    await looks(1);
+    check(await pressQ(), 'with quick looks on, Q looks to the side');
+    await looks(0);
+
     await page.keyboard.press('Escape');
     check(await until('the pause screen', () => visible(page, '#pause'), 10_000), 'Escape pauses');
+    const listed = async () => {
+      await press(page, '#pause-controls');
+      const text = await page.textContent('#sheet-body');
+      await press(page, '#sheet-back');
+      return /Quick look/.test(text);
+    };
+    check(!(await listed()), 'quick looks are not listed while off');
     check(await page.evaluate(() => document.activeElement.id) === 'resume', 'RESUME has the keyboard');
     await shot(page, 'desktop-pause');
     // The voice is offered only in a game with recordings.
@@ -209,16 +239,17 @@ const parts = {
     await page.evaluate(() => {
       const row = (name) => [...document.querySelectorAll('.setting')].find((r) => r.textContent.includes(name)).querySelector('input, select');
       const set = (name, value) => { const n = row(name); n.type === 'checkbox' ? n.checked = value : n.value = value; n.dispatchEvent(new Event(n.type === 'range' ? 'input' : 'change')); };
-      set('Sound volume', 12); set('Look speed', 200); set('Field of view', 100); set('Captions', true); set('flashes', true); set('Frames', 120);
+      set('Sound volume', 12); set('Look speed', 200); set('Field of view', 100); set('Quick looks', true); set('Captions', true); set('flashes', true); set('Frames', 120);
     });
     await sleep(500);
-    check(await get(0) === 12 && await get(4) === 200 && await get(3) === 120 && await get(7) === 100,
-      `settings reach the engine (${[await get(0), await get(4), await get(3), await get(7)]})`);
+    check(await get(0) === 12 && await get(4) === 200 && await get(3) === 120 && await get(7) === 100 && await get(8) === 1,
+      `settings reach the engine (${[await get(0), await get(4), await get(3), await get(7), await get(8)]})`);
     await shot(page, 'desktop-settings');
     await page.evaluate(() => marathonCaption('BOB: (talks)'));
     check(/talks/.test(await page.textContent('#captions')), 'captions show once turned on');
     await page.keyboard.press('Escape');
     check(!(await visible(page, '#sheet')) && await visible(page, '#pause'), 'Escape leaves the settings');
+    check(await listed(), 'quick looks are listed once on');
     // The engine's own dialog comes back to the pause screen.
     await press(page, '#pause-settings');
     await page.evaluate(() => [...document.querySelectorAll('#sheet .more button')].find((b) => b.textContent === 'GRAPHICS').click());
