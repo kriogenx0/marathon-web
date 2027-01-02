@@ -45,6 +45,7 @@ static FilmProfile alephone1_11 = {
 	true, // hotkey_fix
 	true, // finally_respawn
 	true, // overhead_map_terminal
+	false, // look_further
 };
 
 static FilmProfile alephone1_7 = {
@@ -92,6 +93,7 @@ static FilmProfile alephone1_7 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // look_further
 };
 
 static FilmProfile alephone1_4 = {
@@ -139,6 +141,7 @@ static FilmProfile alephone1_4 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // look_further
 };
 
 
@@ -187,6 +190,7 @@ static FilmProfile alephone1_3 = {
 	false, // hotkey_fix
 	false, // finally respawn
 	false, // overhead_map_terminal
+	false, // look_further
 };
 
 static FilmProfile alephone1_2 = {
@@ -234,6 +238,7 @@ static FilmProfile alephone1_2 = {
 	false, // hotkey_fix
 	false, // finally respawn
 	false, // overhead_map_terminal
+	false, // look_further
 };
 
 static FilmProfile alephone1_1 = {
@@ -281,6 +286,7 @@ static FilmProfile alephone1_1 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // look_further
 };
 
 static FilmProfile alephone1_0 = {
@@ -328,6 +334,7 @@ static FilmProfile alephone1_0 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // look_further
 };
 
 static FilmProfile marathon2 = {
@@ -375,6 +382,7 @@ static FilmProfile marathon2 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // look_further
 };
 
 static FilmProfile marathon_infinity = {
@@ -422,15 +430,27 @@ static FilmProfile marathon_infinity = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // look_further
 };
 
-FilmProfile film_profile = alephone1_11;
+// 1.11, and the browser version's further look up and down
+static FilmProfile browser()
+{
+	FilmProfile profile = alephone1_11;
+	profile.look_further = true;
+	return profile;
+}
+
+FilmProfile film_profile = browser();
 
 void load_film_profile(FilmProfileType type)
 {
 	switch (type)
 	{
 	case FILM_PROFILE_DEFAULT:
+		film_profile = browser();
+		break;
+	case FILM_PROFILE_ALEPH_ONE_1_11:
 		film_profile = alephone1_11;
 		break;
 	case FILM_PROFILE_MARATHON_2:

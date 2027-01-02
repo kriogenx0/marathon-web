@@ -6,7 +6,7 @@
 - **Reference:** the original Marathon art (the game's own Shapes and textures) is the starting point; realistic versions keep each surface recognisable.
 - **Games:** Marathon Infinity, plus Marathon 1 and 2 (see web/README.md).
 
-- **View:** slightly wider than the original (90° on a 16:9 screen) and with true perspective when looking up and down, and it stays where the player looks (Alex, 2027-01-01: field of view and looking around "slightly" better). Aiming limits, turning speed and the guns on screen are unchanged.
+- **View:** slightly wider than the original (90° on a 16:9 screen) and with true perspective when looking up and down, and it stays where the player looks (Alex, 2027-01-01: field of view and looking around "slightly" better). Turning speed and the guns on screen are unchanged. Looking up and down goes to 55° instead of 30° (Alex, 2027-01-02: "should permit more angle").
 - **Save terminals are checkpoints** (Alex, 2027-01-02: "perhaps they are just checkpoints"): using one saves at once, without a dialog or a file name, and the screen says "Checkpoint saved". Each use makes a new saved game, so none is ever replaced; dying and CONTINUE go back to it.
 - **Quick looks** (the glance left/right keys, Q and E or the D-pad) are off until turned on in Settings (Alex, 2027-01-02).
 
