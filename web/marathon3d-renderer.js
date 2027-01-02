@@ -109,7 +109,13 @@ uniform vec3 uAlpha; // test on, function, reference
 in vec4 vTexCoord0;
 in vec4 vClipVertex;
 layout(location = 0) out vec4 m3dFragColor;
-// What marathon3d-finish.js goes by: which way the surface faces and how polished it is, and its bare colour.
+#define varying in
+#define gl_FragColor m3dFragColor
+#define gl_Fog uFog
+#define texture2D texture
+`;
+// Only for what marathon3d-finish.js goes on with: without it, slow machines are spared the work.
+const FINISHED = `// What marathon3d-finish.js goes by: which way the surface faces and how polished it is, and its bare colour.
 layout(location = 1) out vec4 m3dSurface;
 layout(location = 2) out vec4 m3dBare;
 #define FINISHED
@@ -121,10 +127,6 @@ void finish(vec3 n, float polish, vec3 bare, float covers) {
   m3dSurface = vec4(e * 0.5 + 0.5, polish, covers);
   m3dBare = vec4(bare, covers);
 }
-#define varying in
-#define gl_FragColor m3dFragColor
-#define gl_Fog uFog
-#define texture2D texture
 `;
 const FIXED_VERTEX = `varying vec4 vertexColor;
 void main(void) {
@@ -141,7 +143,7 @@ void main(void) {
   gl_FragColor = c;
 }`;
 
-function translate(source, stage) {
+function translate(source, stage, finished) {
   let s = source
     .replace(/#version[^\n]*\n/g, '')
     .replace(/gl_TexCoord\s*\[\s*0\s*\]/g, 'vTexCoord0')
@@ -155,7 +157,7 @@ void main() {
   m3d_main();
 }`;
   }
-  return FRAGMENT_PRELUDE + s + `
+  return FRAGMENT_PRELUDE + (finished ? FINISHED : '') + s + `
 bool m3d_alpha(float a) {
   int f = int(uAlpha.y + 0.5) - 512; // GL_NEVER
   if (f == 0) return false;
@@ -168,7 +170,7 @@ bool m3d_alpha(float a) {
   return true;
 }
 void main() {
-  m3dSurface = m3dBare = vec4(0.0);
+${finished ? '  m3dSurface = m3dBare = vec4(0.0);' : ''}
   if (uClipOn.x > 0.5 && dot(uClip0, vClipVertex) < 0.0) discard;
   if (uClipOn.y > 0.5 && dot(uClip1, vClipVertex) < 0.0) discard;
   m3d_main();
@@ -340,11 +342,12 @@ export function createRenderer(engineCanvas, textureMirror) {
   }
 
   function material(f, i, shaderType) {
+    const finished = finish.level > 0;
     const side = !f.u32[i + H.cullOn] ? THREE.DoubleSide
       : ((f.u32[i + H.frontFace] === 0x900) === (f.u32[i + H.cullMode] === 0x405)) ? THREE.BackSide : THREE.FrontSide;
     const blendOn = f.u32[i + H.blendOn];
     const key = [shaderType, blendOn, blendOn ? f.u32[i + H.blendSrc] : 0, blendOn ? f.u32[i + H.blendDst] : 0,
-      f.u32[i + H.depthTest], f.u32[i + H.depthMask], f.u32[i + H.depthFunc], side].join('|');
+      f.u32[i + H.depthTest], f.u32[i + H.depthMask], f.u32[i + H.depthFunc], side, finished].join('|');
     let m = materials.get(key);
     if (m) return m;
 
@@ -371,7 +374,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     m = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3,
       vertexShader: translate(src.vert, 'vertex'),
-      fragmentShader: translate(src.frag, 'fragment'),
+      fragmentShader: translate(src.frag, 'fragment', finished),
       uniforms,
       transparent: true, // one draw list, kept in the engine's order
       depthTest: !!f.u32[i + H.depthTest],
@@ -652,7 +655,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     renderer.setRenderTarget(target);
     const setViewport = () => {
       if (!viewport) return;
-      if (target) { target.viewport.set(...viewport); renderer.setRenderTarget(target); }
+      if (target) { target.viewport.set(...viewport.map((n) => n * finish.scale)); renderer.setRenderTarget(target); }
       else renderer.setViewport(...viewport);
     };
     stats = { draws: 0, segments: 0, frames: ++frames };

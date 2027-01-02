@@ -251,8 +251,8 @@ const parts = {
       const set = (name, value) => { const n = row(name); n.type === 'checkbox' ? n.checked = value : n.value = value; n.dispatchEvent(new Event(n.type === 'range' ? 'input' : 'change')); };
       set('Sound volume', 12); set('Look speed', 200); set('Field of view', 100); set('Quick looks', true); set('Captions', true); set('flashes', true); set('Frames', 120);
     });
-    await sleep(500);
-    check(await get(0) === 12 && await get(4) === 200 && await get(3) === 120 && await get(7) === 100 && await get(8) === 1,
+    const set = async () => await get(0) === 12 && await get(4) === 200 && await get(3) === 120 && await get(7) === 100 && await get(8) === 1;
+    check(await until('the settings', set, 10_000),
       `settings reach the engine (${[await get(0), await get(4), await get(3), await get(7), await get(8)]})`);
     await shot(page, 'desktop-settings');
     await page.evaluate(() => marathonCaption('BOB: (talks)'));
@@ -398,8 +398,11 @@ const parts = {
     await tap(13);
     await tap(13);
     await tap(0);
-    const controls = await page.textContent('#sheet-body');
-    check(/PlayStation/.test(controls) && /R2/.test(controls) && /Options/.test(controls) && !/Mouse/.test(controls), 'the list of controls names its buttons');
+    const listed = async () => {
+      const controls = await page.textContent('#sheet-body');
+      return /PlayStation/.test(controls) && /R2/.test(controls) && /Options/.test(controls) && !/Mouse/.test(controls);
+    };
+    check(await until('the list of controls', listed, 10_000), 'the list of controls names its buttons');
     await shot(page, 'controller-controls');
     await tap(1);
     check(!(await visible(page, '#sheet')) && await visible(page, '#pause'), 'Circle goes back');
