@@ -5,6 +5,7 @@ A pixel is 6 units. The front leg points forwards, its gun is on its left.
 """
 import numpy as np
 
+import falls
 import kit
 from kit import A, Creature, Glow, Material, noise, put_away, rest, smooth, tube
 from rig import Part, Skeleton, turn, unit
@@ -578,6 +579,13 @@ def exploding(ticks=12, gone=6):
     return poses
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    pieces = ("Leg0", "Leg1", "Leg2", "Leg3", "Shin0", "Shin1", "Shin2", "Shin3", "Ball", *(f"Bit{i}" for i in range(6)))
+    ways = [falls.spun(falls.flung(RIG, exploding(), 1.25, seed, pieces, 24), yaw) for seed, yaw in ((1, 75), (2, 160), (3, -95))]
+    return {6: ways, 5: falls.last_of(ways, RIG, "Puff", "Turn")}
+
+
 def sequences():
     return {0: ("idle and moving", floating()), 1: ("attack", firing(4, 2, 1)), 3: ("dying", dying()), 4: ("hit", struck()), 5: ("dead", [wreck()]),
             6: ("exploding", exploding()), 7: ("firing a grenade", firing(10, 5, 1.6))}
@@ -744,5 +752,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("drone", "The first game's defense drone", 22, RIG, parts, sequences(), MATERIALS, first=True, stays="The sparks of a hit (2) stay sprites.", detail=.73,
+    Creature("drone", "The first game's defense drone", 22, RIG, parts, sequences(), MATERIALS, others=others, first=True, stays="The sparks of a hit (2) stay sprites.", detail=.73,
              flash=(SHOT, (.85, .66, .10), 230)).main()

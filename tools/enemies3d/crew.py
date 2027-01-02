@@ -1,6 +1,7 @@
 """The Marathon's crew, modelled after its sprites (Shapes collection 12)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Burst, Creature, Material, chain, scatter, tear
 from people import Figure, Poses, bursting, falling, hairs, leather, pistol, ribs, ruin, spray
@@ -80,9 +81,10 @@ def remains(yaw=0.0):
 def die(keys):
     """The chest bursts open and the pistol is gone from the hand: it is there to be picked up."""
     out = kit.play(RIG, pose(**Poses.HUMAN_READY), keys, 3)
-    for tick, w in enumerate(out[1:], 1):
+    for i, w in enumerate(out[1:], 1):
         kit.put_away(RIG, w, "Gun")
         r, at = w["Chest"]
+        tick = i * 18 / (len(out) - 1)
         if tick < 15:
             # Out of the breast, but upright: the blood falls.
             w[f"Spray{(tick > 4) + (tick > 9)}"] = (turn(), at + r @ A([0, 80, 52]) + [0, 0, 14])
@@ -109,13 +111,23 @@ def shoot():
     return out
 
 
+def fall():
+    return falling(pose, [(GUN_AT, (0, 1, 0))] * 5, Poses.human_lying())
+
+
+def others(mesh):
+    ways = falls.Body(RIG, mesh, WHO.body, pose, loose=["Spray", "Ribs"]).ways(Poses.REEL, die) + [falls.turned_over(RIG, die, fall())]
+    burst = falls.scattered(RIG, sequences()[2][1])
+    return {1: ways, 3: falls.last_of(ways), 2: burst, 4: falls.last_of(burst)}
+
+
 def sequences():
     run = [pose(**{**Poses.HUMAN_READY, "hips": turn(5, -4), "chest": turn(7, -8), **legs}) for legs in Poses.stride()]
     ready = pose(**Poses.HUMAN_READY)
-    fall = die(falling(pose, [(GUN_AT, (0, 1, 0))] * 5, Poses.human_lying()))
+    down = die(fall())
     burst = die(bursting(RIG, pose, remains(), kept=()))
-    return {0: ("running", run), 1: ("dying", fall),
-            2: ("dying (hard)", burst), 3: ("dead", [fall[-1]] * 4),
+    return {0: ("running", run), 1: ("dying", down),
+            2: ("dying (hard)", burst), 3: ("dead", [down[-1]] * 4),
             4: ("dead (hard)", [burst[-1]] * 2), 5: ("firing", shoot()),
             6: ("standing", [ready]), 9: ("teleporting in", 6),
             10: ("being hit", [pose(**Poses.HIT)]), 11: ("assimilated, exploding", 2)}
@@ -139,6 +151,6 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("crew", "The Marathon's crew", 12, RIG, parts, sequences(), MATERIALS, scale=1.0,
+    Creature("crew", "The Marathon's crew", 12, RIG, parts, sequences(), MATERIALS, others=others, scale=1.0,
              stays="Teleporting out (8) and the blood splashes (7, 12) stay sprites.", detail=1.12,
              flash=(MUZZLE, (1.3, 1.0, .1), 170)).main()

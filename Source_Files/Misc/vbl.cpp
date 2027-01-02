@@ -1258,6 +1258,8 @@ uint32 parse_keymap(void)
 		// On-screen touch controls in the browser
 		flags |= mouse_web_touch_flags();
 #endif
+		if (!input_preferences->quick_looks)
+			flags &= ~_looking;
 		
       // Post-process the keymap
 		struct special_flag_data *special = special_flags;

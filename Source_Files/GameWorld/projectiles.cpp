@@ -85,6 +85,7 @@ Oct 13, 2000 (Loren Petrich)
 #include "map.h"
 #include "interface.h"
 #include "effects.h"
+#include "ephemera.h"
 #include "monsters.h"
 #include "projectiles.h"
 #include "player.h"
@@ -396,6 +397,13 @@ void move_projectiles(
 						definition->flags ^= adjusted_definition_flags;
 					}
 					
+					/* only to be seen: a bullet without a picture of its own can draw a trail */
+					if (definition->collection==NONE)
+					{
+						trace_projectile(projectile_index, &old_location, old_polygon_index, &new_location, definition->detonation_effect,
+							projectile->owner_index!=NONE && projectile->owner_index==current_player->monster_index);
+					}
+
 					// LP change: set up for penetrating media boundary
 					bool will_go_through = false;
 					
@@ -515,6 +523,12 @@ void move_projectiles(
 								
 								if (detonation_effect!=NONE) new_impact_effect(&new_location, new_polygon_index, detonation_effect, object->facing, projectile->elevation,
 									(flags&_projectile_hit_monster) ? obstruction_index : NONE);
+								/* only to be seen: a bullet leaves a hole */
+								if (definition->damage.type==_damage_projectile && !definition->area_of_effect && !(definition->flags&_melee_projectile) &&
+									!(flags&(_projectile_hit_monster|_projectile_hit_scenery|_projectile_hit_media|_projectile_hit_landscape)))
+								{
+									leave_hole(old_location, old_polygon_index, new_location);
+								}
 								L_Call_Projectile_Detonated(projectile->type, projectile->owner_index, new_polygon_index, new_location, flags, obstruction_index, line_index);
 								
 								if (!film_profile.infinity_smg || (!(definition->flags&_penetrates_media_boundary) || !(flags&_projectile_hit_media)))

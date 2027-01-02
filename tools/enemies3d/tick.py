@@ -2,6 +2,7 @@
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 
+import falls
 import kit
 from kit import A, Creature, Material, mirrored, rest, sides, smooth, tube
 from rig import Part, Skeleton, aim, noise, turn, unit
@@ -343,6 +344,14 @@ def land():
     return out
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    down, hit = fall(), land()
+    down2, hit2 = falls.mirrored(RIG, down), falls.mirrored(RIG, hit)
+    ways = [hit2, falls.spun(hit, 110, 0), falls.spun(hit2, -80, 0)]
+    return {3: [down2, down, down2], 6: ways, 5: falls.last_of(ways)}
+
+
 def sequences():
     landing = land()
     return {0: ("idle", hover()), 1: ("moving", move()), 2: ("feeding", feed()), 3: ("dying", fall()), 5: ("dead", [landing[-1]] * 6),
@@ -422,4 +431,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("tick", "The tick", 3, RIG, parts, sequences(), MATERIALS, size=1024, stays="Its fireball (4) stays a sprite.", detail=1.0).main()
+    Creature("tick", "The tick", 3, RIG, parts, sequences(), MATERIALS, others=others, size=1024, stays="Its fireball (4) stays a sprite.", detail=1.0).main()

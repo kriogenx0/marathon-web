@@ -7,6 +7,7 @@ import numpy as np
 
 import fighter1
 import hunter1
+import falls
 import kit
 from fighter import ramp
 from kit import A, Creature, Glow, Material, chain, loft_y, noise, put_away, scatter, smooth, tube
@@ -366,6 +367,40 @@ def laid_open(poses):
     return poses
 
 
+def robe(w, **along):
+    """Lays the cloth on the ground: which way each half of its skirt points, above and below the knee."""
+    for name, way in along.items():
+        r = hunter1.laid((0, -1, 0), (0, 0, 1 if name.endswith("F") else -1), way)
+        root = w[RIG.parent[name]]
+        w[name] = (r, root[1] + root[0] @ (J[name] - J[RIG.parent[name]]))
+    return w
+
+
+def grounded(mesh, w):
+    return falls.laid_down(RIG, mesh, w, "Pelvis", ("Chest", "Head", "HemF", "HemB", "ShinF", "ShinB", "UArmR", "LArmR", "HandR")) | {n: w[n] for n in ("Gun", "Gun2")}
+
+
+def others(mesh):
+    """Its other deaths, and the body that each leaves: on its face, or on either side."""
+    dry = dict(full=.12, gores="lie")
+    first = dying()[0]
+    front = [first,
+             pose(gores="bleed", pelvis=(0, 400, -30), hips=turn(16, 6), chest=turn(18, 8), head=turn(24), hem_f=turn(-50), hem_b=turn(-34), shin_f=turn(92), shin_b=turn(70), arm=turn(-40, 0, -24), fore=turn(-70), gun=turn(10), full=.8),
+             pose(gores="bleed", pelvis=(0, 290, 10), hips=turn(46, 4), chest=turn(18, 4), head=turn(10, 10), hem_f=turn(-60), hem_b=turn(-52), shin_f=turn(80), shin_b=turn(74), arm=turn(-100, 0, -24), fore=turn(-30), gun=turn(14), full=.4),
+             grounded(mesh, robe(pose(pelvis=(0, 90, 20), hips=turn(88), chest=turn(3, 4), head=turn(-6, 62), arm=turn(-150, 0, -38), fore=turn(-34), loose=(turn(0, 40), A([190, -30, 250.0])), **dry),
+                                 HemF=(.16, -.02, -1), HemB=(-.10, 0, -1), ShinF=(.5, -.02, -.86), ShinB=(.1, 0, -1)))]
+    out = [front]
+    for k in (-1, 1):  # to its right, to its left
+        out.append([first,
+                    pose(gores="bleed", pelvis=(k * 30, 420, -40), hips=turn(-6, k * 16, -k * 16), chest=turn(-4, k * 10, -k * 12), head=turn(10, 0, -k * 10), hem_f=turn(-40), hem_b=turn(-30), shin_f=turn(70), shin_b=turn(56), arm=turn(-30, 0, -50), fore=turn(-60), gun=turn(0, 0, -6), full=.8),
+                    pose(gores="bleed", pelvis=(k * 70, 250, -30), hips=turn(4, k * 20, -k * 48), chest=turn(2, k * 6, -k * 14), head=turn(12, 0, -k * 8), hem_f=turn(-54), hem_b=turn(-44), shin_f=turn(86), shin_b=turn(74), arm=turn(-60, 0, -40), fore=turn(-50), gun=turn(0, 0, -6), full=.4),
+                    grounded(mesh, robe(pose(pelvis=(k * 80, 90, 0), hips=turn(0, 0, -k * 90) @ turn(0, k * 18), chest=turn(8, k * 4), head=turn(16, k * 10), arm=turn(-64, 0, -6 if k > 0 else -2), fore=turn(-50),
+                                             loose=(turn(0, 70 * k), A([k * 150, -30, 190.0])), **dry),
+                                        HemF=(-k * .74, -.04, .67), HemB=(-k * .9, 0, .42), ShinF=(-k * .86, -.02, -.5), ShinB=(-k * .9, 0, -.42)))])
+    ways = [laid_open(kit.play(RIG, stand(), keys, 5)) for keys in out] + [falls.spun(sequences()[4][1], 75)]
+    return {4: ways, 3: falls.last_of(ways)}
+
+
 def sequences():
     return {0: ("idle", [stand(i * np.pi / 4) for i in range(1)]), 1: ("moving", glide()), 2: ("firing", fire()), 3: ("dead (soft)", [lying()] * 4), 4: ("dying (soft)", laid_open(kit.play(RIG, stand(), dying(), 5)))}
 
@@ -421,5 +456,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("enforcer", "The first game's Pfhor enforcer", 14, RIG, parts, sequences(), MATERIALS, first=True, stays="The blood splash (5) stays a sprite.", detail=1.0,
+    Creature("enforcer", "The first game's Pfhor enforcer", 14, RIG, parts, sequences(), MATERIALS, others=others, first=True, stays="The blood splash (5) stays a sprite.", detail=1.0,
              flash=(SHOT, (.9, .68, .10), 170)).main()

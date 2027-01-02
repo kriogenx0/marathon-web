@@ -10,6 +10,7 @@ cd tools/enemies3d
 python3 trooper.py                                          # writes into the plugin, up to ~1 min
 python3 trooper.py --out /tmp/try --look /tmp/look.png      # elsewhere, and a picture of the poses
 python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 0, frame 2, up close
+python3 trooper.py --poses                                  # only its poses, in seconds: the mesh and the skin stay
 ```
 
 `--only 0,2` limits `--look` to some of the sequences.
@@ -28,7 +29,7 @@ python3 trooper.py --out /tmp/try --close /tmp/one.png --frame 0.2   # sequence 
   `people.py` dresses it (`Figure`) and has the poses that people share.
 - `player.py` writes two models, the player's legs and torso, because the game draws them apart.
 - `inhand.py` turns the guns of `items.py` into the ones that the player holds: smaller, and with fewer triangles, because one model may have 21,845 at most. Change a gun there and build `player.py torso` again.
-- `fighter1.py`, `looker.py`, `hunter1.py`, `enforcer1.py`, `hulk1.py`, `compiler1.py` (its shot: `bolt1.py`), `juggernaut1.py` (its shot: `missile1.py`), `trooper1.py`, `wasp.py`, `drone1.py`, `leader.py`, `crew1.py`, `player1.py` (two models, like `player.py`), `shots1.py` (what they and the player shoot, like `shots.py`), `smoke1.py`: creatures and people of the first game, which has its own
+- `fighter1.py`, `looker.py`, `hunter1.py`, `enforcer1.py`, `hulk1.py`, `compiler1.py` (its shot: `bolt1.py`), `juggernaut1.py` (its shot: `missile1.py`), `trooper1.py`, `wasp.py`, `drone1.py`, `leader.py`, `crew1.py`, `player1.py` (two models, like `player.py`), `shots1.py` (what they and the player shoot, like `shots.py`), `bullet1.py` (where their bullets hit, and the faint trail of light a bullet draws: the `<tracer>` element), `smoke1.py`: creatures and people of the first game, which has its own
   art (`Creature(..., first=True)`). They go to `web/plugins-marathon/3D Enemies`, packaged with Marathon 1 only.
 - `items.py` has everything that can be picked up, laid out in the pixels of its sprite (`Side`). `items1.py` has the same for the first game; its rocket launcher
   takes its shapes from `../weapons3d/m1_launcher_whole.py`.
@@ -73,6 +74,20 @@ it without a word if it isn't.
 `kit.play()` turns a few key poses into a moving death, one pose for each tick, with
 flying drops and a spreading puddle. The game picks any of the sprite's corpses for
 the body that stays, so every corpse pose has to equal the one the death ends in.
+Every creature has more than one way to die: `Creature(..., others=)` gets the mesh and
+gives other poses for a death's sequence, and as many, in the same order, for the bodies
+that they end in. `falls.py` makes them: bodies that fall forward, to a side or another way on
+their back (`laid_down()` lays a body on the ground by its own mesh, so that it neither
+sinks in nor floats), parts that land elsewhere, drones that come down turned. They stand
+behind the sprite's own sequences in the `.a1p` file, each with a `<seq_map other="true">`
+in the MML file that says which sequence it stands in for. The engine picks by the creature's place in its
+list of objects (`ModelPoses::way_to_show()`), which the body keeps, also in a saved game.
+Timing, and where the body lies, are the game's.
+Between two actions the body moves from how it was last seen to the next pose, bone by
+bone (`Source_Files/RenderMain/ModelMotion.cpp`), and turns as smoothly: the sprites jump
+there. So a pose may differ from the one before as much as Bungie's does, such as the
+fighter's staff, which is on one side while it runs and on the other when it strikes.
+`web/test/enemies.mjs` fails when a fighter jumps, or when five that die leave the same body.
 A `Material` with `gloss=kit.GLASS` is see-through; with `glow=1` as well it is a soft
 ball of light or gas.
 Drawing is in `Source_Files/RenderMain/LitModels.cpp`.

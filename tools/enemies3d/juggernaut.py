@@ -1,6 +1,7 @@
 """The juggernaut, modelled after its sprites (Shapes collection 2)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Creature, Glow, Material, chain, rest, sides, tube
 from rig import Part, Skeleton, noise, turn, unit
@@ -330,6 +331,12 @@ def wreck(yaw=0.0):
     return w
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    down, burning = falls.mirrored(RIG, dying()), falls.mirrored(RIG, [blast()])
+    return {5: [down, dying(), down], 6: [burning, [blast()], burning], 8: [[wreck(yaw)] for yaw in (100, 195, 290)]}
+
+
 def sequences():
     whole = pose()
     return {0: ("idle", [whole]), 1: ("firing", [pose(), pose(True, ArmL=(turn(), (0, 0, -40)), ArmR=(turn(), (0, 0, -40)))]),
@@ -375,5 +382,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("juggernaut", "The juggernaut", 2, RIG, parts, sequences(), MATERIALS, stays="Its shots and their flashes (3, 4) stay sprites.", detail=0.6,
+    Creature("juggernaut", "The juggernaut", 2, RIG, parts, sequences(), MATERIALS, others=others, stays="Its shots and their flashes (3, 4) stay sprites.", detail=0.6,
              flash=(GLOW, (4.5, .45, .05), {1: 520, 2: 800})).main()

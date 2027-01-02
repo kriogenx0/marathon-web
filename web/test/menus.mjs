@@ -2,14 +2,18 @@
 // download offers a retry; by touch, a terminal can be read and left, the pause
 // screen, settings, level and saved-game lists work, and every button is big
 // enough; exiting a game keeps it for CONTINUE; a game controller works the
-// menus and changes the hints; captions, fewer flashes and the full screen.
+// menus and changes the hints; another game can be chosen and gone back from;
+// captions, fewer flashes and the full screen; a save terminal saves at once, says
+// so, and is where CONTINUE and dying go back to.
 //
 //   node web/test/menus.mjs [url] [part...]   (default http://127.0.0.1:8080/, all parts)
 //
-// Parts: download, touch, desktop, controller. They are independent, so they
-// can run side by side. Needs the same setup as smoke.mjs.
+// Parts: download, touch, desktop, games, controller, checkpoint. They are
+// independent, so they can run side by side. GAME and LEVEL (from 0) pick where
+// checkpoint plays. Needs the same setup as smoke.mjs.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
+import { install, savedGames, useTerminal, watch } from './save-terminal.mjs';
 
 const [url = 'http://127.0.0.1:8080/', ...only] = process.argv.slice(2);
 const SHOTS = process.env.SHOT_DIR || 'smoke-screenshots';
@@ -39,9 +43,12 @@ async function open(options, init) {
   page.setDefaultTimeout(60_000);
   page.on('pageerror', (e) => page.problems.push(e.message));
   if (init) await page.addInitScript(init);
-  await page.goto(`${url}?game=infinity`);
-  await page.waitForFunction(() => document.getElementById('play').disabled === false, null, { timeout: 180_000 });
+  await load(page);
   return page;
+}
+async function load(page, game = 'infinity') {
+  await page.goto(`${url}?game=${game}`);
+  await page.waitForFunction(() => document.getElementById('play').disabled === false, null, { timeout: 180_000 });
 }
 const visible = (page, selector) => page.evaluate((s) => !document.querySelector(s).hidden, selector);
 const press = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector);
@@ -49,7 +56,7 @@ const shot = (page, name) => page.screenshot({ path: `${SHOTS}/menus-${name}.png
 const playing = (page) => page.evaluate(() => !document.getElementById('hudweapon').hidden);
 
 // Starts the engine with a Lua script of the test's own, and a new game.
-async function newGame(page, lua) {
+async function newGame(page, lua, level = 0) {
   if (lua) await page.evaluate((lua) => {
     FS.mkdirTree('/game/Plugins/Test');
     FS.writeFile('/game/Plugins/Test/Plugin.xml', '<plugin name="Test" version="1.0" solo_lua="test.lua"/>');
@@ -57,7 +64,11 @@ async function newGame(page, lua) {
   }, lua);
   await press(page, '#play');
   check(await until('the main menu', () => visible(page, '#mainmenu'), 90_000), 'main menu shown');
-  await press(page, '#mainmenu button[data-item="1"]');
+  await press(page, `#mainmenu button[data-item="${level ? 20 : 1}"]`);
+  if (level) {   // the engine's own list by mouse, the page's by touch
+    await sleep(1_500);
+    for (let i = 0; i < level; i++) { await page.keyboard.press('ArrowDown'); await sleep(60); }
+  }
   // Chapter pictures wait for a key.
   return until('a level', async () => {
     if (await playing(page)) return true;
@@ -79,6 +90,13 @@ local ticks = 0
 function Triggers.idle()
   ticks = ticks + 1
   if Level.index == 0 and ticks == 45 then Players[0]:activate_terminal(0) end
+end`;
+
+// Tells the page how far the player looks away from where they walk.
+const GLANCE = `Triggers = {}
+function Triggers.idle()
+  local p = Players[0]
+  print(string.format("GLANCE %.1f", math.abs((p.head_direction - p.direction + 180) % 360 - 180)))
 end`;
 
 const parts = {
@@ -188,15 +206,38 @@ const parts = {
 
   async desktop() {
     const page = await open({ viewport: { width: 1280, height: 800 } });
-    check(await newGame(page), 'a game starts');
+    let glance = null;
+    page.on('console', (m) => { const t = m.text().match(/GLANCE (\S+)/); if (t) glance = Math.max(glance, +t[1]); });
+    check(await newGame(page, GLANCE), 'a game starts');
     const items = await page.evaluate(() => [...document.querySelectorAll('#mainmenu button')].map((b) => b.textContent).join());
     check(!/NETWORK/.test(items), 'no network games are offered');
     const get = (id) => page.evaluate((id) => Module._marathon_get_setting(id), id);
     check(await get(3) === 60, `60 frames a second by default (${await get(3)})`);
     check(await get(7) === 90, `a field of view of 90° by default (${await get(7)})`);
 
+    // Q looks left only once quick looks are turned on.
+    const pressQ = async () => {
+      glance = null;
+      await page.keyboard.down('q');
+      const looked = await until('a quick look', () => glance > 5, 3_000);
+      await page.keyboard.up('q');
+      return looked;
+    };
+    const looks = (on) => page.evaluate((on) => Module._marathon_set_setting(8, on), on).then(() => sleep(500));
+    check(await get(8) === 0 && !(await pressQ()) && glance !== null, 'Q leaves the view alone by default');
+    await looks(1);
+    check(await pressQ(), 'with quick looks on, Q looks to the side');
+    await looks(0);
+
     await page.keyboard.press('Escape');
     check(await until('the pause screen', () => visible(page, '#pause'), 10_000), 'Escape pauses');
+    const listed = async () => {
+      await press(page, '#pause-controls');
+      const text = await page.textContent('#sheet-body');
+      await press(page, '#sheet-back');
+      return /Quick look/.test(text);
+    };
+    check(!(await listed()), 'quick looks are not listed while off');
     check(await page.evaluate(() => document.activeElement.id) === 'resume', 'RESUME has the keyboard');
     await shot(page, 'desktop-pause');
     // The voice is offered only in a game with recordings.
@@ -208,16 +249,17 @@ const parts = {
     await page.evaluate(() => {
       const row = (name) => [...document.querySelectorAll('.setting')].find((r) => r.textContent.includes(name)).querySelector('input, select');
       const set = (name, value) => { const n = row(name); n.type === 'checkbox' ? n.checked = value : n.value = value; n.dispatchEvent(new Event(n.type === 'range' ? 'input' : 'change')); };
-      set('Sound volume', 12); set('Look speed', 200); set('Field of view', 100); set('Captions', true); set('flashes', true); set('Frames', 120);
+      set('Sound volume', 12); set('Look speed', 200); set('Field of view', 100); set('Quick looks', true); set('Captions', true); set('flashes', true); set('Frames', 120);
     });
     await sleep(500);
-    check(await get(0) === 12 && await get(4) === 200 && await get(3) === 120 && await get(7) === 100,
-      `settings reach the engine (${[await get(0), await get(4), await get(3), await get(7)]})`);
+    check(await get(0) === 12 && await get(4) === 200 && await get(3) === 120 && await get(7) === 100 && await get(8) === 1,
+      `settings reach the engine (${[await get(0), await get(4), await get(3), await get(7), await get(8)]})`);
     await shot(page, 'desktop-settings');
     await page.evaluate(() => marathonCaption('BOB: (talks)'));
     check(/talks/.test(await page.textContent('#captions')), 'captions show once turned on');
     await page.keyboard.press('Escape');
     check(!(await visible(page, '#sheet')) && await visible(page, '#pause'), 'Escape leaves the settings');
+    check(await listed(), 'quick looks are listed once on');
     // The engine's own dialog comes back to the pause screen.
     await press(page, '#pause-settings');
     await page.evaluate(() => [...document.querySelectorAll('#sheet .more button')].find((b) => b.textContent === 'GRAPHICS').click());
@@ -260,6 +302,55 @@ const parts = {
     // Saved while playing, without pausing or leaving.
     await page.evaluate(() => localStorage.removeItem('marathon.resume.game'));
     check(await until('a save', () => page.evaluate(() => !!localStorage.getItem('marathon.resume.game')), 40_000), 'the game in progress is saved every 30 seconds');
+    check(!page.problems.length, `no page errors (${page.problems})`);
+    await page.context().close();
+  },
+
+  // From a game in progress to another game and back, by way of the pause
+  // screen and then the main menu, without losing anything.
+  async games() {
+    const page = await open(PHONE);
+    const size = await page.evaluate(() => [innerWidth, innerHeight].join());
+    const loaded = (id) => page.waitForFunction((id) => window.marathonGames?.id === id &&
+      document.getElementById('play')?.disabled === false, id, { timeout: 180_000 });
+    const choosing = () => page.waitForFunction(() => window.marathonGames?.id === null && document.querySelectorAll('#games a').length === 3);
+    const paused = async () => {
+      await page.evaluate(() => Module._marathon_touch_menu());
+      return until('the pause screen', () => visible(page, '#pause'), 10_000);
+    };
+    check(await newGame(page), `a game starts (${size})`);
+    check(await until('a save', () => page.evaluate(() => Module._marathon_resume_save() === 1), 20_000), 'there is a game to keep');
+    await paused();
+
+    // Storage that is full: nothing is lost without asking.
+    await page.evaluate(() => {
+      window.setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw new Error('full'); };
+    });
+    await page.tap('#pause-games');
+    check(await until('a warning', () => page.evaluate(() => /could not be saved/.test(document.getElementById('notice').textContent)), 15_000) &&
+      await visible(page, '#pause') && await page.isEnabled('#pause-games'), 'a game that can’t be saved isn’t left without asking');
+    await shot(page, 'games-warning');
+    await page.evaluate(() => { Storage.prototype.setItem = window.setItem; });
+
+    await page.tap('#pause-games');
+    await choosing();
+    check(true, 'OTHER GAMES on the pause screen goes to the choice of games');
+    await shot(page, 'games-choice');
+    await page.tap('#games a[data-game="marathon"]');
+    await loaded('marathon');
+    check(await page.textContent('#play') === 'PLAY', 'another game loads from there, with nothing to continue');
+    await press(page, '#play');
+    await until('the main menu', async () => { await page.keyboard.press('Escape'); await sleep(500); return visible(page, '#mainmenu'); }, 90_000);
+    check(/Marathon 2, Infinity/.test(await page.textContent('#othergames')), 'its main menu names the other two');
+    await shot(page, 'games-mainmenu');
+    await page.tap('#othergames');
+    await choosing();
+    await page.tap('#games a[data-game="infinity"]');
+    await loaded('infinity');
+    check(await page.textContent('#play') === 'CONTINUE', 'going back to the first game offers to continue it');
+    await press(page, '#play');
+    check(await until('the game', async () => await visible(page, '#pause') || await playing(page), 90_000), 'and it continues');
     check(!page.problems.length, `no page errors (${page.problems})`);
     await page.context().close();
   },
@@ -318,6 +409,56 @@ const parts = {
     check(!(await visible(page, '#pause')), 'and the game keeps running');
     check(!page.problems.length, `no page errors (${page.problems})`);
     await page.context().close();
+  },
+  // A save terminal in the game itself, then CONTINUE in a new visit and dying.
+  async checkpoint() {
+    const game = process.env.GAME || 'infinity', level = +(process.env.LEVEL || 0);
+    const near = (spot) => spot.away !== null && spot.away < 0.3;
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const visit = async (options) => {
+      const page = await context.newPage();
+      page.problems = [];
+      page.on('pageerror', (e) => page.problems.push(e.message));
+      await page.addInitScript(() => { Element.prototype.requestPointerLock = () => {}; });
+      await load(page, game);
+      await install(page, options);
+      return [page, watch(page)];
+    };
+    const [page, spot] = await visit({ awayAfter: 240, dies: true });
+    check(await newGame(page, null, level), `a game of ${game} starts`);
+    check(await until('the save terminal', () => spot.ready) && near(spot), 'the player stands at a save terminal');
+    check(!(await savedGames(page)).length, 'nothing is saved yet');
+    const sign = () => page.evaluate(() => { const s = document.getElementById('saved'); return s.classList.contains('shown') ? s.textContent : ''; });
+    check(!(await sign()), 'and nothing says so');
+    // Only the terminal may keep the game: no visit ends and no 30 s pass.
+    await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/resume/.test(k)) localStorage.removeItem(k); });
+    await useTerminal(page);
+    check(await until('the sign', async () => await sign() === 'Checkpoint saved', 5_000), 'using it says that it saved');
+    await shot(page, `checkpoint-${game}`);
+    const [saved, ...others] = await savedGames(page);
+    check(saved && !others.length, `there is one saved game (${saved})`);
+    const kept = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /resume/.test(k)).join());
+    check(await until('the game to be kept', async () => /game/.test(await kept()), 5_000), `CONTINUE has it at once (${await kept()})`);
+    await page.evaluate(() => { Storage.prototype.setItem = () => {}; });   // as if the visit ended here
+    check(await until('the sign to go', async () => !(await sign()), 10_000), 'the sign goes away by itself');
+
+    check(await until('dying', () => spot.dead, 30_000) && !near(spot), 'the player dies somewhere else');
+    check(await until('the checkpoint', async () => { await useTerminal(page); await sleep(700); return !spot.dead && near(spot); }, 60_000),
+      'and goes back to the save terminal');
+    check((await savedGames(page)).includes(saved), 'the saved game is still there');
+    check(!page.problems.length, `no page errors (${page.problems})`);
+    await page.close();
+
+    const [again, where] = await visit();
+    check(await again.textContent('#play') === 'CONTINUE', 'the next visit offers to continue');
+    check((await savedGames(again)).includes(saved), 'and has the saved game');
+    await press(again, '#play');
+    check(await until('the game', async () => {
+      if (await visible(again, '#pause')) await press(again, '#resume');
+      return near(where);
+    }, 90_000), 'CONTINUE starts at the save terminal');
+    check(!again.problems.length, `no page errors (${again.problems})`);
+    await context.close();
   },
 };
 

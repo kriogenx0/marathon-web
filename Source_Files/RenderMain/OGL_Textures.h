@@ -254,6 +254,7 @@ public:
 	short NormalBlend() {return (TxtrOptsPtr->NormalBlend) + ((NormalImage.get() && NormalImage.get()->IsPremultiplied() && TxtrOptsPtr->NormalBlend < OGL_FIRST_PREMULT_ALPHA) ? OGL_FIRST_PREMULT_ALPHA : 0); }
 	short GlowBlend() {return (TxtrOptsPtr->GlowBlend) + ((GlowImage.get() && GlowImage.get()->IsPremultiplied() && TxtrOptsPtr->GlowBlend < OGL_FIRST_PREMULT_ALPHA) ? OGL_FIRST_PREMULT_ALPHA : 0); }
 	float MinGlowIntensity() {return (TxtrOptsPtr->MinGlowIntensity);}
+	const OGL_TextureOptions& Options() {return *TxtrOptsPtr;}
 	float BloomScale() {return (TxtrOptsPtr->BloomScale);}
 	float BloomShift() {return (TxtrOptsPtr->BloomShift);}
 	float GlowBloomScale() {return (TxtrOptsPtr->GlowBloomScale);}

@@ -104,6 +104,12 @@ struct ModelBlood
 	bool Stays = true;				// Or is gone when it lands
 };
 
+// What a bullet without a picture of its own draws behind it, if its hit is this model's.
+struct ModelTracer
+{
+	short Length = 0;				// In world units; 0 for nothing. Its light is a strip in the skin, where others have their blood
+};
+
 // Static 3D-Model Data and Options
 class OGL_ModelData: public OGL_SkinManager
 {
@@ -138,6 +144,7 @@ public:
 	short LingerTicks;				// and for how long; 0 for nothing
 	ModelSparks Sparks;				// What a hit shows instead of the effect's sprite: sparks
 	ModelBlood Blood;				// or blood
+	ModelTracer Tracer;				// The trail of the bullet that made the hit
 	
 	// Should a rotation rate be included, in order to get that Quake look?
 	
@@ -167,6 +174,13 @@ int OGL_CountModels(short Collection);
 void OGL_LoadModels(short Collection);
 void OGL_UnloadModels(short Collection);
 bool OGL_LoadArrivedModel(); // loads one model that was fetched after its level started; false if there is none
+
+// The holes that bullets leave in walls: at most so many at a time, and how far each reaches, in world units
+class InfoTree;
+struct OGL_BulletHoles { short Most = 0, Size = 30; };
+const OGL_BulletHoles& OGL_GetBulletHoles();
+void parse_mml_opengl_bullet_holes(const InfoTree& root);
+void reset_mml_opengl_bullet_holes();
 
 // for managing the sprite depth-buffer override (see ForceSpriteDepth above)
 void OGL_ResetForceSpriteDepth();  // to clear before calling OGL_LoadModels

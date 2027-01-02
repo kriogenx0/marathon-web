@@ -45,10 +45,10 @@ RIG = Skeleton(BONES)
 
 # ---- shapes ----
 
-def spark(i):
+def spark(i, thick=1.0):
     """A thin streak between its two ends: they draw it out, and let it shrink to a point."""
     r = np.random.RandomState(500 + i)
-    fat = r.uniform(3.2, 6)
+    fat = r.uniform(3.2, 6) * thick
     rows = 5
     a = np.arange(4) * np.pi / 2
     ring = np.stack([np.cos(a), np.zeros(4), np.sin(a)], 1)
@@ -68,9 +68,9 @@ def flash():
     return place(union(ellipsoid((40, 36, 38)), *out, k=9), at=(0, -800, 0))
 
 
-def parts():
+def parts(thick=1.0):
     return [
-        *[spark(i) for i in range(SPARKS)],
+        *[spark(i, thick) for i in range(SPARKS)],
         Part(flash(), FLASH, kit.twins("Flash"), voxel=6, keep=.3),
     ]
 
@@ -92,27 +92,27 @@ def nothing():
     return w
 
 
-def glint(seed):
-    """A flash, and sparks that jump off it, most of them back to where the shot came from."""
+def glint(seed, fast=1500, bright=1.0, ticks=GLINT):
+    """A flash, and sparks that jump off it, most of them back to where the shot came from. fast: how they start; bright: the flash's size."""
     r = np.random.RandomState(seed)
     streaks = []
     for i in range(SPARKS):
         a, off = r.uniform(0, 2 * np.pi), np.sqrt(r.uniform())
         way = unit([np.cos(a) * off, np.sin(a) * off * .9 + .15, (-1 if r.uniform() < .8 else 1) * np.sqrt(max(1 - off * off, .03))])
-        streaks.append((way, 1500 * r.lognormal(0, .45), r.uniform(.03, .06), r.uniform(.12, .42)))
+        streaks.append((way, fast * r.lognormal(0, .45), r.uniform(.03, .06), r.uniform(.12, .42)))
     out = []
-    for k in range(GLINT + 1):
+    for k in range(ticks + 1):
         w, now = nothing(), (k + .7) / 30
-        for i, (way, fast, long, dies) in enumerate(streaks):
+        for i, (way, speed, long, dies) in enumerate(streaks):
             if now > dies:
                 continue
-            head, going = flown(A([0, 0, 0.0]), way * fast, now)
-            tail = flown(A([0, 0, 0.0]), way * fast, max(now - long * (1 - now / dies) - .004, 0))[0]
+            head, going = flown(A([0, 0, 0.0]), way * speed, now)
+            tail = flown(A([0, 0, 0.0]), way * speed, max(now - long * (1 - now / dies) - .004, 0))[0]
             w[f"Lead{i}"] = w[f"Last{i}"] = (aim([0, 1, 0], [0, 0, 1], going, [.3, .2, 1]), None)
             w[f"Lead{i}"], w[f"Last{i}"] = (w[f"Lead{i}"][0], head), (w[f"Last{i}"][0], tail)
         size = (.6, 1, .8, .45, .2)[k] if k < 5 else 0
         if size:
-            kit.swell(w, "Flash", "Flash2", (0, 0, -14), (np.sin(seed), np.cos(seed), .2), size)
+            kit.swell(w, "Flash", "Flash2", (0, 0, -14), (np.sin(seed), np.cos(seed), .2), size * bright)
         out.append(w)
     return out
 

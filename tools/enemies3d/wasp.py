@@ -5,6 +5,7 @@ blades, four wings and a tail that curls forward below it into a sting.
 import numpy as np
 
 import fighter1
+import falls
 import kit
 from kit import A, Creature, Material, chain, mirrored, noise, rest, sides, smooth, tube
 from rig import Part, Skeleton, turn, unit
@@ -344,6 +345,14 @@ def crash(t):
     return w
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    down, hit = sequences()[5][1], sequences()[7][1]
+    down2, hit2 = falls.mirrored(RIG, down), falls.mirrored(RIG, hit)
+    ways = [hit2, falls.spun(falls.flung(RIG, hit, 1.25, 1, LIE), 140, 0), falls.spun(falls.flung(RIG, hit2, 1.25, 2, LIE), -95, 0)]
+    return {5: [down2, down, down2], 7: ways, 8: falls.last_of(ways)}
+
+
 def sequences():
     down = [crash(t) for t in np.linspace(0, 1, 11)]
     return {0: ("flying", [fly(t) for t in np.linspace(0, 1, 13)]), 1: ("stinging", [stab(t) for t in np.linspace(0, 1, 13)]), 4: ("being hit", [reel(t) for t in np.linspace(0, 1, 5)]),
@@ -417,4 +426,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("wasp", "The first game's wasp", 27, RIG, parts, sequences(), MATERIALS, first=True, stays="Its venom (2, 3) and the blood splash (6) stay sprites.", detail=1.0).main()
+    Creature("wasp", "The first game's wasp", 27, RIG, parts, sequences(), MATERIALS, others=others, first=True, stays="Its venom (2, 3) and the blood splash (6) stay sprites.", detail=1.0).main()

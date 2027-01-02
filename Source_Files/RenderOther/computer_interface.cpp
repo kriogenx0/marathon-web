@@ -121,6 +121,7 @@ Jan 25, 2002 (Br'fin (Jeremy Parsons)):
 
 #include "images.h"
 #include "Packing.h"
+#include "Plugins.h"
 
 // MH: Lua scripting
 #include "lua_script.h"
@@ -834,6 +835,9 @@ void abort_terminal_mode(
 }
 
 static uint16_t MARATHON_LOGON_SHAPE = 44;
+// A plugin's picture to show instead of that shape: the number that
+// Marathon 2 and Infinity give the same logo.
+static const int MARATHON_LOGON_PICTURE = 1600;
 
 #ifdef __EMSCRIPTEN__
 // The classic hints name keys: on a touch screen or a controller, name what
@@ -886,7 +890,11 @@ static void draw_logon_text(
 	
 	if (current_group->flags & _group_is_marathon_1)
 	{
-		display_shape(MARATHON_LOGON_SHAPE, &picture_bounds);
+		LoadedResource redrawn;
+		if (Plugins::instance()->get_resource(FOUR_CHARS_TO_INT('P','I','C','T'), MARATHON_LOGON_PICTURE, redrawn))
+			display_picture(MARATHON_LOGON_PICTURE, &picture_bounds, _center_object);
+		else
+			display_shape(MARATHON_LOGON_SHAPE, &picture_bounds);
         
         // draw static title below logo
         picture_bounds= get_term_rectangle(_terminal_logon_title_rect);

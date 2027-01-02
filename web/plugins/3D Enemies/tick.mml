@@ -13,6 +13,15 @@
       <seq_map seq="3" model_seq="3"/>  <!-- dying -->
       <seq_map seq="5" model_seq="4"/>  <!-- dead -->
       <seq_map seq="6" model_seq="5"/>  <!-- hitting the ground -->
+      <seq_map seq="3" model_seq="6" other="true"/>
+      <seq_map seq="3" model_seq="7" other="true"/>
+      <seq_map seq="3" model_seq="8" other="true"/>
+      <seq_map seq="6" model_seq="9" other="true"/>
+      <seq_map seq="6" model_seq="10" other="true"/>
+      <seq_map seq="6" model_seq="11" other="true"/>
+      <seq_map seq="5" model_seq="12" other="true"/>
+      <seq_map seq="5" model_seq="13" other="true"/>
+      <seq_map seq="5" model_seq="14" other="true"/>
       <skin clut="0" normal_image="models/tick0.jpg" glow_image="models/tick-surface.jpg"/>
       <skin clut="1" normal_image="models/tick1.jpg" glow_image="models/tick-surface.jpg"/>
     </model>

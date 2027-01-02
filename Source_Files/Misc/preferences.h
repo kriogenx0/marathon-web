@@ -224,6 +224,9 @@ struct input_preferences_data
 	
 	// Limit absolute-mode {yaw, pitch} deltas per tick to +/- {32, 8} instead of {63, 15}
 	bool classic_aim_speed_limits;
+
+	// Whether the glance left/right keys work
+	bool quick_looks;
 	
 	bool controller_analog;
 	bool controller_aim_inverted;

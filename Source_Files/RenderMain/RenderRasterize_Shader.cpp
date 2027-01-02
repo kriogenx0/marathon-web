@@ -318,7 +318,8 @@ void RenderRasterize_Shader::render_tree() {
 		Shader::get(Shader::S_SpriteInfravision),
 		Shader::get(Shader::S_LitModel),
 		Shader::get(Shader::S_LitClear),
-		Shader::get(Shader::S_Liquid)
+		Shader::get(Shader::S_Liquid),
+		Shader::get(Shader::S_BulletHole)
 	};
 	
 	for (auto s : fog_mode_shaders) {
@@ -780,6 +781,17 @@ bool setupGlow(struct view_data *view, std::unique_ptr<TextureManager>& TMgr, fl
 		s->setFloat(Shader::U_Wobble, wobble);
 		s->setFloat(Shader::U_Depth, offset - 1.0);
 		s->setFloat(Shader::U_Glow, TMgr->MinGlowIntensity());
+		if (TMgr->TextureType == OGL_Txtr_Wall) {
+			// Moving levels, such as a scanner's. The names are other shaders',
+			// so that the browser's renderer needs no new ones.
+			const OGL_TextureOptions& options = TMgr->Options();
+			s->setFloat(Shader::U_Repeat, options.Levels);
+			if (options.Levels > 0) {
+				const float box[4] = {options.LevelsLeft, options.LevelsTop, options.LevelsRight, options.LevelsBottom};
+				s->setVector4(Shader::U_Tint, box);
+				s->setFloat(Shader::U_Time, std::fmod((view->tick_count + view->heartbeat_fraction) / TICKS_PER_SECOND, 64.f));
+			}
+		}
 		return true;
 	}
 	return false;
@@ -1272,6 +1284,7 @@ bool RenderModel(rectangle_definition& RenderRectangle, short Collection, short 
 
 		s->enable();
 		s->setFloat(Shader::U_Glow, SkinPtr->MinGlowIntensity);
+		s->setFloat(Shader::U_Repeat, 0);
 		if (renderStep == kGlow) {
 			s->setFloat(Shader::U_BloomScale, SkinPtr->GlowBloomScale);
 			s->setFloat(Shader::U_BloomShift, SkinPtr->GlowBloomShift);
@@ -1343,12 +1356,17 @@ void RenderRasterize_Shader::render_node_blood(sorted_node_data *node, RenderSte
 	for (auto window = node->clipping_windows; window; window = window->next_window)
 	{
 		clip_to_window(window);
+		// Platforms move between ticks.
+		const auto risen = [&](const BloodMesh& mesh) -> float {
+			return mesh.follows == BloodMesh::floor ? polygon->floor_height - mesh.height
+				: mesh.follows == BloodMesh::ceiling ? polygon->ceiling_height - mesh.height : 0;
+		};
+		if (renderStep != kGlow)
+			for (const auto& mesh : bullet_holes(index)) RenderHoles(mesh, risen(mesh));
 		for (const auto meshes : {&landed, &flying})
 			for (const auto& mesh : *meshes)
 			{
-				// Platforms move between ticks.
-				const float rises = mesh.follows == BloodMesh::floor ? polygon->floor_height - mesh.height
-					: mesh.follows == BloodMesh::ceiling ? polygon->ceiling_height - mesh.height : 0;
+				const float rises = risen(mesh);
 				RenderBlood(mesh, rises, weaponFlare, selfLuminosity, meshes == &landed, renderStep == kGlow);
 			}
 	}
@@ -1396,7 +1414,9 @@ void RenderRasterize_Shader::_render_node_object_helper(render_object_data *obje
 
 			
 	float offset = 0;
-	if (OGL_ForceSpriteDepth()) {
+	// What a shot does to a wall is right at the wall, so a flat picture of it would be half or all inside.
+	// Without 3D models it covers the wall, as everything is drawn from the back to the front; so let it.
+	if (OGL_ForceSpriteDepth() && !rect.Effect) {
 		// look for parasitic objects based on y position,
 		// and offset them to draw in proper depth order
 		if(pos.y == objectY) {

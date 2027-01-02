@@ -1,6 +1,7 @@
 """The yeti, or hulk, modelled after its sprites (Shapes collection 11)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Biped, Creature, Material, chain, fold, loft_y, scatter, sides, smooth, tear
 from rig import Part, Skeleton, noise, turn, unit
@@ -249,6 +250,15 @@ def die():
             lying(0, 1.1)]
 
 
+def soft(keys):
+    return kit.play(RIG, pose(**CROUCH), keys, 4)
+
+
+def others(mesh):
+    ways = falls.Body(RIG, mesh, BODY, pose).ways(REEL, soft) + [falls.turned_over(RIG, soft, die())]
+    return {3: ways, 4: falls.last_of(ways)}
+
+
 def sequences():
     attack = [pose(**RAISED), pose(**ACROSS)]
     return {0: ("stationary", [pose(**CROUCH)]), 1: ("running", run()), 2: ("throwing", attack), 3: ("dying", kit.play(RIG, pose(**CROUCH), die(), 4)),
@@ -268,4 +278,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("yeti", "The yeti", 11, RIG, parts, sequences(), MATERIALS, scale=1.05, detail=1.5, stays="What it throws (5, 6, 7, 10, 11) stays a sprite.").main()
+    Creature("yeti", "The yeti", 11, RIG, parts, sequences(), MATERIALS, others=others, scale=1.05, detail=1.5, stays="What it throws (5, 6, 7, 10, 11) stays a sprite.").main()

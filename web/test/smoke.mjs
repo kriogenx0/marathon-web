@@ -154,8 +154,12 @@ try {
     `vector weapon picture over the HUD (${JSON.stringify(weapon)})`);
 
   // Walk forward a moment; the engine must keep running.
+  // A slow machine can take longer than that over one picture, and a key that is
+  // down and up again within it is never seen, so it stays down for a few pictures.
+  const drawn = await page.evaluate(() => Module.marathon3d?.renderer?.stats.frames ?? 0);
   await page.keyboard.down('w');
   await sleep(1_500);
+  await page.waitForFunction((n) => (Module.marathon3d?.renderer?.stats.frames ?? n) >= n, drawn + 5);
   await page.keyboard.up('w');
   const moved = await shot('3-after-move');
   check(!moved.equals(level), 'view changed after walking forward');

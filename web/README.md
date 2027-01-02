@@ -10,7 +10,9 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
 
 One page and one engine play all three (`games.js`). The page loads the game in
 `?game=marathon`, `?game=marathon2` or `?game=infinity`, or else the one played
-last in that browser. A first visit, or `?choose`, asks which.
+last in that browser. A first visit, or `?choose`, asks which. OTHER GAMES on the
+pause screen and the main menu saves the game in progress and goes back to that
+choice.
 
 | | Marathon | Marathon 2 | Marathon Infinity |
 | --- | --- | --- | --- |
@@ -40,7 +42,9 @@ sprites, but none of its walls or skies.
   (`plugins-marathon2/HD Terminal Pictures` and
   `plugins-infinity/HD Terminal Pictures`, made by
   `tools/texture-upscale/terminal_pictures.py`). The words and the layout are
-  Bungie's. Marathon 1's terminals have no pictures; its logo is scaled up.
+  Bungie's. The Marathon logos that open a terminal are vector drawings
+  (`tools/terminals`); Marathon 1's, a shape in the game, is replaced by
+  picture 1600 of `plugins-marathon/HD Terminal Pictures`.
 - A voice reads the terminals, a paragraph at a time, and turns the page when
   it gets past the end; turning a page by hand takes over for the rest of that
   terminal, and the voice never closes one. "Read terminals aloud" in settings,
@@ -94,6 +98,10 @@ sprites, but none of its walls or skies.
 - SAVE AND EXIT keeps the game, and CONTINUE on the main menu goes back to it.
   The game in progress is also saved every 30 seconds, on pausing and on
   leaving the page.
+- A save terminal saves at once and says "Checkpoint saved" (`marathonGameSaved`
+  in `shell.html`, called by `web/page.cpp`). It makes a new saved game, never
+  replacing one; dying goes back to it, and CONTINUE has it from that moment. As in
+  the original, a second use within 2 s does nothing.
 - Accessibility settings: fewer screen flashes (on by default when the system
   asks for reduced motion), captions for what the crew say (what they mean, not
   their words), and motion sensor contacts with a shape for each kind.
@@ -115,7 +123,7 @@ web/build-deps.sh                 # once, ~5 min: OpenAL Soft, libsndfile, Boost
 make -f web/Makefile -j4          # engine -> build-web/alephone.{js,wasm}
 for g in marathon marathon2 infinity; do web/package-data.sh $g; done   # -> build-web/*.data{,.js}
 cp web/shell.html build-web/index.html
-cp web/games.js web/packages.js web/hub.js web/later.js web/menus.js web/terminal-voice.js web/hud-weapons.js web/marathon3d*.js web/icons/* build-web/
+cp web/games.js web/analytics.js web/packages.js web/hub.js web/later.js web/menus.js web/terminal-voice.js web/hud-weapons.js web/marathon3d*.js web/icons/* build-web/
 cp -R web/vendor build-web/
 cd build-web && python3 -m http.server 8080   # open http://localhost:8080/
 ```
@@ -140,9 +148,10 @@ errors.
 ```sh
 cd web/test && npm ci && npx playwright install chromium
 node smoke.mjs http://localhost:8080/
-node menus.mjs http://localhost:8080/   # downloads that fail, terminals and menus by touch, pausing, exiting, a controller
+node menus.mjs http://localhost:8080/   # downloads that fail, terminals and menus by touch, pausing, exiting, a controller, a save terminal
 node look.mjs http://localhost:8080/    # the mouse turns and looks up, and walking leaves the view alone
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
+node hits.mjs http://localhost:8080/    # bullets leave marks that show, on walls and creatures, and holes that stay
 node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choice of game
 node later.mjs http://localhost:8080/   # what is fetched while playing: the first level is complete, later ones wait or fill in, the loader
 node voice.mjs http://localhost:8080/   # the terminal voice reads, turns pages and stops, with stand-in clips
@@ -233,7 +242,8 @@ Engine changes for the browser:
   layout rectangles, insets, the terminal font and Bungie's pictures scale
   with it, and a plugin's PNG or JPEG picture is taken as already at that
   size. `OverheadMapRenderer.cpp`: a terminal's checkpoint map one zoom step
-  larger, without that step's labels.
+  larger, without that step's labels. Marathon 1's opening logo is a plugin's
+  picture 1600 when there is one.
 - `Misc/preferences.cpp`: 60 frames a second by default. The game itself still
   runs at 30 ticks a second.
 - Looking around:
@@ -248,12 +258,16 @@ Engine changes for the browser:
   - `GameWorld/interpolated_world.cpp`: the picture follows the mouse and touch
     on the next frame, not after the next game tick or two. The game itself
     gets the same motion at the same time as before.
+  - `Misc/vbl.cpp`: the glance left and right keys do nothing until quick looks
+    are turned on (a setting on the page).
 
 - `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
   3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.
   `GameWorld/weapons.cpp` passes it how far each weapon's animation is.
   A part can follow the ammo left in the magazine (`ammo_roll`), for dials, and
   glow as the weapon charges up (`charge_glow`), for the fusion pistol's lights.
+  With `finish` a sequence's keys play to their end even when the game goes back
+  to the weapon at rest sooner, as the first Marathon does halfway a punch.
 
 - `RenderMain/LitModels.cpp`: draws the models Aleph One can show in place of
   sprites (`<opengl><model>` in MML) from vertex buffers with light that follows
@@ -272,7 +286,7 @@ save per player, up to 64 KB of JSON
 - **What is saved:** the game in progress, the saved game the player goes back
   to when they die, then the newest other saved games that fit. Preferences
   stay in the browser. The hub shows the level's name as the progress line.
-- **When:** every 30 s while playing, and when the game pauses, the tab is
+- **When:** every 30 s while playing, on using a save terminal, and when the game pauses, the tab is
   hidden or the game quits. The hub can't hear a frame that is already closing,
   so closing the page can lose up to 30 s on other devices.
 - **Size:** a save is about 330 to 620 KB, nearly all of it the level, which
@@ -289,6 +303,10 @@ save per player, up to 64 KB of JSON
 - **Shared browsers:** on the hub, the browser's copy (localStorage and
   IndexedDB) is kept per `dpg_player`, and only in memory without one. Progress
   made at marathon.dancepartygames.com directly stays separate.
+
+## Visitor counts
+
+See [docs/features/visitor_counts.md](../docs/features/visitor_counts.md).
 
 ## Updating from upstream
 

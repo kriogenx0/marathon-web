@@ -3,14 +3,16 @@ its hands and feet, surfaces, and making and checking the files of a model.
 
 A creature's file defines a Creature and calls its main():
 
-    NAME.py [--look PICTURE] [--out FOLDER]
+    NAME.py [--look PICTURE] [--out FOLDER] [--poses]
 
-Without arguments it writes the model, its skins and its MML to the plugin.
+Without arguments it writes the model, its skins and its MML to the plugin; with
+--poses only its poses and its MML, for the model that is there.
 --look also draws every frame of the sprite above the same frame of the model,
 and prints how wide both are at several heights.
 """
 import argparse
 import os
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
@@ -21,7 +23,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import binary_closing, gaussian_filter, grey_closing, map_coordinates
 from scipy.spatial.transform import Rotation
 
-from rig import TO_ENGINE, Mesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3
+from rig import TO_ENGINE, Mesh, PackedMesh, Part, aim, bake, colour, draw, noise, turn, unit, write_dim3, write_packed_poses
 import sdf  # found by rig.py
 from sdf import bump, cone, cut, ellipsoid, loft, place, union
 from shapes import MARATHON, SHAPES, Collection
@@ -987,13 +989,17 @@ class Creature:
     sequences: the sprite's sequence -> (what it is, poses for its frames, or
     the number of the sequence that has them). With more poses than the sprite has
     frames, the engine spreads them over the same time: the first is the start, the
-    last the end."""
+    last the end.
+    others: given the mesh, other ways to show a sequence: its number -> a list of
+    poses for each. The engine picks one for each creature, the same for its death
+    as for its body, so give both as many, in the same order."""
 
     def __init__(self, name, title, collection, rig, parts, sequences, materials, scale=1.0, size=1024,
-                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1, backdrop=False, first=False, varied=()):
+                 stays="", variants=None, detail=1.0, flash=None, linger=None, fineness=1, backdrop=False, first=False, varied=(), others=None):
         self.first = first  # a character of the first game, which has art and numbers of its own
         self.fineness = fineness  # how many times smaller than on a creature its scratches and pores are
         self.linger = linger
+        self.make_others, self.others = others, {}
         self.varied = varied  # sequences that the game turns and sizes differently for each object, and rolls
         self.backdrop = backdrop  # hangs far off: always shows the viewer the same side and is not cut by walls, as its sprite
         self.name, self.title, self.collection, self.rig = name, title, collection, rig
@@ -1012,12 +1018,19 @@ class Creature:
         options.add_argument("--close", help="draws one frame, large, from four sides")
         options.add_argument("--frame", help="the frame for --close: sequence.frame")
         options.add_argument("--only", help="sequences to look at, such as 0,2", default="")
+        options.add_argument("--poses", action="store_true", help="only writes the poses and the description, for the mesh and the skin as they are")
         options = options.parse_args()
+        if options.poses:
+            path = os.path.join(options.out, "models", self.name)
+            with open(path + ".dim3") as fh:  # a rig that two models share may have got more bones since
+                self.rig.names = re.findall(r'<Bone tag="(\w+)"', fh.read())
+            return self.repose(options.out, PackedMesh(path + ".a1m", self.rig))
         sdf.DETAIL *= self.detail
         mesh = Mesh(self.parts())
         if len(mesh.t) > MOST:
             raise SystemExit(f"{len(mesh.t)} triangles; the engine can't count past {MOST}. Lower detail.")
         print(f"{self.name}: {len(mesh.t)} triangles, {len(mesh.v)} vertices")
+        self.others = self.make_others(mesh) if self.make_others else {}
         skins = self.write(options.out, mesh)
         if options.look:
             only = [int(s) for s in options.only.split(",") if s]
@@ -1039,13 +1052,32 @@ class Creature:
         solid = np.array([m.gloss not in (GLASS, CLOUD) for m in self.materials])[mesh.m]
         return any((np.abs(mesh.posed(self.rig, w)[0][solid]).max(1) < 1e5).any() for w in poses) if solid.any() else False
 
+    def own(self):
+        """The sequences with poses of their own, and the place of each in the model."""
+        own = {k: v for k, v in self.sequences.items() if not isinstance(v[1], int)}
+        return own, {k: i for i, k in enumerate(own)}
+
+    def poses(self):
+        """All that the model holds, in order: its sequences, what lingers, and the other ways."""
+        own, _ = self.own()
+        return ([v[1] for v in own.values()] + ([self.linger[1]] if self.linger else []),
+                [way for ways in self.others.values() for way in ways])
+
+    def repose(self, out, mesh):
+        self.others = self.make_others(mesh) if self.make_others else {}
+        write_packed_poses(os.path.join(out, "models", f"{self.name}.a1p"), self.rig, sum(self.poses(), []))
+        with open(os.path.join(out, f"{self.name}.mml")) as fh:
+            before = fh.read()
+        clear = {int(q) for q in re.findall(r'<seq_map seq="(\d+)" model_seq="\d+" solid="false"', before)}
+        self.describe(out, float(re.search(r'skin_span="(\d+)"', before).group(1)), clear)
+        print(f"{self.name}: {sum(len(p) for p in sum(self.poses(), []))} poses")
+
     def write(self, out, mesh):
         models = os.path.join(out, "models")
         os.makedirs(models, exist_ok=True)
-        own = {k: v for k, v in self.sequences.items() if not isinstance(v[1], int)}
-        order = {k: i for i, k in enumerate(own)}
+        own, _ = self.own()
         write_dim3(os.path.join(models, f"{self.name}.dim3"), os.path.join(models, f"{self.name}-poses.dim3"),
-                   mesh, self.rig, [v[1] for v in own.values()] + ([self.linger[1]] if self.linger else []))
+                   mesh, self.rig, *self.poses())
 
         def paint(p, n, material, ao, edge, height=False):
             m = self.materials[material]
@@ -1080,6 +1112,17 @@ class Creature:
         Image.fromarray((np.clip(surface, 0, 1) * 255).astype(np.uint8)).save(
             os.path.join(models, f"{self.name}-surface.jpg"), quality=88, subsampling=0)
 
+        glass = any(m.gloss in (GLASS, CLOUD) for m in self.materials)
+        clear = {k for k, (_, poses) in own.items() if glass and not self.shows_solid(mesh, poses)}
+        self.describe(out, mesh.span() * self.fineness, clear)
+        size = sum(os.path.getsize(os.path.join(models, f)) for f in os.listdir(models)
+                   if f.startswith(self.name))
+        print(f"{size / 1e6:.1f} MB")
+        return skins
+
+    def describe(self, out, span, clear):
+        """The file that the engine reads. span: how many units the skin spans. clear: sequences that show nothing solid."""
+        own, order = self.own()
         lines = ["<!--", f"  {self.title} as a 3D model in place of its sprites, collection {self.collection}.",
                  f"  Written by tools/enemies3d/{os.path.basename(sys.argv[0])}; see the README there for how it works."]
         lines += [f"  {self.stays}"] if self.stays else []
@@ -1089,20 +1132,26 @@ class Creature:
         lines += ["-->", "<marathon>", "  <opengl>",
                   f'    <model coll="{self.collection}" type="dim3" file="models/{self.name}.dim3"'
                   f' file1="models/{self.name}-poses.dim3"',
-                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{mesh.span() * self.fineness:.0f}"{glass}{backdrop}{linger}>']
+                  f'           lit="true" scale="{self.scale:g}" side="0" force_sprite_depth="true" skin_span="{span:.0f}"{glass}{backdrop}{linger}>']
         for k, (what, poses) in self.sequences.items():
             source = poses if isinstance(poses, int) else k
-            how = ' solid="false"' if glass and not self.shows_solid(mesh, own[source][1]) else ""
+            how = ' solid="false"' if {k, source} & clear else ""
             how += ' varied="true"' if k in self.varied else ""
             lines.append(f'      <seq_map seq="{k}" model_seq="{order[source]}"{how}/>  <!-- {what} -->')
+        place, shown = len(own) + bool(self.linger), [(order[k], k, poses) for k, (_, poses) in own.items()]
+        for k, ways in self.others.items():
+            for way in ways:
+                lines.append(f'      <seq_map seq="{k}" model_seq="{place}"{" solid=" + chr(34) + "false" + chr(34) if k in clear else ""} other="true"/>')
+                shown.append((place, k, way))
+                place += 1
         for burst, colour_of, reach in self.flashes:
-            for k, (what, poses) in own.items():
+            for at_place, k, poses in shown:
                 for f, world in enumerate(poses):
                     at = burst.lit(self.rig, world)
                     if at is not None:
                         x, y, z = TO_ENGINE @ at
                         red, green, blue = colour_of
-                        lines.append(f'      <flash model_seq="{order[k]}" frame="{f}" x="{x:.0f}" y="{y:.0f}" z="{z:.0f}" reach="{reach[k] if isinstance(reach, dict) else reach:g}"'
+                        lines.append(f'      <flash model_seq="{at_place}" frame="{f}" x="{x:.0f}" y="{y:.0f}" z="{z:.0f}" reach="{reach[k] if isinstance(reach, dict) else reach:g}"'
                                      f' red="{red:g}" green="{green:g}" blue="{blue:g}"/>')
         for i in range(self.variants):
             lines.append(f'      <skin clut="{i}" normal_image="models/{self.name}{i}.jpg"'
@@ -1110,10 +1159,6 @@ class Creature:
         lines += ["    </model>", "  </opengl>", "</marathon>"]
         with open(os.path.join(out, f"{self.name}.mml"), "w") as fh:
             fh.write("\n".join(lines) + "\n")
-        size = sum(os.path.getsize(os.path.join(models, f)) for f in os.listdir(models)
-                   if f.startswith(self.name))
-        print(f"{size / 1e6:.1f} MB")
-        return skins
 
     def compare(self, path, mesh, skins, only=()):
         """Sprite above model, frame by frame, at the same scale."""

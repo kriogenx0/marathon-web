@@ -37,6 +37,9 @@
 #include "game_wad.h"
 #include "game_errors.h"
 #include "QuickSave.h"
+#ifdef __EMSCRIPTEN__
+#include "page.h"
+#endif
 
 // From shell_sdl.cpp
 extern vector<DirectorySpecifier> data_search_path;
@@ -131,10 +134,15 @@ bool choose_saved_game_to_load(FileSpecifier &saved_game)
 bool save_game(void)
 {
     bool success = create_quick_save();
+#ifdef __EMSCRIPTEN__
+	// The page shows it, and keeps the game in progress from here too.
+	web_game_saved(success);
+#else
     if (success)
         screen_printf("Game saved");
     else
         screen_printf("Save failed");
+#endif
 
 	return success;
 }

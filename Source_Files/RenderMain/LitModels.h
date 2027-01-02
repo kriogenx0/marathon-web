@@ -30,6 +30,7 @@
 #ifdef HAVE_OPENGL
 
 #include "OGL_Headers.h"
+#include "ModelMotion.h"
 
 #include <array>
 #include <map>
@@ -68,16 +69,24 @@ public:
 	ModelPoses& operator=(const ModelPoses&) = delete;
 	~ModelPoses() { clear(false); all().erase(this); }
 
-	// Draws the model with this shader, the current one, between two frames of a sequence.
-	void draw(Shader& shader, Model3D& model, short sequence, short frame, short next_frame, float mix);
+	// Draws the model with this shader, the current one, as the rectangle has it.
+	void draw(Shader& shader, Model3D& model, const rectangle_definition& rect);
 
 	// Where a shot meets the model in this pose, as a place on the model at rest. A shot
 	// that passes it counts for what it comes nearest to. True if within reach of that is
 	// something else, such as the chest behind a hand: behind is where on it.
-	bool find_place(Model3D& model, short sequence, short frame, short next_frame, float mix, const float (&from)[3], const float (&way)[3], float reach, float (&place)[3], float (&behind)[3]) const;
+	bool find_place(Model3D& model, const rectangle_definition& rect, const float (&from)[3], const float (&way)[3], float reach, float (&place)[3], float (&behind)[3]);
 
 	// How far the pose reaches, as the two that it is between do.
-	std::array<const PoseReach*, 2> reach(Model3D& model, short sequence, short frame, short next_frame, float mix, float& share);
+	std::array<const PoseReach*, 2> reach(Model3D& model, const rectangle_definition& rect, float& share);
+
+	// For what moves from one action to the next: see ModelMotion.h. The bones are as
+	// many as the model has, and one more, for what the sequence does to all of it.
+	PoseMoment moment_of(const Model3D& model, short sequence, short frame, short next_frame, float mix) const;
+	void find_bones(const Model3D& model, PoseMoment moment, std::vector<BonePose>& bones);
+	float apart(const std::vector<BonePose>& a, const std::vector<BonePose>& b) const; // at the bone that turns most, in degrees
+	void blend(const std::vector<BonePose>& from, const std::vector<BonePose>& to, float share, std::vector<BonePose>& bones) const;
+	float first_flash(const Model3D& model, short sequence) const; // 0 to 1 of the sequence; more if none
 
 	// Gas and fire in the skin, from its glow image, don't count as solid.
 	void find_gas(const Model3D& model, const ImageDescriptor& glow);
@@ -95,27 +104,43 @@ public:
 	std::set<short> clear_only; // sequences that show nothing solid, such as fire
 	std::set<short> varied;     // and those that are turned and sized differently for each object, whose gas is flames
 
+	// Other deaths for the same sprites, and the bodies they leave. A body must be that
+	// of its own death, also in a saved game, so an object's place in the game picks both.
+	std::map<short, std::vector<short>> others;
+	short way_to_show(short sequence, short object) const;
+
 private:
-	using Moment = std::tuple<short, short, short, short>; // sequence, frame, next frame, step
 	struct Pose {
 		GLuint buffer = 0;
 		uint64_t used = 0; // when it was last drawn
 		PoseReach reach;
 	};
+	struct Shown { const Pose *from, *to; float share; };
+	struct BentVertex { float position[3], normal[3]; };
+	struct SkinVertex { float position[3] = {}, normal[3] = {}; uint16_t first = 0, second = 0; float blend = 0; }; // at rest, and its bones
 
 	void weld(Model3D& model);
-	const Pose& pose(Model3D& model, Moment moment);
-	std::array<const Pose*, 2> between(Model3D& model, short sequence, short& frame, short& next_frame, float& mix);
+	// Where the bones take each vertex; where it is at rest without them.
+	void bend(Model3D& model, const std::vector<BonePose>* bones, std::vector<BentVertex>& vertices) const;
+	// quick: for a pose that is gone with the next tick, its reach is measured at some vertices only.
+	void fill(Pose& pose, Model3D& model, const std::vector<BonePose>* bones, bool quick = false);
+	const Pose& pose(Model3D& model, PoseMoment moment);
+	const Pose& pose(Model3D& model, const ModelMotion::Shown& shown);
+	Shown shown(Model3D& model, const rectangle_definition& rect);
 	static void forget_old_poses();
 	size_t pose_bytes() const; // the size of each
 	static std::set<ModelPoses*>& all();
-	void light_flash(Shader& shader, const Model3D& model, short sequence, short frame, short next_frame, float mix) const;
+	void light_flash(Shader& shader, const Model3D& model, const rectangle_definition& rect) const;
 
+	std::vector<GLushort> _indices;
+	std::vector<short> _parents; // of each bone
 	std::vector<GLushort> _corners; // of each vertex, one corner in the model that has it
+	std::vector<SkinVertex> _skin; // none if the model has no bones
 	GLsizei _index_count = 0;
 	float _scale = 1;
 	GLuint _index_buffer = 0, _texture_buffer = 0;
-	std::map<Moment, Pose> _poses;
+	std::map<PoseMoment, Pose> _poses;
+	std::map<uint32_t, Pose> _moving; // from one action to the next, each for one creature and two ticks
 	static size_t _all_bytes; // of every model's poses
 	std::vector<bool> _gas; // of each corner in the model; none if it isn't known
 };
@@ -127,6 +152,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 // Blood in the skin of the model that it belongs to, higher than its mesh says by rises.
 // The graphics card keeps each mesh for as long as it is in view.
 struct BloodMesh;
+void RenderHoles(const BloodMesh& mesh, float rises);
 void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_luminosity, bool landed, bool glow_pass);
 void ForgetUnseenBlood(); // once a frame
 void ForgetBlood(bool delete_buffers);

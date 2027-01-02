@@ -152,6 +152,12 @@ struct PartDefinition {
 	float tint[3] = {1.f, 0.72f, 0.2f}; // muzzle flash colour
 	std::map<short, std::vector<Key>> tracks; // by sequence
 
+	float last_frame(short sequence) const
+	{
+		auto it = tracks.find(sequence);
+		return it == tracks.end() ? 0 : it->second.back().frame;
+	}
+
 	// False if the part isn't drawn at that moment.
 	bool evaluate(short sequence, float frame, Pose& pose) const
 	{
@@ -273,6 +279,7 @@ struct Model {
 	Pose placement;
 	std::map<std::string, PartDefinition> definitions; // by part name; "all" is the whole weapon
 	std::vector<Part> parts;
+	int16 finish = NONE; // the sequence whose keys play to their end, even when the game moves on sooner
 	bool loaded = false;
 
 	const PartDefinition& definition(const std::string& name)
@@ -346,6 +353,9 @@ struct Follower {
 	uint64_t last = 0;
 	short sequence = 0;
 	double y = 0; // where the game held it
+	short played = NONE; // the sequence whose keys were drawn last, how far, and the game's ticks a frame
+	float frame = 0;
+	int ticks = 1;
 	Pose all;
 	std::vector<Pose> parts;
 	std::vector<char> visible;
@@ -452,7 +462,8 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 
 	// Pose the weapon.
 	const uint64_t now = machine_tick_count();
-	const float frame = display.Frame + (display.Ticks > 0 ? std::clamp(float(display.Phase) / display.Ticks, 0.f, 1.f) : 0.f);
+	short sequence = display.shape_index;
+	float frame = display.Frame + (display.Ticks > 0 ? std::clamp(float(display.Phase) / display.Ticks, 0.f, 1.f) : 0.f);
 	Follower& f = followers[slot];
 	const bool restart = f.model != &model || now - f.last > MACHINE_TICKS_PER_SECOND / 4;
 	const float follow = restart ? 1.f : 1.f - std::exp(-float(now - f.last) / (0.030f * MACHINE_TICKS_PER_SECOND));
@@ -485,9 +496,25 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	f.sequence = display.shape_index;
 	f.y = y;
 
+	// The first Marathon shows a weapon at rest for the last part of its shot. If
+	// the model asks for it, the shot's keys play on to their end by the clock.
 	const PartDefinition& all = model.definition("all");
+	if (sequence == model.finish)
+		f.ticks = std::max<int>(display.Ticks, 1);
+	else if (!restart && model.finish != NONE && f.played == model.finish)
+	{
+		const float next = f.frame + float(now - before) / MACHINE_TICKS_PER_SECOND * TICKS_PER_SECOND / f.ticks;
+		if (next < all.last_frame(model.finish))
+		{
+			sequence = model.finish;
+			frame = next;
+		}
+	}
+	f.played = sequence;
+	f.frame = frame;
+
 	Pose target;
-	all.evaluate(display.shape_index, frame, target);
+	all.evaluate(sequence, frame, target);
 	const float glitched = restart ? 0 : f.all.v[Pose::Glitch] * std::exp(-float(now - before) / (0.15f * MACHINE_TICKS_PER_SECOND));
 	pursue(f.all, target);
 	f.all.v[Pose::Glitch] = std::max(target.v[Pose::Glitch], glitched); // starts at once and dies down
@@ -497,7 +524,7 @@ bool RenderWeaponModel(const view_data& view, const weapon_display_information& 
 	for (size_t i = 0; i < model.parts.size(); ++i)
 	{
 		const Part& part = model.parts[i];
-		const bool visible = part.definition->evaluate(display.shape_index, frame, target);
+		const bool visible = part.definition->evaluate(sequence, frame, target);
 		if (part.definition->ammo_roll != 0)
 			target.v[Pose::Roll] += part.definition->ammo_roll * loaded_ammo();
 		if (part.definition->charge_glow != 0)
@@ -685,6 +712,7 @@ void parse_mml_opengl_weapon_model(const InfoTree& root)
 		return;
 	}
 	model->placement.read(root);
+	root.read_attr("finish", model->finish);
 	model->definitions["all"];
 
 	for (const InfoTree& tree : root.children_named("part"))

@@ -4,6 +4,7 @@ cables, and a skirt of hoses that carries it all. It never walks.
 """
 import numpy as np
 
+import falls
 import kit
 from kit import A, Creature, Material, chain, mirrored, noise, rest, smooth, tube
 from rig import Part, Skeleton, turn, unit
@@ -471,6 +472,14 @@ def killed(t):
     return w
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    whole = sequences()[2][1]
+    twin = falls.mirrored(RIG, whole)
+    ways = [falls.flung(RIG, twin, 1.3, 1, LAND, 75), falls.spun(falls.flung(RIG, whole, 1.3, 2, LAND, 75), 38), falls.spun(falls.flung(RIG, twin, 1.3, 3, LAND, 75), -52)]
+    return {2: ways, 3: falls.last_of(ways)}
+
+
 def sequences():
     still = pose()
     falls = [killed(t) for t in range(17)]
@@ -573,4 +582,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("leader", "The first game's cyborg leader", 29, RIG, parts, sequences(), MATERIALS, first=True, stays="Its blood splash (4) stays a sprite.", detail=1.25, size=1024).main()
+    Creature("leader", "The first game's cyborg leader", 29, RIG, parts, sequences(), MATERIALS, others=others, first=True, stays="Its blood splash (4) stays a sprite.", detail=1.25, size=1024).main()

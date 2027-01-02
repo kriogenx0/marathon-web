@@ -357,10 +357,10 @@
     <texture coll="7" clut="0" bitmap="18" normal_image="textures/c07_b018.png"/>
     <texture coll="7" clut="0" bitmap="19" normal_image="textures/c07_b019.png"/>
     <texture coll="7" clut="0" bitmap="20" normal_image="textures/c07_b020.png"/>
-    <texture coll="8" bitmap="0" offset_image="textures/c08_b000_bump.jpg" normal_image="textures/c08_b000_albedo.jpg"/>
-    <texture coll="8" bitmap="1" offset_image="textures/c08_b001_bump.jpg" normal_image="textures/c08_b001_albedo.jpg"/>
+    <texture coll="8" bitmap="0" offset_image="textures/c08_b000_bump.jpg" normal_image="textures/c08_b000_albedo.jpg" glow_image="textures/c08_b000_glow.png" minimum_glow_intensity="0.7" levels="7" levels_left="0.6609" levels_top="0.1875" levels_right="0.8234" levels_bottom="0.2266"/>
+    <texture coll="8" bitmap="1" offset_image="textures/c08_b001_bump.jpg" normal_image="textures/c08_b001_albedo.jpg" glow_image="textures/c08_b001_glow.png" glow_blend="1" minimum_glow_intensity="0.9"/>
     <texture coll="8" bitmap="2" offset_image="textures/c08_b002_bump.jpg" normal_image="textures/c08_b002_albedo.jpg"/>
-    <texture coll="8" bitmap="5" offset_image="textures/c08_b005_bump.jpg" normal_image="textures/c08_b005_albedo.jpg"/>
+    <texture coll="8" bitmap="5" offset_image="textures/c08_b005_bump.jpg" normal_image="textures/c08_b005_albedo.jpg" glow_image="textures/c08_b005_glow.png" glow_blend="1" minimum_glow_intensity="0.9"/>
     <texture coll="8" bitmap="6" offset_image="textures/c08_b006_bump.jpg" normal_image="textures/c08_b006_albedo.jpg"/>
     <texture coll="8" bitmap="7" offset_image="textures/c08_b007_bump.jpg" normal_image="textures/c08_b007_albedo.jpg"/>
     <texture coll="9" clut="0" bitmap="0" normal_image="textures/c09_b000.png"/>
@@ -740,8 +740,8 @@
     <texture coll="24" bitmap="0" offset_image="textures/c24_b000_bump.jpg" normal_image="textures/c24_b000_albedo.jpg"/>
     <texture coll="24" bitmap="1" offset_image="textures/c24_b001_bump.jpg" normal_image="textures/c24_b001_albedo.jpg"/>
     <texture coll="24" bitmap="2" offset_image="textures/c24_b002_bump.jpg" normal_image="textures/c24_b002_albedo.jpg"/>
-    <texture coll="24" bitmap="3" offset_image="textures/c24_b003_bump.jpg" normal_image="textures/c24_b003_albedo.jpg"/>
-    <texture coll="24" bitmap="5" offset_image="textures/c24_b005_bump.jpg" normal_image="textures/c24_b005_albedo.jpg"/>
+    <texture coll="24" bitmap="3" offset_image="textures/c24_b003_bump.jpg" normal_image="textures/c24_b003_albedo.jpg" glow_image="textures/c24_b003_glow.png" minimum_glow_intensity="0.7"/>
+    <texture coll="24" bitmap="5" offset_image="textures/c24_b005_bump.jpg" normal_image="textures/c24_b005_albedo.jpg" glow_image="textures/c24_b005_glow.png" glow_blend="1" minimum_glow_intensity="0.9"/>
     <texture coll="25" clut="0" bitmap="0" normal_image="textures/c25_b000.png"/>
     <texture coll="25" clut="0" bitmap="1" normal_image="textures/c25_b001.png"/>
     <texture coll="25" clut="0" bitmap="2" normal_image="textures/c25_b002.png"/>

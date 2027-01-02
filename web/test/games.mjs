@@ -82,7 +82,13 @@ async function play(id) {
   });
   await page.addInitScript(() => { Element.prototype.requestPointerLock = () => {}; });
 
-  await page.goto(URL_);
+  // A stand-in for Umami (analytics.js): only what the page tells it.
+  await page.route('https://analytics.homecloud.one/script.js', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'window.counted = []; window.umami = { track: (name, data) => counted.push([name, data]) };',
+  }));
+
+  await page.goto(`${URL_}?utm_source=forum&utm_campaign=test`);
   const offered = await page.$$eval('#games a', (links) => links.map((a) => a.dataset.game));
   check(offered.join() === 'marathon,marathon2,infinity' && await page.isHidden('#play') &&
     !(await page.$('script[src$=".data.js"]')), `${id}: the first visit asks which game, and downloads none yet`);
@@ -92,7 +98,12 @@ async function play(id) {
   check(await text(page, '#title') === title && await text(page, '#play') === 'PLAY', `${id}: loads after choosing it`);
   await page.screenshot({ path: `${SHOTS}/21-${id}-ready.png` });
 
+  const sent = await page.evaluate(() => marathonBeforeSend('event',
+    { url: '/?game=infinity&dpg=1&dpg_player=someone&utm_source=forum', referrer: '' }));
+  check(!/dpg/.test(sent.url) && /game=infinity&utm_source=forum/.test(sent.url), `${id}: the player isn't sent with a visit`);
   await page.click('#play');
+  const counted = JSON.stringify(await page.evaluate(() => window.counted));
+  check(counted === JSON.stringify([['play', { game: id, source: 'forum' }]]), `${id}: a start is counted for the post (${counted})`);
   await menu(page);
   check(await text(page, '#mainmenu-title') === title, `${id}: its main menu`);
   await page.click('#mainmenu button[data-item="1"]');

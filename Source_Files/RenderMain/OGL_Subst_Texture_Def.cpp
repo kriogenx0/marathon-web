@@ -262,6 +262,11 @@ void parse_mml_opengl_texture(const InfoTree& root)
 		root.read_attr("landscape_bloom", def.LandscapeBloom);
 		root.read_attr("minimum_glow_intensity", def.MinGlowIntensity);
 		root.read_attr("tile_ratio_exp", def.TileRatioExp);
+		root.read_attr_bounded<int16>("levels", def.Levels, 0, 64);
+		root.read_attr("levels_left", def.LevelsLeft);
+		root.read_attr("levels_top", def.LevelsTop);
+		root.read_attr("levels_right", def.LevelsRight);
+		root.read_attr("levels_bottom", def.LevelsBottom);
 		root.read_attr_bounded("billboard", def.Billboard, BillboardType::User, BillboardType::XY);
 	}
 }

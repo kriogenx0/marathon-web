@@ -15,6 +15,20 @@
       <seq_map seq="9" model_seq="6"/>  <!-- dying (hard) -->
       <seq_map seq="10" model_seq="7"/>  <!-- dead -->
       <seq_map seq="11" model_seq="8"/>  <!-- dead (hard) -->
+      <seq_map seq="8" model_seq="9" other="true"/>
+      <seq_map seq="8" model_seq="10" other="true"/>
+      <seq_map seq="8" model_seq="11" other="true"/>
+      <seq_map seq="8" model_seq="12" other="true"/>
+      <seq_map seq="10" model_seq="13" other="true"/>
+      <seq_map seq="10" model_seq="14" other="true"/>
+      <seq_map seq="10" model_seq="15" other="true"/>
+      <seq_map seq="10" model_seq="16" other="true"/>
+      <seq_map seq="9" model_seq="17" other="true"/>
+      <seq_map seq="9" model_seq="18" other="true"/>
+      <seq_map seq="9" model_seq="19" other="true"/>
+      <seq_map seq="11" model_seq="20" other="true"/>
+      <seq_map seq="11" model_seq="21" other="true"/>
+      <seq_map seq="11" model_seq="22" other="true"/>
       <skin clut="0" normal_image="models/player0.jpg" glow_image="models/player-surface.jpg"/>
       <skin clut="1" normal_image="models/player1.jpg" glow_image="models/player-surface.jpg"/>
       <skin clut="2" normal_image="models/player2.jpg" glow_image="models/player-surface.jpg"/>

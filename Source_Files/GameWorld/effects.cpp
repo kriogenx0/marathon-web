@@ -202,6 +202,23 @@ void new_impact_effect(
 	}
 }
 
+/* type: what the projectile does where it hits */
+void trace_projectile(
+	short projectile_index,
+	world_point3d *from,
+	short polygon_index,
+	world_point3d *to,
+	short type,
+	bool own)
+{
+	const struct effect_definition *definition= type!=NONE ? get_effect_definition(type) : NULL;
+
+	if (definition && !(definition->flags&_sound_only))
+	{
+		trace_shot(projectile_index, *from, polygon_index, *to, BUILD_DESCRIPTOR(definition->collection, definition->shape), own);
+	}
+}
+
 /* type: what a hit does to the one who dies */
 void bleed_to_death(
 	world_point3d *wound,
@@ -243,8 +260,13 @@ void update_effects(
 			}
 			else
 			{
-				/* update our object’s animation */
+				/* update our object’s animation. one that is hidden because a 3D model shows it instead has to end like any other,
+					or it would take up its place in the list until the end of the level, and soon there would be no room for more */
+				const bool hidden= OBJECT_IS_INVISIBLE(object);
+				
+				SET_OBJECT_INVISIBILITY(object, false);
 				animate_object(effect->object_index);
+				SET_OBJECT_INVISIBILITY(object, hidden);
 				
 				/* if the effect’s animation has terminated and we’re supposed to deactive it, do so */
 				if (((GET_OBJECT_ANIMATION_FLAGS(object)&_obj_last_frame_animated)&&(definition->flags&_end_when_animation_loops)) ||

@@ -631,6 +631,15 @@ int OGL_CountModels(short Collection)
 
 extern void OGL_ProgressCallback(int);
 
+static OGL_BulletHoles BulletHoles;
+const OGL_BulletHoles& OGL_GetBulletHoles() { return BulletHoles; }
+void parse_mml_opengl_bullet_holes(const InfoTree& root)
+{
+	root.read_attr_bounded<int16>("most", BulletHoles.Most, 0, 1000);
+	root.read_attr_bounded<int16>("size", BulletHoles.Size, 1, 200);
+}
+void reset_mml_opengl_bullet_holes() { BulletHoles = {}; }
+
 static bool ForcingSpriteDepth = false;
 void OGL_ResetForceSpriteDepth() { ForcingSpriteDepth = false; }
 bool OGL_ForceSpriteDepth() { return ForcingSpriteDepth; }
@@ -772,6 +781,8 @@ void parse_mml_opengl_model(const InfoTree& root)
 		blood.read_attr_bounded<int16>("kill", def.Blood.Kill, 0, 100);
 		blood.read_attr("stays", def.Blood.Stays);
 	}
+	for (const InfoTree& tracer : root.children_named("tracer"))
+		tracer.read_attr_bounded<int16>("length", def.Tracer.Length, 0, 4 * WORLD_ONE);
 	if (def.Lit) def.Poses = std::make_shared<ModelPoses>();
 	root.read_path("file", def.ModelFile);
 	root.read_path("file1", def.ModelFile1);
@@ -791,8 +802,15 @@ void parse_mml_opengl_model(const InfoTree& root)
 			continue;
 		if (!seqmap.read_indexed("model_seq", e.ModelSequence, MAXIMUM_SHAPES_PER_COLLECTION, true))
 			continue;
-		entry.SequenceMap.push_back(e);
+		bool other = false;
+		seqmap.read_attr("other", other);
+		if (!other) entry.SequenceMap.push_back(e);
 		if (!def.Lit) continue;
+		if (other)
+		{
+			for (const SequenceMapEntry& first : entry.SequenceMap)
+				if (first.Sequence == e.Sequence) { def.Poses->others[first.ModelSequence].push_back(e.ModelSequence); break; }
+		}
 		bool solid = true, varied = false;
 		seqmap.read_attr("solid", solid);
 		seqmap.read_attr("varied", varied);

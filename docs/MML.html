@@ -1580,6 +1580,8 @@ in "glowing" rendering (independent of light levels).
 for "glowing" rendering (independent of light levels).
 It must be used with a glow_image file.
 <li>minimum_glow_intensity: the threshold at which "glowing" images are independent of light levels. Above this threshold, normal lighting calculations are used. (default: 1 -- always light at full intensity)
+<li>levels: how many bars of a wall's glow image rise and fall, like a meter's (default: 0). Draw them at full height, side by side; they are cut off from the top. Needs bump mapping to be on.
+<li>levels_left, levels_top, levels_right, levels_bottom: the box those bars fill, as fractions of the image from its top left (default: 0, 0, 1, 1)
 <li>offset_image: the name of the file whose image content to use for bump mapping (normals in RGB channels, height map in alpha channel).
 <li>type: the texture type to use for image quality adjustments. If not set, the image quality settings in graphics preferences will be ignored for this image, and the largest version in the file used.
 <li>normal_premultiply: the normal image uses premultiplied alpha (default: false, the image does not use premultiplied alpha)

@@ -2445,7 +2445,7 @@ bool RenderModel(rectangle_definition& RenderRectangle, short Collection, short 
 	ShaderData.CLUT = CLUT;
 	
 	// Don't care about the magnitude of this vector
-	short Azimuth = normalize_angle(RenderRectangle.Azimuth);
+	short Azimuth = normalize_angle(short(RenderRectangle.Azimuth));
 	GLfloat Cosine = cosine_table[Azimuth];
 	GLfloat Sine = sine_table[Azimuth];
 	ModelRenderObject.ViewDirection[0] =   ViewDir[0]*Cosine + ViewDir[1]*Sine;

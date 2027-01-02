@@ -4,6 +4,7 @@ A pixel is 5 units. A steel egg of a head on a ribbed throat, grey shoulders, a 
 red robe in two halves that closes over a machine with a green eye. It floats."""
 import numpy as np
 
+import falls
 import kit
 from fighter1 import ramp
 from kit import A, Creature, Glow, Material, chain, loft_y, noise, rest, sides, smooth, tube
@@ -270,6 +271,11 @@ def dying(count=13):
     return out
 
 
+def others(mesh):
+    """It may also fall apart leaning another way."""
+    return {2: falls.in_the_air(RIG, dying(), 500)}
+
+
 def sequences():
     return {0: ("idle", [pose()]), 1: ("attacking", attack()), 2: ("dying", dying()), 3: ("moving", [pose(sway=1), pose(sway=-1)]), 7: ("being hit", [pose(.12, sway=-1, Head=turn(-12, 10))])}
 
@@ -329,5 +335,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("compiler", "The first game's S'pht compiler", 16, RIG, parts, sequences(), MATERIALS, first=True, stays="Its bolt, trail and burst (4 to 6) are bolt.mml.", detail=1.2,
+    Creature("compiler", "The first game's S'pht compiler", 16, RIG, parts, sequences(), MATERIALS, others=others, first=True, stays="Its bolt, trail and burst (4 to 6) are bolt.mml.", detail=1.2,
              flash=(SHOT, (0, 1.1, .12), 165)).main()

@@ -45,6 +45,10 @@ bool spill_splash(const world_point3d& at, int16_t polygon_index, shape_descript
 bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying);
 // And its splat on the creature that was hit, if that bleeds.
 void leave_wound(int16_t object_index, const world_point3d& at, shape_descriptor shape, angle facing, angle elevation);
+// A bullet without a picture of its own has flown this far, if the 3D model of its hit has a trail for it.
+void trace_shot(int16_t projectile_index, const world_point3d& from, int16_t polygon_index, const world_point3d& to, shape_descriptor hit, bool own);
+// A bullet flew this far and hit a wall, floor or ceiling: the hole it left, if there are any.
+void leave_hole(const world_point3d& from, int16_t polygon_index, const world_point3d& to);
 void remove_ephemera(int16_t ephemera_index);
 
 object_data* get_ephemera_data(int16_t ephemera_index);

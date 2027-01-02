@@ -22,7 +22,9 @@
   <mml file="shot-rocket.mml"/>
   <mml file="shot-fusion.mml"/>
   <mml file="smoke.mml"/>
+  <mml file="holes.mml"/>
   <mml file="blood.mml"/>
+  <mml file="bullet.mml"/>
   <mml file="bolt.mml"/>
   <mml file="missile.mml"/>
   <mml file="item-magnum.mml"/>
