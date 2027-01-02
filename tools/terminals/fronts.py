@@ -116,6 +116,7 @@ class Front:
         self.light = np.zeros((N, N, 3))        # lit, besides the ink
         self.gloss = np.zeros((N, N))
         self.last = None
+        self.emboss = 0                          # how strongly light from the top left is painted in
 
     # -- casing
 
@@ -364,6 +365,24 @@ class Front:
 
     # -- finished pictures
 
+    def ridge(self, points, up, wide=.9):
+        """A raised rim along a closed outline."""
+        d = np.abs(outline(points) + wide)
+        self.h += up * np.sqrt(np.clip(1 - (d / wide) ** 2, 0, 1))
+
+    def embossed(self):
+        """Light from the top left on the casing, as Bungie painted it: lit faces
+        on the left and above, dark ones on the right and below, and a shadow
+        beside whatever stands out."""
+        g = nd.gaussian_filter(self.h, 1.2, mode="wrap")
+        dx = (np.roll(g, -1, 1) - np.roll(g, 1, 1)) / 2
+        dy = (np.roll(g, -1, 0) - np.roll(g, 1, 0)) / 2
+        face = np.tanh((.65 * dx + .76 * dy) * 1.7)
+        over = nd.gaussian_filter(np.roll(self.h, (12, 10), (0, 1)), 5, mode="wrap") - self.h
+        shadow = np.clip((over - 3) / 16, 0, 1)
+        tone = 1 + self.emboss * (np.where(face > 0, 1.15, .72) * face - .5 * shadow)
+        return 1 + (np.clip(tone, .2, 2.4) - 1) * self.casing
+
     def finish(self, out):
         ink = np.asarray(self.ink.resize((N, N), Image.BOX), np.float32) * self.gloss[..., None]
         lines = (1 - .10 * (.5 + .5 * np.cos(Y * 2 * math.pi * 2)))[..., None]      # faint picture lines
@@ -378,6 +397,8 @@ class Front:
             shade -= np.clip(nd.gaussian_filter(h, s, **wrap) - h, 0, None) * k
         shade = np.clip(shade, .3, 1) * self.casing + 1 - self.casing
         grime = np.clip(nd.gaussian_filter(h, 7, **wrap) - h, 0, 4) / 4 * np.clip(.5 + .4 * noise(self.rng, 4, 3), 0, 1)
+        if self.emboss:
+            shade = shade * self.embossed()
         rgb = self.rgb * shade[..., None] * (1 - .35 * (grime * self.casing)[..., None])
         albedo = np.clip(rgb + lit, 0, 255)
 
@@ -552,10 +573,12 @@ def ship(f, pics, game):
     """Marathon: dark steel. Above, the save point's half; below, a terminal."""
     everywhere = np.ones((N, N))
     for y in (0, 64):
-        f.raised(box(.6, y + .6, 127.4, y + 63.4, 1.2), 12, 1.6)
-        f.h -= 6 * ramp(box(4.4, y + 4.2, 123.4, y + 60.6, 1), 1.2)
-    f.metal(everywhere, (74, 76, 79), .5, 1.1)
-    f.paint(cover(np.minimum(box(4.4, 4.2, 123.4, 60.6, 1), box(4.4, 68.2, 123.4, 124.6, 1))), (56, 58, 61), .75)
+        f.raised(box(.3, y + .3, 127.7, y + 63.7, 1.2), 20, 2.2)
+        f.h -= 20 * ramp(box(3, y + 2.8, 125, y + 61.2, 1), 2.2)
+    f.metal(everywhere, (92, 94, 97), .5, 1.1)
+    f.rgb *= np.clip(1 + .13 * noise(f.rng, 4, 6), .6, 1.3)[..., None]      # grime
+    f.emboss = .8
+    f.paint(cover(np.minimum(box(4.4, 4.2, 123.4, 60.6, 1), box(4.4, 68.2, 123.4, 124.6, 1))), (50, 52, 55), .85)
 
     # The save point: a dark bay with the lens, cooling slots, a card slot.
     bay = box(6, 7, 54.4, 47.4, .8)
@@ -563,25 +586,27 @@ def ship(f, pics, game):
     left = box(6.6, 7.6, 30, 46.8, .6)
     f.h -= 3 * ramp(left, .6)
     f.paint(cover(left), (30, 31, 33), .8)
-    f.raised(disc(30, 26, 13.4), 7, 1.4)
+    f.raised(disc(30, 26, 13.4), 15, 2.6)
     f.metal(cover(disc(30, 26, 13.4)), (64, 66, 69), .45, 1)
     f.lens(30, 25.8, 10.2, 1.3)
     for y in (9.6, 13.6, 17.6, 21.6, 25.8, 29.8, 35, 39, 43.4):
         slot = box(44.4, y, 53, y + 1.9, .5)
-        f.h -= 6 * ramp(slot, .5)
+        f.h += 4 * ramp(slot - .7, .7) - 9 * ramp(slot, .5)
         f.rgb *= (1 - .75 * cover(slot))[..., None]
     drawer = box(6, 49.6, 52.6, 58, .7)
-    f.raised(drawer, 5, .8)
+    f.raised(drawer, 15, 2)
     f.metal(cover(drawer), (88, 90, 93), .42, 1, .05)
     mouth = box(10.6, 52.4, 48.6, 55, .9)
-    f.h -= 9 * ramp(mouth, .6)
+    f.h -= 14 * ramp(mouth - .5, 1)
     f.rgb *= (1 - .85 * cover(mouth))[..., None]
     f.paint(cover(box(40.5, 54.2, 46.5, 54.7, .2)), (150, 150, 152))
 
-    f.raised(box(56.4, 7.4, 121.4, 47.6, 1), 5, 1)
+    f.raised(box(56.4, 7.4, 121.4, 47.6, 1), 8, 1)
+    f.h -= 12 * ramp(box(57.8, 9.6, 119.6, 46, .8), 1.4)
     f.screen(box(59, 10.8, 118, 44.6, .8))
     frame = box(56, 48.2, 121, 59, .6)
-    f.raised(frame, 6, .7)
+    f.raised(frame, 13, 1)
+    f.h -= 10 * ramp(box(57.2, 49.3, 119.8, 57.9, .5), .9)
     f.metal(cover(frame), (116, 118, 121), .38, .8, .05)
     f.screen(box(58.2, 50.2, 118.8, 57, .5), 7, 2)
     for a, b, c, t in ((62, 66.4, GREEN, "0142"), (67.2, 71, GREEN, "UESC"), (72, 76, GREEN, "802"), (77, 81, GREEN, "11A"), (85, 91, RED, "HOLD"),
@@ -617,13 +642,13 @@ def ship(f, pics, game):
     f.text(81, 38.2, 107.4, 41.4, "SUCCESSFUL", (205, 18, 12))
 
     # The terminal: a keypad behind a square collar, two lockers, and the screen.
-    pipe = box(45, 70, 50.6, 121.6, .8)
-    f.raised(pipe, 5, 1.6)
-    f.metal(cover(pipe), (84, 86, 89), .42, 1)
+    bracket = [(45, 70), (50.6, 70), (50.6, 121.8), (26, 121.8), (26, 111), (45, 111)]
+    f.metal(cover(outline(bracket)), (66, 68, 71), .45, 1)
     collar = box(11, 79.4, 41.4, 107, 1)
-    f.raised(collar, 14, 3.4)
-    f.metal(cover(collar), (98, 100, 103), .42, 1)
-    f.h -= 8 * ramp(box(17.2, 85.2, 37.6, 104.2, .6), 2)
+    f.raised(collar, 36, 5.2)
+    f.metal(cover(collar), (100, 102, 105), .42, 1)
+    f.h -= 16 * ramp(box(17.2, 85, 37.2, 104.4, .6), 1.5)
+    f.h += 7 * ramp(box(18.4, 86.1, 36, 103.3, .5), .7)
     f.screen(box(19.8, 87.2, 34.6, 102.2, .5), 4, 2)
     lit = {(0, 0), (0, 2), (2, 0), (2, 2), (1, 2), (0, 5), (2, 5), (0, 1), (2, 4)}
     for r in range(3):
@@ -631,17 +656,19 @@ def ship(f, pics, game):
             x, y = 21 + c * 2.05, 89 + r * 2.35
             f.block(x, y, x + 1.6, y + 1.8, (20, 240, 44) if (r, c) in lit else (10, 84, 22))
     f.block(21, 96.9, 33.4, 98.8, (20, 240, 44))
-    f.screw(9.6, 75.2, 2.1, (116, 117, 120))
+    hollow = np.clip(1 - (np.hypot(X - 9.4, Y - 75.2) / 2.9) ** 2, 0, 1)
+    f.h -= 22 * hollow                           # a round hollow, worn bright
+    f.paint(np.clip(hollow * 3, 0, 1), (104, 106, 109), .8)
     for d in (box(4.8, 111, 23.8, 121.8, .6), box(26, 111, 44.4, 121.8, .6)):
-        f.raised(d, 5, .8)
-        f.metal(cover(d), (70, 72, 75), .48, 1.1)
-    for a, b in ((6.6, 112.8), (22, 112.8), (6.6, 120), (22, 120), (42.6, 112.8), (42.6, 120)):
-        f.screw(a, b, .7)
+        f.metal(cover(d), (66, 68, 71), .48, 1.1)
+    f.ridge([(4.8, 111), (23.8, 111), (23.8, 121.8), (4.8, 121.8)], 9)
+    f.ridge(bracket, 9)
     for y in (113.2, 116, 118.8):
         slot = box(29, y, 36.4, y + 1.3, .4)
-        f.h -= 6 * ramp(slot, .4)
+        f.h += 3 * ramp(slot - .5, .5) - 8 * ramp(slot, .4)
         f.rgb *= (1 - .75 * cover(slot))[..., None]
-    f.raised(box(52.2, 70.4, 121.4, 121.8, 1), 5, 1)
+    f.raised(box(52.2, 70.4, 121.4, 121.8, 1), 8, 1)
+    f.h -= 12 * ramp(box(53.8, 71.8, 119.4, 120.2, .8), 1.4)
     f.screen(box(55, 73, 118, 118.8, .9))
     f.emblem(86.5, 87.3, 6.6)
     f.text(65, 97.1, 109, 100.6, "U.E.S.C. MARATHON", (22, 222, 42))
@@ -650,7 +677,7 @@ def ship(f, pics, game):
     f.text(76, 114.2, 98, 115.9, "AUTHORIZED PERSONNEL", (190, 16, 12))
     for a, b in ((122.4, 9.5), (122.4, 56), (122.4, 73.5), (122.4, 120)):
         f.screw(a - .1, b, .75)
-    f.wear_edges((150, 152, 155), .8)
+    f.wear_edges((116, 118, 121), .8)
 
 
 def frames(f, holes, keep, color, rough, stone, tint=.8):
