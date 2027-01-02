@@ -52,6 +52,9 @@ bool web_wait_for_file(const char* path);
 bool web_wait_for_resource(const char* type, int id);	// a picture or sound in the map file
 void web_wait_for_art();	// a moment, if the level's pictures are still to come
 
+// The player used a save terminal (pattern buffer), and whether that worked.
+void web_game_saved(bool success);
+
 // Shows a caption for something said out loud.
 void web_caption(const char* text);
 

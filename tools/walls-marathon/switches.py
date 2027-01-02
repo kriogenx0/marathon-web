@@ -322,6 +322,62 @@ def alien_switches(w, on):
         w.paint(both(box(79, 100.5, 113, 101.5), disc(96, 101, 16)), "1c1108", .8)
 
 
+# -- Marathon: the Pfhor's save terminal --
+def alien_save_terminal(w):
+    """A black dome lit from inside, in a shell with red beads and two pods."""
+    cx, cy, r = 65.4, 52.7, 40.4
+    for line in ([(107, 7.2), (8, 7.2), (8, 47)], [(107, 7.2), (128, 28.7)], [(0, 42), (21, 62), (21, 83)], [(13.4, 56), (13.4, 78.4), (0, 78.4)],
+                 [(118.6, 21), (118.6, 57.5), (115.6, 61)], [(118.6, 41.6), (128, 41.6)], [(115.6, 87), (115.6, 128)], [(122, 78.4), (128, 78.4)],
+                 [(62.5, 95), (62.5, 98.4), (115.5, 98.4)], [(71.3, 98.4), (71.3, 107.5), (45, 115.8)], [(28, 116.4), (115.5, 116.4)],
+                 [(20.5, 119), (20.5, 128)], [(0, 123.6), (20.5, 123.6)], [(115.6, 98.6), (123.3, 123.6), (128, 123.6)],
+                 [(64.5, 116.4), (64.5, 128)], [(64.5, 0), (64.5, 11)]):
+        # A raised rib, worn pale, with its shadow in the shell below it.
+        w.seam(path([(a + .7, b + .8) for a, b in line], .1), .9, 1)
+        d = path(line, 1.1)
+        w.up(d, 1.1, .5, area=False).paint(d, "d8a767", .9, bare=.35)
+    # Beads in sockets, and the pods.
+    for x, y, a in ((19.9, 18.1, 5.3), (103.5, 14.6, 3.1), (119.8, 7.6, 3.1), (41.5, 104.4, 3.2), (82.9, 105.9, 3.1), (94.9, 105.9, 3.1), (106, 106.2, 3.1)):
+        well_ = disc(x, y, a * (1.6 if a > 5 else 1.35))
+        w.up(well_, -1.6, 1.2).paint(well_, "1d1006", .7, mat="cast")
+        ball(w, x, y, a, "6c0806", (x - a * .3, y - a * .3, "9c100c"))
+        w.light = np.maximum(w.light, .25 * inside(disc(x, y, a)))
+    for x, y, a, b in ((20.7, 101.5, 9.6, 18), (115.6, 74, 6, 13.2)):
+        w.up(grow(disc(x, y, a, b), 1.6), 1.2, 1.4, area=False)
+        w.lens(x, y, a, "0b0907", None, ry=b, glint=.1)
+        k = np.exp(-(((X - x) / a + .35) ** 2 / .12 + ((Y - y) / b + .62) ** 2 / .07)) * inside(disc(x, y, a, b))
+        w.ink += (rgb("8a5c30") * .8) * k[..., None]
+    # The dome in its worn lip.
+    w.up(disc(cx, cy, r + 2.6), 2.2, 2).paint(ring(cx, cy, r + 1, 2), "a87840", .8, mat="hide", bare=.5)
+    glass = disc(cx, cy, r)
+    u, v = (X - cx) / r, (Y - cy) / r
+    k = np.sqrt(np.clip(1 - u * u - v * v, 0, 1))
+    w.h = np.where(glass < 0, w.h - 1.5 + 9 * k, w.h)
+    w.edge(glass)
+    room = .62 * np.exp(-((u + .56) ** 2 + (v + .52) ** 2) / .075) + .34 * step(.74, 1.0, 1 - k) * step(-.1, .9, (u + v) / 1.4)
+    w.paint(glass, rgb("060706") + rgb("a8723c") * (room * (1 + .06 * noise(w.n(61), 3, 40)))[..., None], mat="glass", bare=.3)
+    # What it shows: Bungie's figures, and his writing in its own shapes.
+    green, red = "08753f", "d80a08"
+    lines = either(path([(64.5, 11), (64.5, 94)], .8), path([(80.5, 29), (80.5, 51.3), (65, 51.3)], .9), path([(80.5, 34), (90, 34)], .9),
+                   path([(88.4, 29), (90, 35), (90, 59.5)], 1.3), ring(61.5, 25.7, 9, 1.3), ring(61.5, 25.7, 5.5, 1.4), disc(61.5, 25.7, 2.7),
+                   abs(disc(35, 65.2, 4, 5.5)) - .6, path([(39, 65.6), (49, 66.4)], 1.2), box(48, 65.1, 80, 67.7, .3))
+    marks = either(poly((93.6, 49.6), (91, 55.8), (96.3, 55.8)), poly((85.6, 69), (83, 74.2), (88.2, 74.2)), disc(33.6, 65.1, 1.5, 2.1),
+                   *(box(a - 1.1, b - 1.1, a + 1.1, b + 1.1, .3) for a, b in ((59.3, 47.2), (57, 51), (61.6, 51))))
+    faint = either(*(box(a - .8, b - .8, a + .8, b + .8, .3) for a, b in ((96, 63.6), (94.3, 66.4), (97.1, 66.6))))
+    p = before(w)
+    ink = blur(p[..., 1] - p[..., 0] * 1.05, .16)
+    script = both((.13 - ink) * 25, less(grow(glass, -1.2), grow(either(lines, marks), 1.7)))
+    for d, c, a in ((either(lines, script), green, 1), (marks, red, 1), (faint, red, .5)):
+        d = both(d, grow(glass, -.3))
+        bloom = step(3.2, 0, d) ** 2 * inside(glass)
+        w.ink += (rgb(c) * .16 * a) * bloom[..., None]
+        w.paint(d, c, a, edge=False, bare=0)
+        w.light = np.maximum(w.light, a * inside(d))
+        w.glow = w.glow + rgb(c) * (a * np.maximum(inside(d), .14 * bloom))[..., None]
+
+
+MARATHON[24][3] = (lambda w: (alien_save_terminal(w), weather(w)), "hide", dict(tone=2, keep=.9, drip=.5))
+
+
 # -- shared by Marathon 2 and Infinity --
 def chip(w, on, x0, y0, x1, y1):
     """The uplink chip in its socket, or the empty socket."""

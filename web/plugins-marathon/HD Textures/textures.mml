@@ -740,7 +740,7 @@
     <texture coll="24" bitmap="0" offset_image="textures/c24_b000_bump.jpg" normal_image="textures/c24_b000_albedo.jpg"/>
     <texture coll="24" bitmap="1" offset_image="textures/c24_b001_bump.jpg" normal_image="textures/c24_b001_albedo.jpg"/>
     <texture coll="24" bitmap="2" offset_image="textures/c24_b002_bump.jpg" normal_image="textures/c24_b002_albedo.jpg"/>
-    <texture coll="24" bitmap="3" offset_image="textures/c24_b003_bump.jpg" normal_image="textures/c24_b003_albedo.jpg"/>
+    <texture coll="24" bitmap="3" offset_image="textures/c24_b003_bump.jpg" normal_image="textures/c24_b003_albedo.jpg" glow_image="textures/c24_b003_glow.png" minimum_glow_intensity="0.7"/>
     <texture coll="24" bitmap="5" offset_image="textures/c24_b005_bump.jpg" normal_image="textures/c24_b005_albedo.jpg"/>
     <texture coll="25" clut="0" bitmap="0" normal_image="textures/c25_b000.png"/>
     <texture coll="25" clut="0" bitmap="1" normal_image="textures/c25_b001.png"/>

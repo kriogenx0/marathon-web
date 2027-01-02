@@ -208,6 +208,7 @@ class Wall:
         self.mul, self.r, self.fine = zero() + 1, zero() + .6, zero()
         self.bare = zero() + 1          # takes wear and dirt
         self.light = zero()             # gives light: no dirt or shade
+        self.glow = np.zeros((N, N, 3), np.float32)     # what also shows in the dark
         self.warp = [noise(self.n(90 + i), 3, 90, 1.1) for i in range(2)]
         self.made_of(mat)
 

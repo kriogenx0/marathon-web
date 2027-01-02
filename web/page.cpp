@@ -293,6 +293,13 @@ int web_input_device()
 	return EM_ASM_INT({ return window.marathonInputDevice | 0; });
 }
 
+/* ---------- save terminals */
+
+void web_game_saved(bool success)
+{
+	EM_ASM({ if (window.marathonGameSaved) window.marathonGameSaved($0 !== 0); }, success ? 1 : 0);
+}
+
 /* ---------- captions */
 
 void web_caption(const char* text)
