@@ -54,11 +54,14 @@ def draw(job):
     return (coll, number, original) + w.finish() + (getattr(w, "glow", None),)
 
 
-def glow_picture(colour, light):
-    """One colour, and how strong it is as opacity."""
-    im = Image.fromarray((np.clip(light, 0, 1) * 255 + .5).astype(np.uint8)).resize((GLOW_SIZE, GLOW_SIZE), Image.LANCZOS)
-    im = Image.frombytes("P", im.size, im.tobytes())
-    im.putpalette(bytes.fromhex(colour) * 256)
+def glow_picture(lights):
+    """{colour: how strong, as opacity}. Each point has its strongest colour."""
+    levels = 256 // len(lights)
+    small = [np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).resize((GLOW_SIZE, GLOW_SIZE), Image.LANCZOS)) for a in lights.values()]
+    which, a = np.argmax(small, 0), np.max(small, 0).astype(int)
+    im = Image.fromarray((which * levels + (a * (levels - 1) + 127) // 255).astype(np.uint8), "P")
+    im.putpalette(b"".join(bytes.fromhex(c) * levels for c in lights))
+    im.info["transparency"] = bytes(k * 255 // (levels - 1) for k in range(levels)) * len(lights)
     return im
 
 
@@ -93,7 +96,7 @@ def main(args):
             sheet = Image.new("RGB", (cols * (side + 6), -(-len(jobs) // cols) * (side + 6)))
             for i, (_, _, original, colour, mat, light) in enumerate(done):
                 if light is not None:
-                    colour = colour + wall.rgb(light[0]) * light[1][..., None]
+                    colour = colour + sum(wall.rgb(c) * a[..., None] for c, a in light.items())
                 im = picture(lit(colour, mat), side)
                 im.paste(Image.open(original).convert("RGB").resize((110, 110), Image.LANCZOS), (side - 110, side - 110))
                 sheet.paste(im, (i % cols * (side + 6), i // cols * (side + 6)))
@@ -108,7 +111,7 @@ def main(args):
             name = f"textures/c{c:02}_b{b:03}"
             line = f'<texture coll="{c}" bitmap="{b}" offset_image="{name}_bump.jpg" normal_image="{name}_albedo.jpg"/>'
             if light is not None:
-                glow_picture(*light).save(base + "_glow.png", optimize=True, transparency=bytes(range(256)))
+                glow_picture(light).save(base + "_glow.png", optimize=True)
                 line = line.replace("/>", f' glow_image="{name}_glow.png" glow_blend="1" minimum_glow_intensity="{GLOW_LEAST}"/>')
             text = re.sub(rf'<texture coll="{c}" bitmap="{b}" [^>]*/>', line, text)
         open(mml, "w").write(text)
