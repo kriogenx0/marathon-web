@@ -4,6 +4,8 @@
 // card again every frame. The models come after the game has started (see
 // web/later.js): until the fighter's does, its sprites must show. Beside a
 // wall it must be drawn a little off it, as its limbs would reach into it.
+// It must move from one action to the next instead of jumping there, and five
+// that die side by side must not all leave the same body.
 //
 //   node web/test/enemies.mjs [url]        (default http://127.0.0.1:8080/)
 import { chromium } from 'playwright';
@@ -16,11 +18,11 @@ mkdirSync(SHOTS, { recursive: true });
 const SCRIPT = `
 Triggers = {}
 local ticks, stage, held, fighter, x, y = 0, 0, false, nil, 0, 0
-local beside_wall = nil
+local beside_wall, room, row = nil, nil, {}
 -- In the widest room, with the player 0.9 world units away and looking at it,
 -- and both with space around them. Some of the level's starts are close to walls.
 local function in_the_open()
-  local most, room = 0, nil
+  local most = 0
   for q in Polygons() do
     local free = math.huge
     for l in q:lines() do
@@ -64,6 +66,19 @@ local function beside_a_wall()
   fighter.active = false
   print("BESIDE A WALL")
 end
+-- Five in a row in that room, all alike.
+local function side_by_side()
+  for m in Monsters() do if not m.player then m:delete() end end
+  beside_wall = nil
+  Players[0]:position(room.x - 0.65, room.y, room.floor.height, room)
+  Players[0].yaw = 0
+  for i = 1, 5 do
+    row[i] = Monsters.new(room.x + 0.4, room.y + (i - 3) * 0.35, 0, room, "minor fighter")
+    row[i].active = false
+    row[i].yaw = 180
+  end
+  print("SIDE BY SIDE")
+end
 function Triggers.idle()
   ticks = ticks + 1
   local p = Players[0]
@@ -80,6 +95,15 @@ function Triggers.idle()
       print("IT DIES")
     end
     if stage == 2 then beside_a_wall() end
+    if stage == 3 then side_by_side() end
+    if stage == 4 then
+      row[3]:damage(6, "projectile")
+      print("ONE IS HIT")
+    end
+    if stage == 5 then
+      for _, m in ipairs(row) do m.life = 1; m:damage(6, "projectile") end
+      print("ALL DIE")
+    end
   end
   held = button
   if beside_wall then
@@ -111,10 +135,12 @@ page.setDefaultTimeout(120_000);
 const problems = [];
 page.on('pageerror', (e) => problems.push(e.message));
 // Tells the level's script to go on, and waits until it says that it has.
-async function nextPart(said) {
+// With hold, the game's clock stands still from then on.
+async function nextPart(said, hold = false) {
   const heard = page.waitForEvent('console', (m) => m.text().includes(said));
   await page.keyboard.down('Backquote');                     // the microphone button
   await heard;
+  if (hold) await page.evaluate(() => window.holdClock(true));
   await page.keyboard.up('Backquote');
 }
 
@@ -125,6 +151,13 @@ await page.addInitScript(() => {
   Element.prototype.requestPointerLock = () => {};
   window.draws = {};
   window.uploaded = 0;
+  // The game's clock, which holdClock() stops and step() moves on.
+  const real = performance.now.bind(performance), date = Date.now.bind(Date), start = date() - real();
+  let held = null;
+  performance.now = () => held ?? real();
+  Date.now = () => Math.floor(start + performance.now());
+  window.holdClock = (on) => { held = on ? real() : null; };
+  window.step = (ms) => { held += ms; };
   for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
     if (!type) continue;
     const { drawElements, bufferData } = type.prototype;
@@ -188,6 +221,89 @@ async function ahead(indices) {
   return page.evaluate(() => window.ahead.at(-1));
 }
 
+// Keeps every model that goes to the graphics card, to work out where its
+// corners are drawn.
+function keepModels() {
+  const api = Module.marathon3d, { buffer, frame } = api, models = new Map();
+  api.buffer = (id, bytes) => {
+    if (bytes) models.set(id, new Int16Array(bytes.slice().buffer)); else models.delete(id);
+    buffer(id, bytes);
+  };
+  window.pictures = 0;
+  window.others = [];
+  api.frame = (words, GL) => {
+    frame(words, GL);
+    window.pictures++;
+    if (!window.shapesOf) return;
+    const u = new Uint32Array(words), f = new Float32Array(u.buffer);
+    window.shapes = [];
+    for (let i = 0; i < u.length && u[i + 1]; i += u[i + 1]) {
+      if (u[i] !== 1 || u[i + 248] !== window.shapesOf) continue;
+      // Two poses and how far it is from the one to the other (GLCapture.cpp).
+      const d = i + 254, mix = f[i + 96 + 36], view = f.slice(i + 30, i + 46);
+      const from = models.get(u[d + 1]), to = u[d + 24] ? models.get(u[d + 25]) : from;
+      const stride = u[d + 4] / 2, a = u[d + 5] / 2, b = u[d + 24] ? u[d + 29] / 2 : a;
+      // Its glow is the same model, drawn once more. An earlier body is none of these.
+      if ([...window.shapes, ...window.others].some((one) => [12, 13, 14].every((k) => Math.abs(one.view[k] - view[k]) < 1))) continue;
+      // The view also holds the model's size.
+      const size = Math.hypot(view[0], view[1], view[2]);
+      for (let k = 0; k < 12; k++) view[k] /= size;
+      const shape = new Float32Array(Math.floor(from.length / stride) * 3);
+      for (let v = 0; v < shape.length; v++) {
+        const at = Math.floor(v / 3) * stride + v % 3;
+        // A part that a pose doesn't show is sent as far away as it goes.
+        const hidden = Math.max(Math.abs(from[at + a]), Math.abs(to[at + b])) > 32766;
+        shape[v] = hidden ? NaN : size * (from[at + a] + (to[at + b] - from[at + a]) * mix);
+      }
+      window.shapes.push({ shape, view });
+    }
+  };
+}
+// Draws `count` pictures, about a sixtieth of a second apart, and gives the
+// farthest that any corner of a fighter moved from one to the next, in world
+// units, leaving out the hundredth part that moved the most.
+function farthestMove(count) {
+  return page.evaluate(async (count) => {
+    const where = ({ shape, view: m }) => shape.map((_, i) => {
+      const v = i - i % 3, k = i % 3;
+      return m[k] * shape[v] + m[4 + k] * shape[v + 1] + m[8 + k] * shape[v + 2] + m[12 + k];
+    });
+    let most = 0, before = null;
+    for (let n = 0; n <= count; n++) {
+      // The game draws once its clock has moved on.
+      const last = window.pictures;
+      window.step(17);
+      while (window.pictures === last) await new Promise((r) => setTimeout(r, 1));
+      const now = window.shapes.map((one) => ({ at: where(one), middle: one.view.slice(12, 15) }));
+      for (const one of now) {
+        const away = (other) => Math.hypot(...one.middle.map((x, k) => x - other.middle[k]));
+        const last = before?.sort((a, b) => away(a) - away(b))[0];
+        if (!last) continue;
+        const moves = [];
+        for (let v = 0; v < one.at.length; v += 3) moves.push(Math.hypot(one.at[v] - last.at[v], one.at[v + 1] - last.at[v + 1], one.at[v + 2] - last.at[v + 2]));
+        most = Math.max(most, moves.filter((move) => move >= 0).sort((a, b) => a - b).at(-moves.length / 100));
+      }
+      before = now;
+    }
+    return most / 1024;
+  }, count);
+}
+// How much the two least alike of the bodies differ, in world units.
+function leastAlike() {
+  return page.evaluate(() => {
+    let most = 0;
+    window.shapes.forEach((a, i) => window.shapes.slice(i + 1).forEach((b) => {
+      let sum = 0, seen = 0;
+      for (let v = 0; v < a.shape.length; v += 3) {
+        const apart = Math.hypot(a.shape[v] - b.shape[v], a.shape[v + 1] - b.shape[v + 1], a.shape[v + 2] - b.shape[v + 2]);
+        if (apart >= 0) { sum += apart; seen++; }
+      }
+      most = Math.max(most, sum / seen / 1024);
+    }));
+    return { bodies: window.shapes.length, most };
+  });
+}
+
 try {
   await page.goto(URL);
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
@@ -200,6 +316,7 @@ try {
     const told = window.marathonPlaying;
     window.marathonPlaying = (on) => { window.playing ||= !!on; return told?.(on); };
   }, { script: SCRIPT, plugin: PLUGIN });
+  await page.evaluate(keepModels);
   // A model's triangles, counted in its file, tell its draws from the weapon's:
   // the third number there is how many corners they have.
   const { files, url } = await fighter.asked;
@@ -237,6 +354,29 @@ try {
   const beside = await ahead(indices);
   await page.screenshot({ path: `${SHOTS}/13-enemy-beside-a-wall.png` });
   check(beside > 0.7 && beside < 0.97, `beside a wall it is drawn a little off it (${beside.toFixed(3)} ahead instead of 1)`);
+  // Many pictures follow: small ones, for machines without a graphics card.
+  await page.setViewportSize({ width: 400, height: 250 });
+  await nextPart('SIDE BY SIDE');
+  await sleep(2_000);
+  await page.evaluate((n) => { window.shapesOf = n; }, indices);
+  await sleep(500);
+  // The one that died first may lie in view: only those that stand count.
+  await page.evaluate(() => {
+    const height = ({ shape }) => shape.reduce((top, at, i) => (i % 3 === 2 && at > top ? at : top), 0);
+    window.others = window.shapes.filter((one) => height(one) < 512);
+  });
+  await nextPart('ONE IS HIT', true);
+  const hit = await farthestMove(40);
+  check(hit > 0.02 && hit < 0.25, `hit, it moves there instead of jumping (at most ${hit.toFixed(2)} from one picture to the next)`);
+  await page.evaluate(() => window.holdClock(false));
+  await sleep(1_000);
+  await nextPart('ALL DIE', true);
+  const dying = await farthestMove(150);
+  check(dying > 0.02 && dying < 0.25, `it falls, and lies still, without a jump (at most ${dying.toFixed(2)})`);
+  await page.screenshot({ path: `${SHOTS}/14-five-bodies.png` });
+  const { bodies, most } = await leastAlike();
+  check(bodies === 5 && most > 0.05, `five that die side by side don't all leave the same body (${bodies}, up to ${most.toFixed(2)} apart)`);
+  await page.evaluate(() => { window.holdClock(false); window.shapesOf = 0; });
   check(!(await page.evaluate(() => ABORT)), 'engine still running');
 } catch (e) {
   check(false, `exception: ${e.message}`);
