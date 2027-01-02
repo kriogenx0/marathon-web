@@ -217,6 +217,7 @@ void RenderRasterizerClass::render_node(
 						continue; // skip sides that are degenerate, as produced by store_endpoint()
 					
 					surface.ambient_delta= side->ambient_delta;
+					surface.side_index= side_index;
 					
 					// LP change: indicate in all cases whether the void is on the other side;
 					// added a workaround for full-side textures with a polygon on the other side

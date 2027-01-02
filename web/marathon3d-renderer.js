@@ -10,7 +10,7 @@
 // The frame layout below must match GLCapture.cpp.
 import * as THREE from './vendor/three.module.min.js';
 
-const HEADER = 254;
+const HEADER = 255;
 const VERTEX_FLOATS = 22;
 const CMD_DRAW = 1, CMD_CLEAR = 2;
 const KIND_TRIANGLES = 0;
@@ -23,7 +23,7 @@ const H = {
   mv: 30, p: 46, texMat: 62, color: 78, normal: 82, tex1Const: 85,
   fogColor: 89, fogStart: 93, fogEnd: 94, fogDensity: 95,
   uniforms: 96, mat4: 139, tint: 155, flashAt: 159, flashColor: 163, woundThin: 167, woundThick: 171, wounds: 175, walls: 223,
-  mode: 247, count: 248, colorArray: 249, viewport: 250,
+  mode: 247, count: 248, colorArray: 249, viewport: 250, tex2: 254,
 };
 // Shader::UniformName order in OGL_Shader.h.
 const UNIFORMS = ['texture0', 'texture1', 'texture2', 'texture3', 'time', 'pulsate', 'wobble', 'flare',
@@ -271,7 +271,7 @@ export function createRenderer(engineCanvas, textureMirror) {
       uClipOn: { value: new THREE.Vector2() }, uAlpha: { value: new THREE.Vector3() },
     };
     for (const name of src.uniforms) {
-      if (name === 'texture0' || name === 'texture1') uniforms[name] = { value: black };
+      if (name === 'texture0' || name === 'texture1' || name === 'texture2') uniforms[name] = { value: black };
       else if (name === 'landscapeInverseMatrix') uniforms[name] = { value: new THREE.Matrix4() };
       else if (VECTORS.includes(name)) uniforms[name] = { value: new THREE.Vector4() };
       else if (name === 'wounds') uniforms[name] = { value: new Float32Array(WOUND_FLOATS) };
@@ -473,6 +473,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     for (const name of m.userData.uniformNames) {
       if (name === 'texture0') u.texture0.value = threeTexture(GL, f.u32[i + H.tex0]);
       else if (name === 'texture1') u.texture1.value = threeTexture(GL, f.u32[i + H.tex1]);
+      else if (name === 'texture2') u.texture2.value = threeTexture(GL, f.u32[i + H.tex2]);
       else if (name === 'landscapeInverseMatrix') u[name].value.fromArray(f.f32, i + H.mat4);
       else if (VECTORS.includes(name)) u[name].value.fromArray(f.f32, i + H[name]);
       else if (name === 'wounds') u[name].value.set(f.f32.subarray(i + H.wounds, i + H.wounds + WOUND_FLOATS));
