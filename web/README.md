@@ -278,6 +278,8 @@ Engine changes for the browser:
     cone, and a steep picture with a wide view reaches past it, straight up or
     down and behind. `add_polygons_past_cone` walks through the openings in the
     picture itself and adds what the cone missed.
+  - `RenderMain/Shaders/landscape*.frag`: above its picture the sky fades into the
+    even colour of the picture's edge, and past 30° it moves with the walls.
   - `Misc/vbl.cpp`: the glance left and right keys do nothing until quick looks
     are turned on (a setting on the page).
 
