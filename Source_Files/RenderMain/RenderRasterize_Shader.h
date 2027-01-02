@@ -31,6 +31,8 @@ class RenderRasterize_Shader : public RenderRasterizerClass {
 	world_distance objectY;
 	float weaponFlare;
 	float selfLuminosity;
+	short polygon_index; // being drawn
+	bool cornered;       // the wall, floor or ceiling being drawn is darker in the corners
 	
 	long_vector2d leftmost_clip, rightmost_clip;
 

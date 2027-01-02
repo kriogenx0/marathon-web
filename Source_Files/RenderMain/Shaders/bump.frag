@@ -23,6 +23,36 @@ float levels(vec2 at) {
 		+ 0.18 * sin(turn * (43.0 + mod(bar * 3.0, 11.0)) + bar * 4.7);
 	return step(1.0 - level, p.y);
 }
+varying vec3 place;
+// The corners around (ContactShade.cpp). The names are other shaders', so that the
+// browser's renderer needs no new ones.
+uniform vec4 flashAt;    // the heights of the floor and the ceiling, how many edges follow, and how deep the shade is
+uniform vec4 wounds[12]; // walls nearby, from xy to zw; what x has after the point is how much each counts
+
+const float REACH = 460.8; // world units, as in ContactShade.cpp
+
+float nearness(float away) {
+	float part = clamp(1.0 - away / REACH, 0.0, 1.0);
+	return part * part;
+}
+
+// How much of the room's light comes here: less in its corners.
+float openness(void) {
+	if (flashAt.w <= 0.0) return 1.0;
+	float closed = nearness(place.z - flashAt.x) + nearness(flashAt.y - place.z);
+	for (int i = 0; i < 12; ++i) {
+		if (float(i) >= flashAt.z) break;
+		vec4 edge = wounds[i];
+		float x = floor(edge.x);
+		vec2 a = vec2(x, edge.y) - place.xy, b = edge.zw - place.xy;
+		// A wall counts by how far round it goes, so one in several pieces is as dark as one in one.
+		float turned = abs(a.x * b.y - a.y * b.x);
+		float away = turned / max(length(b - a), 1.0);
+		if (away < REACH) closed += (edge.x - x) * nearness(away) * atan(max(turned, 0.01), dot(a, b)) * 0.63662;
+	}
+	return exp(-flashAt.w * closed);
+}
+
 varying vec3 viewXY;
 varying vec3 viewDir;
 varying vec4 vertexColor;
@@ -99,6 +129,11 @@ void main (void) {
 	if (glow > 0.001) {
 		diffuse = 1.0;
 		spec = vec3(0.0);
+	}
+	else {
+		// What shines itself is not darker in a corner.
+		float shines = smoothstep(0.75, 1.0, max(color.r, max(color.g, color.b)));
+		intensity *= mix(openness(), 1.0, shines);
 	}
 	vec3 light = clamp(intensity, glow, 1.0);
 	intensity = clamp(intensity * diffuse, glow, 1.0);

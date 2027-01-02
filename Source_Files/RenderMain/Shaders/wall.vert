@@ -5,6 +5,7 @@ varying vec3 viewXY;
 varying vec3 viewDir;
 varying vec4 vertexColor;
 varying float classicDepth;
+varying vec3 place; // on the map, for what is part of it
 void main(void) {
 	gl_Position  = gl_ModelViewProjectionMatrix * gl_Vertex;
 	gl_Position.z = gl_Position.z + depth*gl_Position.z/65536.0;
@@ -25,6 +26,7 @@ void main(void) {
 	viewXY = -(gl_TextureMatrix[0] * vec4(viewDir.xyz, 1.0)).xyz;
 	viewDir = -viewDir;
 	vertexColor = gl_Color;
+	place = gl_Vertex.xyz;
 }
 
 )"

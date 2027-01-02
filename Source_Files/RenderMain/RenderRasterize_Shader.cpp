@@ -23,6 +23,7 @@
 #include "player.h"
 #include "weapons.h"
 #include "AnimatedTextures.h"
+#include "ContactShade.h"
 #include "LitModels.h"
 #include "OGL_Faders.h"
 #include "OGL_Textures.h"
@@ -236,6 +237,7 @@ const float FixedAngleToDegrees = 360.0/(float(FIXED_ONE)*float(FULL_CIRCLE));
 void RenderRasterize_Shader::render_tree() {
 
 	ForgetUnseenBlood();
+	BeginContactShade(*RSPtr);
 
 	weaponFlare = PIN(view->maximum_depth_intensity - NATURAL_LIGHT_INTENSITY, 0, FIXED_ONE)/float(FIXED_ONE);
 	selfLuminosity = PIN(NATURAL_LIGHT_INTENSITY, 0, FIXED_ONE)/float(FIXED_ONE);
@@ -319,7 +321,8 @@ void RenderRasterize_Shader::render_tree() {
 		Shader::get(Shader::S_LitModel),
 		Shader::get(Shader::S_LitClear),
 		Shader::get(Shader::S_Liquid),
-		Shader::get(Shader::S_BulletHole)
+		Shader::get(Shader::S_BulletHole),
+		Shader::get(Shader::S_Shadow)
 	};
 	
 	for (auto s : fog_mode_shaders) {
@@ -353,6 +356,7 @@ void RenderRasterize_Shader::render_node(sorted_node_data *node, bool SeeThruLiq
 	// parasitic object detection
     objectCount = 0;
     objectY = 0;
+    polygon_index = node->polygon_index;
 
     RenderRasterizerClass::render_node(node, SeeThruLiquids, renderStep);
 
@@ -527,6 +531,7 @@ std::unique_ptr<TextureManager> RenderRasterize_Shader::setupWallTexture(const s
 	TMgr->TransferData = 0;
 
 	float flare = weaponFlare;
+	cornered = false;
 
 	glEnable(GL_TEXTURE_2D);
 	glColor4f(intensity, intensity, intensity, 1.0);
@@ -605,6 +610,7 @@ std::unique_ptr<TextureManager> RenderRasterize_Shader::setupWallTexture(const s
 			s = Shader::get(Shader::S_Liquid);
 		} else if(TEST_FLAG(Get_OGL_ConfigureData().Flags, OGL_Flag_BumpMap)) {
 			s = Shader::get(renderStep == kGlow ? Shader::S_BumpBloom : Shader::S_Bump);
+			cornered = renderStep == kDiffuse;
 		} else {
 			s = Shader::get(renderStep == kGlow ? Shader::S_WallBloom : Shader::S_Wall);
 		}
@@ -786,6 +792,7 @@ bool setupGlow(struct view_data *view, std::unique_ptr<TextureManager>& TMgr, fl
 			// so that the browser's renderer needs no new ones.
 			const OGL_TextureOptions& options = TMgr->Options();
 			s->setFloat(Shader::U_Repeat, options.Levels);
+			ShadeNothing(*s);
 			if (options.Levels > 0) {
 				const float box[4] = {options.LevelsLeft, options.LevelsTop, options.LevelsRight, options.LevelsBottom};
 				s->setVector4(Shader::U_Tint, box);
@@ -983,12 +990,14 @@ void RenderRasterize_Shader::render_node_floor_or_ceiling(clipping_window_data *
 		glVertexPointer(3, GL_FLOAT, 0, vertex_array);
 		glTexCoordPointer(2, GL_FLOAT, 0, texcoord_array);
 
+		if (cornered) ShadeFloorOrCeiling(*Shader::get(Shader::S_Bump), polygon_index, ceil);
 		glDrawArrays(GL_POLYGON, 0, vertex_count);
 
 		// see note 2 above; pulsate uniform should stay set from setupWall call
 		if (setupGlow(view, TMgr, 0, intensity, weaponFlare, selfLuminosity, offset, renderStep)) {
 			glDrawArrays(GL_POLYGON, 0, vertex_count);
 		}
+		if (!ceil && !liquid && renderStep == kDiffuse) RenderShadows(polygon_index);
 
 		Shader::disable();
 		glMatrixMode(GL_TEXTURE);
@@ -1109,6 +1118,7 @@ void RenderRasterize_Shader::render_node_side(clipping_window_data *window, vert
 			glVertexPointer(3, GL_FLOAT, 0, vertex_array);
 			glTexCoordPointer(2, GL_FLOAT, 0, texcoord_array);
 			
+			if (cornered) ShadeWall(*Shader::get(Shader::S_Bump), polygon_index, vertex[0], vertex[1], vertices[2].z, vertices[0].z);
 			glDrawArrays(GL_QUADS, 0, vertex_count);
 
 			if (setupGlow(view, TMgr, wobble, intensity, weaponFlare, selfLuminosity, offset, renderStep)) {
@@ -1223,6 +1233,7 @@ bool RenderModel(rectangle_definition& RenderRectangle, short Collection, short 
 	s->setFloat(Shader::U_Wobble, 0);
 	s->setFloat(Shader::U_Depth, 0);
 	s->setFloat(Shader::U_Glow, 0);
+	ShadeNothing(*s);
 	glColor4f(color[0], color[1], color[2], 1);
 
 	// Find an animated model's vertex positions and normals:

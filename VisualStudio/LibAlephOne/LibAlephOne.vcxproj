@@ -577,6 +577,7 @@
     <ClCompile Include="..\..\Source_Files\RenderMain\OGL_Shader.cpp" />
     <ClCompile Include="..\..\Source_Files\RenderMain\LitModels.cpp" />
     <ClCompile Include="..\..\Source_Files\RenderMain\ModelMotion.cpp" />
+    <ClCompile Include="..\..\Source_Files\RenderMain\ContactShade.cpp" />
     <ClCompile Include="..\..\Source_Files\RenderMain\WeaponModels.cpp" />
     <ClCompile Include="..\..\Source_Files\RenderMain\OGL_Subst_Texture_Def.cpp" />
     <ClCompile Include="..\..\Source_Files\RenderMain\OGL_Textures.cpp" />
@@ -799,6 +800,7 @@
     <ClInclude Include="..\..\Source_Files\RenderMain\OGL_Shader.h" />
     <ClInclude Include="..\..\Source_Files\RenderMain\LitModels.h" />
     <ClInclude Include="..\..\Source_Files\RenderMain\ModelMotion.h" />
+    <ClInclude Include="..\..\Source_Files\RenderMain\ContactShade.h" />
     <ClInclude Include="..\..\Source_Files\RenderMain\WeaponModels.h" />
     <ClInclude Include="..\..\Source_Files\RenderMain\OGL_Subst_Texture_Def.h" />
     <ClInclude Include="..\..\Source_Files\RenderMain\OGL_Textures.h" />
