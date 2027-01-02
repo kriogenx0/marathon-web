@@ -1,8 +1,10 @@
-"""Draws Marathon 1's walls anew and puts them in its HD Textures plugin.
+"""Draws Marathon 1's walls and all three games' switches anew and puts them in
+a game's HD Textures plugin.
 
-usage: make.py SHAPES PLUGIN_DIR [COLL[:BITMAP] ...] [--preview FILE]
+usage: make.py SHAPES PLUGIN_DIR [COLL[:BITMAP] ...] [--game GAME] [--preview FILE]
 
-SHAPES: "data/Scenarios/Marathon/Shapes.shps". Only the walls named, or all.
+SHAPES: the game's own, such as "data/Scenarios/Marathon/Shapes.shps". Only the
+walls named, or all. GAME: marathon (if left out), marathon2 or infinity.
 --preview: only a sheet of them, lit as Shaders/bump.frag does, next to the original.
 """
 import importlib
@@ -20,7 +22,14 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "texture-upscale")]
 import extract_shapes  # noqa: E402
 import wall  # noqa: E402
 
-COLLECTIONS = [c for c in (2, 17, 18, 19) if os.path.exists(os.path.join(HERE, f"c{c:02}.py"))]
+
+
+def drawings(game):
+    """What draws each bitmap: {collection: {bitmap: (function, material, how)}}."""
+    import switches
+    if game != "marathon":
+        return {"marathon2": switches.MARATHON2, "infinity": switches.INFINITY}[game]
+    return {**{c: importlib.import_module(f"c{c:02}").W for c in (2, 17, 18, 19)}, **switches.MARATHON}
 
 
 def lit(colour, mat, light=.85):
@@ -37,8 +46,8 @@ def lit(colour, mat, light=.85):
 
 
 def draw(job):
-    coll, number, original = job
-    fn, mat, how = importlib.import_module(f"c{coll:02}").W[number]
+    game, coll, number, original = job
+    fn, mat, how = drawings(game)[coll][number]
     w = wall.Wall(Image.open(original), coll * 100 + number, mat, **how)
     fn(w)
     return (coll, number, original) + w.finish()
@@ -55,14 +64,20 @@ def main(args):
         i = args.index("--preview")
         preview = args[i + 1]
         del args[i:i + 2]
+    game = "marathon"
+    if "--game" in args:
+        i = args.index("--game")
+        game = args[i + 1]
+        del args[i:i + 2]
+    todo = drawings(game)
     shapes, plugin, *names = args
     jobs = []
-    with tempfile.TemporaryDirectory() as tmp, Pool(max(1, os.cpu_count() - 2)) as pool:
-        extract_shapes.main(shapes, tmp, COLLECTIONS)
-        for c in COLLECTIONS:
-            for b in sorted(importlib.import_module(f"c{c:02}").W):
+    with tempfile.TemporaryDirectory() as tmp, Pool(int(os.environ.get("WALL_JOBS", max(1, os.cpu_count() - 2)))) as pool:
+        extract_shapes.main(shapes, tmp, sorted(todo))
+        for c in sorted(todo):
+            for b in sorted(todo[c]):
                 if not names or str(c) in names or f"{c}:{b}" in names:
-                    jobs.append((c, b, f"{tmp}/c{c:02}_b{b:03}.png"))
+                    jobs.append((game, c, b, f"{tmp}/c{c:02}_b{b:03}.png"))
         done = pool.imap(draw, jobs)
         if preview:
             side, cols = 500, 3

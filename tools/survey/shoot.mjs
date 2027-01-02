@@ -8,6 +8,7 @@
 // ONLY=liquid: just that kind of view. BURST=8: that many pictures of each, 4
 // ticks apart, to see things move. SPLASH=1: something falls into each liquid.
 // PITCH=28: look that many degrees up (or down, if negative) in every view.
+// SWITCHES=1: also one of each switch, both on and off (ONLY=switch for just those).
 // PREFS=file: start with these saved preferences of the engine.
 // QUERY='&renderer=webgl': more for the address. CHROME_PATH: a Chrome to use. W and H: the size of the pictures.
 import { createRequire } from 'node:module';
@@ -59,6 +60,7 @@ await write('/game/Plugins/ZZ Survey/survey.lua', [
   process.env.ONLY && `SURVEY_ONLY = ${JSON.stringify(process.env.ONLY)}`,
   process.env.BURST && `SURVEY_BURST = ${+process.env.BURST}`,
   process.env.PITCH && `SURVEY_PITCH = ${+process.env.PITCH}`,
+  process.env.SWITCHES && 'SURVEY_SWITCHES = true',
   process.env.SPLASH && 'SURVEY_SPLASH = true',
   readFileSync(join(here, 'survey.lua'), 'utf8')].filter(Boolean).join('\n'));
 
