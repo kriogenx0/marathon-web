@@ -1105,7 +1105,9 @@ void RenderRasterize_Shader::render_node_side(clipping_window_data *window, vert
 
 			vec3 N(-dy, dx, 0);
 			vec3 T(dx, dy, 0);
-			float sign = 1;
+			// Only its sign counts for the shader. The browser's renderer takes the rest for how far
+			// the wall's raised parts stand out, and gives it that shape (web/marathon3d-renderer.js).
+			float sign = 1 + (renderStep == kDiffuse && !TMgr->IsBlended() && !current_player->infravision_duration ? TMgr->Raised() : 0);
 			glNormal3f(N[0], N[1], N[2]);
 			glMultiTexCoord4fARB(GL_TEXTURE1_ARB, T[0], T[1], T[2], sign);
 

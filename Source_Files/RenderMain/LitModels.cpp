@@ -1239,7 +1239,10 @@ void RenderHoles(const BloodMesh& mesh, float rises)
 	glVertexPointer(3, GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, position)));
 	glClientActiveTextureARB(GL_TEXTURE0_ARB);
 	glTexCoordPointer(2, GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, texture)));
+	glEnableClientState(GL_NORMAL_ARRAY);
+	glNormalPointer(GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, normal)));
 	glDrawElements(GL_TRIANGLES, GLsizei(mesh.triangles.size()), GL_UNSIGNED_SHORT, nullptr);
+	glDisableClientState(GL_NORMAL_ARRAY);
 	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
 	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, 0);
 	glPopMatrix();

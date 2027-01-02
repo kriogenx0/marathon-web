@@ -140,6 +140,7 @@ struct OGL_TextureOptionsBase
 	
 	// Glow modulated using max of normal lighting intensity and this value
 	float MinGlowIntensity;
+	float Raised;				// how far its highest parts stand out of a wall, in world units (browser only)
 	
 	// Bars in the glow image that rise and fall, like a meter's: how many, and
 	// the box they fill, as fractions of the picture from its top left
@@ -158,7 +159,7 @@ struct OGL_TextureOptionsBase
 	
 	OGL_TextureOptionsBase():
 	OpacityType(OGL_OpacType_Crisp), OpacityScale(1), OpacityShift(0),
-		NormalBlend(OGL_BlendType_Crossfade), GlowBlend(OGL_BlendType_Crossfade), Substitution(false), NormalIsPremultiplied(false), GlowIsPremultiplied(false), actual_height(0), actual_width(0), Type(-1), BloomScale(0), BloomShift(0), GlowBloomScale(1), GlowBloomShift(0), LandscapeBloom(0.5), MinGlowIntensity(1)
+		NormalBlend(OGL_BlendType_Crossfade), GlowBlend(OGL_BlendType_Crossfade), Substitution(false), NormalIsPremultiplied(false), GlowIsPremultiplied(false), actual_height(0), actual_width(0), Type(-1), BloomScale(0), BloomShift(0), GlowBloomScale(1), GlowBloomShift(0), LandscapeBloom(0.5), MinGlowIntensity(1), Raised(0)
 		{}
 };
 

@@ -54,6 +54,13 @@ void main(void) {
 	classicDepth = gl_Position.z / 8192.0;
 	if (depth > 0.5) gl_Position.z = gl_Position.w * 0.99999;
 	else gl_Position.z += depth * gl_Position.z / 65536.0;
+	// What is on a wall is not hidden by the wall's raised parts (RAISED in bump.frag).
+	if (depth < -3.5 && abs(gl_Normal.z) < 0.5) {
+		vec4 lifted = gl_ModelViewMatrix * vertex;
+		lifted.z = min(lifted.z + 76.0, -32.0);
+		lifted = gl_ProjectionMatrix * lifted;
+		gl_Position.z = min(gl_Position.z, lifted.z / lifted.w * gl_Position.w);
+	}
 #ifndef DISABLE_CLIP_VERTEX
 	gl_ClipVertex = gl_ModelViewMatrix * vertex;
 #endif

@@ -111,6 +111,53 @@ vec2 into_relief(vec2 at, vec3 toEye) {
 	return at + move;
 }
 #endif
+#ifdef RAISED
+float boxHeight(vec2 p, float lod) {
+	// Mostly flat on top and at the bottom, as plates are, with steep sides in between.
+	float high = textureLod(texture1, (uTexMat[0] * vec4(boxUv + boxUvAlong * p.x + boxUvUp * p.y, 0.0, 1.0)).xy, max(lod, 1.5)).a;
+	return mix(high, smoothstep(0.22, 0.62, high), 0.85) * boxHigh;
+}
+// Where the ray from the eye meets the raised wall: along it, upward, out of it. Without that, nothing is drawn.
+vec3 into_box(float lod) {
+	vec3 from = place - boxAt, look = normalize(place - eyeAt);
+	vec3 p = vec3(dot(from, boxAlong), from.z, dot(from, boxOut)), way = vec3(dot(look, boxAlong), look.z, dot(look, boxOut));
+	p.z = min(p.z, boxHigh);
+	float end = way.z < -1e-5 ? -p.z / way.z : 1e6;
+	bool meets = way.z < -1e-5;
+	vec2 leaves = vec2(abs(way.x) < 1e-6 ? 1e6 : ((way.x > 0.0 ? boxEnds.y : boxEnds.x) - p.x) / way.x,
+		abs(way.y) < 1e-6 ? 1e6 : ((way.y > 0.0 ? boxEnds.w : boxEnds.z) - p.y) / way.y);
+	float out_ = max(min(leaves.x, leaves.y), 0.0);
+	if (out_ < end) { end = out_; meets = false; }
+	float steps = clamp(ceil(end / 9.0), 12.0, 48.0), before = 0.0;
+	for (float i = 0.0; i <= steps; ++i) {
+		float t = end * i / steps;
+		vec3 at = p + way * t;
+		if (at.z <= boxHeight(at.xy, lod)) {
+			float after = t;
+			for (int k = 0; k < 6 && i > 0.0; ++k) {
+				float middle = (before + after) * 0.5;
+				at = p + way * middle;
+				if (at.z <= boxHeight(at.xy, lod)) after = middle; else before = middle;
+			}
+			return p + way * after;
+		}
+		before = t;
+	}
+	if (!meets) discard;
+	return p + way * end;
+}
+// How much of the light from above comes past the raised parts.
+float box_shade(vec3 at, float lod) {
+	vec3 way = normalize(vec3(0.25, 0.9, 0.75));
+	float far = (boxHigh - at.z) / way.z, open = 1.0;
+	for (int k = 1; k <= 10; ++k) {
+		vec3 p = at + way * far * float(k) / 10.0;
+		if (p.y > boxEnds.w) break;
+		open = min(open, 1.0 - clamp((boxHeight(p.xy, lod) - p.z) / (boxHigh * 0.22), 0.0, 1.0));
+	}
+	return open;
+}
+#endif
 varying vec3 viewXY;
 varying vec3 viewDir;
 varying vec4 vertexColor;
@@ -163,7 +210,21 @@ void main (void) {
 	// The size of a pixel is the flat wall's: at the edge of a joint the place jumps, which would
 	// pick far too small a picture there and make the edge ragged.
 	vec2 pixelX = dFdx(texCoords.xy), pixelY = dFdy(texCoords.xy);
+#ifdef RAISED
+	// The box's sides have no picture of their own to go by: a pixel is as large there as it is far away.
+	float pixel = min(length(dFdx(place)), length(dFdy(place)));
+	vec3 faces = normalize(cross(dFdx(place), dFdy(place)));
+	if (abs(dot(faces, boxOut)) < 0.5) { pixelX = boxUvAlong * pixel; pixelY = boxUvUp * pixel; }
+	float lod = max(0.0, 0.5 * log2(min(dot(pixelX, pixelX), dot(pixelY, pixelY)) * 1048576.0));
+	vec3 inBox = into_box(lod);
+	vec3 met = boxAt + boxAlong * inBox.x + vec3(0.0, 0.0, inBox.y) + boxOut * inBox.z;
+	vec4 seen = uP * uMV * vec4(met, 1.0);
+	gl_FragDepth = seen.z / seen.w * 0.5 + 0.5;
+	texCoords.xy = (uTexMat[0] * vec4(boxUv + boxUvAlong * inBox.x + boxUvUp * inBox.y, 0.0, 1.0)).xy;
+	float raisedShade = mix(0.35, 1.0, box_shade(inBox, lod)) * mix(0.72, 1.0, inBox.z / boxHigh);
+#else
 	if (relief > 0.0 && glow <= 0.001) { texCoords.xy = into_relief(texCoords.xy, viewDir); }
+#endif
 	vec4 mat = textureGrad(texture1, texCoords.xy, pixelX, pixelY);
 #else
 	vec4 mat = texture2D(texture1, texCoords.xy);
@@ -183,6 +244,9 @@ void main (void) {
 	vec4 color = textureGrad(texture0, texCoords.xy, pixelX, pixelY);
 #else
 	vec4 color = texture2D(texture0, texCoords.xy);
+#endif
+#ifdef RAISED
+	diffuse *= raisedShade;
 #endif
 	if (glow > 0.001) { color.a *= levels(texCoords.xy); }
 	color.rgb *= 0.92 + macro * 0.16;

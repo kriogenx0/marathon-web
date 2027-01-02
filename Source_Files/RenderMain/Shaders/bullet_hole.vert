@@ -6,6 +6,13 @@ varying vec3 eyePos;
 void main(void) {
 	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
 	gl_Position.z += depth * gl_Position.z / 65536.0;
+	// What is on a wall is not hidden by the wall's raised parts (RAISED in bump.frag).
+	if (abs(gl_Normal.z) < 0.5) {
+		vec4 lifted = gl_ModelViewMatrix * gl_Vertex;
+		lifted.z = min(lifted.z + 76.0, -32.0);
+		lifted = gl_ProjectionMatrix * lifted;
+		gl_Position.z = min(gl_Position.z, lifted.z / lifted.w * gl_Position.w);
+	}
 #ifndef DISABLE_CLIP_VERTEX
 	gl_ClipVertex = gl_ModelViewMatrix * gl_Vertex;
 #endif
