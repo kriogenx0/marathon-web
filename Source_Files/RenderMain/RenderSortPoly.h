@@ -90,6 +90,9 @@ public:
 
 	// Does the sorting
 	void sort_render_tree();
+
+	// Adds what a steep picture shows past the cone of the render tree (picture_passes_cone)
+	void add_polygons_past_cone();
   	
   	// Inits everything
  	RenderSortPolyClass();

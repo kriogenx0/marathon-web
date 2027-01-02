@@ -464,6 +464,8 @@ void render_view(
 				clipping information for each polygon */
 			RenderSortPoly.view = view;
 			RenderSortPoly.sort_render_tree();
+			if (graphics_preferences->screen_mode.acceleration == _opengl_acceleration && view->picture_passes_cone)
+				RenderSortPoly.add_polygons_past_cone();
 			
 			// LP: now from the object-placement class
 			/* build the render object list by looking at the sorted render tree */
@@ -651,6 +653,19 @@ static void fit_view_cone_to_picture(
 	view->real_world_to_screen_y= (short) PIN(view->world_to_screen_y*stretch_y+0.5, 1, INT16_MAX);
 	view->dtanpitch= (short) (view->world_to_screen_y*(top+bottom)/2);
 	view->half_cone= (angle) (atan(side)*NUMBER_OF_ANGLES/two_pi+1.0);
+
+	view->picture_passes_cone= !view->mimic_sw_perspective && (side>=steepest || fabs(pitch)+atan(up)>atan(steepest));
+	if (view->picture_passes_cone)
+	{
+		const double yaw= view->virtual_yaw*(two_pi/NUMBER_OF_ANGLES)/FIXED_ONE;
+		const double ahead[3]= {cos(pitch)*cos(yaw), cos(pitch)*sin(yaw), sin(pitch)};
+		const double beside[3]= {-sin(yaw), cos(yaw), 0};
+		const double above[3]= {-sin(pitch)*cos(yaw), -sin(pitch)*sin(yaw), cos(pitch)};
+		const double corners[4][2]= {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+		for (int i= 0;i<4;++i)
+			for (int k= 0;k<3;++k)
+				view->picture_corners[i][k]= ahead[k]+1.02*(corners[i][0]*across*beside[k]+corners[i][1]*up*above[k]);
+	}
 
 	angle theta= NORMALIZE_ANGLE(view->yaw-view->half_cone);
 	view->left_edge.i= cosine_table[theta], view->left_edge.j= sine_table[theta];
