@@ -15,6 +15,11 @@ said.json beside them records what each clip says, so a clip whose line
 changed is recorded again and one whose line is gone is removed. Clips
 from before said.json existed are kept unless redo.json names them.
 
+by-hand.json gives the words to read for paragraphs the game scrambles on
+purpose, keeping to what can still be read on screen. An empty line has
+nothing to read: it gets no clip but 0 seconds in index.json, and the page
+plays garbled bursts for it.
+
 Setup (python 3.11): pip install chatterbox-tts faster-whisper
 "setuptools<81"; ffmpeg on PATH. Uses Apple's GPU (mps) when there is one.
 """
@@ -27,7 +32,8 @@ import torch, torchaudio as ta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-SAY = {r"\bPfhor\b": "Fore", r"\bS'pht'Kr\b": "Sfit Ker", r"\bS'pht\b": "Sfit",
+SAY = {r"\bPfhor\b": "Fore", r"\bS'pht'Kr\b": "Sfit Ker", r"\bS'pht'Mnr\b": "Sfit Menner",
+       r"\bS'pht'(?=[A-Z])": "Sfit ", r"\bS'pht\b": "Sfit",
        r"\bLh'owon\b": "Luh-owon", r"\bJjaro\b": "Jaro", r"\bW'rkncacnter\b": "Work-nack-nter"}
 CHUNK = 45  # words per generation; Chatterbox drifts on longer text
 
@@ -36,6 +42,18 @@ def spoken(t):
     for a, b in SAY.items():
         t = re.sub(a, b, t)
     return t
+
+
+def load_lines(game):
+    """The lines to record, with by-hand.json's in place. Alien names get
+    straight apostrophes, whichever kind the game used, so SAY finds them."""
+    lines = json.load(open(os.path.join(HERE, f'lines-{game}.json')))
+    by_hand = json.load(open(os.path.join(HERE, 'by-hand.json'))).get(game, {})
+    for k, say in by_hand.items():
+        lines[k]['say'] = say
+    for e in lines.values():
+        e['say'] = re.sub(r"\b(?:S’pht(?:’(?=[A-Z]))?|Lh’owon|W’rkncacnter)", lambda m: m[0].replace('’', "'"), e['say'])
+    return lines
 
 
 def chunks(t):
@@ -77,7 +95,7 @@ def main(game, limit=None):
         trim_mps_cache()
     tts = ChatterboxTTS.from_pretrained(device=dev)
     asr = WhisperModel('small.en', device='cpu', compute_type='int8')
-    lines = json.load(open(os.path.join(HERE, f'lines-{game}.json')))
+    lines = load_lines(game)
     out = os.path.join(ROOT, 'web', 'voice', game)
     os.makedirs(out, exist_ok=True)
     ipath = os.path.join(out, 'index.json')
@@ -89,11 +107,16 @@ def main(game, limit=None):
         stale = k in said and said[k] != lines.get(k, {}).get('say')
         if k not in lines or stale or (k not in said and k in redo):
             del index[k]
-            if k not in lines and os.path.exists(os.path.join(out, k + '.m4a')):
+            if not lines.get(k, {}).get('say') and os.path.exists(os.path.join(out, k + '.m4a')):
                 os.remove(os.path.join(out, k + '.m4a'))
     for k in index:
         said.setdefault(k, lines[k]['say'])
-    todo = [k for k in lines if k not in index or not os.path.exists(os.path.join(out, k + '.m4a'))]
+    for k in lines:
+        if not lines[k]['say']:
+            index[k], said[k] = 0, ''
+    for path, data in ((ipath, index), (spath, said)):
+        json.dump(data, open(path, 'w'), indent=0, sort_keys=True, ensure_ascii=False)
+    todo = [k for k in lines if lines[k]['say'] and (k not in index or not os.path.exists(os.path.join(out, k + '.m4a')))]
     if limit:
         todo = todo[:int(limit)]
     weak = []

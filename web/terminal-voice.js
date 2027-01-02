@@ -62,11 +62,12 @@
     return scrambled(word) || /[{}=\\|$_#@]/.test(word) || /^[0-9A-F]{4}$/.test(word.replace(/^[",]+|[",]+$/g, '')) ||
       (/\d/.test(word) && /[A-Za-z]/.test(word) && word.length > 8);
   }
-  // How many garbled bursts a paragraph gets: one per scrambled word, or,
-  // for a paragraph that is mostly machine garbage, one per line.
+  // How many garbled bursts a paragraph gets: one per word that is
+  // scrambled or broken up by runs of symbols, or, for a paragraph that is
+  // mostly machine garbage, one per line.
   function garbles(body) {
     const words = body.split(/\s+/).filter(Boolean);
-    let n = words.filter(scrambled).length;
+    let n = words.filter((w) => scrambled(w) || /[~`#@%^&*$|{}\\]{2,}/.test(w)).length;
     if (words.length && words.filter(machine).length > words.length / 2) {
       n = body.split(/[\r\n\0]/).filter((l) => l.trim()).length;
     }
@@ -116,8 +117,10 @@
   let queue = [];
   function sounds(p) {
     if (!Object.keys(index).length) return [];   // this game isn't recorded yet
-    const q = p.key in index ? [base + p.key + '.m4a'] : [];
-    for (let j = 0; j < p.garbles; j++) q.push(garbleBase + (parseInt(p.key, 16) + j) % GARBLES + '.m4a');
+    const q = index[p.key] ? [base + p.key + '.m4a'] : [];
+    // 0 seconds marks a paragraph with nothing readable in it.
+    const n = index[p.key] === 0 ? Math.max(p.garbles, 2) : p.garbles;
+    for (let j = 0; j < n; j++) q.push(garbleBase + (parseInt(p.key, 16) + j) % GARBLES + '.m4a');
     return q;
   }
   function read(i) {

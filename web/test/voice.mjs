@@ -93,6 +93,15 @@ const turns = (page) => page.evaluate(() => window.turns);
   await page.context().close();
 }
 {
+  // 0 seconds: nothing readable, so it sounds garbled and has no clip.
+  const page = await open({ ...clips, [KEYS[0]]: 0 });
+  await page.evaluate(() => showPage(0));
+  await sleep(2_500);
+  check(!page.fetched.includes(KEYS[0]) && page.fetched.filter((f) => f.length < 3).length === 2 && page.fetched.includes(KEYS[1]),
+    `an unreadable paragraph plays garbled bursts (${page.fetched})`);
+  await page.context().close();
+}
+{
   const page = await open({});
   await page.evaluate(() => showPage(0));
   await sleep(1_500);
