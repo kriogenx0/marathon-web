@@ -1,0 +1,7 @@
+<plugin name="HD Terminal Pictures" version="1.0" minimum_version="20150620"
+        description="The Marathon logo that opens a terminal, redrawn for the sharper terminals">
+  <map_patch>
+    <checksum>969</checksum>
+    <resource type="PICT" id="1600" data="pictures/1600.png"/>
+  </map_patch>
+</plugin>

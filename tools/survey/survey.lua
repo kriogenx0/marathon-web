@@ -6,6 +6,9 @@ Triggers = {}
 -- (4 ticks apart), a splash in front of each liquid, and how far to look up
 -- (or down, if negative) in every view.
 local ONLY, BURST, SPLASH, PITCH = SURVEY_ONLY, SURVEY_BURST or 1, SURVEY_SPLASH, SURVEY_PITCH
+-- ONLY=terminal looks at computer terminals and save points from in front and
+-- from the side. LOGONS: opens that many of the level's terminals instead.
+local LOGONS = SURVEY_LOGONS
 local HOLD, START = 50 + 4 * BURST, 60
 local views, n = {}, 0
 
@@ -82,7 +85,8 @@ end
 
 -- A spot `away` from the middle of line `l`, on polygon `q`'s side of it. It is
 -- often outside a panel's own recess, so it says which polygon that is.
-local function in_front(q, l, away)
+-- `aside` moves the spot along the wall, still looking at the line's middle.
+local function in_front(q, l, away, aside)
   local e0, e1 = l.endpoints[0], l.endpoints[1]
   local mx, my = (e0.x + e1.x) / 2, (e0.y + e1.y) / 2
   local nx, ny = e0.y - e1.y, e1.x - e0.x
@@ -90,6 +94,7 @@ local function in_front(q, l, away)
   if (q.x - mx) * nx + (q.y - my) * ny < 0 then len = -len end
   nx, ny = nx / len, ny / len
   local x0, y0, x, y = mx + nx * 0.03, my + ny * 0.03, mx + nx * away, my + ny * away
+  x, y = x - ny * (aside or 0), y + nx * (aside or 0)
   local at, clear = q, true
   for _ = 1, 6 do
     local cross = at:find_line_crossed_leaving(x0, y0, x, y)
@@ -99,10 +104,40 @@ local function in_front(q, l, away)
     if cross.solid or not other then clear = false break end
     at = other
   end
-  return x, y, at, clear, math.deg(math.atan2(-ny, -nx)) % 360
+  return x, y, at, clear, math.deg(math.atan2(my - y, mx - x)) % 360
+end
+
+-- The same wall art is on computer terminals and pattern buffers.
+local function plan_terminals()
+  local seen = {}
+  for s in Sides() do
+    local c = s.control_panel
+    local class = c and c.type and tostring(c.type.class)
+    if (class == "terminal" or class == "pattern buffer") and #views < 6 then
+      local x, y, at, clear, yaw = in_front(s.polygon, s.line, 0.85)
+      if clear and at.ceiling.height - at.floor.height >= 0.8 and far(seen, { x = x, y = y }) then
+        seen[#seen + 1] = { x = x, y = y }
+        views[#views + 1] = { kind = "terminal" .. #seen, x = x, y = y, p = at, yaw = yaw, pitch = 0 }
+        local x2, y2, at2, clear2, yaw2 = in_front(s.polygon, s.line, 0.7, 0.7)
+        if clear2 and at2.ceiling.height - at2.floor.height >= 0.8 then
+          views[#views + 1] = { kind = "terminal" .. #seen .. "-side", x = x2, y = y2, p = at2, yaw = yaw2, pitch = 0 }
+        end
+      end
+    end
+  end
+  print("SURVEY VIEWS of " .. #seen .. " terminals")
+end
+
+local function plan_logons()
+  local p = Players[0]
+  for i = 0, LOGONS - 1 do
+    views[#views + 1] = { kind = "logon" .. i, logon = i, x = p.x, y = p.y, p = p.polygon, yaw = p.yaw, pitch = 0 }
+  end
 end
 
 local function plan()
+  if LOGONS then return plan_logons() end
+  if ONLY == "terminal" then return plan_terminals() end
   pick("room", 3, function(q)
     if q.media or landscape(q.ceiling) then return nil end
     local yaw, s = best_yaw(q, 5)
@@ -176,6 +211,11 @@ function Triggers.idle()
     p:position(v.x, v.y, z, v.p)
     p.yaw, p.pitch = v.yaw, PITCH or v.pitch
     local t = (n - START) % HOLD
+    -- Shot at once: reading a terminal stops the level, and the page soon turns.
+    if v.logon then
+      if t == 2 then p:activate_terminal(v.logon) print("SURVEY SHOT " .. v.kind) end
+      return
+    end
     if SPLASH and v.p.media and t == 20 then
       local a = math.rad(v.yaw)
       for _, at in ipairs({ { 1.6, 0.35 }, { 2.4, -0.7 } }) do

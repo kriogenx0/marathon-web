@@ -42,7 +42,9 @@ sprites, but none of its walls or skies.
   (`plugins-marathon2/HD Terminal Pictures` and
   `plugins-infinity/HD Terminal Pictures`, made by
   `tools/texture-upscale/terminal_pictures.py`). The words and the layout are
-  Bungie's. Marathon 1's terminals have no pictures; its logo is scaled up.
+  Bungie's. The Marathon logos that open a terminal are vector drawings
+  (`tools/terminals`); Marathon 1's, a shape in the game, is replaced by
+  picture 1600 of `plugins-marathon/HD Terminal Pictures`.
 - A voice reads the terminals, a paragraph at a time, and turns the page when
   it gets past the end; turning a page by hand takes over for the rest of that
   terminal, and the voice never closes one. "Read terminals aloud" in settings,
@@ -234,7 +236,8 @@ Engine changes for the browser:
   layout rectangles, insets, the terminal font and Bungie's pictures scale
   with it, and a plugin's PNG or JPEG picture is taken as already at that
   size. `OverheadMapRenderer.cpp`: a terminal's checkpoint map one zoom step
-  larger, without that step's labels.
+  larger, without that step's labels. Marathon 1's opening logo is a plugin's
+  picture 1600 when there is one.
 - `Misc/preferences.cpp`: 60 frames a second by default. The game itself still
   runs at 30 ticks a second.
 - Looking around:

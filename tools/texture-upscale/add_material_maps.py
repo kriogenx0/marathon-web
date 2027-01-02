@@ -6,6 +6,8 @@ usage: add_material_maps.py PLUGIN_DIR COLL[,COLL...] [SKIP ...]
 COLL: wall collections (Marathon: 2,8,17,18,19,24; Marathon 2: 17,18,19,21).
 SKIP: textures to leave plain, as cNN_bNNN, such as liquids: the maps add
 scratched metal. Walls with see-through parts (PNG) stay plain too.
+
+Run tools/terminals/fronts.py after this: the terminal fronts come from there.
 """
 import os
 import re
