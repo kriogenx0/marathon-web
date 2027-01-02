@@ -1,6 +1,6 @@
 <!-- Bullet holes stay on walls, floors and ceilings: at most so many, then the oldest go. Alex asked for them; no Marathon had any. -->
 <marathon>
   <opengl>
-    <bullet_holes most="300" size="30"/>
+    <bullet_holes most="300" size="42"/>
   </opengl>
 </marathon>

@@ -1196,12 +1196,14 @@ void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_lum
 		FindInfravisionVersionRGBA(collection, tint);
 	}
 	if (glow_pass) light = flare = self_luminosity = 0;
-	if (mesh.liquid && effect == 0) effect = 4;
+	if ((mesh.liquid || mesh.shines) && effect == 0) effect = 4;
 
 	if (effect == 4)
 	{
 		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		// Light only adds to what lies behind it.
+		if (mesh.shines) glDepthMask(GL_FALSE); // and hides nothing
+		glBlendFunc(mesh.shines ? GL_ONE : GL_SRC_ALPHA, mesh.shines ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
 	}
 	else glDisable(GL_BLEND);
 	glDisable(GL_ALPHA_TEST);
@@ -1244,6 +1246,7 @@ void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_lum
 	glClientActiveTextureARB(GL_TEXTURE0_ARB);
 	glTexCoordPointer(2, GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, texture)));
 	glDrawElements(GL_TRIANGLES, GLsizei(mesh.triangles.size()), GL_UNSIGNED_SHORT, nullptr);
+	if (mesh.shines) glDepthMask(GL_TRUE);
 	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
 	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, 0);
 

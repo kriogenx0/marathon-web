@@ -781,6 +781,8 @@ void parse_mml_opengl_model(const InfoTree& root)
 		blood.read_attr_bounded<int16>("kill", def.Blood.Kill, 0, 100);
 		blood.read_attr("stays", def.Blood.Stays);
 	}
+	for (const InfoTree& tracer : root.children_named("tracer"))
+		tracer.read_attr_bounded<int16>("length", def.Tracer.Length, 0, 4 * WORLD_ONE);
 	if (def.Lit) def.Poses = std::make_shared<ModelPoses>();
 	root.read_path("file", def.ModelFile);
 	root.read_path("file1", def.ModelFile1);
