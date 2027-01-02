@@ -109,7 +109,13 @@ uniform vec3 uAlpha; // test on, function, reference
 in vec4 vTexCoord0;
 in vec4 vClipVertex;
 layout(location = 0) out vec4 m3dFragColor;
-// What marathon3d-finish.js goes by: which way the surface faces and how polished it is, and its bare colour.
+#define varying in
+#define gl_FragColor m3dFragColor
+#define gl_Fog uFog
+#define texture2D texture
+`;
+// Only for what marathon3d-finish.js goes on with: without it, slow machines are spared the work.
+const FINISHED = `// What marathon3d-finish.js goes by: which way the surface faces and how polished it is, and its bare colour.
 layout(location = 1) out vec4 m3dSurface;
 layout(location = 2) out vec4 m3dBare;
 #define FINISHED
@@ -130,10 +136,6 @@ void finish(vec3 n, float polish, vec3 bare, float covers) {
   m3dSurface = vec4(e * 0.5 + 0.5, polish, covers);
   m3dBare = vec4(bare, covers);
 }
-#define varying in
-#define gl_FragColor m3dFragColor
-#define gl_Fog uFog
-#define texture2D texture
 `;
 const BOX = { boxAt: THREE.Vector3, boxAlong: THREE.Vector3, boxOut: THREE.Vector3, boxEnds: THREE.Vector4, boxHigh: null, boxUv: THREE.Vector2, boxUvAlong: THREE.Vector2, boxUvUp: THREE.Vector2 };
 const BOX_VERTICES = 30;
@@ -152,7 +154,7 @@ void main(void) {
   gl_FragColor = c;
 }`;
 
-function translate(source, stage, raised) {
+function translate(source, stage, finished, raised) {
   let s = source
     .replace(/#version[^\n]*\n/g, '')
     .replace(/gl_TexCoord\s*\[\s*0\s*\]/g, 'vTexCoord0')
@@ -166,7 +168,7 @@ void main() {
   m3d_main();
 }`;
   }
-  return (raised ? '#define RAISED\n' : '') + FRAGMENT_PRELUDE + s + `
+  return (raised ? '#define RAISED\n' : '') + FRAGMENT_PRELUDE + (finished ? FINISHED : '') + s + `
 bool m3d_alpha(float a) {
   int f = int(uAlpha.y + 0.5) - 512; // GL_NEVER
   if (f == 0) return false;
@@ -179,7 +181,7 @@ bool m3d_alpha(float a) {
   return true;
 }
 void main() {
-  m3dSurface = m3dBare = vec4(0.0);
+${finished ? '  m3dSurface = m3dBare = vec4(0.0);' : ''}
   if (uClipOn.x > 0.5 && dot(uClip0, vClipVertex) < 0.0) discard;
   if (uClipOn.y > 0.5 && dot(uClip1, vClipVertex) < 0.0) discard;
   m3d_main();
@@ -222,7 +224,7 @@ function fourier(re, im, n, step, from, back) {
 }
 function withHeights(map, width, height) {
   const n = HEIGHTS;
-  if (width < n || height < n || width % n || height % n) return map;
+  if (width < n || height < n || width % n || height % n) return { map, heights: null };
   const out = new Uint8Array(map), bx = width / n, by = height / n;
   // The slopes along x and y, as the two parts of one number.
   const re = new Float32Array(n * n), im = new Float32Array(n * n);
@@ -262,7 +264,10 @@ function withHeights(map, width, height) {
     const h = (at(0, 0) * (1 - ax) + at(1, 0) * ax) * (1 - ay) + (at(0, 1) * (1 - ax) + at(1, 1) * ax) * ay;
     out[(y * width + x) * 4 + 3] = Math.max(0, Math.min(255, (h - low) / (high - low) * 255));
   }
-  return out;
+  // The same heights for the page to look up.
+  const kept = new Uint8Array(n * n);
+  for (let q = 0; q < n * n; q++) kept[q] = Math.max(0, Math.min(255, (hr[q] - low) / (high - low) * 255));
+  return { map: out, heights: kept };
 }
 
 export function createRenderer(engineCanvas, textureMirror) {
@@ -334,7 +339,7 @@ export function createRenderer(engineCanvas, textureMirror) {
   }
 
   function shader(type, vert, frag) {
-    shaders.set(type, { vert, frag, uniforms: new Set([...uniformsOf(vert), ...uniformsOf(frag)]) });
+    shaders.set(type, { vert, frag, bends: /LIES_ON_RAISED_WALLS/.test(vert), uniforms: new Set([...uniformsOf(vert), ...uniformsOf(frag)]) });
     for (const [key, m] of materials) if (m.userData.shaderType === type) { m.dispose(); materials.delete(key); }
   }
 
@@ -351,11 +356,12 @@ export function createRenderer(engineCanvas, textureMirror) {
   }
 
   function material(f, i, shaderType, raised) {
+    const finished = finish.level > 0;
     const side = raised || !f.u32[i + H.cullOn] ? THREE.DoubleSide
       : ((f.u32[i + H.frontFace] === 0x900) === (f.u32[i + H.cullMode] === 0x405)) ? THREE.BackSide : THREE.FrontSide;
     const blendOn = f.u32[i + H.blendOn];
     const key = [shaderType, blendOn, blendOn ? f.u32[i + H.blendSrc] : 0, blendOn ? f.u32[i + H.blendDst] : 0,
-      f.u32[i + H.depthTest], f.u32[i + H.depthMask], f.u32[i + H.depthFunc], side, raised].join('|');
+      f.u32[i + H.depthTest], f.u32[i + H.depthMask], f.u32[i + H.depthFunc], side, finished, raised].join('|');
     let m = materials.get(key);
     if (m) return m;
 
@@ -383,7 +389,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     m = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3,
       vertexShader: translate(src.vert, 'vertex'),
-      fragmentShader: translate(src.frag, 'fragment', raised),
+      fragmentShader: translate(src.frag, 'fragment', finished, raised),
       uniforms,
       transparent: true, // one draw list, kept in the engine's order
       depthTest: !!f.u32[i + H.depthTest],
@@ -418,7 +424,8 @@ export function createRenderer(engineCanvas, textureMirror) {
     const data = textureMirror.pixels(glTex);
     if (!data) return black;
     if (t) t.texture.dispose();
-    const tex = new THREE.DataTexture(raised ? withHeights(toRGBA(e), e.width, e.height) : toRGBA(e), e.width, e.height, THREE.RGBAFormat, THREE.UnsignedByteType);
+    const { map, heights } = raised ? withHeights(toRGBA(e), e.width, e.height) : { map: toRGBA(e), heights: null };
+    const tex = new THREE.DataTexture(map, e.width, e.height, THREE.RGBAFormat, THREE.UnsignedByteType);
     tex.wrapS = GL_WRAP[e.params[0x2802]] ?? THREE.RepeatWrapping;
     tex.wrapT = GL_WRAP[e.params[0x2803]] ?? THREE.RepeatWrapping;
     tex.magFilter = GL_FILTER[e.params[0x2800]] ?? THREE.LinearFilter;
@@ -434,7 +441,7 @@ export function createRenderer(engineCanvas, textureMirror) {
       tex.image.data = null;
       textureMirror.release(glTex, version);
     };
-    textures.set(glTex, { texture: tex, version });
+    textures.set(glTex, { texture: tex, version, heights });
     return tex;
   }
 
@@ -663,6 +670,73 @@ export function createRenderer(engineCanvas, textureMirror) {
       boxUv: new THREE.Vector2(a[3], a[4]), boxUvAlong: uvAlong, boxUvUp: uvUp };
   }
 
+  // Bullet holes are flat squares on the flat wall. Those on raised walls are cut into small
+  // pieces that lie on the shape the wall has there, as boxHeight in bump.frag works it out.
+  const PIECES = 8, HOLE_VERTICES = 6 * PIECES * PIECES;
+  function heightAt(box, s, z) {
+    const u = box.boxUv.x + box.boxUvAlong.x * s + box.boxUvUp.x * z, v = box.boxUv.y + box.boxUvAlong.y * s + box.boxUvUp.y * z;
+    const t = box.texMat, n = HEIGHTS, h = box.heights;
+    const x = (t[0] * u + t[4] * v + t[12]) * n - 0.5, y = (t[1] * u + t[5] * v + t[13]) * n - 0.5;
+    const x0 = Math.floor(x), y0 = Math.floor(y), ax = x - x0, ay = y - y0, at = (i, j) => h[((y0 + j) & (n - 1)) * n + ((x0 + i) & (n - 1))] / 255;
+    const high = (at(0, 0) * (1 - ax) + at(1, 0) * ax) * (1 - ay) + (at(0, 1) * (1 - ax) + at(1, 1) * ax) * ay;
+    const e = Math.max(0, Math.min(1, (high - 0.22) / 0.4));
+    return (high * 0.15 + e * e * (3 - 2 * e) * 0.85) * box.boxHigh;
+  }
+  // Which box each hole of a draw is on, or null if none is on any.
+  function holesOn(f, i, boxes) {
+    if (!boxes.length) return null;
+    const d = i + HEADER, { u32 } = f, view = bufferView(u32[d + 1], 0x1406);
+    if (!view || u32[d + 3] !== 0x1406 || u32[d + 38] % 6) return null;
+    const stride = u32[d + 4] / 4, from = u32[d + 5] / 4, uv = u32[d + 3 * 6 + 5] / 4, count = u32[d + 38] / 6, on = [];
+    let any = false;
+    for (let k = 0; k < count; k++) {
+      const a = from + k * 4 * stride, c = a + 2 * stride; // opposite corners
+      const x = (view[a] + view[c]) / 2, y = (view[a + 1] + view[c + 1]) / 2, z = (view[a + 2] + view[c + 2]) / 2;
+      const box = boxes.find((b) => {
+        const dx = x - b.boxAt.x, dy = y - b.boxAt.y, s = dx * b.boxAlong.x + dy * b.boxAlong.y, h = z - b.boxAt.z;
+        return Math.abs(dx * b.boxOut.x + dy * b.boxOut.y) < 4 && s >= 0 && s <= b.boxEnds.y && h >= 0 && h <= b.boxEnds.w;
+      });
+      on.push(box ?? null);
+      any ||= !!box;
+    }
+    return any ? { on, view, stride, from, uv, id: u32[d + 1] } : null;
+  }
+  function bend({ on, view, stride, from, uv, id }, to) {
+    // Worked out once for as long as the walls stay where they are.
+    const { shared: made } = buffers.get(id), same = on.map((b) => b ? b.key : '').join();
+    let bent = made.get('bent');
+    if (bent?.same !== same) {
+      const out = new Float32Array(on.length * HOLE_VERTICES * VERTEX_FLOATS);
+      let o = 0;
+      on.forEach((box, k) => {
+        const at = (c, n) => view[from + (k * 4 + c) * stride + n], tex = (c, n) => view[uv + (k * 4 + c) * stride + n];
+        const put = (a, b) => {
+          const p = [0, 1, 2].map((n) => at(0, n) + (at(1, n) - at(0, n)) * a + (at(3, n) - at(0, n)) * b);
+          if (box) {
+            const dx = p[0] - box.boxAt.x, dy = p[1] - box.boxAt.y;
+            const s = Math.max(0, Math.min(box.boxEnds.y, dx * box.boxAlong.x + dy * box.boxAlong.y));
+            const high = heightAt(box, s, p[2] - box.boxAt.z);
+            p[0] += box.boxOut.x * high; p[1] += box.boxOut.y * high;
+          }
+          out.set(p, o);
+          out[o + 3] = tex(0, 0) + (tex(1, 0) - tex(0, 0)) * a + (tex(3, 0) - tex(0, 0)) * b;
+          out[o + 4] = tex(0, 1) + (tex(1, 1) - tex(0, 1)) * a + (tex(3, 1) - tex(0, 1)) * b;
+          out[o + 6] = 1;
+          // The way it faces tells the shader that it is on a wall.
+          if (box) { out[o + 15] = box.boxOut.x; out[o + 16] = box.boxOut.y; } else out[o + 17] = 1;
+          o += VERTEX_FLOATS;
+        };
+        for (let y = 0; y < PIECES; y++) for (let x = 0; x < PIECES; x++) {
+          const a = x / PIECES, b = y / PIECES, c = (x + 1) / PIECES, e = (y + 1) / PIECES;
+          put(a, b); put(c, b); put(c, e); put(a, b); put(c, e); put(a, e);
+        }
+      });
+      made.set('bent', bent = { same, out });
+    }
+    vertexData.set(bent.out, to);
+    return bent.out.length / VERTEX_FLOATS;
+  }
+
   // The engine can finish frames faster than the screen shows them. Only the
   // newest one is drawn, once per animation frame: drawing every one queued
   // more work than a software GPU could do, until the page stopped answering.
@@ -693,6 +767,12 @@ export function createRenderer(engineCanvas, textureMirror) {
     let floats = 0;
     for (let i = 0; i < u32.length && u32[i + 1]; i += u32[i + 1])
       if (u32[i] === CMD_DRAW && u32[i + H.kind] === KIND_TRIANGLES) floats += Math.max(u32[i + H.count], f32[i + HEADER + 10] > 1 ? BOX_VERTICES : 0) * VERTEX_FLOATS;
+    const bends = new Map(); // draws of bullet holes, which may lie on raised walls
+    if (finish.level >= 3) for (let i = 0; i < u32.length && u32[i + 1]; i += u32[i + 1])
+      if (u32[i] === CMD_DRAW && u32[i + H.kind] !== KIND_TRIANGLES && shaders.get(f.i32[i + H.shader])?.bends) {
+        bends.set(i, null);
+        floats += u32[i + HEADER + 38] / 6 * HOLE_VERTICES * VERTEX_FLOATS;
+      }
     ensureVertexCapacity(floats);
     const offsets = new Map(), boxes = new Map();
     let used = 0;
@@ -700,9 +780,24 @@ export function createRenderer(engineCanvas, textureMirror) {
       if (u32[i] !== CMD_DRAW || u32[i + H.kind] !== KIND_TRIANGLES) continue;
       let count = u32[i + H.count];
       const box = f32[i + HEADER + 10] > 1 ? boxOf(f, i, used) : null;
-      if (box) { boxes.set(i, box); count = box.count; }
+      if (box) {
+        boxes.set(i, box); count = box.count;
+        const glTex = GL.textures[u32[i + H.tex1]];
+        box.heights = glTex && textures.get(glTex)?.heights;
+        box.texMat = f32.subarray(i + H.texMat, i + H.texMat + 16);
+        box.key = [...box.boxAt, ...box.boxOut, ...box.boxUv, ...box.texMat, box.boxHigh, u32[i + H.tex1]].map((n) => Math.round(n * 1000)).join(' ');
+      }
       else vertexData.set(f.f32.subarray(i + HEADER, i + HEADER + count * VERTEX_FLOATS), used);
       offsets.set(i, used / VERTEX_FLOATS);
+      used += count * VERTEX_FLOATS;
+    }
+    const walls = [...boxes.values()].filter((b) => b.heights);
+    for (const i of bends.keys()) {
+      const holes = holesOn(f, i, walls);
+      if (!holes) continue;
+      offsets.set(i, used / VERTEX_FLOATS);
+      const count = bend(holes, used);
+      bends.set(i, count);
       used += count * VERTEX_FLOATS;
     }
     vertexBuffer.ib.clearUpdateRanges();
@@ -716,7 +811,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     renderer.setRenderTarget(target);
     const setViewport = () => {
       if (!viewport) return;
-      if (target) { target.viewport.set(...viewport); renderer.setRenderTarget(target); }
+      if (target) { target.viewport.set(...viewport.map((n) => n * finish.scale)); renderer.setRenderTarget(target); }
       else renderer.setViewport(...viewport);
     };
     stats = { draws: 0, segments: 0, frames: ++frames };
@@ -758,6 +853,9 @@ export function createRenderer(engineCanvas, textureMirror) {
         if (u32[i + H.kind] === KIND_TRIANGLES) {
           geometry = triGeometry(n);
           geometry.setDrawRange(offsets.get(i), boxes.get(i)?.count ?? u32[i + H.count]);
+        } else if (bends.get(i)) {
+          geometry = triGeometry(n);
+          geometry.setDrawRange(offsets.get(i), bends.get(i));
         } else {
           geometry = modelGeometry(f, i);
         }
