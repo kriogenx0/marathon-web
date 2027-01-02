@@ -89,6 +89,11 @@ void shed_blood(const world_point3d& wound, int16_t polygon_index, const BloodKi
 // Something fell into a liquid: a jet of it, and a crown of strands around that. at: on its surface.
 void splash_up(const world_point3d& at, int16_t polygon_index, const BloodKind& kind, int strands, bool large);
 
+// A bullet that flew from here to there left a hole in what it hit. It stays until there are more than most of them.
+// size: how far the soot around it reaches. Like blood it is only there to be seen.
+void pierce(const world_point3d& from, int16_t polygon_index, const world_point3d& to, float size, size_t most);
+const std::vector<BloodMesh>& bullet_holes(int16_t polygon_index); // their texture coordinates are as bullet_hole.frag wants them
+
 // What there is to draw in a polygon. fraction: how much of the current tick has passed. What flies right before the eye is left out.
 bool blood_in_polygon(int16_t polygon_index);
 bool splash_in_polygon(int16_t polygon_index);

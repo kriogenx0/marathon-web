@@ -860,6 +860,44 @@ void ForgetBlood(bool delete_buffers)
 	blood_colors.clear();
 }
 
+// Bullet holes, which darken and brighten what lies behind them.
+void RenderHoles(const BloodMesh& mesh, float rises)
+{
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_DST_COLOR, GL_SRC_COLOR);
+	glDisable(GL_ALPHA_TEST);
+	glDisable(GL_CULL_FACE);
+	glDepthMask(GL_FALSE);
+	Shader* s = Shader::get(Shader::S_BulletHole);
+	s->enable();
+	s->setFloat(Shader::U_Depth, -4); // as RenderBlood() does, for what has landed
+
+	glPushMatrix();
+	glTranslatef(0, 0, rises);
+	auto& card = blood_on_card[mesh.id];
+	if (!card.vertices)
+	{
+		card.vertices = fill_buffer(GL_ARRAY_BUFFER_ARB, mesh.vertices.data(), mesh.vertices.size() * sizeof(BloodVertex));
+		card.triangles = fill_buffer(GL_ELEMENT_ARRAY_BUFFER_ARB, mesh.triangles.data(), mesh.triangles.size() * sizeof(GLushort));
+	}
+	card.seen = true;
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, card.vertices);
+	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, card.triangles);
+	glVertexPointer(3, GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, position)));
+	glClientActiveTextureARB(GL_TEXTURE0_ARB);
+	glTexCoordPointer(2, GL_FLOAT, sizeof(BloodVertex), offset(offsetof(BloodVertex, texture)));
+	glDrawElements(GL_TRIANGLES, GLsizei(mesh.triangles.size()), GL_UNSIGNED_SHORT, nullptr);
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
+	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, 0);
+	glPopMatrix();
+
+	glDepthMask(GL_TRUE);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glEnable(GL_ALPHA_TEST);
+	glEnable(GL_CULL_FACE);
+	Shader::disable();
+}
+
 void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_luminosity, bool landed, bool glow_pass)
 {
 	const short full = GET_DESCRIPTOR_COLLECTION(mesh.shape), collection = GET_COLLECTION(full);
