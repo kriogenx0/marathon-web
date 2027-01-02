@@ -194,7 +194,7 @@ async function checkpoint() {
   await start(a);
   await until(() => spot.ready, 'the save terminal');
   const before = clock;
-  await useTerminal(a.page);
+  await useTerminal(a.page, a.game);
   await until(() => clock > before && files('fay').length === 3, 'the save from the terminal', 8_000);
   check(true, `a save terminal saves to the hub at once (${files('fay').join(', ')})`);
   const sent = structuredClone(saves.get('fay'));
