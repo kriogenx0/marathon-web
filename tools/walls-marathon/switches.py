@@ -670,16 +670,19 @@ def star(w, on, octagon):
     else:
         w.paint(star_, "0c0d0d", mat="glass", bare=.3)
     # A round hub in the middle: a collar that catches the light from above
-    # left, and a polished boss with a glint. It shows through the green too.
+    # left, and a polished boss with a glint. Lit, the star is only a smooth
+    # glow, as Bungie's is.
+    if on:
+        return
     far = np.hypot(x, y)
     lean = -(.6 * x + .8 * y) / np.maximum(far, .1)
     collar = np.sqrt(np.clip(1 - ((far - 4.7) / 1.35) ** 2, 0, 1))
     boss = np.sqrt(np.clip(1 - (far / 2.3) ** 2, 0, 1))
     w.h += 1.5 * collar + 2 * boss - .9 * step(.5, 0, abs(far - 2.85))
     glint = np.exp(-((x + .75) ** 2 + (y + .85) ** 2) / .7)
-    shine = collar * (.1 + .34 * np.clip(lean, 0, 1) ** 1.3) + boss * (.13 + .12 * np.clip(lean * far / 2.3, 0, 1)) + (.75 if on else 1) * glint
+    shine = collar * (.1 + .34 * np.clip(lean, 0, 1) ** 1.3) + boss * (.13 + .12 * np.clip(lean * far / 2.3, 0, 1)) + glint
     shadow = 1 - .55 * step(.75, 0, abs(far - 2.85)) - .4 * step(1, 0, abs(far - 6.4)) * np.clip(.35 - lean, 0, 1)
-    tint = rgb("6fe878") if on else rgb("d9dde0")
+    tint = rgb("d9dde0")
     w.ink = np.clip(w.ink * shadow[..., None] + tint * shine[..., None], 0, 1)
     w.ignore(far - 6.2)
 
