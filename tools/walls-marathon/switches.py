@@ -4,33 +4,77 @@ Each picture holds several panels (usually four, 64 pixels wide), and comes as a
 pair: one with everything on, one with everything off or broken. Both are drawn
 by the same function, so that only what the switch moves or lights differs."""
 import numpy as np
+from PIL import Image
 
 from wall import *
 from parts import logo, tri
 
 MARATHON, MARATHON2, INFINITY = {}, {}, {}
-GREEN, LIT_RED, LIT_YELLOW, LIT_WHITE = "1fe03a", "ff2418", "ffe60c", "fbfaf2"
+GREEN, LIT_RED, LIT_YELLOW, LIT_WHITE = "04a80c", "c00806", "e0cc08", "e2e0d8"
 
 
 def pair(into, coll, on, off, mat="paint", **how):
     def keep(draw):
         for number, state in ((on, True), (off, False)):
-            into.setdefault(coll, {})[number] = (lambda w, state=state: draw(w, state), mat, how)
+            into.setdefault(coll, {})[number] = (lambda w, state=state: (draw(w, state), weather(w)), mat, how)
         return draw
     return keep
 
 
 # -- parts --
-def lit(w, d, colour, on=True, dim=.2):
-    """A coloured lamp glass. Off, it is the same glass, dark."""
-    c = rgb(colour)
-    w.up(d, -.5, .5, area=False)
+def before(w):
+    """The upscaled picture that the switch had before this one, sharpened to
+    full size. Its bricks, dents and wear are too good to lose."""
+    if not hasattr(w, "crisp"):
+        im = Image.open(w.before).convert("RGB").resize((N, N), Image.BICUBIC)
+        p = np.asarray(im, np.float32) / 255
+        q = p + 1.5 * (p - blur(p, .4))
+        near = [np.roll(p, (a, b), (0, 1)) for a in (-k_, 0, k_) for b in (-k_, 0, k_)]
+        w.crisp = np.clip(q, np.min(near, 0) * .9, np.max(near, 0) * 1.06)
+    return w.crisp
+
+
+k_ = max(1, round(.3 * S))
+
+
+def old(w, d, relief=.9, bright=1.0, mat=None, a=1.0, light=0.0):
+    """Shows the earlier picture here, with a relief of its own."""
+    p = before(w)
+    v = lum(p)
+    w.paint(d, np.clip(p * bright, 0, 1), a, mat=mat, bare=.35, edge=False)
+    w.ignore(d)
+    w.h += relief * np.clip((v - blur(v, 1.6)) * 3.2, -1, 1) * inside(d, .3)
+    if light:
+        glow = step(.18, .45, p.max(2) - p.min(2)) * inside(d)
+        w.light = np.maximum(w.light, light * glow)
+
+
+def weather(w, k=.75):
+    """The dents, cracks and scratches of the earlier picture on everything
+    drawn anew, away from edges, which would show double."""
+    v = lum(before(w)) + .03
+    ratio = np.clip(v / blur(v, 2.4), .5, 1.6)
+    away = k * step(.35, 1.5, w.edges) * (1 - w.light)
+    w.mul *= 1 + (ratio - 1) * away
+    w.h += .45 * (ratio - 1) * away
+
+
+def lit(w, d, colour, on=True, dim=.3):
+    """A raised pane of coloured glass with bevelled edges, in a thin rim. Off,
+    it is the same pane, dark."""
+    deep = max(-float(d.min()), .3)
+    wide = min(1.5, .32 * deep)
+    gy, gx = np.gradient(d)
+    size = np.maximum(np.hypot(gx, gy), 1e-4)
+    lean = -(.45 * gx + .9 * gy) / size             # 1 where an edge faces the light above
+    slope = inside(d) * step(-wide * 1.15, -wide * .75, d)
+    w.up(grow(d, .5), .5, .5, area=False).up(d, min(1.3, deep * .6), wide, area=False)
+    flaws = 1 + .05 * noise(w.n(75), 2, 40) + .04 * noise(w.n(76), 20, 200, .6)
+    shade = (1 - .1 * slope + slope * np.where(lean > 0, .5, .55) * lean) * flaws
+    c = rgb(colour) * (1 if on else max(dim, .09 if colour == LIT_WHITE else .2))
+    w.paint(d, np.clip(c * shade[..., None] + (.07 if on else .035) * (slope * np.clip(lean, 0, 1))[..., None], 0, 1), mat="glass", bare=0 if on else .3)
     if on:
-        k = np.clip(-d / 2.2, 0, 1)[..., None]
-        w.paint(d, np.clip(c * (.78 + .22 * k) + .2 * k * k, 0, 1), mat="glass", bare=0)
-        w.light = np.maximum(w.light, inside(d))
-    else:
-        w.paint(d, c * dim + .012, mat="glass", bare=.2)
+        w.light = np.maximum(w.light, .7 * inside(d))
 
 
 def part(w, d, h=1.2, bevel=1, colour=None, mat="paint", wear=0):
@@ -106,11 +150,8 @@ def ship_switches(w, on):
     part(w, box(8.5, 7, 24, 33, .6), .8, .8, "77777a", "steel")
     lit(w, box(10, 8.3, 22.6, 31.6, .5), GREEN, on, .24)
     part(w, box(26.5, 9.5, 53, 34, .8), 1, .9)
-    part(w, box(29, 12, 50.5, 31.5, .6), -1, .8)
-    w.sticker(box(37.5, 13, 49, 19, .3), "d6d3c9", wear=.08)
-    for i in range(3):
-        w.paint(box(38.8, 14 + 1.6 * i, 47.5 - 2 * i, 14.7 + 1.6 * i, .1), "4a4a48", .8)
-    w.paint(either(box(31.8, 15.1, 36, 16.5, .1), box(33.2, 13.6, 34.6, 18, .1)), "a01a14", wear=.05)
+    part(w, box(28, 11.2, 51.6, 31, .6), -1, .8)
+    old(w, box(28.4, 11.6, 51.2, 30.6, .5), 1.3)        # the dented plate with its red cross and label
     part(w, box(4.5, 39, 57, 60, .8), 1.2, 1.6)
     well(w, box(10, 43.5, 53, 54.5, .5), 2)
     x0, x1 = (11.5, 21) if on else (12, 43.5)
@@ -156,7 +197,7 @@ def ship_switches(w, on):
     part(w, box(20.9, y - 2.3, 42.1, y + 2.3, 1.2), 4.6, 1.9, "c2c1be", "steel")
     for x in (20.9, 38.6):
         w.paint(both(box(x, y - 2.3, x + 3.5, y + 2.3), box(20.9, y - 2.3, 42.1, y + 2.3, 1.2)), "a61812", mat="gloss", wear=.1)
-    w.display(22.5, 112, 41, 122.5)
+    old(w, box(22.5, 111, 41, 120, .3), 0, mat="glass", light=.9)
     w.seam(box(47.5, 73, 58, 106.5, .4), 1.1, .7)
     w.dents((9, 117), (8.5, 122, .9), (52, 111, 1.4), (51, 117), (51, 91, .9), (54, 99, .9), depth=.7)
     # A trackball.
@@ -204,7 +245,7 @@ def ship_chip_slots(w, on):
     well(w, box(71, 7, 119.5, 40, .8), 1.8, "1c1c1d")
     part(w, box(73.5, 9, 117.5, 38, .8), 1.6, 1, metal, "steel")
     part(w, box(76.5, 11, 99, 23, .5), .7, .7)
-    w.display(78.5, 12.8, 97, 21.5)
+    old(w, box(78.5, 12.8, 97, 21.5, .3), 0, mat="glass", light=.9)
     w.hole(disc(104, 17.5, 2.5), 2.2)
     part(w, box(108.3, 13.5, 112.3, 21.3, .4), -.7, .6)
     part(w, box(86.3, 26, 105.2, 35.5, .6), 1, .9, "a3a29e", "steel")
@@ -219,7 +260,7 @@ def ship_chip_slots(w, on):
     # Screens.
     for d in ((8, 46, 54.5, 56.5), (9.5, 71.5, 54.5, 104.5), (7.8, 109.3, 54.5, 119.8), (72.5, 71.5, 118.3, 104.5), (72.5, 109.3, 118.3, 119.8)):
         part(w, box(d[0] - 1.8, d[1] - 1.8, d[2] + 1.8, d[3] + 1.8, .8), 1.1, .9, "6d6d6b", "steel")
-        w.display(*d, gain=1.35)
+        old(w, box(*d, .5), 0, mat="glass", light=.9)
     if on:
         w.paint(box(16, 75, 48, 91), "060908", mat="glass", bare=0)
         w.write("U.E.S.C. MARATHON", 17.5, 76, 46.5, 79.8, GREEN, wear=0)
@@ -234,8 +275,8 @@ def alien_switches(w, on):
         for line in ([(6, 7), (18, 17.5)], [(5, 31), (18, 19)], [(5, 34), (16, 34)], [(30, 5), (30, 15)], [(39, 5), (39, 17)], [(47, 31), (59, 31)], [(19.5, 43), (19.5, 60)], [(30.5, 47), (30.5, 60)]):
             d = path([(x + a, b) for a, b in line], 1.5)
             if on:
-                w.up(d, .9, .6, area=False).paint(d, "ffac30", mat="glass", bare=0)
-                w.light = np.maximum(w.light, inside(d))
+                w.up(d, .9, .6, area=False).paint(d, "d98a1c", mat="glass", bare=0)
+                w.light = np.maximum(w.light, .8 * inside(d))
             else:
                 w.up(d, -.9, .6, area=False).paint(d, "2b2b2b", .6)
         c = x + 31.5
@@ -287,7 +328,7 @@ def chip(w, on, x0, y0, x1, y1):
     well(w, box(x0 - 1, y0 - 1, x1 + 1, y1 + 1, .6), 1.6, "18181a")
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     if on:
-        part(w, box(x0, y0, x1, y1, .8), 3, 1.1, "6c70a0", "steel")
+        part(w, box(x0, y0, x1, y1, .8), 3, 1.1, "4f537c", "steel")
         part(w, box(x0 + 1.5, y0 + 4.5, x1 - 1.5, y0 + 9, .4), -1.3, .7, "17181f")
         for i in range(8):
             part(w, box(x0 + 5 + 2.6 * i, y0 + 5, x0 + 6.3 + 2.6 * i, y0 + 8.6, .2), 1.3, .4, "a3a7cf", "steel")
@@ -321,14 +362,10 @@ def wires(w, whole):
     """A bay of cables and meters in the lower half; shot up, it is scrap."""
     bay = row(64, 128)
     w.area(bay)
+    above = {k: getattr(w, k).copy() for k in ("h", "ink", "a", "mul", "fine", "r", "bare", "light", "edges")}
     w.paint(bay, "141415", mat="cast", edge=False)
     w.h -= 2 * inside(bay, .4)
-    for k in range(13):      # the looms behind
-        x = 4 + 10 * k
-        tube(w, [(x, 66), (x + 2.5 * np.sin(k * 2.1), 96), (x - 1, 126)], 2.6, "3a3a3d" if k % 3 else "4b4b50", "cast", .5)
-    for k in range(6):
-        y = 69 + 10.6 * k
-        tube(w, [(1, y), (64, y + 1.6 * np.cos(k * 1.7)), (127, y)], 2, "303034", "cast", .5)
+    old(w, bay, 1.8, 1.15, mat="cast")                  # the looms behind
     red, olive, steel = ("9c1712", "7d7a14", "b9b9b6") if whole else ("521310", "4d4a12", "77777a")
     for line in ([(0, 75), (28, 75)], [(45, 64), (45, 94), (128, 94)], [(63, 64), (63, 74)], [(63, 102), (63, 113), (47, 113)], [(92, 64), (92, 75), (128, 75)],
                  [(113, 64), (113, 75)], [(79, 95), (79, 128)], [(105, 95), (105, 124), (114, 124)], [(36, 118), (36, 128)]):
@@ -394,6 +431,9 @@ def wires(w, whole):
         for x, y in ((62, 79), (91, 82), (88, 113)):
             w.paint(path([(x, y), (x + 2.5, y + 2.5)], 1), "b81c14", mat="gloss")
     w.bare = w.bare * (1 - .5 * inside(bay))
+    for k, v in above.items():              # cable ends stay inside the bay
+        now = getattr(w, k)
+        setattr(w, k, np.where(bay[..., None] < 0 if now.ndim == 3 else bay < 0, now, v))
 
 
 # -- Marathon 2 --
@@ -408,12 +448,11 @@ def water_switches(w, on):
     part(w, box(68.5, 4.5, 124, 60, .8), 1.4, 1.2)
     well(w, box(71, 7, 121, 19, .6), 2)
     if on:
-        w.display(72, 8, 120, 18, gain=1.3)
+        old(w, box(72, 8, 120, 18, .4), 0, mat="glass", light=.9)
     else:
         w.paint(box(72, 8, 120, 18, .4), "070809", mat="glass")
     for a, b in ((72, 86.5), (106, 120)):
-        w.paint(box(a - .6, 23.4, b + .6, 54, .3), "4a1606", wear=.1)
-        text(w, box(a, 24, b, 53.5, .1), "c9430f", a, line=2.4, wide=1.6, wear=.1)
+        old(w, box(a - .3, 24, b + .3, 53.8, .2), 1.5, 1.1, mat="cast")       # brick rows
     well(w, box(88, 24, 105, 53, .8), 1.8)
     rocker = box(89.5, 25, 103.5, 52, .8)
     part(w, rocker, 2, 1, "ddd50c", "gloss")
@@ -442,9 +481,7 @@ def lava_switches(w, on):
     part(w, box(25, 25.5, 47.8, 40, .5), -.8, .7)
     label = box(25.8, 26.2, 47, 39.3, .3)
     w.paint(label, "f0e80a" if on else "26262a", mat="glass", bare=0)
-    text(w, grow(label, -.8), "736e06" if on else "4c4c52", 3, line=3, wide=1.7)
-    if on:
-        w.light = np.maximum(w.light, .8 * inside(label))
+    old(w, label, 1.1, mat="gloss", light=.7)
     for y, live, colour in ((11.5, not on, LIT_RED), (53, on, LIT_YELLOW)):
         w.up(disc(53, y, 13), -2.6, 3, area=False).paint(both(disc(53, y, 12.6), box(0, 0, 64, 64)), "141419", mat="cast")
         w.dome(53, y, 9.4, 4.5, "8488aa", mat="steel")
@@ -453,6 +490,7 @@ def lava_switches(w, on):
     # A crescent handle in a rusty plate.
     w.area(box(64, 0, 128, 64), "cast")
     w.up(box(66, 1.5, 126, 62, 1.5), 2, 2)
+    old(w, box(64.5, .5, 127.5, 63.5, 1), 1.3, mat="cast")
     for x in (71.5, 120.5):
         for y in (7.5, 56.5):
             w.up(disc(x, y, 4.4), -.8, .8).bolt((x, y), r=3.2, colour="80503a")
@@ -462,7 +500,7 @@ def lava_switches(w, on):
         lit(w, box(90, a, 97.2, b, .2), LIT_YELLOW, live, .04)
         lit(w, box(98.6, a, 103, b, .2), LIT_YELLOW, live, .04)
     part(w, box(70.5, 26.5, 89, 36, .5), .8, .7)
-    text(w, box(72, 27.5, 88, 35, .1), "231410", 5, line=3.6, wide=2.1)
+    old(w, box(70.5, 26.5, 89, 36, .5), 1.2)
     y = 41 if on else 14
     handle = less(disc(96.5, y - 14, 20.5), disc(96.5, y - 20.5, 22))
     handle = both(handle, row(y - 6, y + 12))
@@ -476,24 +514,23 @@ def sewage_switches(w, on):
     colour = GREEN if on else LIT_RED
     # A great valve.
     w.up(box(.5, .5, 63.5, 63.5, .8), 1, 1.2)
-    part(w, box(60.3, 0, 63.7, 64, .4), 1.6, 1, "c4c2bc", "cast")
-    text(w, either(box(6, 5, 33, 15.5, .1), box(6, 16, 26, 31.5, .1)), "1e9a30" if on else "b01f14", 1, line=5.2, wide=2.4, wear=.14)
+    old(w, box(.5, .5, 63.5, 63.5, .6), 1.5, mat="concrete", light=.5)     # lit cells, broken brickwork, the worn dial
     part(w, box(35, 2, 43, 18, .5), .8, .7)
     lit(w, box(36.3, 3.3, 41.7, 16.7, .3), LIT_RED, not on, .05)
     part(w, box(4, 34, 19, 43.3, .5), .8, .7)
     lit(w, box(5.3, 35.3, 13.3, 42, .3), GREEN, on, .05)
     lit(w, box(14.5, 35.3, 17.8, 42, .3), GREEN, on, .05)
     w.up(disc(38.5, 38, 20), -1.8, 1.6, area=False)
-    part(w, disc(38.5, 38, 18.4), 1.8, 2, "574a46", "cast")
+    part(w, disc(38.5, 38, 18.4), 1.8, 2)
     grip = box(22, 34.2, 55, 41.8, 1.6) if on else box(34.7, 21.5, 42.3, 54.5, 1.6)
-    part(w, grip, 4, 2, "8d8a84", "steel")
+    part(w, grip, 4, 2)
     # A keypad, or what is left of it.
     frame_ = box(64.5, .5, 95.5, 63.5, .6)
     part(w, frame_, 1.6, 1, "b04a10", "paint", wear=.1)
     keys = [(x, y) for y in (28.5, 37.8, 46.9, 56) for x in (71.3, 80.5, 89.7)]
     if on:
         well(w, box(67.3, 2.8, 92.7, 21, .5), 1.4)
-        text(w, box(69.5, 5, 90.5, 19, .1), LIT_RED, 7, line=4.7, wide=2.6, glow=True)
+        old(w, box(67.6, 3.1, 92.4, 20.7, .4), .5, mat="glass", light=.9)
         for x in np.arange(68.5, 91.5, 2.2):
             lit(w, box(x, 21.8, x + 1.3, 22.9, .1), LIT_YELLOW)
         for x, y in keys:
@@ -506,6 +543,7 @@ def sewage_switches(w, on):
     else:
         torn = both(box(67, 3, 93, 61, .5) + 1.1 * w.warp[0], box(66.3, 2.3, 93.7, 61.7))
         well(w, torn, 4, "0a0908")
+        old(w, torn, 1.6, 1.5)
         part(w, both(box(67, 21, 93, 23.5), 82 - 3 * w.warp[1] - X), 1.6, .8, "8f4012", "paint")
         for line, c in (([(69, 30), (74, 27), (76, 35), (71, 44), (73, 51)], "187a25"), ([(88, 24), (80, 30), (74, 40), (78, 52), (82, 60)], "a01e14"), ([(84, 27), (88, 36), (85, 46), (90, 53)], "223d78"),
                         ([(70, 52), (78, 54), (80, 60)], "1f8a2b"), ([(72, 8), (80, 12), (88, 9)], "6c4a18"), ([(74, 16), (82, 11), (90, 17)], "77777a"), ([(70, 12), (78, 17), (84, 15)], "5b5b60")):
@@ -515,21 +553,21 @@ def sewage_switches(w, on):
     # Two lamps in rusting steel.
     w.area(box(96, 0, 128, 64), "steel")
     w.up(box(98.5, 1.5, 125.5, 62.5, 1), 1.6, 1.6)
+    old(w, box(96.5, .5, 127.5, 63.5, .5), 1.4, mat="steel")
     for y, live, c in ((15, on, GREEN), (47, not on, LIT_RED)):
         w.up(disc(112, y, 11), -1.6, 1.8, area=False)
-        w.dome(112, y, 9, 4.6, "a3a3a3", mat="steel")
+        w.dome(112, y, 9, 4.6, mat="steel")
         for a, b in ((107.3, 111.3), (112.5, 116)):
             lit(w, box(a, y - 2.9, b, y + 3.5, .3), c, live, .04)
-    w.rust(either(disc(103, 27, 5), disc(122, 30, 5), disc(121, 60, 5), disc(101, 60, 3)), .7)
     # A chip slot across the whole width.
     w.up(box(.5, 64.5, 127.5, 95.5, .6), 1, 1)
+    old(w, box(.5, 64.5, 127.5, 95.5, .6), 1.3, mat="concrete")
     part(w, box(19, 75, 48, 84.5, .6), 1, .9, "8c7a74", "steel")
     well(w, box(21.5, 77.6, 45.5, 81.6, .4), 3)
-    arrow(w, 12.5, 79.8, 3.4, colour if on else "ff5a22", True)
-    arrow(w, 54.5, 79.8, 3.4, colour if on else "ff5a22", False)
-    text(w, either(box(19, 70.5, 46, 74, .1), box(19, 85.5, 46, 89, .1), box(60, 70.5, 68, 89, .1)), "8a0f58", 9, line=3.7, wide=2.2, wear=.14)
+    arrow(w, 12.5, 79.8, 3.4, colour if on else "d8400c", True)
+    arrow(w, 54.5, 79.8, 3.4, colour if on else "d8400c", False)
     part(w, box(69.5, 71.3, 121, 87.5, .6), .9, .8, "8c7a74", "steel")
-    w.display(71, 73, 119.5, 86, gain=1.4)
+    old(w, box(71, 73, 119.5, 86, .4), 0, 1.25, mat="glass", light=.9)
     # Two buttons, one of them in.
     w.area(box(0, 96, 64, 128), "paint")
     w.up(box(2.5, 98, 62, 126.5, .8), 1.4, 1.4)
@@ -549,20 +587,16 @@ def sewage_switches(w, on):
         mesh_ = np.minimum(abs(X % 3 - 1.5), abs(Y % 3 - 1.5)) - .42
         part(w, both(mesh_, disc(80.5, 112, 11.2)), 1.2, .3, "8c1a14", "gloss")
         well(w, box(93.5, 102, 123.5, 122, .5), 1.2)
-        text(w, box(94.5, 103, 122.5, 121, .1), LIT_RED, 11, line=4.5, wide=2.3, glow=True)
+        old(w, box(94, 102.5, 123, 121.5, .3), .8, mat="glass", light=.8)
     else:
         torn = both(box(68, 100, 124.5, 124.5, .6) + 1.2 * w.warp[0], box(66.8, 98.8, 125.5, 125.6))
         well(w, torn, 4, "0a0a0a")
-        for k in range(9):
-            a = 92 + 3.4 * k
-            tube(w, [(a, 104 + 3 * (k % 3)), (a + 4 - 2 * (k % 4), 112), (a + 2 * (k % 3) - 2, 121 - 2 * (k % 2))], 1.3, "9b9016" if k % 4 else "6a6a2a", "gloss", 1.2)
-        for line in ([(70, 104), (78, 110), (74, 121)], [(84, 102), (80, 114), (88, 122)], [(72, 116), (82, 106), (90, 108)]):
-            tube(w, line, 1.4, "3a2420", "gloss", 1)
-
+        old(w, torn, 1.8, 1.5)
 
 def flesh_lever(w, on):
     """A hook held by tendons: pulled out, the lamp is lit."""
     w.up(box(3, 4, 61, 62, 1), -1.2, 1.6)
+    old(w, box(.5, .5, 63.5, 63.5, .6), 1.4, mat="hide")
     part(w, box(4.5, 6, 16, 60.5, 1.5), 2.2, 2.4)
     x = 0 if on else -13.5
     for y0, y1 in ((23, 17), (28, 21), (33, 26)) if on else ((18, 16), (23, 20), (29, 25)):
@@ -573,7 +607,7 @@ def flesh_lever(w, on):
     tube(w, [(48.5 + x, 9.5), (47 + x, 8.3), (38.5 + x, 8.3), (38.5 + x, 27), (46 + x, 27.5)], 3.2, "a8a8a6", "steel", 3.2, smooth=False)
     lamp_ = box(43.5, 37, 55.5, 55.5, 2)
     w.up(grow(lamp_, 1.6), .8, 1.3, area=False)
-    lit(w, lamp_, "ffee10", on, .06)
+    lit(w, lamp_, LIT_YELLOW, on, .06)
     lit(w, disc(39.5, 44.5, 1.1), LIT_YELLOW, on, .25)
 
 
@@ -596,9 +630,9 @@ def star(w, on, octagon):
         w.light = np.maximum(w.light, .5 * inside(d))
     w.up(star_, 3, 2.2, area=False)
     if on:
-        k = np.exp(-np.hypot(x, y) / 10)[..., None]
-        w.paint(star_, rgb("0c5a14") * (1 - k) + rgb("4dff55") * k, mat="glass", bare=0)
-        w.light = np.maximum(w.light, .8 * inside(star_))
+        k = np.exp(-(np.hypot(x, y) / 8.5) ** 1.5)[..., None]       # only the middle glows
+        w.paint(star_, rgb("0b3d10") * (1 - k) + rgb("25c832") * k, mat="glass", bare=0)
+        w.light = np.maximum(w.light, .7 * k[..., 0] * inside(star_))
     else:
         w.paint(star_, "0c0d0d", mat="glass", bare=.3)
         w.up(ring(cx, cy, 4, 1.2), .6, .5, area=False).up(disc(cx, cy, 1.4), -.6, .6, area=False)
@@ -611,11 +645,7 @@ def tendons(w, on, posts):
     w.area(box(64, 0, 128, 128))
     w.paint(bay, "0b0c10", mat="cast", edge=False)
     w.h -= 2.5 * inside(bay, .5)
-    for k in range(8):
-        y = 9 + 16 * k
-        part(w, both(row(y - 1.4, y + 1.4), bay), .8, .8, "26262b" if on else "141417", "cast")
-    for line in ([(91, 0), (89, 22), (88, 44), (96, 64)], [(96, 64), (91, 98), (98, 128)], [(66, 20), (72, 46), (70, 64)], [(122, 70), (124, 92), (119, 124)], [(102, 78), (100, 104), (103, 128)]):
-        tube(w, line, 1.8, "123e52" if on else "24241f", "gloss", .8)
+    old(w, bay, 1.4, 1.2, mat="cast")
     for x in (79.5, 110.5):
         d = box(x - 3.8, -9, x + 3.8, 137, .1)
         k = np.sqrt(np.clip(1 - ((X - x) / 3.8) ** 2, 0, 1))
@@ -689,7 +719,7 @@ def framed_eye(w, on, x, colour):
     part(w, less(ring_, gap), 1.6, 1.1, colour, "paint", wear=.1)
     well(w, gap, 2)
     y = 14 if on else 27.3
-    part(w, box(x + 51, y, x + 57.3, y + 12.3, .4), 3.4, 1, colour, "paint", wear=.06)
+    part(w, box(x + 51, y, x + 57.3, y + 12.3, .4), 3.4, 1, colour, "paint")
     part(w, box(x + 13.3, 12.3, x + 50, 48.8, .4), -1.4, 1, None)
     part(w, box(x + 17, 16.5, x + 23.3, 45.5, .5), -.8, .7)
     lit(w, box(x + 18.8, 18.8, x + 21.5, 43, .9), LIT_WHITE, on, .07)
@@ -699,19 +729,12 @@ def framed_eye(w, on, x, colour):
 def machinery(w, on, d, knob, boxes, slide):
     """The dark works behind a panel, with lamps in square housings."""
     well(w, d, 3, "0c0d11")
-    x0, y0, x1, y1 = (X[d < -1].min(), Y[d < -1].min(), X[d < -1].max(), Y[d < -1].max())
-    rng = np.random.default_rng(w.n(70))
-    for _ in range(26):
-        a, b = rng.uniform(x0, x1 - 6), rng.uniform(y0, y1 - 5)
-        part(w, both(box(a, b, a + rng.uniform(3, 16), b + rng.uniform(1.5, 5), .4), d), rng.uniform(.4, 1.3), .6, rng.choice(["191a20", "22242b", "1c1a18", "2b2c33"]), "cast")
-    for k in range(4):
-        y = y0 + (y1 - y0) * (.12 + .24 * k)
-        tube(w, [(x0 + 1, y), (x1 - 1, y + rng.uniform(-2, 2))], 1.3, "2f313a", "steel", 1)
+    old(w, grow(d, -.3), 1.8, 1.2, mat="cast")
     w.dome(*knob, 4.6, 3, "5c5f70")
     w.hole(disc(knob[0] + .6, knob[1] + .4, 1.7), 1.4)
     for (a, b, c, e), lamp_ in boxes:
         part(w, box(a, b, c, e, .5), 2.4, 1, "8f8f8e", "steel")
-        lit(w, box(*lamp_, .3), LIT_WHITE, on, .05)
+        lit(w, box(*lamp_, .3), "fffdf4" if on else LIT_WHITE, on, .05)
     a, b, c, e = slide
     part(w, box(a, b, c, e, .5), 2.6, 1.1, "868686", "steel")
 
@@ -737,7 +760,7 @@ def infinity_lava(w, on):
     well(w, box(75, 53, 117, 59.5, .3), 1.4)
     for k in range(11):
         if k != 5:
-            lit(w, box(76 + 3.85 * k, 54.6, 78.2 + 3.85 * k, 57.6, .2), LIT_WHITE, on, .06)
+            lit(w, box(76 + 3.85 * k, 54.6, 78.2 + 3.85 * k, 57.6, .2), "fffdf4" if on else LIT_WHITE, on, .06)
     wires(w, on)
 
 
@@ -760,7 +783,7 @@ def station(w, on, clean):
     well(w, box(8.8, 23, 21, 62, .5), 3)
     tube(w, [(14.8, 24), (14.8, 61)], 2.6, "6a564c", "steel", 1.2)
     y = 44.3 if on else 26
-    part(w, box(9.8, y, 20, y + 15.5, .6), 4, 1.3, key, "paint", wear=.08)
+    part(w, box(9.8, y, 20, y + 15.5, .6), 4, 1.3, key, "paint")
     if clean:
         w.up(disc(40, 39.5, 17), 1, 1.2)
         part(w, disc(40, 39.5, 15.8), -2.2, 1.4, "171717", "cast")
@@ -798,8 +821,7 @@ def station(w, on, clean):
         w.rust(box(71, 48, 85, 57), .35, "8a5a42")
     else:
         well(w, box(67, 3, 92.7, 47.5, .5), 3.4, "15171a")
-        for k in range(6):
-            tube(w, [(76 + 1.9 * k, 5 + 3 * (k % 3)), (76.5 + 1.9 * k, 45)], 1.5, "33363f" if k % 2 else "454540", "steel", 1)
+        old(w, box(67.3, 3.3, 92.4, 47.2, .5), 1.8, 1.15, mat="steel")
         for x in (71.7, 88):
             part(w, box(x - 2, 3.6, x + 2, 6.5, .4), 2, .8, "77776f", "steel")
             part(w, box(x - 2, 27, x + 2, 30, .4), 2, .8, "77776f", "steel")
@@ -859,21 +881,7 @@ def station(w, on, clean):
     for a, b in ((66, 94.5), (98.3, 125.5)):
         part(w, box(a - 1, 97.5, b + 1, 127, .6), 1, .8)
         well(w, box(a, 98.6, b, 126, .5), 3.4)
-    for k in range(8):
-        x = 68.5 + 3.4 * k
-        live = on and k in (2, 4)
-        bent = 0 if on else 5 * np.sin(k * 2.3)
-        tube(w, [(x, 99.5), (x + bent, 112), (x - bent * .6, 125)], 1.9, "8a8276" if on else "3b3631", "steel", 1.6)
-        if live:
-            lit(w, box(x - .9, 104, x + .9, 118, .6), "ff8a5a")
-    part(w, disc(112.3, 112, 11.5), 2, 1.4, "8a8a87" if on else "3c3b39", "steel")
-    part(w, box(100, 100, 108.5, 108.5, .5), 1.2, .9, "2b2a29", "cast")
-    if not on:
-        torn = disc(109, 108, 8.5) + 2.2 * w.warp[0]
-        well(w, both(torn, disc(112.3, 112, 11.5)), 2.6)
-        part(w, both(poly((104, 121), (110, 114), (120, 112), (121, 118), (112, 122)) + .8 * w.warp[1], disc(112.3, 112, 11)), 1.8, 1.3, "b5b4b0", "steel")
-    else:
-        w.dome(112.3, 112, 2.2, 1.2, "a9a9a6")
+        old(w, box(a + .2, 98.8, b - .2, 125.8, .5), 1.9, 1.15, mat="steel")
 
 
 pair(INFINITY, 19, 0, 1, "concrete", tone=2.2, keep=.9, drip=.6)(lambda w, on: station(w, on, False))

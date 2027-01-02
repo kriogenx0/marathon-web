@@ -49,6 +49,7 @@ def draw(job):
     game, coll, number, original = job
     fn, mat, how = drawings(game)[coll][number]
     w = wall.Wall(Image.open(original), coll * 100 + number, mat, **how)
+    w.before = os.path.join(HERE, "upscaled", game, f"c{coll:02}_b{number:03}.jpg")
     fn(w)
     return (coll, number, original) + w.finish()
 
@@ -80,7 +81,7 @@ def main(args):
                     jobs.append((game, c, b, f"{tmp}/c{c:02}_b{b:03}.png"))
         done = pool.imap(draw, jobs)
         if preview:
-            side, cols = 500, 3
+            side, cols = int(os.environ.get("SHEET", 500)), 3
             sheet = Image.new("RGB", (cols * (side + 6), -(-len(jobs) // cols) * (side + 6)))
             for i, (_, _, original, colour, mat) in enumerate(done):
                 im = picture(lit(colour, mat), side)
