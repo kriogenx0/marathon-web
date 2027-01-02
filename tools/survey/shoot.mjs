@@ -43,9 +43,14 @@ await page.addInitScript(() => { Element.prototype.requestPointerLock = () => {}
 await page.goto(`${url}?game=${game}${process.env.QUERY || ''}`);
 await page.waitForFunction(() => typeof FS !== 'undefined' && !document.getElementById('play').disabled, null, { timeout: 90_000 });
 
+// The packs that web/later.js fetches meanwhile must not put the packaged files back.
+await page.evaluate((ours) => {
+  const write = window.surveyWrite = FS.writeFile.bind(FS);
+  FS.writeFile = (path, ...rest) => (ours.some((dir) => path.startsWith(dir)) ? undefined : write(path, ...rest));
+}, plugins.map((dir) => `/game/Plugins/${basename(dir)}/`));
 const write = (path, bytes) => page.evaluate(({ path, b64 }) => {
   FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
-  FS.writeFile(path, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+  window.surveyWrite(path, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
 }, { path, b64: Buffer.from(bytes).toString('base64') });
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 for (const dir of plugins) for (const f of walk(dir)) await write(`/game/Plugins/${basename(dir)}/${relative(dir, f)}`, readFileSync(f));
