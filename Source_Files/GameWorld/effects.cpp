@@ -202,6 +202,23 @@ void new_impact_effect(
 	}
 }
 
+/* type: what the projectile does where it hits */
+void trace_projectile(
+	short projectile_index,
+	world_point3d *from,
+	short polygon_index,
+	world_point3d *to,
+	short type,
+	bool own)
+{
+	const struct effect_definition *definition= type!=NONE ? get_effect_definition(type) : NULL;
+
+	if (definition && !(definition->flags&_sound_only))
+	{
+		trace_shot(projectile_index, *from, polygon_index, *to, BUILD_DESCRIPTOR(definition->collection, definition->shape), own);
+	}
+}
+
 /* type: what a hit does to the one who dies */
 void bleed_to_death(
 	world_point3d *wound,

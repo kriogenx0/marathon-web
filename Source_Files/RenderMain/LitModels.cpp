@@ -876,12 +876,13 @@ void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_lum
 		FindInfravisionVersionRGBA(collection, tint);
 	}
 	if (glow_pass) light = flare = self_luminosity = 0;
-	if (mesh.liquid && effect == 0) effect = 4;
+	if ((mesh.liquid || mesh.shines) && effect == 0) effect = 4;
 
 	if (effect == 4)
 	{
 		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		// Light only adds to what lies behind it.
+		glBlendFunc(mesh.shines ? GL_ONE : GL_SRC_ALPHA, mesh.shines ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
 	}
 	else glDisable(GL_BLEND);
 	glDisable(GL_ALPHA_TEST);

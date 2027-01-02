@@ -201,6 +201,14 @@ bool spill_splash(const world_point3d& at, int16_t polygon_index, shape_descript
 #endif
 }
 
+void trace_shot(int16_t projectile_index, const world_point3d& from, int16_t polygon_index, const world_point3d& to, shape_descriptor hit, bool own)
+{
+#ifdef HAVE_OPENGL
+	if (const auto model = get_shape_model(hit); model && model->Tracer.Length)
+		trace_bullet(projectile_index, from, polygon_index, to, hit, model->Tracer.Length, own);
+#endif
+}
+
 bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying)
 {
 #ifdef HAVE_OPENGL

@@ -114,6 +114,19 @@ struct Crown {
 	uint8_t kind;
 };
 
+// The trail of light of a bullet: on a straight line, behind where it is by now.
+struct Tracer {
+	struct Piece { int16_t polygon; float from, to; }; // of the line
+	int16_t projectile;
+	uint8_t kind;
+	bool own;            // fired by whoever looks
+	Vec begun, way;
+	float was, at;       // how far it came, a tick ago and now
+	float length;
+	int32_t moved;       // the last tick in which it did
+	std::vector<Piece> pieces;
+};
+
 // What lies in a polygon.
 struct Room {
 	std::vector<uint32_t> splats;
@@ -124,6 +137,7 @@ struct Room {
 std::vector<BloodKind> kinds;
 std::vector<Drop> drops, sprayed;
 std::vector<Crown> crowns;
+std::vector<Tracer> tracers;
 std::map<uint32_t, Splat> splats; // the oldest first
 uint32_t next_splat;
 std::unordered_map<int16_t, Room> rooms;
@@ -133,7 +147,7 @@ int32_t now;
 uint8_t find_kind(const BloodKind& kind)
 {
 	const auto same = [&](const BloodKind& k) {
-		return GET_DESCRIPTOR_COLLECTION(k.shape) == GET_DESCRIPTOR_COLLECTION(kind.shape) && k.size == kind.size && k.stays == kind.stays;
+		return GET_DESCRIPTOR_COLLECTION(k.shape) == GET_DESCRIPTOR_COLLECTION(kind.shape) && k.size == kind.size && k.stays == kind.stays && k.shines == kind.shines;
 	};
 	auto it = std::find_if(kinds.begin(), kinds.end(), same);
 	if (it == kinds.end() && kinds.size() < 255) it = kinds.insert(it, kind);
@@ -688,7 +702,7 @@ BloodMesh& mesh_for(std::vector<BloodMesh>& meshes, uint8_t kind, int16_t light,
 	for (auto& mesh : meshes)
 		if (mesh.shape == shape && mesh.light == light && mesh.follows == follows && mesh.height == height && mesh.vertices.size() < 60000) return mesh;
 	static uint32_t last_id = 0;
-	meshes.push_back({++last_id, shape, light, kinds[kind].liquid, follows, height, {}, {}});
+	meshes.push_back({++last_id, shape, light, kinds[kind].liquid, kinds[kind].shines, follows, height, {}, {}});
 	return meshes.back();
 }
 
@@ -865,6 +879,43 @@ void add_crown(BloodMesh& mesh, const Crown& crown, float fraction)
 		}
 }
 
+// The part of the trail that lies in a polygon. It is brightest and widest at its head.
+void add_tracer(BloodMesh& mesh, const Tracer& tracer, const Tracer::Piece& piece, float fraction, const Vec& eye)
+{
+	// One's own shots start at the eye. They are drawn from the gun below it, and soon fly where they really do.
+	constexpr float GUN = 450, BELOW = 62, JOINS = 1300;
+	const float head = tracer.was + (tracer.at - tracer.was) * fraction, tail = head - tracer.length;
+	const float from = std::max({tail, piece.from, tracer.own ? GUN : 60.f}), to = std::min(head, piece.to);
+	if (to - from < 1) return;
+
+	const auto where = [&](float far) {
+		Vec at = tracer.begun + tracer.way * far;
+		if (tracer.own) at.z -= BELOW * std::clamp((JOINS - far) / (JOINS - GUN), 0.f, 1.f);
+		return at;
+	};
+	const Vec one = (std::fabs(tracer.way.z) < 0.9f ? tracer.way.cross({0, 0, 1}) : tracer.way.cross({1, 0, 0})).unit(), two = tracer.way.cross(one);
+	constexpr int rows = 7, sides = 4;
+	const auto first = uint16_t(mesh.vertices.size());
+	for (int r = 0; r < rows; ++r)
+	{
+		const float far = from + (to - from) * r / (rows - 1), bright = (far - tail) / tracer.length;
+		const Vec middle = where(far);
+		// Never thinner than a pixel, or it would fall apart into dots.
+		const float wide = std::max(1.3f, 0.0011f * (middle - eye).length()) * (0.4f + 0.6f * bright);
+		for (int s = 0; s < sides; ++s)
+		{
+			const Vec out = one * std::cos(s * TAU / sides) + two * std::sin(s * TAU / sides);
+			mesh.vertices.push_back(vertex(middle + out * wide, out, bright));
+		}
+	}
+	const auto at = [&](int r, int s) { return uint16_t(first + r * sides + s % sides); };
+	for (int r = 0; r + 1 < rows; ++r)
+		for (int s = 0; s < sides; ++s)
+			mesh.triangles.insert(mesh.triangles.end(), {at(r, s), at(r, s + 1), at(r + 1, s), at(r + 1, s), at(r, s + 1), at(r + 1, s + 1)});
+	// Seen from behind, all there is of it is its end.
+	for (int r : {0, rows - 1}) mesh.triangles.insert(mesh.triangles.end(), {at(r, 0), at(r, 1), at(r, 2), at(r, 0), at(r, 2), at(r, 3)});
+}
+
 std::unordered_map<const object_data*, std::vector<Wound>> wounds;
 
 } // namespace
@@ -936,6 +987,7 @@ void init_blood()
 	rooms.clear();
 	flying.clear();
 	crowns.clear();
+	tracers.clear();
 	standing.clear();
 	next_splat = 0;
 	now = 0;
@@ -1070,9 +1122,48 @@ void splash_up(const world_point3d& at, int16_t polygon_index, const BloodKind& 
 	}
 }
 
+void trace_bullet(int16_t projectile_index, const world_point3d& from, int16_t polygon_index, const world_point3d& to, shape_descriptor hit, float length, bool own)
+{
+	if (polygon_index == NONE) return;
+	const Vec start{float(from.x), float(from.y), float(from.z)}, end{float(to.x), float(to.y), float(to.z)};
+	const float far = (end - start).length();
+	if (far < 1) return;
+
+	auto it = std::find_if(tracers.begin(), tracers.end(), [&](const Tracer& t) { return t.projectile == projectile_index; });
+	// The number can belong to another bullet by now.
+	if (it == tracers.end() || it->moved != now || (it->begun + it->way * it->at - start).length() > 8)
+	{
+		if (it == tracers.end()) it = tracers.insert(it, Tracer{});
+		BloodKind kind{hit};
+		kind.shines = true;
+		*it = {projectile_index, find_kind(kind), own, start, (end - start).unit(), 0, 0, length, now, {}};
+	}
+	Tracer& tracer = *it;
+	tracer.was = tracer.at;
+	tracer.at += far;
+	tracer.moved = now + 1; // this tick's update_blood() is still to come
+	auto& pieces = tracer.pieces;
+	pieces.erase(std::remove_if(pieces.begin(), pieces.end(), [&](const Tracer::Piece& p) { return p.to < tracer.was - length; }), pieces.end());
+
+	Vec here = start;
+	for (float done = tracer.was; done < tracer.at && polygon_index != NONE && pieces.size() < 64;)
+	{
+		const auto& polygon = *get_polygon_data(polygon_index);
+		float part;
+		const int edge = way_out(polygon, here, end, part);
+		const float next = edge == NONE ? tracer.at : done + (tracer.at - done) * part;
+		pieces.push_back({polygon_index, done, next});
+		if (edge == NONE) break;
+		here = here + (end - here) * part;
+		done = next;
+		polygon_index = polygon.adjacent_polygon_indexes[edge];
+	}
+}
+
 void update_blood()
 {
 	++now;
+	tracers.erase(std::remove_if(tracers.begin(), tracers.end(), [](const Tracer& t) { return t.moved != now; }), tracers.end());
 	standing.clear();
 	if (drops.empty() && splats.empty() && crowns.empty()) return;
 	clear_landed();
@@ -1110,6 +1201,9 @@ bool blood_in_polygon(int16_t polygon_index)
 bool splash_in_polygon(int16_t polygon_index)
 {
 	if (standing.count(polygon_index)) return true;
+	for (const auto& tracer : tracers)
+		for (const auto& piece : tracer.pieces)
+			if (piece.polygon == polygon_index) return true;
 	const auto it = flying.find(polygon_index);
 	return it != flying.end() && std::any_of(it->second.begin(), it->second.end(), [](size_t i) { return kinds[drops[i].kind].liquid; });
 }
@@ -1146,10 +1240,14 @@ const std::vector<BloodMesh>& flying_blood(int16_t polygon_index, float fraction
 	const int16_t light = get_polygon_data(polygon_index)->floor_lightsource_index;
 	if (const auto here = standing.find(polygon_index); liquid && here != standing.end())
 		for (size_t i : here->second) add_crown(mesh_for(meshes, crowns[i].kind, light), crowns[i], fraction);
+	const Vec viewer{float(eye.x), float(eye.y), float(eye.z)};
+	if (liquid)
+		for (const auto& tracer : tracers)
+			for (const auto& piece : tracer.pieces)
+				if (piece.polygon == polygon_index) add_tracer(mesh_for(meshes, tracer.kind, light), tracer, piece, fraction, viewer);
 
 	const auto it = flying.find(polygon_index);
 	if (it == flying.end()) return meshes;
-	const Vec viewer{float(eye.x), float(eye.y), float(eye.z)};
 	const auto where = [&](const Drop& d) { return d.was + (d.at - d.was) * fraction; };
 	for (size_t i : it->second)
 	{
