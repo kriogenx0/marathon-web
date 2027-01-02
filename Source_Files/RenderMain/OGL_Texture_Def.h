@@ -140,6 +140,12 @@ struct OGL_TextureOptionsBase
 	
 	// Glow modulated using max of normal lighting intensity and this value
 	float MinGlowIntensity;
+	
+	// Bars in the glow image that rise and fall, like a meter's: how many, and
+	// the box they fill, as fractions of the picture from its top left
+	short Levels = 0;
+	float LevelsLeft = 0, LevelsTop = 0, LevelsRight = 1, LevelsBottom = 1;
+	
 	bool Awaited = false;	// its pictures are still being fetched, so they can't be loaded
 	
 	// For convenience

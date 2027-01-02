@@ -8,6 +8,21 @@ uniform float glow;
 uniform float flare;
 uniform float selfLuminosity;
 uniform float fogMode;
+uniform float time;     // seconds, starting again every 64
+uniform float repeat;   // how many bars of the glow picture rise and fall, if any
+uniform vec4 tint;      // the box they fill: left, top, right, bottom
+
+// 0 where a bar doesn't reach now.
+float levels(vec2 at) {
+	if (repeat < 0.5) { return 1.0; }
+	vec2 p = (fract(at) - tint.xy) / (tint.zw - tint.xy);
+	if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) { return 1.0; }
+	float bar = floor(p.x * repeat);
+	float turn = time * 6.28318 / 64.0;     // whole turns in 64 seconds, so it never jumps
+	float level = 0.56 + 0.24 * sin(turn * (19.0 + mod(bar * 5.0, 7.0)) + bar * 2.1)
+		+ 0.18 * sin(turn * (43.0 + mod(bar * 3.0, 11.0)) + bar * 4.7);
+	return step(1.0 - level, p.y);
+}
 varying vec3 viewXY;
 varying vec3 viewDir;
 varying vec4 vertexColor;
@@ -69,6 +84,7 @@ void main (void) {
 	vec3 key = vec3(0.0, 0.55, 0.835);
 	float diffuse = 0.25 + 0.95 * max(dot(norm, key), 0.0);
 	vec4 color = texture2D(texture0, texCoords.xy);
+	if (glow > 0.001) { color.a *= levels(texCoords.xy); }
 	color.rgb *= 0.92 + macro * 0.16;
 	// GGX with the light at the eye: half vector = view vector.
 	float a2 = rough * rough * rough * rough;
