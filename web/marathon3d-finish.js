@@ -499,7 +499,10 @@ export function createFinish(renderer) {
   }
 
   let state = null; // of the picture being drawn
+  // Phones have little memory, and these pictures are the largest that the page keeps.
+  const scale = window.marathonSaveMemory ? 0.75 : 1;
   return {
+    scale, // of the pictures against the screen
     get level() { return level; },
     // Where the world is to be drawn: null is the screen. seen: where GLCapture's World starts in f32.
     begin(width, height, f32, seen) {
@@ -508,8 +511,8 @@ export function createFinish(renderer) {
       // ShotLights.cpp: leave fire to this.
       window.Module.marathonFire = level >= LEVELS.lights;
       if (level === LEVELS.plain) { state = null; return null; }
-      make(width, height);
-      state = { f32, seen, plain: f32[seen + 34] > 0, world: true };
+      make(Math.round(width * scale), Math.round(height * scale));
+      state = { width, height, f32, seen, plain: f32[seen + 34] > 0, world: true };
       return made.first;
     },
     // The world is drawn; what comes now is in front of it. Gives where that goes.
@@ -522,8 +525,8 @@ export function createFinish(renderer) {
       u.colors.value = first.textures[2] ?? white;
       u.depths.value = first.depthTexture;
       u.soft.value = before ? made.soft.texture : white;
-      const at = viewport ?? [0, 0, width, height];
-      u.view.value.set(at[0] / width, at[1] / height, at[2] / width, at[3] / height);
+      const at = viewport ?? [0, 0, state.width, state.height];
+      u.view.value.set(at[0] / state.width, at[1] / state.height, at[2] / state.width, at[3] / state.height);
       u.size.value.set(width, height);
       matrix.fromArray(f32, seen + 2);
       u.toMap.value.copy(matrix).invert();
