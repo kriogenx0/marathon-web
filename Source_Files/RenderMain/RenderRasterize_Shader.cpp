@@ -781,6 +781,17 @@ bool setupGlow(struct view_data *view, std::unique_ptr<TextureManager>& TMgr, fl
 		s->setFloat(Shader::U_Wobble, wobble);
 		s->setFloat(Shader::U_Depth, offset - 1.0);
 		s->setFloat(Shader::U_Glow, TMgr->MinGlowIntensity());
+		if (TMgr->TextureType == OGL_Txtr_Wall) {
+			// Moving levels, such as a scanner's. The names are other shaders',
+			// so that the browser's renderer needs no new ones.
+			const OGL_TextureOptions& options = TMgr->Options();
+			s->setFloat(Shader::U_Repeat, options.Levels);
+			if (options.Levels > 0) {
+				const float box[4] = {options.LevelsLeft, options.LevelsTop, options.LevelsRight, options.LevelsBottom};
+				s->setVector4(Shader::U_Tint, box);
+				s->setFloat(Shader::U_Time, std::fmod((view->tick_count + view->heartbeat_fraction) / TICKS_PER_SECOND, 64.f));
+			}
+		}
 		return true;
 	}
 	return false;
@@ -1273,6 +1284,7 @@ bool RenderModel(rectangle_definition& RenderRectangle, short Collection, short 
 
 		s->enable();
 		s->setFloat(Shader::U_Glow, SkinPtr->MinGlowIntensity);
+		s->setFloat(Shader::U_Repeat, 0);
 		if (renderStep == kGlow) {
 			s->setFloat(Shader::U_BloomScale, SkinPtr->GlowBloomScale);
 			s->setFloat(Shader::U_BloomShift, SkinPtr->GlowBloomShift);

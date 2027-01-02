@@ -13,10 +13,10 @@ MARATHON, MARATHON2, INFINITY = {}, {}, {}
 GREEN, LIT_RED, LIT_YELLOW, LIT_WHITE = "04a80c", "c00806", "e0cc08", "e2e0d8"
 
 
-def pair(into, coll, on, off, mat="paint", **how):
+def pair(into, coll, on, off, mat="paint", glows=False, **how):
     def keep(draw):
         for number, state in ((on, True), (off, False)):
-            into.setdefault(coll, {})[number] = (lambda w, state=state: (draw(w, state), weather(w)), mat, how)
+            into.setdefault(coll, {})[number] = (lambda w, state=state: (setattr(w, "glows", glows and state), draw(w, state), weather(w)), mat, how)
         return draw
     return keep
 
@@ -75,6 +75,21 @@ def lit(w, d, colour, on=True, dim=.3):
     w.paint(d, np.clip(c * shade[..., None] + (.07 if on else .035) * (slope * np.clip(lean, 0, 1))[..., None], 0, 1), mat="glass", bare=0 if on else .3)
     if on:
         w.light = np.maximum(w.light, .7 * inside(d))
+        if w.glows:
+            y, x = np.unravel_index(np.argmin(d), d.shape)
+            a, b = X[y, x] // 64 * 64, Y[y, x] // 64 * 64       # its quarter of the picture
+            white = np.ptp(rgb(colour)) < .1
+            glow(w, inside(d), "fff6dc" if white else {GREEN: "14c02a", LIT_YELLOW: "e8b808"}.get(colour, "e0180c"),
+                 box(a + .5, b + .5, a + 63.5, b + 63.5), float(np.clip(1.1 * deep, 1.4, 3.6)), .7 if white else .9)
+
+
+def glow(w, mask, colour, panel, reach=3.2, k=1.0):
+    """Light that the game adds to the picture: it shows in the
+    dark too, and spills softly onto what is round it. mask: what gives light;
+    panel: the spill stays on this. make.py makes the glow picture of it."""
+    spill = .35 * blur(mask, reach * .35) + .65 * blur(mask, reach)
+    light = k * np.clip(.1 * mask + spill * (1 - .75 * mask), 0, 1) * step(0, -reach * .6, panel)
+    w.halos[colour] = np.maximum(w.halos.get(colour, 0), light)
 
 
 def part(w, d, h=1.2, bevel=1, colour=None, mat="paint", wear=0):
@@ -176,7 +191,7 @@ def house(w, x0, y0, x1, y1, h=2.2, bevel=3):
 
 
 # -- Marathon: the ship's switches --
-@pair(MARATHON, 8, 1, 2, "steel", tone=2, drip=.5, wear=.8)
+@pair(MARATHON, 8, 1, 2, "steel", glows=True, tone=2, drip=.5, wear=.8)
 def ship_switches(w, on):
     # A window, a door and a slider.
     house(w, .6, .6, 62.6, 62.6)
@@ -255,7 +270,7 @@ def ship_switches(w, on):
         part(w, box(x, 114, x + 1.3, 125.3, .3), 1.4, .5, "d5d4d0", "steel")
 
 
-@pair(MARATHON, 8, 5, 6, "cast", tone=2, keep=.6, drip=.4)
+@pair(MARATHON, 8, 5, 6, "cast", glows=True, tone=2, keep=.6, drip=.4)
 def ship_chip_slots(w, on):
     for x in (0, 64):
         for y in (0, 64):
@@ -311,6 +326,7 @@ def alien_switches(w, on):
             if on:
                 w.up(d, .9, .6, area=False).paint(d, "d98a1c", mat="glass", bare=0)
                 w.light = np.maximum(w.light, .8 * inside(d))
+                glow(w, inside(d), "e87c10", box(x + 1, 1, x + 63, 63, 1), 2.6, 1.1)
             else:
                 w.up(d, -.9, .6, area=False).paint(d, "2b2b2b", .6)
         c = x + 31.5
@@ -337,6 +353,7 @@ def alien_switches(w, on):
         k = np.exp(-((X - 31) / 4.2) ** 2 - ((Y - 108) / 2.2) ** 2)
         w.ink += rgb("ff2a1a") * k[..., None]
         w.light = np.maximum(w.light, k)
+        glow(w, k, "e0180c", box(21.5, 103, 40.5, 113), 2.6, .9)
     # A great eye that opens.
     house(w, 65, 65, 126.5, 127)
     for line in ([(71.5, 64), (71.5, 128)], [(64, 101), (78, 101)], [(115, 101), (128, 101)], [(95.5, 64), (95.5, 69)], [(95.5, 119), (95.5, 128)]):
@@ -350,6 +367,7 @@ def alien_switches(w, on):
         k = sum(np.exp(-((X - a) ** 2 + (Y - b) ** 2) / 7.5) for a, b in ((92.4, 97.5), (99.8, 98), (95.8, 104.8)))
         w.ink += rgb("ff2016") * np.clip(k, 0, 1.1)[..., None]
         w.light = np.maximum(w.light, np.clip(k, 0, 1))
+        glow(w, np.clip(k, 0, 1), "e0180c", disc(96, 101, 15.5), 3, .9)
     else:
         w.dome(96, 101, 16.3, 7, "a46f35", mat="hide")
         w.seam(both(path([(79, 101), (113, 101)], .1), disc(96, 101, 16.3)), 1.6, .8)
@@ -459,6 +477,7 @@ def pins(w, xs, ys, inner, outer, pads):
 
 def wires(w, whole):
     """A bay of cables and meters in the lower half; shot up, it is scrap."""
+    w.glows = False         # its small lamps are not a switch's
     bay = row(64, 128)
     w.area(bay)
     above = {k: getattr(w, k).copy() for k in ("h", "ink", "a", "mul", "fine", "r", "bare", "light", "edges")}
@@ -608,7 +627,7 @@ def lava_switches(w, on):
     wires(w, on)
 
 
-@pair(MARATHON2, 19, 0, 1, "concrete", tone=2, keep=.85, drip=.4)
+@pair(MARATHON2, 19, 0, 1, "concrete", glows=True, tone=2, keep=.85, drip=.4)
 def sewage_switches(w, on):
     colour = GREEN if on else LIT_RED
     # A great valve.
@@ -710,6 +729,37 @@ def flesh_lever(w, on):
     lit(w, disc(39.5, 44.5, 1.1), LIT_YELLOW, on, .25)
 
 
+def ruin(w, on, star_):
+    """Infinity's star is carved in old stone: broken outlines in red, cracked
+    and worn down, and a star that fades into the surface. The shapes are the
+    earlier picture's, with edges cut sharp."""
+    d = box(.6, 64.6, 63.4, 127.4, .6)
+    m = inside(d)
+    n = lambda k, *a, **kw: noise(w.n(k), *a, **kw)
+    p = before(w)
+    red = blur(p[..., 0] - np.maximum(p[..., 1], p[..., 2]), .22)
+    chips = .045 * n(80, 20, 160, .7) + .03 * n(81, 80, 400, .3)
+    piece = step(.36, .45, red + chips)                     # what is left of the red
+    cut = step(.13, .05, lum(p) + .5 * chips)               # the carved grooves
+    ragged = abs(n(82, 3, 70, 1.25))
+    crack = step(.05, .012, ragged) * step(-.1, .5, n(83, 2, 9)) * (1 - .5 * cut)
+    pit = step(1.9, 2.5, n(84, 30, 200, .5))
+    grain = 1 + .09 * n(85, 6, 90, .7) + .07 * n(86, 90, 500, .1)
+    stone = p * 1.3 + rgb("1a0503") * .9
+    bright = np.stack([np.clip(red * 1.15 + .2, 0, .86), .09 * piece + p[..., 1] * .5, .06 * piece + p[..., 2] * .5], -1)
+    col = stone * (1 - piece[..., None]) + bright * piece[..., None]
+    col = col * (grain * (1 - .6 * crack) * (1 - .45 * pit) * (1 - .45 * cut * (not on)))[..., None]
+    w.paint(d, np.clip(col, 0, 1), mat="rock", bare=.45, edge=False)
+    w.ignore(d)
+    w.h += m * (1.5 * blur(piece, .18) - 1.3 * blur(cut, .2) - .8 * crack - .5 * pit + .16 * n(87, 8, 120, 1))
+    worn = np.clip(-(star_ + .7 * w.warp[0]) / 2.6, 0, 1)
+    w.h += 1.5 * np.sin(worn * np.pi / 2)
+    if on:
+        green = np.clip(p[..., 1] - p[..., 0], 0, 1) * m
+        w.light = np.maximum(w.light, np.clip(green * 1.3, 0, .6))
+        glow(w, np.clip(green * 1.6, 0, 1) ** 1.5, "14c02a", d, 5, .8)
+
+
 def star(w, on, octagon):
     """A red wheel, and a star of glass over it that glows green."""
     cx, cy = 32, 96
@@ -721,19 +771,23 @@ def star(w, on, octagon):
     point = 9.5 + 17.5 * np.clip(1 - abs(((a + np.pi / 8) % (np.pi / 4)) - np.pi / 8) / (np.pi / 8), 0, 1) ** 2.2
     long_ = np.where(np.round(a / (np.pi / 4)).astype(int) % 2 == 0, 1.06, 1)
     star_ = (np.hypot(x, y) - point * long_) * .55
-    rim = both(np.maximum(20.3 - r, r - 26.3), 1.5 - spoke)
-    hub = both(np.maximum(9 - r, r - 17.5), 2.2 - spoke)
-    w.up(r - 27.4, -1.6, 1.4, area=False)
-    for d, c in ((rim, "e01510"), (hub, "a8120e")):
-        w.up(d, 2, 1.2, area=False).paint(d, c, mat="gloss", bare=.4)
-        w.light = np.maximum(w.light, .5 * inside(d))
-    w.up(star_, 3, 2.2, area=False)
-    if on:
-        k = np.exp(-(np.hypot(x, y) / 8.5) ** 1.5)[..., None]       # only the middle glows
-        w.paint(star_, rgb("0b3d10") * (1 - k) + rgb("25c832") * k, mat="glass", bare=0)
-        w.light = np.maximum(w.light, .7 * k[..., 0] * inside(star_))
+    if octagon:
+        ruin(w, on, star_)
     else:
-        w.paint(star_, "0c0d0d", mat="glass", bare=.3)
+        rim = both(np.maximum(20.3 - r, r - 26.3), 1.5 - spoke)
+        hub = both(np.maximum(9 - r, r - 17.5), 2.2 - spoke)
+        w.up(r - 27.4, -1.6, 1.4, area=False)
+        for d, c in ((rim, "e01510"), (hub, "a8120e")):
+            w.up(d, 2, 1.2, area=False).paint(d, c, mat="gloss", bare=.4)
+            w.light = np.maximum(w.light, .5 * inside(d))
+        w.up(star_, 3, 2.2, area=False)
+        if on:
+            k = np.exp(-(np.hypot(x, y) / 8.5) ** 1.5)[..., None]       # only the middle glows
+            w.paint(star_, rgb("0b3d10") * (1 - k) + rgb("25c832") * k, mat="glass", bare=0)
+            w.light = np.maximum(w.light, .7 * k[..., 0] * inside(star_))
+            glow(w, k[..., 0] * inside(star_), "14c02a", box(1, 65, 63, 127, 1), 5, .8)
+        else:
+            w.paint(star_, "0c0d0d", mat="glass", bare=.3)
     # A round hub in the middle: a collar that catches the light from above
     # left, and a polished boss with a glint. Lit, the star is only a smooth
     # glow, as Bungie's is.
@@ -809,8 +863,8 @@ def flesh(w, on, posts):
     tendons(w, on, posts)
 
 
-pair(MARATHON2, 21, 0, 1, "hide", tone=2.2, keep=.8, drip=0)(lambda w, on: flesh(w, on, False))
-pair(INFINITY, 21, 0, 1, "hide", tone=2.2, keep=.8, drip=0)(lambda w, on: flesh(w, on, True))
+pair(MARATHON2, 21, 0, 1, "hide", glows=True, tone=2.2, keep=.8, drip=0)(lambda w, on: flesh(w, on, False))
+pair(INFINITY, 21, 0, 1, "hide", glows=True, tone=2.2, keep=.8, drip=0)(lambda w, on: flesh(w, on, True))
 
 
 # -- Infinity --
@@ -849,6 +903,9 @@ def framed_eye(w, on, x, colour, see=False):
     else:
         lit(w, box(x + 18.8, 18.8, x + 21.5, 43, .9), LIT_WHITE, on, .07)
     eye_(w, on, x + 31.7, 31, rings=see)
+    if see and on:
+        for d in (disc(x + 31.7, 31, 5.6), box(x + 18.8, 18.8, x + 21.5, 43, .9)):
+            glow(w, inside(d), "fff6dc", box(x + 13.3, 12.3, x + 50, 48.8, .4), 3.6, .7)
 
 
 def machinery(w, on, d, knob, boxes, slide):
@@ -874,7 +931,7 @@ def infinity_water(w, on):
     wires(w, on)
 
 
-@pair(INFINITY, 18, 0, 1, "paint", tone=2, keep=.75, drip=.5)
+@pair(INFINITY, 18, 0, 1, "paint", glows=True, tone=2, keep=.75, drip=.5)
 def infinity_lava(w, on):
     framed_eye(w, on, 0, "a8460f")
     w.area(box(64, 0, 128, 64), "cast")
@@ -1009,5 +1066,5 @@ def station(w, on, clean):
         old(w, box(a + .2, 98.8, b - .2, 125.8, .5), 1.9, 1.15, mat="steel")
 
 
-pair(INFINITY, 19, 0, 1, "concrete", tone=2.2, keep=.9, drip=.6)(lambda w, on: station(w, on, False))
-pair(INFINITY, 20, 0, 1, "paint", tone=2, keep=.7, drip=.4)(lambda w, on: station(w, on, True))
+pair(INFINITY, 19, 0, 1, "concrete", glows=True, tone=2.2, keep=.9, drip=.6)(lambda w, on: station(w, on, False))
+pair(INFINITY, 20, 0, 1, "paint", glows=True, tone=2, keep=.7, drip=.4)(lambda w, on: station(w, on, True))

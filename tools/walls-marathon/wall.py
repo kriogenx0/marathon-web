@@ -209,6 +209,7 @@ class Wall:
         self.bare = zero() + 1          # takes wear and dirt
         self.light = zero()             # gives light: no dirt or shade
         self.glow = np.zeros((N, N, 3), np.float32)     # what also shows in the dark
+        self.halos = {}                 # {colour: light added to the picture}, from switches.glow
         self.warp = [noise(self.n(90 + i), 3, 90, 1.1) for i in range(2)]
         self.made_of(mat)
 

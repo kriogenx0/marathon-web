@@ -52,7 +52,18 @@ def draw(job):
     w.before = os.path.join(HERE, "upscaled", game, f"c{coll:02}_b{number:03}.jpg")
     fn(w)
     colour, mat = w.finish()
-    return coll, number, original, colour, mat, w.glow if w.glow.any() else None
+    return coll, number, original, colour, mat, w.glow if w.glow.any() else None, w.halos or None
+
+
+def glow_picture(lights):
+    """{colour: how strong, as opacity}. Each point has its strongest colour."""
+    levels = 256 // len(lights)
+    small = [np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).resize((GLOW_SIZE, GLOW_SIZE), Image.LANCZOS)) for a in lights.values()]
+    which, a = np.argmax(small, 0), np.max(small, 0).astype(int)
+    im = Image.fromarray((which * levels + (a * (levels - 1) + 127) // 255).astype(np.uint8), "P")
+    im.putpalette(b"".join(bytes.fromhex(c) * levels for c in lights))
+    im.info["transparency"] = bytes(k * 255 // (levels - 1) for k in range(levels)) * len(lights)
+    return im
 
 
 def picture(a, size=None):
@@ -92,7 +103,9 @@ def main(args):
         if preview:
             side, cols = int(os.environ.get("SHEET", 500)), 3
             sheet = Image.new("RGB", (cols * (side + 6), -(-len(jobs) // cols) * (side + 6)))
-            for i, (_, _, original, colour, mat, _) in enumerate(done):
+            for i, (_, _, original, colour, mat, _, halos) in enumerate(done):
+                if halos:
+                    colour = colour + sum(wall.rgb(c) * a[..., None] for c, a in halos.items())
                 im = picture(lit(colour, mat), side)
                 im.paste(Image.open(original).convert("RGB").resize((110, 110), Image.LANCZOS), (side - 110, side - 110))
                 sheet.paste(im, (i % cols * (side + 6), i // cols * (side + 6)))
@@ -100,7 +113,7 @@ def main(args):
             return
         textures, mml = os.path.join(plugin, "textures"), os.path.join(plugin, "textures.mml")
         text = open(mml).read()
-        for c, b, _, colour, mat, glow in done:
+        for c, b, _, colour, mat, glow, halos in done:
             base = os.path.join(textures, f"c{c:02}_b{b:03}")
             picture(colour).save(base + "_albedo.jpg", quality=COLOUR_QUALITY, optimize=True, progressive=True)
             picture(mat, RELIEF_SIZE).save(base + "_bump.jpg", quality=RELIEF_QUALITY, optimize=True, subsampling=0)
@@ -109,11 +122,15 @@ def main(args):
             if glow is not None:        # as the terminals' (tools/terminals/fronts.py)
                 lights(glow).save(base + "_glow.png", optimize=True)
                 line = line.replace("/>", f' glow_image="{name}_glow.png" minimum_glow_intensity="0.7"/>')
+            elif halos:            # light that is added to the picture
+                glow_picture(halos).save(base + "_glow.png", optimize=True)
+                line = line.replace("/>", f' glow_image="{name}_glow.png" glow_blend="1" minimum_glow_intensity="{GLOW_LEAST}"/>')
             text = re.sub(rf'<texture coll="{c}" bitmap="{b}" [^>]*/>', line, text)
         open(mml, "w").write(text)
 
 
 COLOUR_QUALITY, RELIEF_SIZE, RELIEF_QUALITY = 72, 512, 78
+GLOW_SIZE, GLOW_LEAST = 1024, .9      # GLOW_LEAST: how bright it stays in the dark
 
 if __name__ == "__main__":
     main(sys.argv[1:])
