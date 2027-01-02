@@ -791,8 +791,15 @@ void parse_mml_opengl_model(const InfoTree& root)
 			continue;
 		if (!seqmap.read_indexed("model_seq", e.ModelSequence, MAXIMUM_SHAPES_PER_COLLECTION, true))
 			continue;
-		entry.SequenceMap.push_back(e);
+		bool other = false;
+		seqmap.read_attr("other", other);
+		if (!other) entry.SequenceMap.push_back(e);
 		if (!def.Lit) continue;
+		if (other)
+		{
+			for (const SequenceMapEntry& first : entry.SequenceMap)
+				if (first.Sequence == e.Sequence) { def.Poses->others[first.ModelSequence].push_back(e.ModelSequence); break; }
+		}
 		bool solid = true, varied = false;
 		seqmap.read_attr("solid", solid);
 		seqmap.read_attr("varied", varied);

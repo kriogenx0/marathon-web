@@ -7,6 +7,7 @@ import numpy as np
 
 import fighter1
 import hunter1
+import falls
 import kit
 from fighter import ramp
 from kit import A, Biped, Creature, Glow, Material, chain, fold, loft_y, noise, put_away, scatter, sides, smooth, tube
@@ -427,10 +428,13 @@ def lying(yaw=0.0):
     return hunter1.bled(w, q)
 
 
+REEL = dict(gores="bleed", broken=True, pelvis=(0, 440, -40), hips=turn(-4), chest=turn(-16, 10), head=turn(-8), foot_l=(50, 60, 110), toes_l=turn(14), foot_r=(-50, 130, -60), toes_r=turn(40),
+            prop=(170, 505, 60), prop_way=(.55, .05, .85), prop_side=(0, 1, 0), hold_l=((.5, 0, .85), (0, -1, 0), *INSIDE), hand_r=(-170, 520, 70), elbow_l=(.6, -.6, -.6), elbow_r=(-1, -.7, -.3), knee_l=(.2, 0, 1), knee_r=(-.3, 0, 1))
+
+
 def dying():
     """The chest and the bubble burst; it is thrown off its feet and falls on its back with its legs in the air."""
-    return [pose(gores="bleed", broken=True, pelvis=(0, 440, -40), hips=turn(-4), chest=turn(-16, 10), head=turn(-8), foot_l=(50, 60, 110), toes_l=turn(14), foot_r=(-50, 130, -60), toes_r=turn(40),
-                 prop=(170, 505, 60), prop_way=(.55, .05, .85), prop_side=(0, 1, 0), hold_l=((.5, 0, .85), (0, -1, 0), *INSIDE), hand_r=(-170, 520, 70), elbow_l=(.6, -.6, -.6), elbow_r=(-1, -.7, -.3), knee_l=(.2, 0, 1), knee_r=(-.3, 0, 1)),
+    return [pose(**REEL),
             pose(gores="bleed", broken=True, opened="R", pelvis=(0, 300, -90), hips=turn(-52), chest=turn(-70, 4), head=turn(-96), foot_l=(70, 60, 60), toes_l=turn(6), foot_r=(-70, 40, 20), toes_r=turn(10),
                  prop=(230, 350, -40), prop_way=(.3, .95, .1), prop_side=(-.5, .1, -.9), hand_l=(220, 330, -130), hand_r=(-190, 330, -40), elbow_l=(.7, -.5, .2), elbow_r=(-.7, -.6, .1), knee_l=(.2, 1, .8), knee_r=(-.3, 1, .8)),
             pose(gores="bleed", broken=True, opened="LR", pelvis=(0, 96, 0), hips=turn(-80), chest=turn(-84), head=turn(-86, 12), foot_l=(90, 330, 250), toes_l=turn(-60), foot_r=(-90, 210, 330), toes_r=turn(-50),
@@ -445,19 +449,30 @@ def laid_open(poses):
     return poses
 
 
+def soft(keys):
+    poses = SHARDS.run(RIG, laid_open(kit.play(BASE, pose(**STAND), keys, 4)), "Glass")
+    for w in poses:  # the bubble bursts at once
+        w["Glass"] = kit.AWAY
+        kit.carry(RIG, w, "Crack")
+    return poses
+
+
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    body = falls.Body(RIG, mesh, BODY, lambda **k: SHARDS.away([pose(**k)])[0], props=["Gun"], loose=["Bit"])
+    ways = body.ways({**REEL, "opened": "LR"}, soft) + [falls.turned_over(RIG, soft, SHARDS.away(dying()))]
+    return {5: ways, 6: falls.last_of(ways)}
+
+
 def sequences():
     shots = [fire(f, b) for f, b in ((0, 0), (.5, .2), (1, 1), (.85, .7), (.3, .3))]
     lobs = [fire(f, b) for f, b in ((0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (.6, .3), (1, 1), (.8, .8), (.3, .5), (0, .2))]
-    out = {0: ("running", run()), 1: ("standing", [pose(**STAND)]), 2: ("firing", shots), 5: ("dying", kit.play(BASE, pose(**STAND), dying(), 4)), 6: ("dead", [lying()] * 4), 7: ("unused", 1),
+    out = {0: ("running", run()), 1: ("standing", [pose(**STAND)]), 2: ("firing", shots), 5: ("dying", soft(dying())), 6: ("dead", [lying()] * 4), 7: ("unused", 1),
            8: ("being hit", [pose(**HIT)]), 9: ("firing a grenade", lobs)}
     done = {}
     for k, (name, poses) in out.items():
         if not isinstance(poses, int):
-            poses = SHARDS.run(RIG, laid_open(poses), "Glass") if k == 5 else SHARDS.away(poses)
-        if k == 5:
-            for w in poses:  # the bubble bursts at once
-                w["Glass"] = kit.AWAY
-                kit.carry(RIG, w, "Crack")
+            poses = poses if k == 5 else SHARDS.away(poses)
         done[k] = (name, poses)
     return done
 
@@ -547,5 +562,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("trooper", "The first game's Pfhor trooper", 26, RIG, parts, sequences(), MATERIALS, first=True, stays="The grenade (3) and the blood splash (4) stay sprites.", detail=1.1, scale=.975,
+    Creature("trooper", "The first game's Pfhor trooper", 26, RIG, parts, sequences(), MATERIALS, others=others, first=True, stays="The grenade (3) and the blood splash (4) stay sprites.", detail=1.1, scale=.975,
              flash=(SHOT, (.95, .72, .12), 290)).main()

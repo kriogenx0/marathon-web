@@ -11,6 +11,12 @@
       <seq_map seq="1" model_seq="1"/>  <!-- jolted -->
       <seq_map seq="2" model_seq="2"/>  <!-- dying -->
       <seq_map seq="3" model_seq="3"/>  <!-- dead -->
+      <seq_map seq="2" model_seq="4" other="true"/>
+      <seq_map seq="2" model_seq="5" other="true"/>
+      <seq_map seq="2" model_seq="6" other="true"/>
+      <seq_map seq="3" model_seq="7" other="true"/>
+      <seq_map seq="3" model_seq="8" other="true"/>
+      <seq_map seq="3" model_seq="9" other="true"/>
       <skin clut="0" normal_image="models/leader0.jpg" glow_image="models/leader-surface.jpg"/>
     </model>
   </opengl>

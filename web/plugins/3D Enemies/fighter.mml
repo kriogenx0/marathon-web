@@ -16,6 +16,20 @@
       <seq_map seq="6" model_seq="6"/>  <!-- dead (hard) -->
       <seq_map seq="7" model_seq="7"/>  <!-- stationary -->
       <seq_map seq="12" model_seq="7"/>  <!-- teleporting -->
+      <seq_map seq="3" model_seq="8" other="true"/>
+      <seq_map seq="3" model_seq="9" other="true"/>
+      <seq_map seq="3" model_seq="10" other="true"/>
+      <seq_map seq="3" model_seq="11" other="true"/>
+      <seq_map seq="5" model_seq="12" other="true"/>
+      <seq_map seq="5" model_seq="13" other="true"/>
+      <seq_map seq="5" model_seq="14" other="true"/>
+      <seq_map seq="5" model_seq="15" other="true"/>
+      <seq_map seq="1" model_seq="16" other="true"/>
+      <seq_map seq="1" model_seq="17" other="true"/>
+      <seq_map seq="1" model_seq="18" other="true"/>
+      <seq_map seq="6" model_seq="19" other="true"/>
+      <seq_map seq="6" model_seq="20" other="true"/>
+      <seq_map seq="6" model_seq="21" other="true"/>
       <flash model_seq="2" frame="1" x="222" y="155" z="785" reach="300" red="0.5" green="0.48" blue="0.32"/>
       <flash model_seq="2" frame="2" x="207" y="146" z="802" reach="300" red="0.5" green="0.48" blue="0.32"/>
       <flash model_seq="2" frame="3" x="166" y="121" z="845" reach="300" red="0.5" green="0.48" blue="0.32"/>

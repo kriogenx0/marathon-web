@@ -431,6 +431,8 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 #ifdef HAVE_OPENGL
 				if (ModelPtr)
 				{
+					if (ModelPtr->Poses && object >= objects && object < objects + MAXIMUM_OBJECTS_PER_MAP)
+						ModelSequence = ModelPtr->Poses->way_to_show(ModelSequence, short(object - objects));
 					render_object->rectangle.ModelSequence = ModelSequence;
 					render_object->rectangle.ModelFrame = data.Frame;
 					render_object->rectangle.NextModelFrame = data.NextFrame;
@@ -458,7 +460,9 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 						render_object->rectangle.NextModelFrame = std::min<short>(render_object->rectangle.ModelFrame + 1, last);
 						render_object->rectangle.MixFrac = at - render_object->rectangle.ModelFrame;
 					}
-					render_object->rectangle.Azimuth = facing;
+					auto& rect = render_object->rectangle;
+					rect.Motion = follow_motion(object, *ModelPtr, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac, facing, rel_origin, transformed_origin.x);
+					rect.Azimuth = rect.Motion ? rect.Motion->facing() : facing;
 					render_object->rectangle.Variety = object->variety / 65536.f;
 					render_object->rectangle.Creature = render_object->rectangle.Carrier = object;
 					render_object->rectangle.LightDepth = LightDepth;

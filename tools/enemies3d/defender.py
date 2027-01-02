@@ -2,6 +2,7 @@
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
+import falls
 import kit
 from kit import A, Creature, Glow, Material, rest, smooth, tube
 from rig import Part, Skeleton, noise, turn, unit
@@ -242,6 +243,11 @@ def dying():
     return out
 
 
+def others(mesh):
+    """It may also fall apart leaning another way."""
+    return {6: falls.in_the_air(RIG, dying(), 420)}
+
+
 def sequences():
     whole = pose()
     return {0: ("moving", [whole]), 2: ("firing", [pose(shine, Arm=turn(-4 * shine)) for shine in (0, .3, .6, 1, .9, .6, 0)]),
@@ -328,5 +334,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("defender", "The S'pht'Kr defender", 10, RIG, parts, sequences(), MATERIALS, stays="Its shot (4), its burst (5) and the sparks (7) stay sprites.", detail=1.0,
+    Creature("defender", "The S'pht'Kr defender", 10, RIG, parts, sequences(), MATERIALS, others=others, stays="Its shot (4), its burst (5) and the sparks (7) stay sprites.", detail=1.0,
              flash=(SHOT, (.12, 1.8, .22), 520)).main()

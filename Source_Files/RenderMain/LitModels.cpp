@@ -47,10 +47,14 @@ namespace {
 // Moments kept from one frame of the sprite to the next. Bones turn between
 // them; in between vertices move straight, which over so little doesn't show.
 constexpr short STEPS = 2;
+constexpr uint64_t RECENT = MACHINE_TICKS_PER_SECOND / 4; // a pose drawn so lately may still be on its way to the screen
 
 constexpr float BEFORE = 600; // how far before the spot where the game says it hits, a shot can meet the model
 
 static_assert(MOST_WOUNDS == Shader::MOST_WOUNDS);
+
+// So far away is a bone whose part of the body doesn't show.
+constexpr float HIDDEN = 1e5f;
 
 struct PosedVertex {
 	GLshort position[3];
@@ -73,11 +77,31 @@ GLuint fill_buffer(GLenum target, const void* data, size_t bytes)
 
 } // namespace
 
+// The bones come in the order in which the model's tree is walked.
+static std::vector<short> parents_of(const Model3D& model)
+{
+	std::vector<short> parents, stack;
+	short parent = NONE;
+	for (const auto& bone : model.Bones)
+	{
+		if (TEST_FLAG(bone.Flags, Model3D_Bone::Pop))
+		{
+			parent = stack.empty() ? NONE : stack.back();
+			if (!stack.empty()) stack.pop_back();
+		}
+		if (TEST_FLAG(bone.Flags, Model3D_Bone::Push)) stack.push_back(parent);
+		parents.push_back(parent);
+		parent = short(parents.size()) - 1;
+	}
+	return parents;
+}
+
 // The model has every triangle's corners apart; most share a vertex.
 void ModelPoses::weld(Model3D& model)
 {
 	std::map<std::tuple<GLushort, GLfloat, GLfloat>, GLushort> vertices;
 	std::vector<GLushort> indices;
+	_parents = parents_of(model);
 	std::vector<std::array<GLfloat, 4>> coordinates; // and where the vertex is at rest
 	_corners.clear();
 	for (GLushort corner : model.VertIndices)
@@ -92,6 +116,7 @@ void ModelPoses::weld(Model3D& model)
 		indices.push_back(added.first->second);
 	}
 	_index_count = GLsizei(indices.size());
+	_indices = indices;
 	_index_buffer = fill_buffer(GL_ELEMENT_ARRAY_BUFFER_ARB, indices.data(), indices.size() * sizeof(GLushort));
 	// Positions are kept in 16 bits. Limbs can reach past the box around the model.
 	float furthest = 1;
@@ -111,19 +136,223 @@ void ModelPoses::weld(Model3D& model)
 	_texture_buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, coordinates.data(), coordinates.size() * sizeof(coordinates[0]));
 }
 
-bool ModelPoses::find_place(Model3D& model, short sequence, short frame, short next_frame, float mix, const float (&from)[3], const float (&way)[3], float reach, float (&place)[3], float (&behind)[3]) const
+static void find_turn(const GLshort (&angles)[3], float (&turn)[4])
 {
-	if (!model.FindPositions_Sequence(true, sequence, frame, mix, next_frame)) model.FindPositions_Neutral(true);
-	const auto& points = model.Positions;
+	// Around z, then x, then y.
+	const auto half = [](GLshort angle) { return angle * float(M_PI) / FULL_CIRCLE; };
+	const float cx = std::cos(half(angles[0])), sx = std::sin(half(angles[0])), cy = std::cos(half(angles[1])), sy = std::sin(half(angles[1])), cz = std::cos(half(angles[2])), sz = std::sin(half(angles[2]));
+	const float w = cx * cz, x = sx * cz, y = -sx * sz, z = cx * sz;
+	turn[0] = cy * w - sy * y;
+	turn[1] = cy * x + sy * z;
+	turn[2] = cy * y + sy * w;
+	turn[3] = cy * z - sy * x;
+}
+
+static float between_turns(const BonePose& a, const BonePose& b) // the cosine of half the angle
+{
+	return a.turn[0] * b.turn[0] + a.turn[1] * b.turn[1] + a.turn[2] * b.turn[2] + a.turn[3] * b.turn[3];
+}
+
+static bool is_hidden(const BonePose& bone)
+{
+	return std::max({std::fabs(bone.offset[0]), std::fabs(bone.offset[1]), std::fabs(bone.offset[2])}) > HIDDEN;
+}
+
+static BonePose mix_bones(const BonePose& a, const BonePose& b, float share)
+{
+	BonePose bone;
+	const float cosine = between_turns(a, b), angle = std::acos(std::min(std::fabs(cosine), 1.f));
+	float first = 1 - share, second = share;
+	if (angle > 0.01f) first = std::sin(first * angle) / std::sin(angle), second = std::sin(second * angle) / std::sin(angle);
+	if (cosine < 0) second = -second;
+	float length = 0;
+	for (int c = 0; c < 4; ++c) bone.turn[c] = first * a.turn[c] + second * b.turn[c], length += bone.turn[c] * bone.turn[c];
+	for (float& c : bone.turn) c /= std::sqrt(length);
+	for (int c = 0; c < 3; ++c) bone.offset[c] = a.offset[c] + (b.offset[c] - a.offset[c]) * share;
+	return bone;
+}
+
+short ModelPoses::way_to_show(short sequence, short object) const
+{
+	const auto found = others.find(sequence);
+	if (found == others.end() || object < 0) return sequence;
+	// The golden ratio: neighbours, which often are of one troop, each get another.
+	const uint32_t spread = uint16_t((uint32_t(object) * 2654435769u) >> 16);
+	const size_t way = spread * (found->second.size() + 1) >> 16;
+	return way ? found->second[way - 1] : sequence;
+}
+
+PoseMoment ModelPoses::moment_of(const Model3D& model, short sequence, short frame, short next_frame, float mix) const
+{
+	const short frames = std::max<short>(const_cast<Model3D&>(model).NumSeqFrames(sequence), 1);
+	frame = PIN(frame, 0, frames - 1);
+	next_frame = PIN(next_frame, 0, frames - 1);
+	short step = short(std::lround(std::clamp(mix, 0.f, 1.f) * WHOLE_STEP));
+	if (step == WHOLE_STEP) frame = next_frame;
+	if (step == WHOLE_STEP || frame == next_frame) step = 0;
+	if (!step) next_frame = frame;
+	return {sequence, frame, next_frame, step};
+}
+
+void ModelPoses::find_bones(const Model3D& model, PoseMoment moment, std::vector<BonePose>& bones)
+{
+	const auto [sequence, frame, next_frame, step] = moment;
+	const size_t count = model.Bones.size();
+	bones.assign(count + 1, BonePose());
+	if (const_cast<Model3D&>(model).NumSeqFrames(sequence) <= 0) return;
+	const auto &here = model.SeqFrames[model.SeqFrmPointers[sequence] + frame], &next = model.SeqFrames[model.SeqFrmPointers[sequence] + next_frame];
+	const float mix = float(step) / WHOLE_STEP;
+	const auto set = [&](BonePose& bone, const Model3D_Frame& a, const Model3D_Frame& b) {
+		BonePose first, second;
+		find_turn(a.Angles, first.turn);
+		std::copy_n(a.Offset, 3, first.offset);
+		if (!step) { bone = first; return; }
+		find_turn(b.Angles, second.turn);
+		std::copy_n(b.Offset, 3, second.offset);
+		if (is_hidden(first) == is_hidden(second)) bone = mix_bones(first, second, mix);
+		// What shows in one of them only, as a flash does, shows close to that one.
+		else if (is_hidden(second)) bone = mix < 0.25f ? first : second;
+		else bone = mix > 0.75f ? second : first;
+	};
+	if ((here.Frame + 1) * count > model.Frames.size() || (next.Frame + 1) * count > model.Frames.size()) return;
+	for (size_t k = 0; k < count; ++k) set(bones[k], model.Frames[here.Frame * count + k], model.Frames[next.Frame * count + k]);
+	set(bones[count], here, next);
+}
+
+float ModelPoses::apart(const std::vector<BonePose>& a, const std::vector<BonePose>& b) const
+{
+	float most = 0;
+	for (size_t k = 0; k < std::min(a.size(), b.size()); ++k)
+	{
+		if (is_hidden(a[k]) || is_hidden(b[k])) continue;
+		most = std::max(most, 2 * std::acos(std::min(std::fabs(between_turns(a[k], b[k])), 1.f)) * 180 / float(M_PI));
+		// A fist's width counts as much as a quarter of a right angle.
+		most = std::max(most, std::hypot(a[k].offset[0] - b[k].offset[0], a[k].offset[1] - b[k].offset[1], a[k].offset[2] - b[k].offset[2]) / 5);
+	}
+	return most;
+}
+
+void ModelPoses::blend(const std::vector<BonePose>& from, const std::vector<BonePose>& to, float share, std::vector<BonePose>& bones) const
+{
+	// What didn't show before, such as another gun, is at once where it belongs.
+	bones = to;
+	if (from.size() != to.size()) return;
+	std::vector<bool> at_once(to.size());
+	for (size_t k = 0; k < to.size(); ++k)
+	{
+		const short parent = k < _parents.size() ? _parents[k] : short(NONE);
+		at_once[k] = is_hidden(from[k]) || is_hidden(to[k]) || (parent != NONE && at_once[parent]);
+		if (!at_once[k]) bones[k] = mix_bones(from[k], to[k], share);
+	}
+}
+
+float ModelPoses::first_flash(const Model3D& model, short sequence) const
+{
+	const auto first = flashes.lower_bound({sequence, 0});
+	if (first == flashes.end() || first->first.first != sequence) return 1e3f;
+	return float(first->first.second) / std::max(const_cast<Model3D&>(model).NumSeqFrames(sequence) - 1, 1);
+}
+
+void ModelPoses::bend(Model3D& model, const std::vector<BonePose>* bones, std::vector<BentVertex>& vertices) const
+{
+	vertices.resize(_corners.size());
+	if (model.VtxSrcIndices.empty())
+	{
+		// It has nothing that could bend.
+		const bool normals = model.Normals.size() == model.Positions.size();
+		for (size_t i = 0; i < _corners.size(); ++i)
+		{
+			std::copy_n(&model.Positions[_corners[i] * 3], 3, vertices[i].position);
+			if (normals) std::copy_n(&model.Normals[_corners[i] * 3], 3, vertices[i].normal);
+			else std::fill_n(vertices[i].normal, 3, 0.f);
+		}
+		return;
+	}
+
+	using Matrix = Model3D_Transform;
+	const auto multiply = [](const Matrix& a, const Matrix& b) {
+		Matrix product;
+		for (int i = 0; i < 3; ++i)
+			for (int j = 0; j < 4; ++j)
+				product.M[i][j] = a.M[i][0] * b.M[0][j] + a.M[i][1] * b.M[1][j] + a.M[i][2] * b.M[2][j] + (j == 3 ? a.M[i][3] : 0);
+		return product;
+	};
+	const auto matrix = [](const BonePose& bone, const GLfloat* around) {
+		const auto [w, x, y, z] = bone.turn;
+		Matrix m;
+		const float turn[3][3] = {
+			{1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)},
+			{2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)},
+			{2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)}};
+		for (int i = 0; i < 3; ++i)
+		{
+			std::copy_n(turn[i], 3, m.M[i]);
+			m.M[i][3] = bone.offset[i] + (around ? around[i] - turn[i][0] * around[0] - turn[i][1] * around[1] - turn[i][2] * around[2] : 0);
+		}
+		return m;
+	};
+	static std::vector<Matrix> places, turns; // of each bone; the last is for what has none
+	const size_t count = model.Bones.size();
+	places.assign(count + 1, model.TransformPos);
+	turns.assign(count + 1, model.TransformNorm);
+	if (bones && bones->size() == count + 1)
+	{
+		places[count] = multiply(model.TransformPos, matrix((*bones)[count], nullptr));
+		turns[count] = multiply(model.TransformNorm, matrix((*bones)[count], nullptr));
+		static std::vector<Matrix> world;
+		world.resize(count);
+		for (size_t k = 0; k < count; ++k)
+		{
+			world[k] = matrix((*bones)[k], model.Bones[k].Position);
+			if (_parents[k] != NONE) world[k] = multiply(world[_parents[k]], world[k]);
+			places[k] = multiply(places[count], world[k]);
+			turns[k] = multiply(turns[count], world[k]);
+		}
+	}
+
+	const bool normals = !model.NormSources.empty();
+	for (size_t i = 0; i < _corners.size(); ++i)
+	{
+		const size_t corner = _corners[i], index = model.VtxSrcIndices[corner];
+		static const Model3D_VertexSource nowhere{{0, 0, 0}, NONE, NONE, 0};
+		const auto& source = index < model.VtxSources.size() ? model.VtxSources[index] : nowhere;
+		const size_t first = source.Bone0 >= 0 && size_t(source.Bone0) < count ? source.Bone0 : count;
+		const bool two = first < count && source.Bone1 >= 0 && size_t(source.Bone1) < count && source.Blend != 0;
+		const GLfloat *p = source.Position, *n = normals ? &model.NormSources[corner * 3] : nullptr;
+		const Matrix &a = places[first], &na = turns[first];
+		for (int c = 0; c < 3; ++c)
+		{
+			float at = a.M[c][0] * p[0] + a.M[c][1] * p[1] + a.M[c][2] * p[2] + a.M[c][3];
+			float way = n ? na.M[c][0] * n[0] + na.M[c][1] * n[1] + na.M[c][2] * n[2] : 0;
+			if (two)
+			{
+				const Matrix &b = places[source.Bone1], &nb = turns[source.Bone1];
+				at += (b.M[c][0] * p[0] + b.M[c][1] * p[1] + b.M[c][2] * p[2] + b.M[c][3] - at) * source.Blend;
+				if (n) way += (nb.M[c][0] * n[0] + nb.M[c][1] * n[1] + nb.M[c][2] * n[2] - way) * source.Blend;
+			}
+			vertices[i].position[c] = at;
+			vertices[i].normal[c] = way;
+		}
+	}
+}
+
+bool ModelPoses::find_place(Model3D& model, const rectangle_definition& rect, const float (&from)[3], const float (&way)[3], float reach, float (&place)[3], float (&behind)[3])
+{
+	if (_corners.empty()) weld(model);
+	static std::vector<BonePose> bones;
+	static std::vector<BentVertex> points, at_rest;
+	if (rect.Motion && !rect.Motion->now.bones.empty()) bones = rect.Motion->now.bones;
+	else find_bones(model, moment_of(model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac), bones);
+	bend(model, &bones, points);
 	const auto hidden = [&](const GLfloat* p) { return std::max({std::fabs(p[0]), std::fabs(p[1]), std::fabs(p[2])}) >= extent(); };
 	const auto dot = [](const float* a, const float* b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
 
 	// The first triangle on its way, from well before the creature on.
 	float first = 1e9f, share[3] = {1, 0, 0};
 	size_t corners[3] = {0, 0, 0};
-	for (size_t t = 0; t + 2 < model.VertIndices.size(); t += 3)
+	for (size_t t = 0; t + 2 < _indices.size(); t += 3)
 	{
-		const GLfloat *a = &points[model.VertIndices[t] * 3], *b = &points[model.VertIndices[t + 1] * 3], *c = &points[model.VertIndices[t + 2] * 3];
+		const GLfloat *a = points[_indices[t]].position, *b = points[_indices[t + 1]].position, *c = points[_indices[t + 2]].position;
 		const float ab[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]}, ac[3] = {c[0] - a[0], c[1] - a[1], c[2] - a[2]};
 		const float across[3] = {way[1] * ac[2] - way[2] * ac[1], way[2] * ac[0] - way[0] * ac[2], way[0] * ac[1] - way[1] * ac[0]};
 		const float area = dot(ab, across);
@@ -135,37 +364,34 @@ bool ModelPoses::find_place(Model3D& model, short sequence, short frame, short n
 		if (v < 0 || w < 0 || v + w > 1 || far < -BEFORE || far >= first) continue;
 		first = far;
 		share[0] = 1 - v - w, share[1] = v, share[2] = w;
-		for (int k = 0; k < 3; ++k) corners[k] = model.VertIndices[t + k];
+		for (int k = 0; k < 3; ++k) corners[k] = _indices[t + k];
 	}
 	if (first == 1e9f)
 	{
 		float least = 1e18f;
-		for (GLushort corner : _corners)
+		for (size_t corner = 0; corner < points.size(); ++corner)
 		{
-			const GLfloat* p = &points[corner * 3];
+			const GLfloat* p = points[corner].position;
 			if (hidden(p)) continue;
 			const float to[3] = {p[0] - from[0], p[1] - from[1], p[2] - from[2]};
 			const float along = dot(to, way), apart = dot(to, to) - along * along + 0.1f * std::max(along, 0.f);
 			if (apart < least) least = apart, corners[0] = corner;
 		}
 	}
-	const auto middle = [&](float (&out)[3]) {
+	const auto middle = [&](const std::vector<BentVertex>& at, float (&out)[3]) {
 		for (int c = 0; c < 3; ++c)
-			out[c] = share[0] * points[corners[0] * 3 + c] + share[1] * points[corners[1] * 3 + c] + share[2] * points[corners[2] * 3 + c];
+			out[c] = share[0] * at[corners[0]].position[c] + share[1] * at[corners[1]].position[c] + share[2] * at[corners[2]].position[c];
 	};
 	const auto apart = [](const float* a, const float* b) { return std::hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
 
 	float hit[3];
-	middle(hit);
-	std::vector<std::pair<float, GLushort>> near_by;
-	for (GLushort corner : _corners)
-		if (const float far = apart(&points[corner * 3], hit); far < reach) near_by.push_back({far, corner});
-	model.FindPositions_Neutral(true);
-	middle(place);
+	middle(points, hit);
+	bend(model, nullptr, at_rest);
+	middle(at_rest, place);
 	float least = reach;
-	for (const auto& [far, corner] : near_by)
-		if (far < least && apart(&points[corner * 3], place) > 2 * reach)
-			least = far, std::copy_n(&points[corner * 3], 3, behind);
+	for (size_t corner = 0; corner < points.size(); ++corner)
+		if (const float far = apart(points[corner].position, hit); far < least && apart(at_rest[corner].position, place) > 2 * reach)
+			least = far, std::copy_n(at_rest[corner].position, 3, behind);
 	return least < reach;
 }
 
@@ -200,42 +426,62 @@ void ModelPoses::find_gas(const Model3D& model, const ImageDescriptor& glow)
 	}
 }
 
-const ModelPoses::Pose& ModelPoses::pose(Model3D& model, Moment moment)
+const ModelPoses::Pose& ModelPoses::pose(Model3D& model, PoseMoment moment)
 {
-	auto it = _poses.find(moment);
-	if (it != _poses.end())
+	const auto known = _poses.find(moment);
+	if (known == _poses.end()) forget_old_poses();
+	Pose& pose = known == _poses.end() ? _poses[moment] : known->second;
+	if (known == _poses.end())
 	{
-		it->second.used = machine_tick_count();
-		return it->second;
+		static std::vector<BonePose> bones;
+		find_bones(model, moment, bones);
+		fill(pose, model, &bones);
 	}
-	forget_old_poses();
+	pose.used = machine_tick_count();
+	return pose;
+}
 
-	const auto [sequence, frame, next_frame, step] = moment;
-	if (!model.FindPositions_Sequence(true, sequence, frame, float(step) / STEPS, next_frame))
-		model.FindPositions_Neutral(true);
+const ModelPoses::Pose& ModelPoses::pose(Model3D& model, const ModelMotion::Shown& shown)
+{
+	if (shown.bones.empty()) return pose(model, shown.moment);
+	const auto known = _moving.find(shown.id);
+	if (known == _moving.end())
+		for (auto it = _moving.begin(); it != _moving.end();)
+		{
+			if (it->second.used + RECENT >= machine_tick_count()) { ++it; continue; }
+			glDeleteBuffersARB(1, &it->second.buffer);
+			_all_bytes -= pose_bytes();
+			it = _moving.erase(it);
+		}
+	Pose& pose = known == _moving.end() ? _moving[shown.id] : known->second;
+	if (known == _moving.end()) fill(pose, model, &shown.bones);
+	pose.used = machine_tick_count();
+	return pose;
+}
 
-	std::vector<PosedVertex> vertices(_corners.size());
-	const bool normals = model.Normals.size() == model.Positions.size();
-	for (size_t i = 0; i < _corners.size(); ++i)
+void ModelPoses::fill(Pose& pose, Model3D& model, const std::vector<BonePose>* bones)
+{
+	static std::vector<BentVertex> bent;
+	static std::vector<PosedVertex> vertices;
+	bend(model, bones, bent);
+	vertices.resize(bent.size());
+	for (size_t i = 0; i < bent.size(); ++i)
 		for (int c = 0; c < 3; ++c)
 		{
-			const size_t from = _corners[i] * 3 + c;
-			vertices[i].position[c] = GLshort(std::clamp(model.Positions[from] / _scale, -32767.f, 32767.f));
-			vertices[i].normal[c] = normals ? GLshort(std::clamp(model.Normals[from], -1.f, 1.f) * 32767) : 0;
+			vertices[i].position[c] = GLshort(std::clamp(bent[i].position[c] / _scale, -32767.f, 32767.f));
+			vertices[i].normal[c] = GLshort(std::clamp(bent[i].normal[c], -1.f, 1.f) * 32767);
 		}
-
-	Pose& made = _poses[moment];
-	made.buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
-	made.used = machine_tick_count();
+	pose.buffer = fill_buffer(GL_ARRAY_BUFFER_ARB, vertices.data(), vertices.size() * sizeof(PosedVertex));
 	_all_bytes += pose_bytes();
 
-	PoseReach& reach = made.reach;
+	PoseReach& reach = pose.reach;
 	for (auto& level : reach.to) level.fill(PoseReach::NOTHING);
-	std::vector<const GLfloat*> solid;
-	for (const GLushort corner : _corners)
+	static std::vector<const GLfloat*> solid;
+	solid.clear();
+	for (size_t i = 0; i < bent.size(); ++i)
 	{
-		const GLfloat* p = &model.Positions[corner * 3];
-		if (std::max({std::fabs(p[0]), std::fabs(p[1]), std::fabs(p[2])}) >= extent() || (corner < _gas.size() && _gas[corner])) continue;
+		const GLfloat* p = bent[i].position;
+		if (std::max({std::fabs(p[0]), std::fabs(p[1]), std::fabs(p[2])}) >= extent() || (_corners[i] < _gas.size() && _gas[_corners[i]])) continue;
 		if (solid.empty()) reach.low = reach.high = p[2];
 		reach.low = std::min(reach.low, p[2]);
 		reach.high = std::max(reach.high, p[2]);
@@ -250,46 +496,42 @@ const ModelPoses::Pose& ModelPoses::pose(Model3D& model, Moment moment)
 		auto& to = reach.to[std::min(int((p[2] - reach.low) * levels), PoseReach::LEVELS - 1)];
 		for (int k = 0; k < PoseReach::WAYS; ++k) to[k] = std::max(to[k], p[0] * way[k][0] + p[1] * way[k][1]);
 	}
-	return made;
 }
 
-// The poses kept before and after this moment. mix: how far it is from one to the other.
-std::array<const ModelPoses::Pose*, 2> ModelPoses::between(Model3D& model, short sequence, short& frame, short& next_frame, float& mix)
+// The poses kept before and after what the rectangle has, and how far it is from one to the other.
+ModelPoses::Shown ModelPoses::shown(Model3D& model, const rectangle_definition& rect)
 {
 	if (_corners.empty()) weld(model);
-
-	const short frames = std::max<short>(model.NumSeqFrames(sequence), 1);
-	frame = PIN(frame, 0, frames - 1);
-	next_frame = PIN(next_frame, 0, frames - 1);
-	mix = frame == next_frame ? 0 : std::clamp(mix, 0.f, 1.f);
-
-	const float along = mix * STEPS;
-	const short step = std::min<short>(short(along), STEPS - 1);
-	auto moment = [&](short s) {
-		if (s == STEPS) return Moment(sequence, next_frame, next_frame, 0);
-		if (s == 0) return Moment(sequence, frame, frame, 0);
-		return Moment(sequence, frame, next_frame, s);
+	if (const ModelMotion* motion = rect.Motion)
+	{
+		const Pose& now = pose(model, motion->now);
+		if (motion->share >= 1 || (motion->now.bones.empty() && motion->last.bones.empty() && motion->now.moment == motion->last.moment)) return {&now, &now, 0};
+		return {&pose(model, motion->last), &now, motion->share};
+	}
+	const auto [sequence, frame, next_frame, step] = moment_of(model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
+	const auto at = [&, sequence = sequence, frame = frame, next_frame = next_frame](short k) -> const Pose& {
+		if (k == 0 || k == STEPS) return pose(model, {sequence, k ? next_frame : frame, k ? next_frame : frame, 0});
+		return pose(model, {sequence, frame, next_frame, short(k * WHOLE_STEP / STEPS)});
 	};
-	const Pose& from = pose(model, moment(step));
-	const Pose& to = along > step ? pose(model, moment(step + 1)) : from;
-	mix = along - step;
-	return {&from, &to};
+	const float along = float(step) * STEPS / WHOLE_STEP;
+	const short before = std::min<short>(short(along), STEPS - 1);
+	const Pose& from = at(before);
+	return {&from, along > before ? &at(before + 1) : &from, along - before};
 }
 
-std::array<const PoseReach*, 2> ModelPoses::reach(Model3D& model, short sequence, short frame, short next_frame, float mix, float& share)
+std::array<const PoseReach*, 2> ModelPoses::reach(Model3D& model, const rectangle_definition& rect, float& share)
 {
-	const auto poses = between(model, sequence, frame, next_frame, mix);
-	share = mix;
-	return {&poses[0]->reach, &poses[1]->reach};
+	const Shown poses = shown(model, rect);
+	share = poses.share;
+	return {&poses.from->reach, &poses.to->reach};
 }
 
 // A long fight goes through thousands of poses, more than a phone has room for.
 void ModelPoses::forget_old_poses()
 {
 	const size_t most = (OGL_SavesMemory() ? 32 : 128) << 20; // bytes, of all models together
-	constexpr uint64_t RECENT = MACHINE_TICKS_PER_SECOND / 4; // may still be on its way to the screen
 	if (_all_bytes < most) return;
-	std::vector<std::tuple<uint64_t, ModelPoses*, Moment>> by_age;
+	std::vector<std::tuple<uint64_t, ModelPoses*, PoseMoment>> by_age;
 	for (ModelPoses* model : all())
 		for (const auto& pose : model->_poses) by_age.push_back({pose.second.used, model, pose.first});
 	std::sort(by_age.begin(), by_age.end());
@@ -315,41 +557,48 @@ std::set<ModelPoses*>& ModelPoses::all()
 }
 
 // Tells the shader where the shot flashes. Its strength fades between frames.
-void ModelPoses::light_flash(Shader& shader, const Model3D& model, short sequence, short frame, short next_frame, float mix) const
+void ModelPoses::light_flash(Shader& shader, const Model3D& model, const rectangle_definition& rect) const
 {
-	const auto here = flashes.find({sequence, frame}), next = flashes.find({sequence, next_frame});
-	const float strength = (here != flashes.end() ? 1 - mix : 0) + (next != flashes.end() ? mix : 0);
 	GLfloat at[4] = {0, 0, 0, 0}, color[4] = {0, 0, 0, 1};
-	if (strength > 0)
+	float strength = 0;
+	const ModelFlash* flash = nullptr;
+	const auto add = [&](const PoseMoment& moment, float share) {
+		const auto [sequence, frame, next_frame, step] = moment;
+		const float mix = float(step) / WHOLE_STEP;
+		const auto here = flashes.find({sequence, frame}), next = flashes.find({sequence, next_frame});
+		if (here != flashes.end()) strength += share * (1 - mix), flash = &here->second;
+		if (next != flashes.end()) strength += share * mix, flash = flash ? flash : &next->second;
+	};
+	if (flashes.empty());
+	else if (rect.Motion) add(rect.Motion->last.moment, 1 - rect.Motion->share), add(rect.Motion->now.moment, rect.Motion->share);
+	else add(moment_of(model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac), 1);
+	if (flash && strength > 0)
 	{
-		const ModelFlash& flash = (here != flashes.end() ? here : next)->second;
 		for (int r = 0; r < 3; ++r)
 		{
 			const GLfloat* row = model.TransformPos.M[r];
-			at[r] = (row[0] * flash.at[0] + row[1] * flash.at[1] + row[2] * flash.at[2] + row[3]) / _scale;
-			color[r] = flash.color[r] * strength;
+			at[r] = (row[0] * flash->at[0] + row[1] * flash->at[1] + row[2] * flash->at[2] + row[3]) / _scale;
+			color[r] = flash->color[r] * strength;
 		}
-		at[3] = flash.reach;
+		at[3] = flash->reach;
 	}
 	shader.setVector4(Shader::U_FlashAt, at);
 	shader.setVector4(Shader::U_FlashColor, color);
 }
 
-void ModelPoses::draw(Shader& shader, Model3D& model, short sequence, short frame, short next_frame, float mix)
+void ModelPoses::draw(Shader& shader, Model3D& model, const rectangle_definition& rect)
 {
-	float whole = mix;
-	const auto poses = between(model, sequence, frame, next_frame, mix);
-	if (frame == next_frame) whole = 0;
-	light_flash(shader, model, sequence, frame, next_frame, std::clamp(whole, 0.f, 1.f));
+	const Shown poses = shown(model, rect);
+	light_flash(shader, model, rect);
 
 	glPushMatrix();
 	glScalef(_scale, _scale, _scale);
 
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses[0]->buffer);
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses.from->buffer);
 	glVertexPointer(3, GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, position)));
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glNormalPointer(GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, normal)));
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses[1]->buffer);
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, poses.to->buffer);
 	glClientActiveTextureARB(GL_TEXTURE1_ARB);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 	glTexCoordPointer(3, GL_SHORT, sizeof(PosedVertex), offset(offsetof(PosedVertex, position)));
@@ -361,7 +610,7 @@ void ModelPoses::draw(Shader& shader, Model3D& model, short sequence, short fram
 	glTexCoordPointer(4, GL_FLOAT, 0, nullptr);
 	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, _index_buffer);
 
-	shader.setFloat(Shader::U_PoseMix, mix);
+	shader.setFloat(Shader::U_PoseMix, poses.share);
 	glDrawElements(GL_TRIANGLES, _index_count, GL_UNSIGNED_SHORT, nullptr);
 
 	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
@@ -383,10 +632,13 @@ void ModelPoses::clear(bool delete_buffers)
 		glDeleteBuffersARB(1, &_texture_buffer);
 		for (auto& pose : _poses)
 			glDeleteBuffersARB(1, &pose.second.buffer);
+		for (auto& pose : _moving)
+			glDeleteBuffersARB(1, &pose.second.buffer);
 	}
-	_all_bytes -= _poses.size() * pose_bytes();
+	_all_bytes -= (_poses.size() + _moving.size()) * pose_bytes();
 	_corners.clear();
 	_poses.clear();
+	_moving.clear();
 }
 
 // Turns and sizes one of many alike in its own way, but keeps its top up.
@@ -463,7 +715,7 @@ void show_wounds(Shader& shader, const rectangle_definition& rect, OGL_ModelData
 			if (wound.model == &model) continue;
 			wound.model = &model;
 			Wound second = wound;
-			if (model.Poses->find_place(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac, wound.from, wound.way, wound.reach, wound.place, second.place))
+			if (model.Poses->find_place(model.Model, rect, wound.from, wound.way, wound.reach, wound.place, second.place))
 				wounds->push_back(second), settle_wound(*wounds, wounds->size() - 1);
 			const size_t before = wounds->size();
 			settle_wound(*wounds, i);
@@ -602,7 +854,7 @@ KeptOff keep_off_walls(const rectangle_definition& rect, OGL_ModelData& model)
 	const float wide = rect.Scale * rect.HorizScale, tall = rect.Scale;
 	if (wide <= 0) return kept;
 	float share;
-	const auto poses = model.Poses->reach(model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac, share);
+	const auto poses = model.Poses->reach(model.Model, rect, share);
 	const float turned = rect.Azimuth * 2 * float(M_PI) / FULL_CIRCLE;
 	const auto reach = [&](const float (&way)[2], float from, float up_to) {
 		const float angle = std::atan2(way[1], way[0]) - turned;
@@ -782,7 +1034,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		s->setFloat(Shader::U_Depth, depth);
 		s->setWalls(kept.walls[0][0]);
 		show_wounds(*s, rect, model);
-		model.Poses->draw(*s, model.Model, rect.ModelSequence, rect.ModelFrame, rect.NextModelFrame, rect.MixFrac);
+		model.Poses->draw(*s, model.Model, rect);
 	};
 	if (model.Backdrop)
 	{

@@ -1,6 +1,7 @@
 """The S'pht compiler, modelled after its sprites (Shapes collection 16)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Creature, Glow, Material, chain, loft_y, rest, sides, smooth, tube
 from rig import Part, Skeleton, noise, turn
@@ -227,6 +228,11 @@ def attack():
     return out
 
 
+def others(mesh):
+    """It may also fall apart leaning another way."""
+    return {2: falls.in_the_air(RIG, dying(), 500)}
+
+
 def sequences():
     return {0: ("idle", [pose()]), 1: ("attacking", attack()),
             2: ("dying", dying()),
@@ -271,5 +277,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("compiler", "The S'pht compiler", 16, RIG, parts, sequences(), MATERIALS, stays="Its bolts (4), their trail (5) and burst (6) are bolt.mml.", detail=1.2,
+    Creature("compiler", "The S'pht compiler", 16, RIG, parts, sequences(), MATERIALS, others=others, stays="Its bolts (4), their trail (5) and burst (6) are bolt.mml.", detail=1.2,
              flash=(SHOT, (1.25, 1.2, .1), 210)).main()

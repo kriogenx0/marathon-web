@@ -13,6 +13,12 @@
       <seq_map seq="3" model_seq="3"/>  <!-- dying -->
       <seq_map seq="4" model_seq="4"/>  <!-- breathing fire -->
       <seq_map seq="5" model_seq="5"/>  <!-- dead -->
+      <seq_map seq="3" model_seq="6" other="true"/>
+      <seq_map seq="3" model_seq="7" other="true"/>
+      <seq_map seq="3" model_seq="8" other="true"/>
+      <seq_map seq="5" model_seq="9" other="true"/>
+      <seq_map seq="5" model_seq="10" other="true"/>
+      <seq_map seq="5" model_seq="11" other="true"/>
       <flash model_seq="2" frame="1" x="430" y="20" z="702" reach="480" red="2.8" green="1.15" blue="0.16"/>
       <flash model_seq="4" frame="2" x="430" y="20" z="702" reach="480" red="2.8" green="1.15" blue="0.16"/>
       <flash model_seq="4" frame="3" x="430" y="20" z="702" reach="480" red="2.8" green="1.15" blue="0.16"/>

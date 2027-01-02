@@ -8,6 +8,7 @@ import sys
 
 import numpy as np
 
+import falls
 import inhand
 import kit
 import sdf
@@ -482,8 +483,9 @@ def remains():
 
 def die(keys):
     out = kit.play(RIG, pose(**{**STAND, "hand_l": (112, 520, 110), "hand_r": (-112, 520, 110)}), keys, 3)
-    for tick, w in enumerate(out[1:], 1):
+    for i, w in enumerate(out[1:], 1):
         r, at = w["Chest"]
+        tick = i * 18 / (len(out) - 1)
         if tick < 15:
             w[f"Spray{(tick > 4) + (tick > 9)}"] = (turn(), at + r @ A([0, 80, 52]) + [0, 0, 14])
     return out
@@ -513,14 +515,24 @@ def strides(size):
     return poses
 
 
+def fall():
+    return falling(pose, [((0, 0, 0), (0, 1, 0))] * 5, Poses.human_lying())
+
+
+def others_body(mesh):
+    ways = falls.Body(RIG, mesh, WHO.body, pose, loose=["Spray", "Ribs"]).ways(Poses.REEL, die) + [falls.turned_over(RIG, die, fall())]
+    burst = falls.scattered(RIG, sequences_body()[9][1])
+    return {8: ways, 10: falls.last_of(ways), 9: burst, 11: falls.last_of(burst)}
+
+
 def sequences_body():
-    fall = die(falling(pose, [((0, 0, 0), (0, 1, 0))] * 5, Poses.human_lying()))
+    down = die(fall())
     burst = die(bursting(RIG, pose, remains(), kept=()))
     slide = dict(pelvis=(0, 418, -40), foot_l=(64, 0, 78), foot_r=(-66, 0, -60), toes_l=turn(-10, 8), toes_r=turn(18, -12), hips=turn(-6))
     fly = dict(pelvis=(0, 440, -26), foot_l=(56, 92, 46), foot_r=(-56, 40, -66), toes_l=turn(18, 6), toes_r=turn(42, -6))
     return {7: ("standing", [only_legs(pose())]), 0: ("running", strides(1.12)), 25: ("walking", strides(.68)),
             23: ("in the air", [only_legs(pose(**fly))]), 24: ("sliding", [only_legs(pose(**slide))]),
-            8: ("dying", fall), 9: ("dying (hard)", burst), 10: ("dead", [fall[-1]] * 4), 11: ("dead (hard)", [burst[-1]] * 2)}
+            8: ("dying", down), 9: ("dying (hard)", burst), 10: ("dead", [down[-1]] * 4), 11: ("dead (hard)", [burst[-1]] * 2)}
 
 
 # ---- surfaces ----
@@ -601,7 +613,7 @@ if __name__ == "__main__":
     only = [sys.argv.pop(1)] if sys.argv[1:2] in (["legs"], ["torso"]) else ["legs", "torso"]
     detail = sdf.DETAIL
     if "legs" in only:
-        Creature("player", "The player's legs, and the player dying,", 6, RIG, body_parts, sequences_body(), MATERIALS, scale=1.06).main()
+        Creature("player", "The player's legs, and the player dying,", 6, RIG, body_parts, sequences_body(), MATERIALS, scale=1.06, others=others_body).main()
     sdf.DETAIL = detail
     if "torso" in only:
         Creature("player-torso", "The player from the belt up, with every gun,", 6, RIG, torso_parts, sequences_torso(), MATERIALS + TAKEN, scale=1.06,

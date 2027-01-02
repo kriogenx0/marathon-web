@@ -12,6 +12,15 @@
       <seq_map seq="2" model_seq="2"/>  <!-- dying -->
       <seq_map seq="3" model_seq="3"/>  <!-- exploding -->
       <seq_map seq="4" model_seq="4"/>  <!-- dead -->
+      <seq_map seq="2" model_seq="5" other="true"/>
+      <seq_map seq="2" model_seq="6" other="true"/>
+      <seq_map seq="2" model_seq="7" other="true"/>
+      <seq_map seq="3" model_seq="8" other="true"/>
+      <seq_map seq="3" model_seq="9" other="true"/>
+      <seq_map seq="3" model_seq="10" other="true"/>
+      <seq_map seq="4" model_seq="11" other="true"/>
+      <seq_map seq="4" model_seq="12" other="true"/>
+      <seq_map seq="4" model_seq="13" other="true"/>
       <flash model_seq="1" frame="11" x="154" y="0" z="4" reach="40" red="0.08" green="1.1" blue="0.15"/>
       <flash model_seq="1" frame="12" x="154" y="0" z="4" reach="40" red="0.08" green="1.1" blue="0.15"/>
       <flash model_seq="1" frame="13" x="154" y="0" z="4" reach="40" red="0.08" green="1.1" blue="0.15"/>

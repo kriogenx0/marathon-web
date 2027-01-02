@@ -1,6 +1,7 @@
 """The Pfhor cyborg on tracks, modelled after its sprites (Shapes collection 31)."""
 import numpy as np
 
+import falls
 import kit
 from kit import A, Biped, Creature, Glow, Material, chain, fold, loft_y, sides, smooth, tube
 from rig import Part, Skeleton, noise, turn, unit
@@ -362,6 +363,14 @@ def dying(ticks=30):
     return out
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    whole = dying()
+    twin = falls.mirrored(RIG, whole)
+    ways = [twin, falls.flung(RIG, falls.spun(whole, 24), 1.2, 1, ("Head",), 150), falls.flung(RIG, falls.spun(twin, -28), 1.2, 4, ("Head",), 150)]
+    return {3: ways, 5: falls.last_of(ways)}
+
+
 def sequences():
     return {0: ("idle", [pose(**REST)]), 1: ("moving", roll()), 2: ("firing", [fire(0), fire(1.0)]), 3: ("dying", dying()),
             4: ("breathing fire", [fire(0), fire(0), fire(1.0), fire(.8)]), 5: ("dead", [wreck()])}
@@ -415,5 +424,5 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("cyborg", "The cyborg", 31, RIG, parts, sequences(), MATERIALS, stays="Its grenade (6), the flames (7) and the splash (8) stay sprites.", detail=1.0,
+    Creature("cyborg", "The cyborg", 31, RIG, parts, sequences(), MATERIALS, others=others, stays="Its grenade (6), the flames (7) and the splash (8) stay sprites.", detail=1.0,
              flash=(SHOT, (2.8, 1.15, .16), 480)).main()

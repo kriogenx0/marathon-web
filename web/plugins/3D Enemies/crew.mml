@@ -17,6 +17,20 @@
       <seq_map seq="9" model_seq="6"/>  <!-- teleporting in -->
       <seq_map seq="10" model_seq="7"/>  <!-- being hit -->
       <seq_map seq="11" model_seq="2"/>  <!-- assimilated, exploding -->
+      <seq_map seq="1" model_seq="8" other="true"/>
+      <seq_map seq="1" model_seq="9" other="true"/>
+      <seq_map seq="1" model_seq="10" other="true"/>
+      <seq_map seq="1" model_seq="11" other="true"/>
+      <seq_map seq="3" model_seq="12" other="true"/>
+      <seq_map seq="3" model_seq="13" other="true"/>
+      <seq_map seq="3" model_seq="14" other="true"/>
+      <seq_map seq="3" model_seq="15" other="true"/>
+      <seq_map seq="2" model_seq="16" other="true"/>
+      <seq_map seq="2" model_seq="17" other="true"/>
+      <seq_map seq="2" model_seq="18" other="true"/>
+      <seq_map seq="4" model_seq="19" other="true"/>
+      <seq_map seq="4" model_seq="20" other="true"/>
+      <seq_map seq="4" model_seq="21" other="true"/>
       <flash model_seq="5" frame="6" x="385" y="10" z="743" reach="170" red="1.3" green="1" blue="0.1"/>
       <flash model_seq="5" frame="7" x="385" y="10" z="743" reach="170" red="1.3" green="1" blue="0.1"/>
       <skin clut="0" normal_image="models/crew0.jpg" glow_image="models/crew-surface.jpg"/>

@@ -15,6 +15,14 @@
       <seq_map seq="7" model_seq="1"/>  <!-- unused -->
       <seq_map seq="8" model_seq="5"/>  <!-- being hit -->
       <seq_map seq="9" model_seq="6"/>  <!-- firing a grenade -->
+      <seq_map seq="5" model_seq="7" other="true"/>
+      <seq_map seq="5" model_seq="8" other="true"/>
+      <seq_map seq="5" model_seq="9" other="true"/>
+      <seq_map seq="5" model_seq="10" other="true"/>
+      <seq_map seq="6" model_seq="11" other="true"/>
+      <seq_map seq="6" model_seq="12" other="true"/>
+      <seq_map seq="6" model_seq="13" other="true"/>
+      <seq_map seq="6" model_seq="14" other="true"/>
       <flash model_seq="2" frame="1" x="172" y="-85" z="408" reach="290" red="0.95" green="0.72" blue="0.12"/>
       <flash model_seq="2" frame="2" x="155" y="-85" z="417" reach="290" red="0.95" green="0.72" blue="0.12"/>
       <flash model_seq="2" frame="3" x="161" y="-85" z="414" reach="290" red="0.95" green="0.72" blue="0.12"/>

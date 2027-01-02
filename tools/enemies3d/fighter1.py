@@ -5,6 +5,7 @@ armour and its legs are drawn differently.
 """
 import numpy as np
 
+import falls
 import fighter as later
 import kit
 from fighter import ACROSS, ARM, ARMOUR, BLADE, BODY, CLAW, EYE, GORE, HAZE, J, SHAFT, SKIN, SMOKE, SPARK, SPARK_AT, STAIN, TRAIL, TRUNK, ramp
@@ -354,6 +355,12 @@ def sequences():
     return out
 
 
+def others(mesh):
+    """Its other deaths, and the body that each leaves."""
+    burst = falls.scattered(later.RIG, sequences()[1][1], ("Chest", "Head", "UArmL", "UArmR", "ShinL", "ThighR", "Staff"))
+    return {**later.others(mesh), 1: burst, 6: falls.last_of(burst)}
+
+
 if __name__ == "__main__":
-    Creature("fighter", "The first game's Pfhor fighter", 9, RIG, parts, sequences(), materials(), scale=.88, first=True,
+    Creature("fighter", "The first game's Pfhor fighter", 9, RIG, parts, sequences(), materials(), others=others, scale=.88, first=True,
              stays="The blood splash (8), the bolt (9) and its explosions (10, 11) stay sprites.", detail=1.3, flash=(later.SHOCK, (.62, .56, .34), 420)).main()

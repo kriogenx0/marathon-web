@@ -12,6 +12,14 @@
       <seq_map seq="2" model_seq="2"/>  <!-- firing -->
       <seq_map seq="3" model_seq="3"/>  <!-- dead (soft) -->
       <seq_map seq="4" model_seq="4"/>  <!-- dying (soft) -->
+      <seq_map seq="4" model_seq="5" other="true"/>
+      <seq_map seq="4" model_seq="6" other="true"/>
+      <seq_map seq="4" model_seq="7" other="true"/>
+      <seq_map seq="4" model_seq="8" other="true"/>
+      <seq_map seq="3" model_seq="9" other="true"/>
+      <seq_map seq="3" model_seq="10" other="true"/>
+      <seq_map seq="3" model_seq="11" other="true"/>
+      <seq_map seq="3" model_seq="12" other="true"/>
       <flash model_seq="2" frame="0" x="197" y="-150" z="566" reach="170" red="0.9" green="0.68" blue="0.1"/>
       <flash model_seq="2" frame="1" x="192" y="-150" z="573" reach="170" red="0.9" green="0.68" blue="0.1"/>
       <flash model_seq="2" frame="2" x="178" y="-150" z="591" reach="170" red="0.9" green="0.68" blue="0.1"/>

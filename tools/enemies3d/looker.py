@@ -1,6 +1,7 @@
 """The first game's looker: a flying beetle that is all eyes, modelled after its sprites (Shapes collection 3)."""
 import numpy as np
 
+import falls
 import kit
 from fighter import ramp
 from kit import A, Creature, Material, mirrored, noise, rest, sides, smooth, tube
@@ -179,7 +180,7 @@ def fly(t):
     return w
 
 
-def burst(t):
+def burst(t, seed=3):
     """t: 0 to 1. It swells, slime breaks out of it, and it flies to pieces in the air."""
     if t < .14:
         w = fly(0)
@@ -190,7 +191,7 @@ def burst(t):
     kit.put_away(RIG, w, *SPARE, "Body", *(n + s for n in ("Tail", "Tip") for s in "LR"))
     out = 1 - (1 - u) ** 2
     fall = -110 * u * u
-    r = np.random.RandomState(3)
+    r = np.random.RandomState(seed)
     for i, c in enumerate(CHUNKS):
         way = unit(A(c) + r.uniform(-.45, .45, 3))
         w[f"Bit{i}"] = (turn(*(r.uniform(-190, 190, 3) * u)), AT[i] + way * 330 * out + [0, fall + 60 * u, 0])
@@ -214,6 +215,12 @@ def burst(t):
     if u > .62:  # only slime and scraps of shell are left at the end
         kit.put_away(RIG, w, *(name + s for i, name in enumerate(CLAWS) for s in "LR" if (i + (s == "L")) % 2 or u > .85))
     return w
+
+
+def others(mesh):
+    """It may also fly apart another way."""
+    whole = [[burst(t, seed) for t in np.linspace(0, 1, 16)] for seed in (3, 4, 5)]
+    return {1: [falls.mirrored(RIG, whole[0]), falls.spun(whole[1], 70, .1), falls.spun(falls.mirrored(RIG, whole[2]), -70, .1)]}
 
 
 def sequences():
@@ -274,4 +281,4 @@ MATERIALS = [
 ]
 
 if __name__ == "__main__":
-    Creature("looker", "The first game's looker", 3, RIG, parts, sequences(), MATERIALS, first=True, detail=1.0).main()
+    Creature("looker", "The first game's looker", 3, RIG, parts, sequences(), MATERIALS, others=others, first=True, detail=1.0).main()
