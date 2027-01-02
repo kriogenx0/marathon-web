@@ -13,7 +13,8 @@
 
 - Walls and sprites: 2x AI-upscaled from the game's own textures (web/plugins/HD Textures).
 - Walls of all three games: material maps (normal, roughness, scanned wear) from `tools/texture-upscale/make_material_maps.py`, drawn by `Source_Files/RenderMain/Shaders/bump.frag` with lighting that responds to view angle, a rough-metal highlight from the player's light, and slow variation that breaks up repeating tiles. `add_material_maps.py` adds them to a game's plugin; it keeps the lit screens of switches and terminals as drawn.
-- Marathon 1's walls: drawn anew as real materials at 1024 pixels by `tools/walls-marathon` (Alex, 2027-01-01: "the wall textures could be remastered more for marathon 1"). Same layout, colours and lettering as Bungie's; switches, terminals, stars, slime and lava are not part of it.
+- Marathon 1's walls: drawn anew as real materials at 1024 pixels by `tools/walls-marathon` (Alex, 2027-01-01: "the wall textures could be remastered more for marathon 1"). Same layout, colours and lettering as Bungie's; terminals, recharge stations, stars, slime and lava are not part of it.
+- Switches, chip slots and breakable wire panels of all three games: drawn anew the same way by `tools/walls-marathon/switches.py` (Alex, 2027-01-02: "Switches need remastering too"). On and off differ as in Bungie's pictures.
 - Terminals and save points in the walls: redrawn by `tools/terminals/fronts.py` with everything where Bungie has it: casings in relief, domed lenses, and dark glass with sharp lit marks that also show in the dark. Bungie's illegible dashes are real names and numbers from the terminals' top and bottom lines.
 - The Marathon logos that open a terminal: vector drawings over Bungie's (`tools/terminals/logos`; Alex, 2027-01-02).
 - Skies: new pictures drawn by `tools/skies` (2048x1024, everything where Bungie's has it); Marathon 1's star tile too.

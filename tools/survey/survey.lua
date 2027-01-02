@@ -135,6 +135,32 @@ local function plan_logons()
   end
 end
 
+-- One of each switch, chip slot and breakable panel in the level, on and off.
+-- The pictures that go together are (on, off) in each collection.
+local function switches()
+  local pairs_ = { [8] = { { 1, 2 }, { 5, 6 } }, [24] = { { 5, 0 } } }
+  local seen, count = {}, 0
+  for s in Sides() do
+    local t = s.primary
+    if s.control_panel and not t.empty and count < 9 then
+      local c, b = t.collection.index or t.collection, t.texture_index
+      for _, pair in ipairs(pairs_[c] or { { 0, 1 } }) do
+        local id = c .. "_" .. pair[1] .. "_" .. math.floor(t.texture_x * 64 + 0.5) % 128 .. "_" .. math.floor(t.texture_y * 64 + 0.5) % 128
+        if (b == pair[1] or b == pair[2]) and not seen[id] then
+          local x, y, at, clear, yaw = in_front(s.polygon, s.line, 0.75)
+          if clear and at.ceiling.height - at.floor.height >= 0.7 then
+            seen[id], count = true, count + 1
+            for i, state in ipairs({ "on", "off" }) do
+              views[#views + 1] = { kind = "switch" .. id .. "-" .. state, x = x, y = y, p = at, yaw = yaw, pitch = 0,
+                side = s, bitmap = pair[i] }
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
 local function plan()
   if LOGONS then return plan_logons() end
   if ONLY == "terminal" then return plan_terminals() end
@@ -183,6 +209,7 @@ local function plan()
       end
     end
   end
+  if SURVEY_SWITCHES then switches() end
   if ONLY then
     local kept = {}
     for _, v in ipairs(views) do if string.find(v.kind, ONLY, 1, true) then kept[#kept + 1] = v end end
@@ -210,6 +237,7 @@ function Triggers.idle()
     if v.p.media and v.p.media.height > z then z = v.p.media.height end
     p:position(v.x, v.y, z, v.p)
     p.yaw, p.pitch = v.yaw, PITCH or v.pitch
+    if v.side then v.side.primary.texture_index = v.bitmap end
     local t = (n - START) % HOLD
     -- Shot at once: reading a terminal stops the level, and the page soon turns.
     if v.logon then
