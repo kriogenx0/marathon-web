@@ -397,6 +397,13 @@ void move_projectiles(
 						definition->flags ^= adjusted_definition_flags;
 					}
 					
+					/* only to be seen: a bullet without a picture of its own can draw a trail */
+					if (definition->collection==NONE)
+					{
+						trace_projectile(projectile_index, &old_location, old_polygon_index, &new_location, definition->detonation_effect,
+							projectile->owner_index!=NONE && projectile->owner_index==current_player->monster_index);
+					}
+
 					// LP change: set up for penetrating media boundary
 					bool will_go_through = false;
 					

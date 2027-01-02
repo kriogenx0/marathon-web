@@ -98,6 +98,10 @@ sprites, but none of its walls or skies.
 - SAVE AND EXIT keeps the game, and CONTINUE on the main menu goes back to it.
   The game in progress is also saved every 30 seconds, on pausing and on
   leaving the page.
+- A save terminal saves at once and says "Checkpoint saved" (`marathonGameSaved`
+  in `shell.html`, called by `web/page.cpp`). It makes a new saved game, never
+  replacing one; dying goes back to it, and CONTINUE has it from that moment. As in
+  the original, a second use within 2 s does nothing.
 - Accessibility settings: fewer screen flashes (on by default when the system
   asks for reduced motion), captions for what the crew say (what they mean, not
   their words), and motion sensor contacts with a shape for each kind.
@@ -144,7 +148,7 @@ errors.
 ```sh
 cd web/test && npm ci && npx playwright install chromium
 node smoke.mjs http://localhost:8080/
-node menus.mjs http://localhost:8080/   # downloads that fail, terminals and menus by touch, pausing, exiting, a controller
+node menus.mjs http://localhost:8080/   # downloads that fail, terminals and menus by touch, pausing, exiting, a controller, a save terminal
 node look.mjs http://localhost:8080/    # the mouse turns and looks up, and walking leaves the view alone
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
 node hits.mjs http://localhost:8080/    # bullets leave marks that show, on walls and creatures, and holes that stay
@@ -281,7 +285,7 @@ save per player, up to 64 KB of JSON
 - **What is saved:** the game in progress, the saved game the player goes back
   to when they die, then the newest other saved games that fit. Preferences
   stay in the browser. The hub shows the level's name as the progress line.
-- **When:** every 30 s while playing, and when the game pauses, the tab is
+- **When:** every 30 s while playing, on using a save terminal, and when the game pauses, the tab is
   hidden or the game quits. The hub can't hear a frame that is already closing,
   so closing the page can lose up to 30 s on other devices.
 - **Size:** a save is about 330 to 620 KB, nearly all of it the level, which

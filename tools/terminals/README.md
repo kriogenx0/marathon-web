@@ -1,7 +1,8 @@
 # Terminals
 
 The fronts of the computer terminals and save points in the walls, and the
-Marathon logos on the page that opens a terminal.
+Marathon logos on the page that opens a terminal. The aliens' save terminal in
+the first Marathon (24:3) is drawn by `../walls-marathon/switches.py`.
 
 ```sh
 python3 -m venv venv && venv/bin/pip install pillow numpy scipy fonttools

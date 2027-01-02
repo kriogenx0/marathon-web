@@ -29,7 +29,7 @@ python3 trooper.py --poses                                  # only its poses, in
   `people.py` dresses it (`Figure`) and has the poses that people share.
 - `player.py` writes two models, the player's legs and torso, because the game draws them apart.
 - `inhand.py` turns the guns of `items.py` into the ones that the player holds: smaller, and with fewer triangles, because one model may have 21,845 at most. Change a gun there and build `player.py torso` again.
-- `fighter1.py`, `looker.py`, `hunter1.py`, `enforcer1.py`, `hulk1.py`, `compiler1.py` (its shot: `bolt1.py`), `juggernaut1.py` (its shot: `missile1.py`), `trooper1.py`, `wasp.py`, `drone1.py`, `leader.py`, `crew1.py`, `player1.py` (two models, like `player.py`), `shots1.py` (what they and the player shoot, like `shots.py`), `smoke1.py`: creatures and people of the first game, which has its own
+- `fighter1.py`, `looker.py`, `hunter1.py`, `enforcer1.py`, `hulk1.py`, `compiler1.py` (its shot: `bolt1.py`), `juggernaut1.py` (its shot: `missile1.py`), `trooper1.py`, `wasp.py`, `drone1.py`, `leader.py`, `crew1.py`, `player1.py` (two models, like `player.py`), `shots1.py` (what they and the player shoot, like `shots.py`), `bullet1.py` (where their bullets hit, and the faint trail of light a bullet draws: the `<tracer>` element), `smoke1.py`: creatures and people of the first game, which has its own
   art (`Creature(..., first=True)`). They go to `web/plugins-marathon/3D Enemies`, packaged with Marathon 1 only.
 - `items.py` has everything that can be picked up, laid out in the pixels of its sprite (`Side`). `items1.py` has the same for the first game; its rocket launcher
   takes its shapes from `../weapons3d/m1_launcher_whole.py`.

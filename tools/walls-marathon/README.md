@@ -18,11 +18,11 @@ WALL_SIZE=512 python3 tools/walls-marathon/make.py "$SHAPES" x 18 --preview shee
 ```
 
 - `c02.py` (alien ships), `c17.py`, `c18.py`, `c19.py`: a function for each wall, named by its bitmap number. Positions are in the original's pixels, 0 to 128.
-- `switches.py`: the switches. A pair of pictures, on and off, is drawn by one function, so only what the switch moves or lights differs. On and off must stay as easy to tell apart as in the originals. Lights are deep in colour, not pale, and raised with bevelled edges; brickwork, dents and wear must not be smoothed away (Alex's comments, 2027-01-02).
-- `upscaled/`: the pictures the switches had before, upscaled from Bungie's. `switches.py` takes their brickwork, dents and scratches (`old`, `weather`).
+- `switches.py`: the switches, and the aliens' save terminal (24:3), whose lit marks also get a `_glow.png`. A pair of pictures, on and off, is drawn by one function, so only what the switch moves or lights differs. On and off must stay as easy to tell apart as in the originals. Lights are deep in colour, not pale, and raised with bevelled edges; brickwork, dents and wear must not be smoothed away (Alex's comments, 2027-01-02).
+- `upscaled/`: the pictures the switches and the alien save terminal had before, upscaled from Bungie's. `switches.py` takes their brickwork, dents and scratches (`old`, `weather`).
 - `parts.py`: what several walls share. `wall.py`: shapes, materials, wear, and how they become a colour picture and a relief.
 - Each wall gets `cNN_bNNN_albedo.jpg` (1024) and `cNN_bNNN_bump.jpg` (512: normal x, normal y, roughness).
 - The normal's y points **up** the wall in `Shaders/bump.frag`. `../texture-upscale/make_material_maps.py` has it the other way round.
-- Not drawn here: stars (2:4, 17:24, 18:21), slime and lava (2:30, 2:31, 19:29), terminals (8:0, 8:7, 24:3; bitmap 4 in the later games) and recharge stations (8:3, 8:4, 24:1, 24:2; bitmaps 2 and 3).
+- Not drawn here: stars (2:4, 17:24, 18:21), slime and lava (2:30, 2:31, 19:29), terminals (8:0, 8:7; bitmap 4 in the later games; see `../terminals`) and recharge stations (8:3, 8:4, 24:1, 24:2; bitmaps 2 and 3).
 - `WALL_JOBS=4` draws fewer at once, for a computer short of memory.
 - See it in the game with `tools/survey/shoot.mjs`; `SWITCHES=1 ONLY=switch` photographs each switch on and off.

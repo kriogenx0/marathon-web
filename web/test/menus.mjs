@@ -3,14 +3,17 @@
 // screen, settings, level and saved-game lists work, and every button is big
 // enough; exiting a game keeps it for CONTINUE; a game controller works the
 // menus and changes the hints; another game can be chosen and gone back from;
-// captions, fewer flashes and the full screen.
+// captions, fewer flashes and the full screen; a save terminal saves at once, says
+// so, and is where CONTINUE and dying go back to.
 //
 //   node web/test/menus.mjs [url] [part...]   (default http://127.0.0.1:8080/, all parts)
 //
-// Parts: download, touch, desktop, games, controller. They are independent, so they
-// can run side by side. Needs the same setup as smoke.mjs.
+// Parts: download, touch, desktop, games, controller, checkpoint. They are
+// independent, so they can run side by side. GAME and LEVEL (from 0) pick where
+// checkpoint plays. Needs the same setup as smoke.mjs.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
+import { install, savedGames, useTerminal, watch } from './save-terminal.mjs';
 
 const [url = 'http://127.0.0.1:8080/', ...only] = process.argv.slice(2);
 const SHOTS = process.env.SHOT_DIR || 'smoke-screenshots';
@@ -40,9 +43,12 @@ async function open(options, init) {
   page.setDefaultTimeout(60_000);
   page.on('pageerror', (e) => page.problems.push(e.message));
   if (init) await page.addInitScript(init);
-  await page.goto(`${url}?game=infinity`);
-  await page.waitForFunction(() => document.getElementById('play').disabled === false, null, { timeout: 180_000 });
+  await load(page);
   return page;
+}
+async function load(page, game = 'infinity') {
+  await page.goto(`${url}?game=${game}`);
+  await page.waitForFunction(() => document.getElementById('play').disabled === false, null, { timeout: 180_000 });
 }
 const visible = (page, selector) => page.evaluate((s) => !document.querySelector(s).hidden, selector);
 const press = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector);
@@ -50,7 +56,7 @@ const shot = (page, name) => page.screenshot({ path: `${SHOTS}/menus-${name}.png
 const playing = (page) => page.evaluate(() => !document.getElementById('hudweapon').hidden);
 
 // Starts the engine with a Lua script of the test's own, and a new game.
-async function newGame(page, lua) {
+async function newGame(page, lua, level = 0) {
   if (lua) await page.evaluate((lua) => {
     FS.mkdirTree('/game/Plugins/Test');
     FS.writeFile('/game/Plugins/Test/Plugin.xml', '<plugin name="Test" version="1.0" solo_lua="test.lua"/>');
@@ -58,7 +64,11 @@ async function newGame(page, lua) {
   }, lua);
   await press(page, '#play');
   check(await until('the main menu', () => visible(page, '#mainmenu'), 90_000), 'main menu shown');
-  await press(page, '#mainmenu button[data-item="1"]');
+  await press(page, `#mainmenu button[data-item="${level ? 20 : 1}"]`);
+  if (level) {   // the engine's own list by mouse, the page's by touch
+    await sleep(1_500);
+    for (let i = 0; i < level; i++) { await page.keyboard.press('ArrowDown'); await sleep(60); }
+  }
   // Chapter pictures wait for a key.
   return until('a level', async () => {
     if (await playing(page)) return true;
@@ -399,6 +409,56 @@ const parts = {
     check(!(await visible(page, '#pause')), 'and the game keeps running');
     check(!page.problems.length, `no page errors (${page.problems})`);
     await page.context().close();
+  },
+  // A save terminal in the game itself, then CONTINUE in a new visit and dying.
+  async checkpoint() {
+    const game = process.env.GAME || 'infinity', level = +(process.env.LEVEL || 0);
+    const near = (spot) => spot.away !== null && spot.away < 0.3;
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const visit = async (options) => {
+      const page = await context.newPage();
+      page.problems = [];
+      page.on('pageerror', (e) => page.problems.push(e.message));
+      await page.addInitScript(() => { Element.prototype.requestPointerLock = () => {}; });
+      await load(page, game);
+      await install(page, options);
+      return [page, watch(page)];
+    };
+    const [page, spot] = await visit({ awayAfter: 240, dies: true });
+    check(await newGame(page, null, level), `a game of ${game} starts`);
+    check(await until('the save terminal', () => spot.ready) && near(spot), 'the player stands at a save terminal');
+    check(!(await savedGames(page)).length, 'nothing is saved yet');
+    const sign = () => page.evaluate(() => { const s = document.getElementById('saved'); return s.classList.contains('shown') ? s.textContent : ''; });
+    check(!(await sign()), 'and nothing says so');
+    // Only the terminal may keep the game: no visit ends and no 30 s pass.
+    await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/resume/.test(k)) localStorage.removeItem(k); });
+    await useTerminal(page);
+    check(await until('the sign', async () => await sign() === 'Checkpoint saved', 5_000), 'using it says that it saved');
+    await shot(page, `checkpoint-${game}`);
+    const [saved, ...others] = await savedGames(page);
+    check(saved && !others.length, `there is one saved game (${saved})`);
+    const kept = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /resume/.test(k)).join());
+    check(await until('the game to be kept', async () => /game/.test(await kept()), 5_000), `CONTINUE has it at once (${await kept()})`);
+    await page.evaluate(() => { Storage.prototype.setItem = () => {}; });   // as if the visit ended here
+    check(await until('the sign to go', async () => !(await sign()), 10_000), 'the sign goes away by itself');
+
+    check(await until('dying', () => spot.dead, 30_000) && !near(spot), 'the player dies somewhere else');
+    check(await until('the checkpoint', async () => { await useTerminal(page); await sleep(700); return !spot.dead && near(spot); }, 60_000),
+      'and goes back to the save terminal');
+    check((await savedGames(page)).includes(saved), 'the saved game is still there');
+    check(!page.problems.length, `no page errors (${page.problems})`);
+    await page.close();
+
+    const [again, where] = await visit();
+    check(await again.textContent('#play') === 'CONTINUE', 'the next visit offers to continue');
+    check((await savedGames(again)).includes(saved), 'and has the saved game');
+    await press(again, '#play');
+    check(await until('the game', async () => {
+      if (await visible(again, '#pause')) await press(again, '#resume');
+      return near(where);
+    }, 90_000), 'CONTINUE starts at the save terminal');
+    check(!again.problems.length, `no page errors (${again.problems})`);
+    await context.close();
   },
 };
 

@@ -51,12 +51,21 @@ def draw(job):
     w = wall.Wall(Image.open(original), coll * 100 + number, mat, **how)
     w.before = os.path.join(HERE, "upscaled", game, f"c{coll:02}_b{number:03}.jpg")
     fn(w)
-    return (coll, number, original) + w.finish()
+    colour, mat = w.finish()
+    return coll, number, original, colour, mat, w.glow if w.glow.any() else None
 
 
 def picture(a, size=None):
     im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
     return im.resize((size, size), Image.LANCZOS) if size else im
+
+
+def lights(glow):
+    """What is lit, solid where it is bright and clear where it is dark."""
+    alpha = np.clip(glow.max(2) * 5, 0, 1)
+    colour = glow / np.maximum(alpha, .2)[..., None]
+    im = Image.fromarray((np.clip(np.dstack([colour, alpha]), 0, 1) * 255 + .5).astype(np.uint8), "RGBA")
+    return im.quantize(256, method=Image.Quantize.FASTOCTREE)
 
 
 def main(args):
@@ -83,7 +92,7 @@ def main(args):
         if preview:
             side, cols = int(os.environ.get("SHEET", 500)), 3
             sheet = Image.new("RGB", (cols * (side + 6), -(-len(jobs) // cols) * (side + 6)))
-            for i, (_, _, original, colour, mat) in enumerate(done):
+            for i, (_, _, original, colour, mat, _) in enumerate(done):
                 im = picture(lit(colour, mat), side)
                 im.paste(Image.open(original).convert("RGB").resize((110, 110), Image.LANCZOS), (side - 110, side - 110))
                 sheet.paste(im, (i % cols * (side + 6), i // cols * (side + 6)))
@@ -91,12 +100,15 @@ def main(args):
             return
         textures, mml = os.path.join(plugin, "textures"), os.path.join(plugin, "textures.mml")
         text = open(mml).read()
-        for c, b, _, colour, mat in done:
+        for c, b, _, colour, mat, glow in done:
             base = os.path.join(textures, f"c{c:02}_b{b:03}")
             picture(colour).save(base + "_albedo.jpg", quality=COLOUR_QUALITY, optimize=True, progressive=True)
             picture(mat, RELIEF_SIZE).save(base + "_bump.jpg", quality=RELIEF_QUALITY, optimize=True, subsampling=0)
             name = f"textures/c{c:02}_b{b:03}"
             line = f'<texture coll="{c}" bitmap="{b}" offset_image="{name}_bump.jpg" normal_image="{name}_albedo.jpg"/>'
+            if glow is not None:        # as the terminals' (tools/terminals/fronts.py)
+                lights(glow).save(base + "_glow.png", optimize=True)
+                line = line.replace("/>", f' glow_image="{name}_glow.png" minimum_glow_intensity="0.7"/>')
             text = re.sub(rf'<texture coll="{c}" bitmap="{b}" [^>]*/>', line, text)
         open(mml, "w").write(text)
 

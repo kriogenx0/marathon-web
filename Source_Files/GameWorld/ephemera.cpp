@@ -201,6 +201,14 @@ bool spill_splash(const world_point3d& at, int16_t polygon_index, shape_descript
 #endif
 }
 
+void trace_shot(int16_t projectile_index, const world_point3d& from, int16_t polygon_index, const world_point3d& to, shape_descriptor hit, bool own)
+{
+#ifdef HAVE_OPENGL
+	if (const auto model = get_shape_model(hit); model && model->Tracer.Length)
+		trace_bullet(projectile_index, from, polygon_index, to, hit, model->Tracer.Length, own);
+#endif
+}
+
 bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descriptor shape, angle facing, bool dying)
 {
 #ifdef HAVE_OPENGL
@@ -215,6 +223,7 @@ bool spill_blood(const world_point3d& origin, int16_t polygon_index, shape_descr
 		tick = dynamic_world->tick_count;
 		if (count++ >= 4) return true;
 	}
+	if (!dying && model->Tracer.Length) light_hit(origin, polygon_index, shape);
 	if (!dying && model->Sparks.Ticks)
 		new_lingering_ephemera(origin, polygon_index, shape, facing, model->Sparks.Sequence + local_random() % model->Sparks.Kinds, model->Sparks.Ticks);
 	else if (const int strands = dying ? model->Blood.Kill : model->Blood.Hit)
