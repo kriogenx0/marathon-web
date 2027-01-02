@@ -147,6 +147,7 @@ node smoke.mjs http://localhost:8080/
 node menus.mjs http://localhost:8080/   # downloads that fail, terminals and menus by touch, pausing, exiting, a controller
 node look.mjs http://localhost:8080/    # the mouse turns and looks up, and walking leaves the view alone
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
+node hits.mjs http://localhost:8080/    # bullets leave marks that show, on walls and creatures
 node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choice of game
 node later.mjs http://localhost:8080/   # what is fetched while playing: the first level is complete, later ones wait or fill in, the loader
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub

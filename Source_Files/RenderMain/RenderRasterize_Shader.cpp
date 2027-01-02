@@ -1396,7 +1396,9 @@ void RenderRasterize_Shader::_render_node_object_helper(render_object_data *obje
 
 			
 	float offset = 0;
-	if (OGL_ForceSpriteDepth()) {
+	// What a shot does to a wall is right at the wall, so a flat picture of it would be half or all inside.
+	// Without 3D models it covers the wall, as everything is drawn from the back to the front; so let it.
+	if (OGL_ForceSpriteDepth() && !rect.Effect) {
 		// look for parasitic objects based on y position,
 		// and offset them to draw in proper depth order
 		if(pos.y == objectY) {
