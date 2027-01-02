@@ -143,7 +143,7 @@ jobs:
           set -euo pipefail
           for f in / games.js analytics.js hub.js models.js menus.js terminal-voice.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png marathon3d.js marathon3d-renderer.js vendor/three.module.min.js alephone.js alephone.wasm favicon.ico \
                    game.data game.data.js marathon.data marathon.data.js marathon2.data marathon2.data.js \
-                   dpg/screenshot-640.webp dpg/screenshot-640.jpg dpg/screenshot-1280.webp dpg/screenshot-1280.jpg; do
+                   dpg/screenshot-640.webp dpg/screenshot-640.jpg dpg/screenshot-1280.webp dpg/screenshot-1280.jpg dpg/link-preview.jpg; do
             curl -fsS -o /dev/null "http://127.0.0.1:8080/$f"
           done
           curl -fsSI http://127.0.0.1:8080/alephone.wasm | grep -qi 'content-type: application/wasm'
