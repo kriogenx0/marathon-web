@@ -46,6 +46,10 @@ namespace GLCapture {
 	// Start recording a frame whose empty parts show this colour.
 	void BeginFrame(const float void_color[3]);
 	void EndFrame();
+	// How the world is seen (as OpenGL has it now), for what web/marathon3d-finish.js does to the
+	// whole picture. `plain`: seen through night vision, which it leaves alone. `liquid`: from
+	// inside one.
+	void World(bool plain, bool liquid, int pictures_a_second);
 }
 
 void GLCapture_VertexPointer(GLint size, GLenum type, GLsizei stride, const GLvoid *pointer);

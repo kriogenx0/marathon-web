@@ -34,6 +34,7 @@
 #define GL_CAPTURE_IMPLEMENTATION
 #include "GLCapture.h"
 #include "OGL_Shader.h"
+#include "ShotLights.h"
 
 #include <emscripten.h>
 #include <cstring>
@@ -45,7 +46,7 @@ extern "C" void gl4es_glGetClipPlanef(GLenum plane, GLfloat *equation);
 
 namespace {
 
-enum { kCmdDraw = 1, kCmdClear = 2 };
+enum { kCmdDraw = 1, kCmdClear = 2, kCmdWorld = 3 };
 enum { kKindTriangles = 0, kKindBuffers = 1 };
 enum { kHeaderWords = 229, kVertexFloats = 22 };
 enum { kArrayVertex, kArrayNormal, kArrayColor, kArrayTex0, kArrayTex1, kArrayTex2, kArrayCount };
@@ -77,6 +78,9 @@ bool also_opengl = false;
 void put(uint32 w) { frame.push_back(w); }
 void putf(float f) { uint32 w; std::memcpy(&w, &f, 4); frame.push_back(w); }
 void putfs(const float *f, int n) { for (int i = 0; i < n; ++i) putf(f[i]); }
+
+float world[35]; // see GLCapture::World
+bool world_seen = false;
 
 int sizeof_type(GLenum type) {
 	switch (type) {
@@ -219,6 +223,7 @@ void put_header(int kind, GLenum mode, int count) {
 	glActiveTexture(GL_TEXTURE2);
 	put(get_int(GL_TEXTURE_BINDING_2D));
 	glActiveTexture(unit);
+	putfs(s ? s->cachedAround() : zeros, 24);
 }
 
 void finish_record(size_t start) {
@@ -337,8 +342,29 @@ void GLCapture::BeginFrame(const float void_color[3]) {
 	putf(1);
 }
 
+void GLCapture::World(bool plain, bool liquid, int pictures_a_second) {
+	if (!active) return;
+	glGetFloatv(GL_MODELVIEW_MATRIX, world);
+	glGetFloatv(GL_PROJECTION_MATRIX, world + 16);
+	world[32] = plain, world[33] = liquid, world[34] = pictures_a_second;
+	world_seen = true;
+}
+
+// kCmdWorld, length, what World() was told, how many lights, and each of them (ShotLights.h).
+static void put_world() {
+	const auto& lights = ShotLights::All();
+	constexpr int SIZE = sizeof(ShotLights::Light) / sizeof(float);
+	put(kCmdWorld);
+	put(38 + lights.size() * SIZE);
+	putfs(world, 35);
+	put(lights.size());
+	for (const auto& light : lights) putfs(reinterpret_cast<const float*>(&light), SIZE);
+}
+
 void GLCapture::EndFrame() {
 	if (!active) return;
+	if (world_seen) put_world();
+	world_seen = false;
 	active = false;
 	EM_ASM({
 		const m = Module.marathon3d;

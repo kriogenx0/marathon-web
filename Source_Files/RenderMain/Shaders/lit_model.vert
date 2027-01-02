@@ -9,6 +9,16 @@ uniform vec4 woundThin; // w: how far the model reaches at rest
 // heights the wall stands, and over how much more it fades. The next has no wall if the
 // first gives way by nothing.
 uniform vec4 walls[6];
+// The traced light around it (TracedLight.cpp) against what its own light source gives, from
+// ahead, behind, both sides, above and below; w of the first: whether there is any.
+uniform vec4 around[6];
+varying vec3 roomLight;
+vec3 light_from(vec3 n) {
+	if (around[0].w < 0.5) return vec3(1.0);
+	vec3 share = n * n;
+	return share.x * (n.x > 0.0 ? around[0].rgb : around[1].rgb) + share.y * (n.y > 0.0 ? around[2].rgb : around[3].rgb)
+		+ share.z * (n.z > 0.0 ? around[4].rgb : around[5].rgb);
+}
 varying vec3 eyePos;
 varying vec3 place;
 varying vec3 eyeFlash;
@@ -56,7 +66,9 @@ void main(void) {
 	fromMiddle = eyePos - gl_ModelViewMatrix[3].xyz;
 #endif
 	eyeFlash = (gl_ModelViewMatrix * vec4(flashAt.xyz, 1.0)).xyz;
-	eyeNormal = gl_NormalMatrix * mix(normalize(gl_Normal), normalize(gl_MultiTexCoord2.xyz), poseMix);
+	vec3 normal = mix(normalize(gl_Normal), normalize(gl_MultiTexCoord2.xyz), poseMix);
+	eyeNormal = gl_NormalMatrix * normal;
+	roomLight = light_from(normalize(normal + vec3(0.0, 0.0, 0.0001)));
 	eyeUp = gl_NormalMatrix * vec3(0.0, 0.0, 1.0);
 }
 

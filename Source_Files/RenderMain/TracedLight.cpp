@@ -32,6 +32,7 @@
 #include "render.h"
 #include "textures.h"
 
+#include <SDL_image.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -40,6 +41,7 @@
 #include <vector>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+#include "page.h"
 #endif
 #include "GLCapture.h" // browser: the three.js renderer records these draws
 
@@ -60,10 +62,6 @@ constexpr float BOUNCE = 0.55f;          // and everything else: as much as bump
 constexpr float GREY = 0.15f;            // how much of the colour is lost
 constexpr float BRIGHTEST = 4.f;         // what the picture can hold
 
-// The pictures that are lamps, by collection and number. How bright a picture is doesn't tell:
-// Marathon 2 has stone that is brighter than its lamps.
-constexpr short LAMPS[][2] = {{17, 9}, {17, 10}, {17, 25}};
-
 // A rectangle of the picture, and the part of the level it shows: from..to, along x and y for
 // floors and ceilings, and along the wall and up for walls.
 struct Patch {
@@ -83,9 +81,12 @@ GLuint texture = 0;
 
 bool is_sky(int16 mode) { return mode == _xfer_landscape || mode == _xfer_big_landscape; }
 
+bool by_now = false; // go by what the lights do now
+
 // How bright a light is when the level starts, whatever it does just now.
 float usual_intensity(short index)
 {
+	if (by_now && index != NONE) return std::clamp(get_light_intensity(index) / float(FIXED_ONE), 0.f, 1.f);
 	const light_data* light = index == NONE ? nullptr : get_light_data(index);
 	if (!light) return 1;
 	const static_light_data& data = light->static_data;
@@ -168,7 +169,7 @@ std::string file_name()
 {
 	char name[32];
 	snprintf(name, sizeof name, "%02d", level);
-	return std::string("/game/Light/") + name + ".light";
+	return std::string("/game/Light/") + name;
 }
 
 void show(const std::vector<uint8>& picture)
@@ -190,8 +191,30 @@ void show(const std::vector<uint8>& picture)
 struct Surface {
 	Rgb gives;       // of the light that falls on it, or of what it sends out itself
 	float open = 0;  // how much of it one sees through
-	float lamp = 0;  // 1 for a lamp
+	float lamp = 0;  // 1 for a lamp, less for a weaker one
 };
+
+// How bright a picture is doesn't tell whether it is a lamp, as Marathon 2 has stone that is
+// brighter than its lamps. So tools/light/trace.mjs lists them for each game, in lamps.txt.
+std::map<int, float> lamps;
+
+float lamp(int collection, int shape)
+{
+	const auto found = lamps.find(collection * 256 + shape);
+	return found == lamps.end() ? 0 : found->second;
+}
+
+void read_lamps()
+{
+	if (!lamps.empty()) return;
+	if (FILE* file = fopen("/game/Light/lamps.txt", "r"))
+	{
+		int collection, shape;
+		float strength;
+		while (fscanf(file, "%d %d %f", &collection, &shape, &strength) == 3) lamps[collection * 256 + shape] = strength;
+		fclose(file);
+	}
+}
 
 float linear(float c) { return c * c; } // near enough, and bump.frag undoes it the same way
 
@@ -228,8 +251,7 @@ const Surface& surface_of(shape_descriptor shape)
 	if (!all) return surface;
 	surface.gives = {sum.r / all, sum.g / all, sum.b / all};
 	surface.open = holes / float(all);
-	for (const auto& lamp : LAMPS) if (lamp[0] == GET_COLLECTION(code) && lamp[1] == GET_DESCRIPTOR_SHAPE(shape)) surface.lamp = 1;
-	printf("Picture %d:%d gives %.2f %.2f %.2f, bright %.2f, lamp %.2f\n", GET_COLLECTION(code), GET_DESCRIPTOR_SHAPE(shape), surface.gives.r, surface.gives.g, surface.gives.b, bright / float(all), surface.lamp);
+	surface.lamp = lamp(GET_COLLECTION(code), GET_DESCRIPTOR_SHAPE(shape));
 	return surface;
 }
 
@@ -325,11 +347,11 @@ Hit look(Place at, const float (&way)[3])
 // how much of that is from the surface's own light source.
 void gather(const Place& at, const float (&out)[3], short light, float (&result)[4])
 {
+	constexpr int ROUND = 16, RINGS = RAYS / ROUND;
 	const float side[3] = {std::fabs(out[2]) > 0.5f ? 1.f : -out[1], std::fabs(out[2]) > 0.5f ? 0.f : out[0], 0};
 	const float up[3] = {out[1] * side[2] - out[2] * side[1], out[2] * side[0] - out[0] * side[2], out[0] * side[1] - out[1] * side[0]};
 	Rgb sum;
 	float own = 0, total = 0;
-	constexpr int ROUND = 16, RINGS = RAYS / ROUND;
 	for (int ring = 0; ring < RINGS; ++ring)
 		for (int i = 0; i < ROUND; ++i)
 		{
@@ -373,7 +395,6 @@ public:
 		}
 		// Some levels have dark walls all over and some bright ones: none gets darker or brighter for it.
 		const float even = _traced > 0 ? std::clamp(float(_own / _traced), 0.5f, 2.5f) : 1;
-		printf("Traced light times %.2f\n", even);
 		std::vector<uint8> picture(_raw.size());
 		for (size_t i = 0; i < _raw.size(); ++i)
 		{
@@ -486,18 +507,19 @@ bool wanted()
 
 bool ready = false;
 
-// Where the vertices are in the picture, and how bright their light usually is.
-bool use(const Patch& patch, float usual, const std::vector<float>& at)
+// Where the vertices are in the picture, how bright their light usually is, and whether they shine.
+bool use(const Patch& patch, shape_descriptor picture, float usual, const std::vector<float>& at)
 {
 	static std::vector<float> places;
 	places.clear();
+	const float shines = lamp(GET_COLLECTION(GET_DESCRIPTOR_COLLECTION(picture)), GET_DESCRIPTOR_SHAPE(picture));
 	for (size_t i = 0; i < at.size(); i += 2)
 	{
 		const float s = (at[i] - patch.from[0]) / (patch.to[0] - patch.from[0]), t = (at[i + 1] - patch.from[1]) / (patch.to[1] - patch.from[1]);
 		places.push_back((patch.x + 0.5f + s * (patch.across - 1)) / WIDE);
 		places.push_back((patch.y + 0.5f + t * (patch.down - 1)) / tall);
 		places.push_back(usual);
-		places.push_back(1);
+		places.push_back(1 + shines);
 	}
 	glActiveTextureARB(GL_TEXTURE2_ARB);
 	glBindTexture(GL_TEXTURE_2D, texture);
@@ -511,45 +533,131 @@ bool use(const Patch& patch, float usual, const std::vector<float>& at)
 
 std::vector<float> flat_places;
 
+float scale = 1; // from light as it is traced to light as the picture has it: see Tracer::run
+
+// The file doesn't tell, so trace a few places again.
+void find_scale(const std::vector<uint8>& picture)
+{
+	double kept = 0, traced = 0;
+	const float up[3] = {0, 0, 1};
+	const int step = std::max(dynamic_world->polygon_count / 150, 1);
+	for (short p = 0; p < dynamic_world->polygon_count; p += step)
+	{
+		const polygon_data* polygon = get_polygon_data(p);
+		const Patch& patch = floors[p];
+		if (!patch.across || polygon->type == _polygon_is_platform || polygon->ceiling_height - polygon->floor_height < WORLD_ONE / 2) continue;
+		const float x = polygon->center.x, y = polygon->center.y;
+		if (!inside(polygon, x, y)) continue;
+		float result[4];
+		gather({x, y, polygon->floor_height + 1.f, p}, up, NONE, result);
+		const int i = int((x - patch.from[0]) / (patch.to[0] - patch.from[0]) * (patch.across - 1) + 0.5f), j = int((y - patch.from[1]) / (patch.to[1] - patch.from[1]) * (patch.down - 1) + 0.5f);
+		const uint8* texel = &picture[(size_t(patch.y + j) * WIDE + patch.x + i) * 4];
+		for (int k = 0; k < 3; ++k)
+		{
+			const float c = texel[k] / 255.f, falls = c * c * BRIGHTEST;
+			kept += falls * falls, traced += result[k];
+		}
+	}
+	scale = traced > 0 ? std::clamp(float(kept / traced), 0.5f, 2.5f) : 1;
+}
+
+// What is known of the light around a creature, from both ways along x, y and z.
+struct Being {
+	Rgb sides[6];
+	world_point3d at = {0, 0, 0};
+	int seen = NONE;
+};
+std::map<const void*, Being> beings;
+
+constexpr int FIRST_RAYS = 96, MORE_RAYS = 12; // at once, and each frame after that
+constexpr float OWN_SHARE = 0.45f, PAINTED = 0.3f; // as in bump.frag, where more of it is PAINTED: creatures have no shadows painted on
+
+void look_around(Being& being, const Place& from, int rays, float share)
+{
+	Rgb fresh[6];
+	for (int i = 0; i < rays; ++i)
+	{
+		const float z = 2 * (i + dice.next()) / rays - 1, flat = std::sqrt(1 - z * z), turn = dice.next() * 6.2831853f;
+		const float way[3] = {flat * std::cos(turn), flat * std::sin(turn), z};
+		const Hit hit = look(from, way);
+		for (int k = 0; k < 3; ++k) fresh[2 * k + (way[k] < 0)].add(hit.light, 4 * std::fabs(way[k]) / rays);
+	}
+	for (int k = 0; k < 6; ++k)
+	{
+		Rgb& side = being.sides[k];
+		side = {side.r * (1 - share), side.g * (1 - share), side.b * (1 - share)};
+		side.add(fresh[k], share);
+	}
+}
+
+// The file is a JPEG with the colours above and the share of a surface's own light below.
+bool read(const std::string& name, std::vector<uint8>& picture)
+{
+	SDL_Surface* file = IMG_Load(name.c_str());
+	if (!file) return false;
+	SDL_Surface* image = SDL_ConvertSurfaceFormat(file, SDL_PIXELFORMAT_RGBA32, 0);
+	SDL_FreeSurface(file);
+	if (!image) return false;
+	const bool fits = image->w == WIDE && image->h == 2 * tall;
+	if (fits)
+	{
+		const auto row = [&](int y) { return static_cast<const uint8*>(image->pixels) + size_t(y) * image->pitch; };
+		for (int y = 0; y < tall; ++y)
+		{
+			uint8* to = &picture[size_t(y) * WIDE * 4];
+			const uint8 *color = row(y), *own = row(tall + y);
+			for (int x = 0; x < WIDE * 4; x += 4) to[x] = color[x], to[x + 1] = color[x + 1], to[x + 2] = color[x + 2], to[x + 3] = own[x];
+		}
+	}
+	SDL_FreeSurface(image);
+	return fits;
+}
+
 } // namespace
 
 void TracedLight::Begin()
 {
-	if (level == dynamic_world->current_level_number) return;
-	level = dynamic_world->current_level_number;
-	ready = false;
-	lay_out();
-	std::vector<uint8> picture(size_t(WIDE) * tall * 4);
-	if (FILE* file = fopen(file_name().c_str(), "rb"))
+	static bool looking = false;
+	static int frames = 0;
+	if (level != dynamic_world->current_level_number)
 	{
-		ready = fread(picture.data(), 1, picture.size(), file) == picture.size() && fgetc(file) == EOF;
-		fclose(file);
+		level = dynamic_world->current_level_number;
+		ready = false, looking = true, frames = 0;
 	}
-	else if (wanted())
+	if (!looking || frames++ % 30) return;
+#ifdef __EMSCRIPTEN__
+	if (web_still_to_come((file_name() + ".jpg").c_str())) return; // the level looks as it did until then
+#endif
+	looking = false;
+	lay_out();
+	read_lamps();
+	beings.clear();
+	std::vector<uint8> picture(size_t(WIDE) * tall * 4);
+	if (wanted())
 	{
-		printf("Tracing the light of level %d: %d by %d\n", level, WIDE, tall);
 		picture = Tracer().run();
-		if (FILE* to = fopen(file_name().c_str(), "wb"))
+		if (FILE* to = fopen((file_name() + ".light").c_str(), "wb"))
 		{
 			fwrite(picture.data(), 1, picture.size(), to);
 			fclose(to);
 		}
 		ready = true;
 	}
-	if (ready) show(picture);
+	else ready = read(file_name() + ".jpg", picture);
+	if (ready) show(picture), find_scale(picture);
 }
 
-bool TracedLight::FloorOrCeiling(short polygon_index, bool ceiling, short light, const float* vertices, int count)
+bool TracedLight::FloorOrCeiling(short polygon_index, bool ceiling, shape_descriptor picture, short light, const float* vertices, int count)
 {
 	if (!ready) return false;
 	const Patch& patch = (ceiling ? ceilings : floors)[polygon_index];
 	if (!patch.across) return false;
 	flat_places.clear();
 	for (int i = 0; i < count; ++i) flat_places.push_back(vertices[3 * i]), flat_places.push_back(vertices[3 * i + 1]);
-	return use(patch, usual_intensity(light, 0), flat_places);
+	return use(patch, picture, usual_intensity(light, 0), flat_places);
 }
 
-bool TracedLight::Wall(short side_index, short light, int32 delta, const float* vertices, int count)
+bool TracedLight::Wall(short side_index, shape_descriptor picture, short light, int32 delta, const float* vertices, int count)
 {
 	if (!ready || side_index == NONE) return false;
 	const Patch& patch = walls[side_index];
@@ -561,7 +669,7 @@ bool TracedLight::Wall(short side_index, short light, int32 delta, const float* 
 		flat_places.push_back(i == 1 || i == 2 ? patch.to[0] : patch.from[0]);
 		flat_places.push_back(vertices[3 * i + 2]);
 	}
-	return use(patch, usual_intensity(light, delta), flat_places);
+	return use(patch, picture, usual_intensity(light, delta), flat_places);
 }
 
 void TracedLight::End()
@@ -569,6 +677,43 @@ void TracedLight::End()
 	glClientActiveTextureARB(GL_TEXTURE2_ARB);
 	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 	glClientActiveTextureARB(GL_TEXTURE0_ARB);
+}
+
+void TracedLight::Around(const void* who, const world_point3d& at, short polygon_index, float yaw, float own, bool eye, float* around)
+{
+	if (!ready || polygon_index == NONE) return;
+	const polygon_data* polygon = get_polygon_data(polygon_index);
+	if (polygon->ceiling_height - polygon->floor_height < WORLD_ONE / 8) return;
+	const int now = machine_tick_count();
+	if (beings.size() > 300) beings.clear(); // those that are long gone
+	Being& being = beings[who];
+	const int apart = std::abs(at.x - being.at.x) + std::abs(at.y - being.at.y);
+	if (now != being.seen) // it may be drawn more than once in a frame
+	{
+		const float z = std::clamp(at.z + (eye ? 0.f : WORLD_ONE * 0.3f), polygon->floor_height + 8.f, polygon->ceiling_height - 8.f);
+		const bool anew = being.seen == NONE || now - being.seen > MACHINE_TICKS_PER_SECOND || apart > WORLD_ONE;
+		by_now = true;
+		look_around(being, {float(at.x), float(at.y), z, polygon_index}, anew ? FIRST_RAYS : MORE_RAYS, anew ? 1.f : 0.07f);
+		by_now = false;
+		being.seen = now, being.at = at;
+	}
+	const float c = std::cos(yaw), s = std::sin(yaw), bright = std::max(own * own, 0.01f);
+	const float model[3][3] = {{c, s, 0}, {-s, c, 0}, {0, 0, 1}}, seen[3][3] = {{-s, c, 0}, {0, 0, 1}, {-c, -s, 0}};
+	for (int k = 0; k < 6; ++k)
+	{
+		const float* axis = (eye ? seen : model)[k / 2];
+		Rgb falls;
+		for (int i = 0; i < 3; ++i)
+		{
+			const float part = k % 2 ? -axis[i] : axis[i];
+			falls.add(being.sides[2 * i + (part < 0)], part * part * scale);
+		}
+		const float much = std::max((falls.r + falls.g + falls.b) / 3, 0.0001f);
+		const float follows = 1 - PAINTED + PAINTED * bright * (1 - OWN_SHARE) / much;
+		const auto against = [&](float color) { return std::min(std::sqrt(OWN_SHARE + color * follows / bright), 5.f); };
+		around[4 * k] = against(falls.r), around[4 * k + 1] = against(falls.g), around[4 * k + 2] = against(falls.b);
+	}
+	around[3] = 1;
 }
 
 #endif

@@ -73,8 +73,8 @@ async function play(game) {
   await page.tap('#mainmenu button[data-item="1"]');
   await until(async () => { await page.keyboard.press('Enter'); await sleep(500); return inGame(); }, 'the first level');
   await sleep(2_000);
-  const missing = [...await asked('art'), ...await asked('sound'), ...await asked('picture'), ...await asked('level')];
-  check(missing.length === 0, `${game}: the first level has its own walls and sounds from the start${missing.length ? `, but for ${missing.join(', ')}` : ''}`);
+  const missing = [...await asked('art'), ...await asked('light'), ...await asked('sound'), ...await asked('picture'), ...await asked('level')];
+  check(missing.length === 0, `${game}: the first level has its own walls, light and sounds from the start${missing.length ? `, but for ${missing.join(', ')}` : ''}`);
   await until(async () => (await loader()).shown, 'the loader');
   const bar = await page.evaluate(() => {
     const box = (el) => el.getBoundingClientRect();
@@ -116,6 +116,8 @@ async function play(game) {
   await until(async () => (await asked('art')).length === 0 && !(await loader()).shown, 'the walls');
   await sleep(4_000);
   await page.screenshot({ path: `${SHOTS}/43-${game}-own-walls.png` });
+  const light = await page.evaluate(() => FS.readdir('/game/Light').filter((name) => /[.]jpg$/.test(name) && name !== '00.jpg'));
+  check((await asked('light')).length === 0 && light.length > 0, `${game}: and its traced light`);
   check(!(await page.evaluate(() => ABORT)), `${game}: then it gets them, and plays on`);
   check(problems.length === 0, `${game}: no page errors${problems.length ? `: ${problems.join('; ')}` : ''}`);
   await context.close();

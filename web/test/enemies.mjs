@@ -216,11 +216,11 @@ async function watch(indices) {
 async function ahead(indices) {
   await page.evaluate((n) => {
     window.ahead = [];
-    const api = Module.marathon3d;
+    const api = Module.marathon3d, H = api.renderer.layout;
     const frame = api.original ??= api.frame;
     api.frame = (words, GL) => {
       const u = new Uint32Array(words), f = new Float32Array(u.buffer);
-      for (let i = 0; i < u.length && u[i + 1]; i += u[i + 1]) if (u[i] === 1 && u[i + 248] === n) window.ahead.push(-f[i + 30 + 14] / 1024);
+      for (let i = 0; i < u.length && u[i + 1]; i += u[i + 1]) if (u[i] === 1 && u[i + H.count] === n) window.ahead.push(-f[i + H.mv + 14] / 1024);
       frame(words, GL);
     };
   }, indices);
@@ -244,10 +244,11 @@ function keepModels() {
     if (!window.shapesOf) return;
     const u = new Uint32Array(words), f = new Float32Array(u.buffer);
     window.shapes = [];
+    const H = api.renderer.layout;
     for (let i = 0; i < u.length && u[i + 1]; i += u[i + 1]) {
-      if (u[i] !== 1 || u[i + 248] !== window.shapesOf) continue;
+      if (u[i] !== 1 || u[i + H.count] !== window.shapesOf) continue;
       // Two poses and how far it is from the one to the other (GLCapture.cpp).
-      const d = i + 254, mix = f[i + 96 + 36], view = f.slice(i + 30, i + 46);
+      const d = i + H.end, mix = f[i + H.uniforms + 36], view = f.slice(i + H.mv, i + H.mv + 16);
       const from = models.get(u[d + 1]), to = u[d + 24] ? models.get(u[d + 25]) : from;
       const stride = u[d + 4] / 2, a = u[d + 5] / 2, b = u[d + 24] ? u[d + 29] / 2 : a;
       // Its glow is the same model, drawn once more. An earlier body is none of these.

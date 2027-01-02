@@ -31,6 +31,7 @@
 
 #include "cseries.h"
 #include "world.h"
+#include "shape_descriptors.h"
 
 class Shader;
 
@@ -42,9 +43,15 @@ void Begin();
 // Ready for the surface that is drawn next, whose vertices are at `vertices`, three numbers
 // each. `light` and `delta` are its light source and what is added to that. False if nothing
 // is known about it. End after it has been drawn.
-bool FloorOrCeiling(short polygon_index, bool ceiling, short light, const float* vertices, int count);
-bool Wall(short side_index, short light, int32 delta, const float* vertices, int count);
+bool FloorOrCeiling(short polygon_index, bool ceiling, shape_descriptor picture, short light, const float* vertices, int count);
+bool Wall(short side_index, shape_descriptor picture, short light, int32 delta, const float* vertices, int count);
 void End();
+
+// The light around something that moves, for the shaders' `around`: against how bright its own
+// light source makes it (`own`), from six sides, turned by `yaw`; as the eye sees them if `eye`.
+// `who` tells it from others, so that the light changes smoothly as it moves. Leaves it as it
+// is if nothing is known.
+void Around(const void* who, const world_point3d& at, short polygon, float yaw, float own, bool eye, float* around);
 
 }
 

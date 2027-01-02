@@ -25,7 +25,7 @@ RUN for game in marathon marathon2 infinity; do web/package-data.sh "$game" || e
  && mkdir -p /out \
  && cp web/shell.html /out/index.html \
  && cp Resources/Windows/marathon-infinity.ico /out/favicon.ico \
- && cp web/hud-weapons.js web/hub.js web/games.js web/analytics.js web/packages.js web/later.js web/menus.js web/terminal-voice.js web/marathon3d.js web/marathon3d-renderer.js /out/ \
+ && cp web/hud-weapons.js web/hub.js web/games.js web/analytics.js web/packages.js web/later.js web/menus.js web/terminal-voice.js web/marathon3d.js web/marathon3d-renderer.js web/marathon3d-finish.js /out/ \
  && cp -R web/vendor /out/vendor \
  && cp -R web/dpg /out/dpg \
  && mkdir -p web/voice && cp -R web/voice /out/voice \

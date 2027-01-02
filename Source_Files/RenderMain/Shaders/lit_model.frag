@@ -17,6 +17,7 @@ uniform vec4 woundThin;     // the colour of blood where it is thin
 uniform vec4 woundThick;    // and where it is thick; w: how many wounds there are
 uniform vec4 wounds[12];    // where on the model at rest; w: how far the splat reaches, and after the point how far it has run
 uniform float fogMode;
+varying vec3 roomLight;     // the colour and strength of what falls here from the room, against the light source's own
 varying vec3 eyePos;
 varying vec3 place;         // on the model
 varying vec3 eyeFlash;
@@ -299,14 +300,15 @@ void main(void) {
 	// The same sum of the two as on walls and sprites, each with its own shading.
 	float ml = clamp(selfLuminosity + flare - classicDepth, 0.0, 1.0);
 	float amount = light > ml ? light + ml * 0.5 : light * 0.5 + ml;
-	float shape = light + ml > 0.0 ? (light * room + ml * carried) / (light + ml) : 0.0;
+	vec3 shape = light + ml > 0.0 ? (light * room * roomLight + ml * carried) / (light + ml) : vec3(0.0);
+	vec3 hue = light + ml > 0.0 ? (light * roomLight + ml) / (light + ml) : vec3(1.0);
 	amount = clamp(amount, 0.0, 1.0);
 
 	vec3 halfway = normalize(mix(key, v, ml / max(light + ml, 0.001)) + v);
 	float gloss = surface.g;
 	float shine = mirrored(max(dot(n, halfway), 0.0), 0.85 - 0.6 * gloss) * (0.05 + 0.25 * gloss);
 	float rim = pow(1.0 - facing, 3.0) * above * (0.12 + 0.5 * gloss);
-	vec3 color = skin * amount * shape + (skin * 0.7 + 0.3) * amount * (shine + rim);
+	vec3 color = skin * amount * shape + (skin * 0.7 + 0.3) * amount * hue * (shine + rim);
 	color += skin * surface.r * 1.3;
 	if (flashAt.w > 0.0 && effect < 0.5) {
 		// The creature's own shot lights the side of it that faces the barrel.
@@ -343,6 +345,9 @@ void main(void) {
 		color = tint.rgb * (0.12 + 1.1 * room * dot(skin, vec3(0.33)) + 0.3 * rim);
 	}
 	show(vec4(color, alpha), 1.0);
+#ifdef FINISHED
+	if (effect < 0.5) finish(n, 0.45 * gloss * gloss, skin * (1.0 - surface.r), 1.0);
+#endif
 }
 #endif
 

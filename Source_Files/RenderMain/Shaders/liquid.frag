@@ -24,6 +24,11 @@ uniform float fogMode;
 varying vec3 worldPos;
 varying vec3 worldEye;
 varying float facing;
+#ifdef FINISHED
+varying vec3 eyeEast;
+varying vec3 eyeSouth;
+varying vec3 eyeUp;
+#endif
 varying vec4 vertexColor;
 
 float getFogFactor(float distance) {
@@ -178,6 +183,11 @@ void main (void) {
 	color = color * color;
 #endif
 	gl_FragColor = vec4(mix(gl_Fog.color.rgb, color, getFogFactor(distance * 1024.0)), vertexColor.a * alpha);
+#ifdef FINISHED
+	// Flatter than it is, as its mirror image comes from a few rays. Lava mirrors little.
+	vec3 calm = normalize(vec3(n.xy * 0.35, n.z * side));
+	finish(normalize(eyeEast * calm.x + eyeSouth * calm.y + eyeUp * calm.z), side > 0.0 ? 0.3 * shine : 0.0, pattern.rgb * body, 1.0);
+#endif
 }
 
 )"

@@ -9,10 +9,11 @@
 //
 // The frame layout below must match GLCapture.cpp.
 import * as THREE from './vendor/three.module.min.js';
+import { createFinish } from './marathon3d-finish.js';
 
-const HEADER = 255;
+const HEADER = 280;
 const VERTEX_FLOATS = 22;
-const CMD_DRAW = 1, CMD_CLEAR = 2;
+const CMD_DRAW = 1, CMD_CLEAR = 2, CMD_WORLD = 3;
 const KIND_TRIANGLES = 0;
 const H = {
   len: 1, kind: 2, shader: 3,
@@ -22,18 +23,19 @@ const H = {
   tex0: 26, tex2D: 27, tex1: 28, xor: 29,
   mv: 30, p: 46, texMat: 62, color: 78, normal: 82, tex1Const: 85,
   fogColor: 89, fogStart: 93, fogEnd: 94, fogDensity: 95,
-  uniforms: 96, mat4: 139, tint: 155, flashAt: 159, flashColor: 163, woundThin: 167, woundThick: 171, wounds: 175, walls: 223,
-  mode: 247, count: 248, colorArray: 249, viewport: 250, tex2: 254,
+  uniforms: 96, mat4: 140, tint: 156, flashAt: 160, flashColor: 164, woundThin: 168, woundThick: 172, wounds: 176, walls: 224,
+  mode: 248, count: 249, colorArray: 250, viewport: 251, tex2: 255, around: 256,
 };
 // Shader::UniformName order in OGL_Shader.h.
 const UNIFORMS = ['texture0', 'texture1', 'texture2', 'texture3', 'time', 'pulsate', 'wobble', 'flare',
   'bloomScale', 'bloomShift', 'repeat', 'offsetx', 'offsety', 'pass', 'fogMix', 'visibility',
   'transferFadeOut', 'depth', 'strictDepthMode', 'glow', 'landscapeInverseMatrix', 'scalex', 'scaley',
   'yaw', 'pitch', 'selfLuminosity', 'gammaAdjust', 'logicalWidth', 'logicalHeight', 'pixelWidth',
-  'pixelHeight', 'fogMode', 'light', 'fire', 'effect', 'tint', 'poseMix', 'flashAt', 'flashColor', 'woundThin', 'woundThick', 'wounds', 'walls'];
+  'pixelHeight', 'fogMode', 'light', 'fire', 'effect', 'tint', 'poseMix', 'flashAt', 'flashColor', 'woundThin', 'woundThick', 'wounds', 'walls', 'around'];
 const VECTORS = ['tint', 'flashAt', 'flashColor', 'woundThin', 'woundThick'];
 const WOUND_FLOATS = 48;
 const WALL_FLOATS = 24;
+const AROUND_FLOATS = 24;
 const UNIFORM_INDEX = Object.fromEntries(UNIFORMS.map((n, i) => [n, i]));
 const FIXED_FUNCTION = -1;
 
@@ -106,7 +108,19 @@ uniform vec2 uClipOn;
 uniform vec3 uAlpha; // test on, function, reference
 in vec4 vTexCoord0;
 in vec4 vClipVertex;
-out vec4 m3dFragColor;
+layout(location = 0) out vec4 m3dFragColor;
+// What marathon3d-finish.js goes by: which way the surface faces and how polished it is, and its bare colour.
+layout(location = 1) out vec4 m3dSurface;
+layout(location = 2) out vec4 m3dBare;
+#define FINISHED
+uniform float relief; // 0: walls are flat
+uniform vec3 eyeAt;   // on the map
+void finish(vec3 n, float polish, vec3 bare, float covers) {
+  n /= abs(n.x) + abs(n.y) + abs(n.z);
+  vec2 e = n.z >= 0.0 ? n.xy : (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
+  m3dSurface = vec4(e * 0.5 + 0.5, polish, covers);
+  m3dBare = vec4(bare, covers);
+}
 #define varying in
 #define gl_FragColor m3dFragColor
 #define gl_Fog uFog
@@ -154,6 +168,7 @@ bool m3d_alpha(float a) {
   return true;
 }
 void main() {
+  m3dSurface = m3dBare = vec4(0.0);
   if (uClipOn.x > 0.5 && dot(uClip0, vClipVertex) < 0.0) discard;
   if (uClipOn.y > 0.5 && dot(uClip1, vClipVertex) < 0.0) discard;
   m3d_main();
@@ -165,6 +180,78 @@ function uniformsOf(source) {
   const names = new Set();
   for (const m of source.matchAll(/uniform\s+\w+\s+(\w+)\s*(?:\[\w+\])?\s*;/g)) names.add(m[1]);
   return names;
+}
+
+// Works out how high a wall stands at each place from which way its map says that it faces, and
+// puts that in the map's alpha, 255 for the highest. The pictures repeat, so a Fourier
+// transform finds the heights that fit best (Frankot and Chellappa).
+const HEIGHTS = 256;
+function fourier(re, im, n, step, from, back) {
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      const a = from + i * step, b = from + j * step;
+      [re[a], re[b]] = [re[b], re[a]];
+      [im[a], im[b]] = [im[b], im[a]];
+    }
+  }
+  for (let size = 2; size <= n; size <<= 1) {
+    const angle = (back ? 2 : -2) * Math.PI / size, half = size >> 1;
+    for (let k = 0; k < half; k++) {
+      const c = Math.cos(angle * k), s = Math.sin(angle * k);
+      for (let i = k; i < n; i += size) {
+        const a = from + i * step, b = a + half * step;
+        const x = re[b] * c - im[b] * s, y = re[b] * s + im[b] * c;
+        re[b] = re[a] - x; im[b] = im[a] - y; re[a] += x; im[a] += y;
+      }
+    }
+  }
+}
+function withHeights(map, width, height) {
+  const n = HEIGHTS;
+  if (width < n || height < n || width % n || height % n) return map;
+  const out = new Uint8Array(map), bx = width / n, by = height / n;
+  // The slopes along x and y, as the two parts of one number.
+  const re = new Float32Array(n * n), im = new Float32Array(n * n);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const p = (y * width + x) * 4, q = Math.floor(y / by) * n + Math.floor(x / bx);
+    const nx = map[p] / 127.5 - 1, ny = map[p + 1] / 127.5 - 1, nz = Math.sqrt(Math.max(0.05, 1 - nx * nx - ny * ny));
+    re[q] -= nx / nz; im[q] += ny / nz;
+  }
+  for (let y = 0; y < n; y++) fourier(re, im, n, 1, y * n, false);
+  for (let x = 0; x < n; x++) fourier(re, im, n, n, x, false);
+  const hr = new Float32Array(n * n), hi = new Float32Array(n * n);
+  // The engine keeps some pictures lying on their side. Real heights tell which: going round
+  // any loop on them ends at the height it started from.
+  const fit = [0, 0];
+  for (const heights of [false, true]) for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) {
+    const fu = u < n / 2 ? u : u - n, fv = v < n / 2 ? v : v - n, q = v * n + u, m = ((n - v) % n) * n + (n - u) % n;
+    const all = fu * fu + fv * fv;
+    if (all < 6) continue; // broad swells would only bend the wall
+    // Take the two transforms apart again.
+    const pr = (re[q] + re[m]) / 2, pi = (im[q] - im[m]) / 2, qr = (im[q] + im[m]) / 2, qi = (re[m] - re[q]) / 2;
+    if (!heights) {
+      fit[0] += ((fv * pr - fu * qr) ** 2 + (fv * pi - fu * qi) ** 2) / all;
+      fit[1] += ((fv * qr - fu * pr) ** 2 + (fv * qi - fu * pi) ** 2) / all;
+      continue;
+    }
+    const lies = fit[1] < fit[0];
+    const a = lies ? fu * qr + fv * pr : fu * pr + fv * qr, b = lies ? fu * qi + fv * pi : fu * pi + fv * qi;
+    const soft = Math.exp(-all / 2600) / all; // without the grain, which would fray the edges
+    hr[q] = b * soft; hi[q] = -a * soft; // divided by i
+  }
+  for (let y = 0; y < n; y++) fourier(hr, hi, n, 1, y * n, true);
+  for (let x = 0; x < n; x++) fourier(hr, hi, n, n, x, true);
+  const sorted = hr.slice().sort(), low = sorted[Math.floor(n * n * 0.02)], high = Math.max(sorted[Math.floor(n * n * 0.9)], low + 1e-6);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const fx = (x + 0.5) / bx - 0.5 + n, fy = (y + 0.5) / by - 0.5 + n, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+    const at = (i, j) => hr[((y0 + j) % n) * n + (x0 + i) % n];
+    const h = (at(0, 0) * (1 - ax) + at(1, 0) * ax) * (1 - ay) + (at(0, 1) * (1 - ax) + at(1, 1) * ax) * ay;
+    out[(y * width + x) * 4 + 3] = Math.max(0, Math.min(255, (h - low) / (high - low) * 255));
+  }
+  return out;
 }
 
 export function createRenderer(engineCanvas, textureMirror) {
@@ -185,6 +272,7 @@ export function createRenderer(engineCanvas, textureMirror) {
   renderer.autoClear = false;
   renderer.sortObjects = false;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const finish = createFinish(renderer);
   const camera = new THREE.Camera();
   const scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = false;
@@ -269,6 +357,7 @@ export function createRenderer(engineCanvas, textureMirror) {
       uFog: { value: { color: new THREE.Vector4(), start: 0, end: 1, density: 0, scale: 1 } },
       uClip0: { value: new THREE.Vector4() }, uClip1: { value: new THREE.Vector4() },
       uClipOn: { value: new THREE.Vector2() }, uAlpha: { value: new THREE.Vector3() },
+      relief: { value: 0 }, eyeAt: { value: new THREE.Vector3() },
     };
     for (const name of src.uniforms) {
       if (name === 'texture0' || name === 'texture1' || name === 'texture2') uniforms[name] = { value: black };
@@ -276,6 +365,7 @@ export function createRenderer(engineCanvas, textureMirror) {
       else if (VECTORS.includes(name)) uniforms[name] = { value: new THREE.Vector4() };
       else if (name === 'wounds') uniforms[name] = { value: new Float32Array(WOUND_FLOATS) };
       else if (name === 'walls') uniforms[name] = { value: new Float32Array(WALL_FLOATS) };
+      else if (name === 'around') uniforms[name] = { value: new Float32Array(AROUND_FLOATS) };
       else if (name in UNIFORM_INDEX) uniforms[name] = { value: 0 };
     }
     m = new THREE.RawShaderMaterial({
@@ -299,12 +389,13 @@ export function createRenderer(engineCanvas, textureMirror) {
     }
     m.defaultAttributeValues = { aTex0: [0, 0, 0, 1], aTex1: [0, 0, 0, 1], aTex2: [0, 0, 0, 1], aNormal: [0, 0, 1], aColor: [1, 1, 1, 1] };
     m.userData.shaderType = shaderType;
+    m.userData.raised = finish.level >= 3 && src.uniforms.has('texture2'); // only walls have both pictures
     m.userData.uniformNames = [...src.uniforms].filter((n) => n in UNIFORM_INDEX);
     materials.set(key, m);
     return m;
   }
 
-  function threeTexture(GL, name) {
+  function threeTexture(GL, name, raised) {
     if (!name) return black;
     const glTex = GL.textures[name];
     if (!glTex) return black;
@@ -315,7 +406,7 @@ export function createRenderer(engineCanvas, textureMirror) {
     const data = textureMirror.pixels(glTex);
     if (!data) return black;
     if (t) t.texture.dispose();
-    const tex = new THREE.DataTexture(toRGBA(e), e.width, e.height, THREE.RGBAFormat, THREE.UnsignedByteType);
+    const tex = new THREE.DataTexture(raised ? withHeights(toRGBA(e), e.width, e.height) : toRGBA(e), e.width, e.height, THREE.RGBAFormat, THREE.UnsignedByteType);
     tex.wrapS = GL_WRAP[e.params[0x2802]] ?? THREE.RepeatWrapping;
     tex.wrapT = GL_WRAP[e.params[0x2803]] ?? THREE.RepeatWrapping;
     tex.magFilter = GL_FILTER[e.params[0x2800]] ?? THREE.LinearFilter;
@@ -469,15 +560,18 @@ export function createRenderer(engineCanvas, textureMirror) {
     u.uClip0.value.fromArray(f.f32, i + H.clip0);
     u.uClip1.value.fromArray(f.f32, i + H.clip1);
     u.uClipOn.value.set(f.u32[i + H.clip0On], f.u32[i + H.clip1On]);
+    u.relief.value = m.userData.raised && finish.level >= 3 ? 1 : 0;
+    u.eyeAt.value.setFromMatrixPosition(u.uMVInv.value);
     u.uAlpha.value.set(f.u32[i + H.alphaOn], f.u32[i + H.alphaFunc], f.f32[i + H.alphaRef]);
     for (const name of m.userData.uniformNames) {
       if (name === 'texture0') u.texture0.value = threeTexture(GL, f.u32[i + H.tex0]);
-      else if (name === 'texture1') u.texture1.value = threeTexture(GL, f.u32[i + H.tex1]);
+      else if (name === 'texture1') u.texture1.value = threeTexture(GL, f.u32[i + H.tex1], m.userData.raised);
       else if (name === 'texture2') u.texture2.value = threeTexture(GL, f.u32[i + H.tex2]);
       else if (name === 'landscapeInverseMatrix') u[name].value.fromArray(f.f32, i + H.mat4);
       else if (VECTORS.includes(name)) u[name].value.fromArray(f.f32, i + H[name]);
       else if (name === 'wounds') u[name].value.set(f.f32.subarray(i + H.wounds, i + H.wounds + WOUND_FLOATS));
       else if (name === 'walls') u[name].value.set(f.f32.subarray(i + H.walls, i + H.walls + WALL_FLOATS));
+      else if (name === 'around') u[name].value.set(f.f32.subarray(i + H.around, i + H.around + AROUND_FLOATS));
       else u[name].value = f.f32[i + H.uniforms + UNIFORM_INDEX[name]];
     }
     if (u.texture0 && !m.userData.uniformNames.includes('texture0')) u.texture0.value = threeTexture(GL, f.u32[i + H.tex0]);
@@ -552,6 +646,15 @@ export function createRenderer(engineCanvas, textureMirror) {
     vertexBuffer.ib.needsUpdate = true;
 
     let n = 0, segmentStart = 0, viewport = null;
+    let seen = -1;
+    for (let i = 0; i < u32.length && u32[i + 1]; i += u32[i + 1]) if (u32[i] === CMD_WORLD) seen = i;
+    let target = finish.begin(width, height, f.f32, seen), started = false;
+    renderer.setRenderTarget(target);
+    const setViewport = () => {
+      if (!viewport) return;
+      if (target) { target.viewport.set(...viewport); renderer.setRenderTarget(target); }
+      else renderer.setViewport(...viewport);
+    };
     stats = { draws: 0, segments: 0, frames: ++frames };
     const flush = () => {
       scene.children.length = 0;
@@ -569,15 +672,22 @@ export function createRenderer(engineCanvas, textureMirror) {
       if (cmd === CMD_CLEAR) {
         flush();
         const mask = u32[i + 2];
+        if (started && target && !(mask & 0x4000)) {
+          // What is drawn after this is the gun, before the world.
+          const next = finish.worldDone(viewport);
+          if (next) target = next;
+          setViewport();
+        }
+        started = true;
         renderer.setScissorTest(false);
-        renderer.setClearColor(new THREE.Color(f.f32[i + 3], f.f32[i + 4], f.f32[i + 5]), 1);
+        renderer.setClearColor(new THREE.Color(f.f32[i + 3], f.f32[i + 4], f.f32[i + 5]), target ? 0 : 1);
         renderer.clear(!!(mask & 0x4000), !!(mask & 0x100), false);
       } else if (cmd === CMD_DRAW) {
         const vp = f.i32.subarray(i + H.viewport, i + H.viewport + 4);
         if (!viewport || vp[0] !== viewport[0] || vp[1] !== viewport[1] || vp[2] !== viewport[2] || vp[3] !== viewport[3]) {
           flush();
           viewport = Array.from(vp);
-          renderer.setViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+          setViewport();
         }
         const shaderType = f.i32[i + H.shader];
         let geometry;
@@ -609,13 +719,16 @@ export function createRenderer(engineCanvas, textureMirror) {
     }
     flush();
     scene.children.length = 0;
+    finish.end(viewport);
   }
 
   // An empty picture, for screens the engine draws without a 3D view.
   function blank() {
+    renderer.setRenderTarget(null);
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
   }
 
-  return { shader, buffer, frame, blank, forget, read, renderer, canvas, get stats() { return stats; } };
+  // The layout is for the tests, which read what was drawn.
+  return { layout: { ...H, end: HEADER }, shader, buffer, frame, blank, forget, read, renderer, canvas, get look() { return finish.level; }, get stats() { return stats; } };
 }

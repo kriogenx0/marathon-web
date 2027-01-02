@@ -70,6 +70,12 @@ if [ -d "$ROOT/web/plugins-$GAME" ]; then
   cp -R "$ROOT/web/plugins-$GAME"/* "$STAGE/Plugins/"
 fi
 
+# The light in each level (tools/light).
+if [ -d "$ROOT/web/light/$GAME" ]; then
+  mkdir -p "$STAGE/Light"
+  cp "$ROOT/web/light/$GAME"/* "$STAGE/Light/"
+fi
+
 # What the first level doesn't need is fetched while the game can already be played.
 python3 "$ROOT/web/pack-later.py" "$GAME" "$STAGE" "$OUT/packs"
 
