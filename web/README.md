@@ -274,6 +274,10 @@ Engine changes for the browser:
   - `GameWorld/physics.cpp`: looking up and down goes to 55° instead of the 30°
     in the physics files (`look_further` in `CSeries/FilmProfile.h`). Older
     films keep 30°, so they still play back as recorded.
+  - `RenderMain/RenderSortPoly.cpp`: the engine finds what is visible in an upright
+    cone, and a steep picture with a wide view reaches past it, straight up or
+    down and behind. `add_polygons_past_cone` walks through the openings in the
+    picture itself and adds what the cone missed.
   - `Misc/vbl.cpp`: the glance left and right keys do nothing until quick looks
     are turned on (a setting on the page).
 

@@ -141,6 +141,11 @@ struct view_data
 
 	// whether to correct sprite parallax when not mimicking software
 	bool billboard_xy;
+
+	// The picture of a steep look reaches past the cone in which the engine looks for what is
+	// visible: straight up or down, and behind. Its corners, as directions in the world, in order.
+	bool picture_passes_cone;
+	double picture_corners[4][3];
 };
 
 /* ---------- render flags */

@@ -40,6 +40,10 @@ Oct 13, 2000
 #include <string.h>
 #include <limits.h>
 
+#include <algorithm>
+#include <cmath>
+#include <utility>
+
 
 // LP: "recommended" sizes of stuff in growable lists
 #define MAXIMUM_SORTED_NODES 128
@@ -521,5 +525,141 @@ void RenderSortPolyClass::calculate_vertical_clip_data(
 //		dprintf("%p [%d,%d] is lowest bottom clip line for window [%d,%d]", highest_line, highest_line->x0, highest_line->x1, x0, x1);
 		window->bottom= highest_line->bottom_vector;
 		window->y1= highest_line->bottom_y;
+	}
+}
+
+/* ---------- what a steep picture shows past the cone of the render tree */
+
+namespace
+{
+	struct ray { double x, y, z; };	// from the eye
+	using rays = std::vector<ray>;	// the edges of a convex pyramid, in order
+
+	ray cross(const ray& a, const ray& b) { return {a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x}; }
+	double dot(const ray& a, const ray& b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
+
+	// The part of a flat convex shape that is inside the pyramid
+	rays clip_to_pyramid(rays shape, const rays& pyramid)
+	{
+		ray middle = {0, 0, 0};
+		for (const ray& r : pyramid)
+		{
+			const double length = std::sqrt(dot(r, r));
+			if (length > 0) middle = {middle.x + r.x/length, middle.y + r.y/length, middle.z + r.z/length};
+		}
+		for (size_t i = 0; i < pyramid.size() && shape.size() >= 3; ++i)
+		{
+			ray inward = cross(pyramid[i], pyramid[(i + 1) % pyramid.size()]);
+			if (dot(inward, middle) < 0) inward = {-inward.x, -inward.y, -inward.z};
+			rays kept;
+			for (size_t k = 0; k < shape.size(); ++k)
+			{
+				const ray& a = shape[k];
+				const ray& b = shape[(k + 1) % shape.size()];
+				const double da = dot(inward, a), db = dot(inward, b);
+				if (da >= 0) kept.push_back(a);
+				if ((da > 0 && db < 0) || (da < 0 && db > 0))
+				{
+					const double t = da/(da - db);
+					kept.push_back({a.x + t*(b.x - a.x), a.y + t*(b.y - a.y), a.z + t*(b.z - a.z)});
+				}
+			}
+			shape = std::move(kept);
+		}
+		if (shape.size() < 3) shape.clear();
+		return shape;
+	}
+
+	// Walks from the eye's polygon through every opening that the picture shows.
+	struct picture_walk
+	{
+		const world_point3d eye;
+		std::vector<short> path, seen;	// polygons: the way to this one, and all that were reached
+		int steps = 0;
+
+		void visit(short polygon_index, const rays& pyramid)
+		{
+			const int MOST_STEPS = 2000;
+			if (++steps > MOST_STEPS || path.size() > 64) return;
+			if (std::find(path.begin(), path.end(), polygon_index) != path.end()) return;
+			path.push_back(polygon_index);
+			if (std::find(seen.begin(), seen.end(), polygon_index) == seen.end()) seen.push_back(polygon_index);
+
+			const polygon_data* polygon = get_polygon_data(polygon_index);
+			for (short i = 0; i < polygon->vertex_count; ++i)
+			{
+				// Endpoints go clockwise around a polygon, so its inside is to the right of each line.
+				const world_point2d& p0 = get_endpoint_data(polygon->endpoint_indexes[i])->vertex;
+				const world_point2d& p1 = get_endpoint_data(polygon->endpoint_indexes[WRAP_HIGH(i, polygon->vertex_count-1)])->vertex;
+				const double x0 = double(p0.x) - eye.x, y0 = double(p0.y) - eye.y;
+				const double x1 = double(p1.x) - eye.x, y1 = double(p1.y) - eye.y;
+				const double dx = x1 - x0, dy = y1 - y0, length = std::hypot(dx, dy);
+				if (length == 0) continue;
+				const double inside = (dy*x0 - dx*y0)/length;	// how far inside this line the eye is
+				const bool on_line = std::abs(inside) < 2 &&
+					-(x0*dx + y0*dy) >= -2*length && (x1*dx + y1*dy) >= -2*length;
+				if (inside <= 0 && !on_line) continue;
+
+				auto shown = [&](double bottom, double top)
+				{
+					bottom -= eye.z, top -= eye.z;
+					if (top <= bottom) return rays{};
+					if (on_line) return bottom < 0 && top > 0 ? pyramid : rays{};
+					return clip_to_pyramid({{x0, y0, bottom}, {x1, y1, bottom}, {x1, y1, top}, {x0, y0, top}}, pyramid);
+				};
+
+				const short side_index = polygon->side_indexes[i];
+				if (side_index != NONE && !shown(polygon->floor_height, polygon->ceiling_height).empty())
+					SET_RENDER_FLAG(side_index, _side_is_visible);
+
+				const line_data* line = get_line_data(polygon->line_indexes[i]);
+				const short next = polygon->adjacent_polygon_indexes[i];
+				if (next == NONE || !LINE_IS_TRANSPARENT(line)) continue;
+				const rays opening = shown(line->highest_adjacent_floor, line->lowest_adjacent_ceiling);
+				if (!opening.empty()) visit(next, opening);
+			}
+			path.pop_back();
+		}
+	};
+}
+
+void RenderSortPolyClass::add_polygons_past_cone()
+{
+	if (SortedNodes.empty()) return;
+
+	rays picture;
+	for (const auto& corner : view->picture_corners) picture.push_back({corner[0], corner[1], corner[2]});
+	picture_walk walk{view->origin};
+	walk.visit(view->origin_polygon_index, picture);
+
+	// One window for all of them, as wide as the screen: it cuts nothing off.
+	vector<clipping_window_data>& windows = RVPtr->ClippingWindows;
+	const clipping_window_data* was = windows.data();
+	windows.emplace_back();
+	auto moved = [&](clipping_window_data*& window) { if (window) window = windows.data() + (window - was); };
+	for (auto& window : windows) if (&window != &windows.back()) moved(window.next_window);
+	for (auto& node : SortedNodes) moved(node.clipping_windows);
+
+	clipping_window_data* whole = &windows.back();
+	whole->x0 = 0, whole->x1 = view->screen_width;
+	whole->y0 = 0, whole->y1 = view->screen_height;
+	whole->left = RVPtr->EndpointClips[indexLEFT_SIDE_OF_SCREEN].vector;
+	whole->right = RVPtr->EndpointClips[indexRIGHT_SIDE_OF_SCREEN].vector;
+	whole->top = RVPtr->LineClips[indexTOP_AND_BOTTOM_OF_SCREEN].top_vector;
+	whole->bottom = RVPtr->LineClips[indexTOP_AND_BOTTOM_OF_SCREEN].bottom_vector;
+	whole->next_window = nullptr;
+
+	for (const short polygon_index : walk.seen)
+	{
+		if (TEST_RENDER_FLAG(polygon_index, _polygon_is_visible))
+		{
+			auto node = polygon_index_to_sorted_node[polygon_index];
+			if (!node->clipping_windows) node->clipping_windows = whole;
+			continue;
+		}
+		SET_RENDER_FLAG(polygon_index, _polygon_is_visible);
+		// The eye's own polygon stays last, as the nearest.
+		SortedNodes.insert(SortedNodes.end() - 1, sorted_node_data{polygon_index, nullptr, nullptr, whole});
+		for (auto& node : SortedNodes) polygon_index_to_sorted_node[node.polygon_index] = &node;
 	}
 }
