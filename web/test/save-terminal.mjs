@@ -66,8 +66,14 @@ export const savedGames = (frame) => frame.evaluate(() => {
   return found;
 });
 
-export async function useTerminal(page) {
+// Presses the action key. The game looks at its keys once a picture, so the key
+// stays down for a few pictures: a slow machine wouldn't see a short press.
+// However long it is down, the terminal is used once.
+export async function useTerminal(page, game = page) {
+  const drawn = await game.evaluate(() => Module.marathon3d?.renderer?.stats.frames ?? 0);
   await page.keyboard.down('Tab');
   await new Promise((r) => setTimeout(r, 200));
+  // While the key brings a dead player back, the game loads and draws nothing.
+  await game.waitForFunction((n) => (Module.marathon3d?.renderer?.stats.frames ?? n) >= n, drawn + 4, { timeout: 10_000 }).catch(() => {});
   await page.keyboard.up('Tab');
 }
