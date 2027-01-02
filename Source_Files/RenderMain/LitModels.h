@@ -149,6 +149,15 @@ private:
 bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, short collection,
 	float flare, float self_luminosity, bool glow_pass);
 
+// What a model covers of the floor under it: an ellipse. In world units.
+struct Footprint {
+	float at[2];    // its middle
+	float ahead[2]; // which way the first half goes
+	float half[2];
+	float bottom;   // the height of the lowest part
+};
+bool FindFootprint(const rectangle_definition& rect, Footprint& print); // false if it has none, or not yet
+
 // Blood in the skin of the model that it belongs to, higher than its mesh says by rises.
 // The graphics card keeps each mesh for as long as it is in view.
 struct BloodMesh;

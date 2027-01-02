@@ -992,6 +992,62 @@ KeptOff keep_off_walls(const rectangle_definition& rect, OGL_ModelData& model)
 
 } // namespace
 
+namespace {
+
+// What each creature and object covered of the floor when it was last drawn, from its
+// own place. Its shadow is drawn before it is, so it has the shape of the frame before.
+struct Print { Footprint from_it; uint32 when; };
+std::unordered_map<const object_data*, Print> prints;
+
+void leave_footprint(const rectangle_definition& rect, OGL_ModelData& model, const KeptOff& kept)
+{
+	const float wide = rect.Scale * rect.HorizScale, tall = rect.Scale;
+	if (!rect.Creature || rect.Creature != rect.Carrier || wide <= 0) return;
+	float share;
+	const auto poses = model.Poses->reach(model.Model, rect, share);
+	const auto between = [&](float first, float second) { return first + (second - first) * share; };
+	const float low = between(poses[0]->low, poses[1]->low), high = between(poses[0]->high, poses[1]->high);
+	if (high <= low) return;
+	// Of what stands, the lower part: a gun held out shades the floor far less than the feet.
+	const float up_to = low + 0.45f * (high - low);
+	const auto reach = [&](float angle) {
+		const float first = poses[0]->toward(angle, low, up_to), second = poses[1]->toward(angle, low, up_to);
+		return first == PoseReach::NOTHING || second == PoseReach::NOTHING ? std::max(first, second) : between(first, second);
+	};
+	const float turn = float(M_PI) / 2, ahead = reach(0), left = reach(turn), back = reach(2 * turn), right = reach(3 * turn);
+	if (std::min({ahead, left, back, right}) == PoseReach::NOTHING) return;
+
+	Footprint print;
+	const float turned = rect.Azimuth * 2 * float(M_PI) / FULL_CIRCLE;
+	print.ahead[0] = std::cos(turned);
+	print.ahead[1] = std::sin(turned);
+	print.half[0] = std::max((ahead + back) / 2 * wide, 1.f);
+	print.half[1] = std::max((left + right) / 2 * wide, 1.f);
+	const float x = ((ahead - back) / 2 + kept.moved[0]) * wide, y = ((left - right) / 2 + kept.moved[1]) * wide;
+	print.at[0] = x * print.ahead[0] - y * print.ahead[1];
+	print.at[1] = x * print.ahead[1] + y * print.ahead[0];
+	print.bottom = low * tall;
+	prints[rect.Creature] = {print, machine_tick_count()};
+}
+
+} // namespace
+
+bool FindFootprint(const rectangle_definition& rect, Footprint& print)
+{
+	const auto found = prints.find(rect.Creature);
+	if (found == prints.end()) return false;
+	if (machine_tick_count() - found->second.when > MACHINE_TICKS_PER_SECOND / 4)
+	{
+		prints.erase(found);
+		return false;
+	}
+	print = found->second.from_it;
+	print.at[0] += rect.Position.x;
+	print.at[1] += rect.Position.y;
+	print.bottom += rect.Position.z;
+	return true;
+}
+
 bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, short collection,
 	float flare, float self_luminosity, bool glow_pass)
 {
@@ -1043,6 +1099,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 		turn_and_size(rect.Variety);
 	}
 	const KeptOff kept = varied || model.Backdrop ? KeptOff() : keep_off_walls(rect, model);
+	if (!glow_pass && !varied && !model.Backdrop && !model.Poses->clear_only.count(rect.ModelSequence)) leave_footprint(rect, model, kept);
 	glPushMatrix();
 	glTranslatef(kept.moved[0], kept.moved[1], 0);
 	const bool glass = model.Glass && effect == 0;

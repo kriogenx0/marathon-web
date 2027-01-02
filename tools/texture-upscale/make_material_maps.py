@@ -20,7 +20,9 @@ def bump(rgb, strength=3.0):
     # Wrap-around gradients so tiling walls stay seamless.
     dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * strength
     dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * strength
-    n = np.dstack([-dx, -dy, np.ones_like(h)])
+    # Green points up the wall, as in the scanned detail and as bump.frag reads it;
+    # the picture's rows count down it.
+    n = np.dstack([-dx, dy, np.ones_like(h)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     # Roughness: worn, detailed or dark areas are rough; broad bright
     # plates are smoother. Never one value across the texture.
