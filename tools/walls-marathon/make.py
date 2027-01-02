@@ -51,7 +51,15 @@ def draw(job):
     w = wall.Wall(Image.open(original), coll * 100 + number, mat, **how)
     w.before = os.path.join(HERE, "upscaled", game, f"c{coll:02}_b{number:03}.jpg")
     fn(w)
-    return (coll, number, original) + w.finish()
+    return (coll, number, original) + w.finish() + (getattr(w, "glow", None),)
+
+
+def glow_picture(colour, light):
+    """One colour, and how strong it is as opacity."""
+    im = Image.fromarray((np.clip(light, 0, 1) * 255 + .5).astype(np.uint8)).resize((GLOW_SIZE, GLOW_SIZE), Image.LANCZOS)
+    im = Image.frombytes("P", im.size, im.tobytes())
+    im.putpalette(bytes.fromhex(colour) * 256)
+    return im
 
 
 def picture(a, size=None):
@@ -83,7 +91,9 @@ def main(args):
         if preview:
             side, cols = int(os.environ.get("SHEET", 500)), 3
             sheet = Image.new("RGB", (cols * (side + 6), -(-len(jobs) // cols) * (side + 6)))
-            for i, (_, _, original, colour, mat) in enumerate(done):
+            for i, (_, _, original, colour, mat, light) in enumerate(done):
+                if light is not None:
+                    colour = colour + wall.rgb(light[0]) * light[1][..., None]
                 im = picture(lit(colour, mat), side)
                 im.paste(Image.open(original).convert("RGB").resize((110, 110), Image.LANCZOS), (side - 110, side - 110))
                 sheet.paste(im, (i % cols * (side + 6), i // cols * (side + 6)))
@@ -91,17 +101,21 @@ def main(args):
             return
         textures, mml = os.path.join(plugin, "textures"), os.path.join(plugin, "textures.mml")
         text = open(mml).read()
-        for c, b, _, colour, mat in done:
+        for c, b, _, colour, mat, light in done:
             base = os.path.join(textures, f"c{c:02}_b{b:03}")
             picture(colour).save(base + "_albedo.jpg", quality=COLOUR_QUALITY, optimize=True, progressive=True)
             picture(mat, RELIEF_SIZE).save(base + "_bump.jpg", quality=RELIEF_QUALITY, optimize=True, subsampling=0)
             name = f"textures/c{c:02}_b{b:03}"
             line = f'<texture coll="{c}" bitmap="{b}" offset_image="{name}_bump.jpg" normal_image="{name}_albedo.jpg"/>'
+            if light is not None:
+                glow_picture(*light).save(base + "_glow.png", optimize=True, transparency=bytes(range(256)))
+                line = line.replace("/>", f' glow_image="{name}_glow.png" glow_blend="1" minimum_glow_intensity="{GLOW_LEAST}"/>')
             text = re.sub(rf'<texture coll="{c}" bitmap="{b}" [^>]*/>', line, text)
         open(mml, "w").write(text)
 
 
 COLOUR_QUALITY, RELIEF_SIZE, RELIEF_QUALITY = 72, 512, 78
+GLOW_SIZE, GLOW_LEAST = 1024, .9      # GLOW_LEAST: how bright it stays in the dark
 
 if __name__ == "__main__":
     main(sys.argv[1:])

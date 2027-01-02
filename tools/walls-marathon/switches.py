@@ -77,6 +77,16 @@ def lit(w, d, colour, on=True, dim=.3):
         w.light = np.maximum(w.light, .7 * inside(d))
 
 
+def glow(w, mask, colour, panel, reach=3.2, k=1.0):
+    """Light of one colour that the game adds to the picture: it shows in the
+    dark too, and spills softly onto what is round it. mask: what gives light;
+    panel: the spill stays on this. make.py makes the glow picture of it."""
+    spill = .35 * blur(mask, reach * .35) + .65 * blur(mask, reach)
+    light = k * np.clip(.1 * mask + spill * (1 - .75 * mask), 0, 1) * step(0, -reach * .6, panel)
+    was = w.glow[1] if hasattr(w, "glow") else 0
+    w.glow = colour, np.maximum(was, light)
+
+
 def part(w, d, h=1.2, bevel=1, colour=None, mat="paint", wear=0):
     """A piece of its own, raised or sunk."""
     w.up(d, h, bevel)
@@ -311,6 +321,7 @@ def alien_switches(w, on):
             if on:
                 w.up(d, .9, .6, area=False).paint(d, "d98a1c", mat="glass", bare=0)
                 w.light = np.maximum(w.light, .8 * inside(d))
+                glow(w, inside(d), "e87c10", box(x + 1, 1, x + 63, 63, 1), 2.6, 1.1)
             else:
                 w.up(d, -.9, .6, area=False).paint(d, "2b2b2b", .6)
         c = x + 31.5
@@ -673,6 +684,7 @@ def ruin(w, on, star_):
     if on:
         green = np.clip(p[..., 1] - p[..., 0], 0, 1) * m
         w.light = np.maximum(w.light, np.clip(green * 1.3, 0, .6))
+        glow(w, np.clip(green * 1.6, 0, 1) ** 1.5, "14c02a", d, 5, .8)
 
 
 def star(w, on, octagon):
@@ -700,6 +712,7 @@ def star(w, on, octagon):
             k = np.exp(-(np.hypot(x, y) / 8.5) ** 1.5)[..., None]       # only the middle glows
             w.paint(star_, rgb("0b3d10") * (1 - k) + rgb("25c832") * k, mat="glass", bare=0)
             w.light = np.maximum(w.light, .7 * k[..., 0] * inside(star_))
+            glow(w, k[..., 0] * inside(star_), "14c02a", box(1, 65, 63, 127, 1), 5, .8)
         else:
             w.paint(star_, "0c0d0d", mat="glass", bare=.3)
     # A round hub in the middle: a collar that catches the light from above
@@ -817,6 +830,9 @@ def framed_eye(w, on, x, colour, see=False):
     else:
         lit(w, box(x + 18.8, 18.8, x + 21.5, 43, .9), LIT_WHITE, on, .07)
     eye_(w, on, x + 31.7, 31, rings=see)
+    if see and on:
+        for d in (disc(x + 31.7, 31, 5.6), box(x + 18.8, 18.8, x + 21.5, 43, .9)):
+            glow(w, inside(d), "fff6dc", box(x + 13.3, 12.3, x + 50, 48.8, .4), 3.6, .7)
 
 
 def machinery(w, on, d, knob, boxes, slide):

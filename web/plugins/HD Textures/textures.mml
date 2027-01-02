@@ -1053,7 +1053,7 @@
     <texture coll="16" clut="0" bitmap="35" normal_image="textures/c16_b035.png"/>
     <texture coll="16" clut="0" bitmap="36" normal_image="textures/c16_b036.png"/>
     <texture coll="16" clut="0" bitmap="37" normal_image="textures/c16_b037.png"/>
-    <texture coll="17" bitmap="0" offset_image="textures/c17_b000_bump.jpg" normal_image="textures/c17_b000_albedo.jpg"/>
+    <texture coll="17" bitmap="0" offset_image="textures/c17_b000_bump.jpg" normal_image="textures/c17_b000_albedo.jpg" glow_image="textures/c17_b000_glow.png" glow_blend="1" minimum_glow_intensity="0.9"/>
     <texture coll="17" bitmap="1" offset_image="textures/c17_b001_bump.jpg" normal_image="textures/c17_b001_albedo.jpg"/>
     <texture coll="17" bitmap="2" offset_image="textures/c17_b002_bump.jpg" normal_image="textures/c17_b002_albedo.jpg"/>
     <texture coll="17" bitmap="3" offset_image="textures/c17_b003_bump.jpg" normal_image="textures/c17_b003_albedo.jpg"/>
@@ -1178,7 +1178,7 @@
     <texture coll="20" bitmap="32" offset_image="textures/c20_b032_bump.jpg" normal_image="textures/c20_b032_albedo.jpg"/>
     <texture coll="20" bitmap="33" offset_image="textures/c20_b033_bump.jpg" normal_image="textures/c20_b033_albedo.jpg"/>
     <texture coll="20" bitmap="34" offset_image="textures/c20_b034_bump.jpg" normal_image="textures/c20_b034_albedo.jpg"/>
-    <texture coll="21" bitmap="0" offset_image="textures/c21_b000_bump.jpg" normal_image="textures/c21_b000_albedo.jpg"/>
+    <texture coll="21" bitmap="0" offset_image="textures/c21_b000_bump.jpg" normal_image="textures/c21_b000_albedo.jpg" glow_image="textures/c21_b000_glow.png" glow_blend="1" minimum_glow_intensity="0.9"/>
     <texture coll="21" bitmap="1" offset_image="textures/c21_b001_bump.jpg" normal_image="textures/c21_b001_albedo.jpg"/>
     <texture coll="21" bitmap="2" offset_image="textures/c21_b002_bump.jpg" normal_image="textures/c21_b002_albedo.jpg"/>
     <texture coll="21" bitmap="3" offset_image="textures/c21_b003_bump.jpg" normal_image="textures/c21_b003_albedo.jpg"/>
