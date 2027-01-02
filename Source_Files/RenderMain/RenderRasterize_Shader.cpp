@@ -241,7 +241,7 @@ void RenderRasterize_Shader::render_tree() {
 	ForgetUnseenBlood();
 	BeginContactShade(*RSPtr);
 	TracedLight::Begin();
-	ShotLights::Begin(view->origin);
+	ShotLights::Begin(view->origin, view->tick_count + view->heartbeat_fraction);
 #ifdef __EMSCRIPTEN__
 	GLCapture::World(current_player->infravision_duration != 0, view->under_media_boundary, get_fps_target());
 #endif
@@ -1418,7 +1418,11 @@ void RenderRasterize_Shader::_render_node_object_helper(render_object_data *obje
 
 	rectangle_definition& rect = object->rectangle;
 	const world_point3d& pos = rect.Position;
-    
+
+	// The browser's finish draws fire itself. What burns is still drawn.
+	const bool burns = rect.Fire && ShotLights::Burn(rect.Position, ShotLights::Kind(rect.Fire), rect.FireAge, rect.Variety);
+	if (burns && (rect.Fire != ShotLights::kBody || renderStep == kGlow)) return;
+
 	if(rect.ModelPtr) {
 		glPushMatrix();
 		glTranslated(pos.x, pos.y, pos.z);
@@ -1461,6 +1465,13 @@ void RenderRasterize_Shader::_render_node_object_helper(render_object_data *obje
 
 	auto TMgr = setupSpriteTexture(rect, OGL_Txtr_Inhabitant, offset, renderStep);
 	if (TMgr->ShapeDesc == UNONE) { glPopMatrix(); return; }
+	if (burns)
+	{
+		// The figure in the flames, whose own flames are pixels, is only a dark shape in the browser's.
+		glColor4f(.03f, .025f, .02f, 1);
+		Shader::get(Shader::S_Sprite)->setFloat(Shader::U_Flare, -2);
+		Shader::get(Shader::S_Sprite)->setFloat(Shader::U_SelfLuminosity, 0);
+	}
 
 	if (!view->mimic_sw_perspective)
 	{
@@ -1531,7 +1542,7 @@ void RenderRasterize_Shader::_render_node_object_helper(render_object_data *obje
 
 	glDrawArrays(GL_QUADS, 0, 4);
 
-	if (setupGlow(view, TMgr, 0, 1, weaponFlare, selfLuminosity, offset, renderStep)) {
+	if (!burns && setupGlow(view, TMgr, 0, 1, weaponFlare, selfLuminosity, offset, renderStep)) {
 		glDrawArrays(GL_QUADS, 0, 4);
 	}
         

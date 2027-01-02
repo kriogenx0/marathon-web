@@ -4,8 +4,13 @@
 
 #include "ShotLights.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include "effects.h"
 #include "map.h"
+#include "player.h"
 #include "projectiles.h"
 #include "shape_descriptors.h"
 #include "interface.h"
@@ -24,7 +29,7 @@ const std::map<short, Glow> flying = {
 	{_projectile_juggernaut_rocket, {3072, 1.3f, .75f, .3f}},
 	{_projectile_juggernaut_missile, {3072, 1.3f, .75f, .3f}},
 	{_projectile_staff_bolt, {2048, .5f, .8f, 1.2f}},
-	{_projectile_flamethrower_burst, {2560, 1.1f, .5f, .15f}},
+	{_projectile_flamethrower_burst, {2560, .5f, .22f, .06f}},
 	{_projectile_compiler_bolt_minor, {2560, .5f, .6f, 1.3f}},
 	{_projectile_compiler_bolt_major, {2560, 1.1f, .4f, .9f}},
 	{_projectile_alien_weapon, {2048, 1.1f, .55f, .2f}},
@@ -111,12 +116,87 @@ void add(const object_data* object, const Glow& glow, float strength)
 	ShotLights::Add(object->location.x, object->location.y, object->location.z, object->polygon, glow.reach, color);
 }
 
+// How large they get, in world units, and for how long they and their smoke last, in seconds.
+struct Burning { float size, lasts; };
+const Burning burning[] = {{0, 0}, {820, 2.2f}, {500, 1.7f}, {0, 0}, {760, 0}};
+
+struct Burst { world_point3d at; ShotLights::Kind kind; float born, seed, seen; };
+std::vector<Burst> bursts;            // explosions, until their smoke is gone
+std::vector<ShotLights::Fire> fires;  // of this picture
+float now = 0;
+short level = NONE;
+bool gas = false;                     // does the browser draw them?
+
 } // namespace
 
-void ShotLights::Begin(const world_point3d& from)
+ShotLights::Kind ShotLights::KindOf(shape_descriptor shape)
+{
+	if (GET_COLLECTION(GET_DESCRIPTOR_COLLECTION(shape)) != _collection_rocket) return kNone;
+	switch (GET_DESCRIPTOR_SHAPE(shape))
+	{
+		case 1: return kExplosion;
+		case 9: return kGrenade;
+		case 6: return kFlame;
+		case 8: return kBody;
+		default: return kNone;
+	}
+}
+
+bool ShotLights::Burn(const world_point3d& at, Kind kind, float age, float variety)
+{
+	if (!gas || kind == kNone) return false;
+	if (kind == kExplosion || kind == kGrenade)
+	{
+		for (Burst& burst : bursts)
+			if (burst.kind == kind && burst.at.x == at.x && burst.at.y == at.y && burst.at.z == at.z && std::abs(now - age - burst.born) < 4)
+			{
+				burst.seen = now;
+				return true;
+			}
+		bursts.push_back({at, kind, now - age, std::fmod(at.x * .013f + at.y * .037f + now * .11f, 1.f), now});
+		return true;
+	}
+	// It can be seen through more than one opening.
+	for (const Fire& fire : fires)
+		if (fire.kind == kind && fire.at[0] == at.x && fire.at[1] == at.y && fire.at[2] == at.z) return true;
+	if (kind == kBody)
+	{
+		const float flicker = 1 + .2f * std::sin(now * 1.7f + variety * 40) * std::sin(now * .9f), light[3] = {1.1f * flicker, .5f * flicker, .15f * flicker};
+		world_point2d place = {at.x, at.y};
+		const short polygon = world_point_to_polygon_index(&place);
+		if (polygon != NONE) Add(at.x, at.y, at.z + 400, polygon, 2800, light);
+	}
+	// The thrown flame swells as it flies.
+	const float size = kind == kFlame ? std::min(95 + 46 * age, 430.f) : burning[kind].size;
+	fires.push_back({{float(at.x), float(at.y), float(at.z)}, size, age / TICKS_PER_SECOND, float(kind), variety, 1});
+	return true;
+}
+
+const std::vector<ShotLights::Fire>& ShotLights::Fires()
+{
+	for (const Burst& burst : bursts)
+		fires.push_back({{float(burst.at.x), float(burst.at.y), float(burst.at.z)}, burning[burst.kind].size, std::max(now - burst.born, 0.f) / TICKS_PER_SECOND, float(burst.kind), std::abs(burst.seed), now - burst.seen < 2 ? 1.f : 0.f});
+	const auto far = [](const Fire& fire) { const float x = fire.at[0] - eye.x, y = fire.at[1] - eye.y, z = fire.at[2] - eye.z; return x * x + y * y + z * z; };
+	if (fires.size() > size_t(MOST_FIRES))
+	{
+		std::sort(fires.begin(), fires.end(), [&](const Fire& a, const Fire& b) { return far(a) < far(b); });
+		fires.resize(MOST_FIRES);
+	}
+	return fires;
+}
+
+void ShotLights::Begin(const world_point3d& from, float tick)
 {
 	lights.clear();
+	fires.clear();
 	eye = from;
+	if (level != dynamic_world->current_level_number || tick < now) bursts.clear();
+	level = dynamic_world->current_level_number;
+	now = tick;
+	bursts.erase(std::remove_if(bursts.begin(), bursts.end(), [](const Burst& burst) { return now - burst.born > burning[burst.kind].lasts * TICKS_PER_SECOND; }), bursts.end());
+#ifdef __EMSCRIPTEN__
+	gas = !current_player->infravision_duration && EM_ASM_INT({ return Module.marathonFire ? 1 : 0; });
+#endif
 	for (const effect_data& effect : EffectList)
 	{
 		if (!SLOT_IS_USED(&effect) || effect.delay) continue;

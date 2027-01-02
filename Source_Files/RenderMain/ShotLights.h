@@ -10,11 +10,13 @@
 */
 
 #include "world.h"
+#include "shape_descriptors.h"
 
 #include <vector>
 
 namespace ShotLights {
 	constexpr int MOST = 8;
+	constexpr int MOST_FIRES = 12;
 	constexpr int AROUND = 128; // directions, evenly spread from the map's x axis towards its y axis
 
 	struct Light {
@@ -24,8 +26,23 @@ namespace ShotLights {
 		float walls[AROUND];
 	};
 
-	// Starts a picture seen from `eye` with the shots and explosions that are on the map.
-	void Begin(const world_point3d& eye);
+	// Fire that the browser's finish draws as burning gas, in place of its model.
+	enum Kind { kNone, kExplosion, kGrenade, kFlame, kBody };
+	struct Fire {
+		float at[3];  // the middle, or where a burning body's feet are
+		float size;
+		float age;    // seconds
+		float kind;
+		float seed;   // 0 to 1
+		float fresh;  // 0: its model is gone, and its smoke drifts away
+	};
+	Kind KindOf(shape_descriptor shape);
+	// True if the browser draws it. age: in ticks.
+	bool Burn(const world_point3d& at, Kind kind, float age, float variety);
+	const std::vector<Fire>& Fires();
+
+	// Starts a picture seen from `eye` with the shots and explosions that are on the map. now: in ticks.
+	void Begin(const world_point3d& eye, float now);
 	// A flash that is part of a model.
 	void Add(float x, float y, float z, short polygon, float reach, const float color[3]);
 	const std::vector<Light>& All();
