@@ -24,6 +24,8 @@
 - Bullet holes: bullets leave holes in walls, floors, ceilings and doors, and these stay (Alex, 2027-01-01: "itd be cool if bullet holes stuck around even though that wasnt a thing either"). The newest 300 in a level are kept; they are not saved with the game. `pierce()` in `Source_Files/GameWorld/blood.cpp` places them, `Shaders/bullet_hole.frag` draws them, and `holes.mml` in each game's 3D Enemies plugin sets how many and how large. Fists, energy weapons and explosions leave none, nor do bullets in creatures, scenery, liquids, skies, screens and switches.
 - Guns and enemies: 3D models (web/plugins/3D Weapons, 3D enemies).
 - Creatures beside a wall: a 3D body reaches farther than the flat picture that the game was made for, so it is drawn a little off the wall, and limbs that still reach it are held back (`keep_off_walls` in `Source_Files/RenderMain/LitModels.cpp`, `Shaders/lit_model.vert`; Alex, 2027-01-01: "Make sure characters arent in the wall"). Only the drawing moves: where a creature is, walks and can be hit stays Bungie's.
+- Creatures' moves: from one action to the next, such as a fighter's staff going from one side to the other as it strikes, a 3D body moves there instead of jumping as the sprites do (`Source_Files/RenderMain/ModelMotion.cpp`; Alex, 2027-01-02: "all enemy movements should animate"). When a blow lands stays Bungie's.
+- Deaths: four or five for each creature and person, and the player, each ending in its own body on the ground (`tools/enemies3d/falls.py`; Alex, 2027-01-02: "add variance to the bodies on the ground", "and possibly the deaths"). How long a death takes and where the body lies stay Bungie's.
 
 ### Known gaps against the realistic rules
 
