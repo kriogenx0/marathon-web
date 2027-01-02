@@ -469,6 +469,7 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 					objlist_copy(render_object->rectangle.LightDirection,LightDirection,3);
 				}
 #endif
+				render_object->rectangle.Effect = GET_OBJECT_OWNER(object) == _object_is_effect;
 				// need this for new rendering pipeline
 				render_object->rectangle.WorldLeft = shape_information->world_left;
 				render_object->rectangle.WorldBottom = shape_information->world_bottom;

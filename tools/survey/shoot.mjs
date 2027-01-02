@@ -5,9 +5,12 @@
 // GAME: infinity, marathon2 or marathon. LEVEL: its number, from 0.
 // Each PLUGIN_DIR replaces the packaged plugin of the same name, so new art can
 // be looked at without packaging the game again.
-// ONLY=liquid: just that kind of view. BURST=8: that many pictures of each, 4
+// ONLY=liquid: just that kind of view. ONLY=terminal: computer terminals, from
+// in front and from the side. LOGONS=3: the opening page of the first 3 terminals.
+// BURST=8: that many pictures of each, 4
 // ticks apart, to see things move. SPLASH=1: something falls into each liquid.
 // PITCH=28: look that many degrees up (or down, if negative) in every view.
+// SWITCHES=1: also one of each switch, both on and off (ONLY=switch for just those).
 // PREFS=file: start with these saved preferences of the engine.
 // QUERY='&renderer=webgl': more for the address. CHROME_PATH: a Chrome to use. W and H: the size of the pictures.
 import { createRequire } from 'node:module';
@@ -43,17 +46,24 @@ await page.addInitScript(() => { Element.prototype.requestPointerLock = () => {}
 await page.goto(`${url}?game=${game}${process.env.QUERY || ''}`);
 await page.waitForFunction(() => typeof FS !== 'undefined' && !document.getElementById('play').disabled, null, { timeout: 90_000 });
 
+// The packs that web/later.js fetches meanwhile must not put the packaged files back.
+await page.evaluate((ours) => {
+  const write = window.surveyWrite = FS.writeFile.bind(FS);
+  FS.writeFile = (path, ...rest) => (ours.some((dir) => path.startsWith(dir)) ? undefined : write(path, ...rest));
+}, plugins.map((dir) => `/game/Plugins/${basename(dir)}/`));
 const write = (path, bytes) => page.evaluate(({ path, b64 }) => {
   FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
-  FS.writeFile(path, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+  window.surveyWrite(path, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
 }, { path, b64: Buffer.from(bytes).toString('base64') });
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 for (const dir of plugins) for (const f of walk(dir)) await write(`/game/Plugins/${basename(dir)}/${relative(dir, f)}`, readFileSync(f));
 await write('/game/Plugins/ZZ Survey/Plugin.xml', '<plugin name="ZZ Survey" version="1.0" minimum_version="20150620"><solo_lua file="survey.lua"><write_access>world</write_access></solo_lua></plugin>');
 await write('/game/Plugins/ZZ Survey/survey.lua', [
   process.env.ONLY && `SURVEY_ONLY = ${JSON.stringify(process.env.ONLY)}`,
+  process.env.LOGONS && `SURVEY_LOGONS = ${+process.env.LOGONS}`,
   process.env.BURST && `SURVEY_BURST = ${+process.env.BURST}`,
   process.env.PITCH && `SURVEY_PITCH = ${+process.env.PITCH}`,
+  process.env.SWITCHES && 'SURVEY_SWITCHES = true',
   process.env.SPLASH && 'SURVEY_SPLASH = true',
   readFileSync(join(here, 'survey.lua'), 'utf8')].filter(Boolean).join('\n'));
 
@@ -71,7 +81,9 @@ for (let i = 0; !started && i < 80; i++) { await page.keyboard.press('Enter'); a
 for (const end = Date.now() + 60_000; !done && Date.now() < end; await sleep(40)) {
   while (wanted.length) {
     const name = wanted.shift();
+    if (/^logon/.test(name)) await sleep(150);      // for it to be drawn
     await page.screenshot({ path: join(out, `${name}.png`) });
+    if (/^logon/.test(name)) await page.keyboard.press('Escape');
   }
 }
 if (!done) { console.log('timed out'); await page.screenshot({ path: join(out, 'timeout.png') }); }

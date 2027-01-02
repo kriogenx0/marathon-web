@@ -10,7 +10,9 @@ guarded by `__EMSCRIPTEN__` or harmless on native builds (see below).
 
 One page and one engine play all three (`games.js`). The page loads the game in
 `?game=marathon`, `?game=marathon2` or `?game=infinity`, or else the one played
-last in that browser. A first visit, or `?choose`, asks which.
+last in that browser. A first visit, or `?choose`, asks which. OTHER GAMES on the
+pause screen and the main menu saves the game in progress and goes back to that
+choice.
 
 | | Marathon | Marathon 2 | Marathon Infinity |
 | --- | --- | --- | --- |
@@ -40,7 +42,9 @@ sprites, but none of its walls or skies.
   (`plugins-marathon2/HD Terminal Pictures` and
   `plugins-infinity/HD Terminal Pictures`, made by
   `tools/texture-upscale/terminal_pictures.py`). The words and the layout are
-  Bungie's. Marathon 1's terminals have no pictures; its logo is scaled up.
+  Bungie's. The Marathon logos that open a terminal are vector drawings
+  (`tools/terminals`); Marathon 1's, a shape in the game, is replaced by
+  picture 1600 of `plugins-marathon/HD Terminal Pictures`.
 - A voice reads the terminals, a paragraph at a time, and turns the page when
   it gets past the end; turning a page by hand takes over for the rest of that
   terminal, and the voice never closes one. "Read terminals aloud" in settings,
@@ -143,6 +147,7 @@ node smoke.mjs http://localhost:8080/
 node menus.mjs http://localhost:8080/   # downloads that fail, terminals and menus by touch, pausing, exiting, a controller
 node look.mjs http://localhost:8080/    # the mouse turns and looks up, and walking leaves the view alone
 node enemies.mjs http://localhost:8080/ # a 3D enemy stands, fights and dies
+node hits.mjs http://localhost:8080/    # bullets leave marks that show, on walls and creatures, and holes that stay
 node games.mjs http://localhost:8080/   # Marathon and Marathon 2, and the choice of game
 node later.mjs http://localhost:8080/   # what is fetched while playing: the first level is complete, later ones wait or fill in, the loader
 node hub.mjs http://localhost:8080/     # saved progress, with a stand-in hub
@@ -232,7 +237,8 @@ Engine changes for the browser:
   layout rectangles, insets, the terminal font and Bungie's pictures scale
   with it, and a plugin's PNG or JPEG picture is taken as already at that
   size. `OverheadMapRenderer.cpp`: a terminal's checkpoint map one zoom step
-  larger, without that step's labels.
+  larger, without that step's labels. Marathon 1's opening logo is a plugin's
+  picture 1600 when there is one.
 - `Misc/preferences.cpp`: 60 frames a second by default. The game itself still
   runs at 30 ticks a second.
 - Looking around:
@@ -247,12 +253,16 @@ Engine changes for the browser:
   - `GameWorld/interpolated_world.cpp`: the picture follows the mouse and touch
     on the next frame, not after the next game tick or two. The game itself
     gets the same motion at the same time as before.
+  - `Misc/vbl.cpp`: the glance left and right keys do nothing until quick looks
+    are turned on (a setting on the page).
 
 - `RenderMain/WeaponModels.cpp`: draws the weapons in the player's hands from
   3D models named in MML (`<opengl><weapon_model>`), in the shader renderer.
   `GameWorld/weapons.cpp` passes it how far each weapon's animation is.
   A part can follow the ammo left in the magazine (`ammo_roll`), for dials, and
   glow as the weapon charges up (`charge_glow`), for the fusion pistol's lights.
+  With `finish` a sequence's keys play to their end even when the game goes back
+  to the weapon at rest sooner, as the first Marathon does halfway a punch.
 
 - `RenderMain/LitModels.cpp`: draws the models Aleph One can show in place of
   sprites (`<opengl><model>` in MML) from vertex buffers with light that follows

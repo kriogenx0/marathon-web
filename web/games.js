@@ -15,7 +15,7 @@
     },
     // The site's first game: its package and its saves keep the names they had.
     infinity: {
-      title: 'MARATHON INFINITY', name: 'Marathon Infinity', year: 1996, data: 'game', map: '/game/Map.sceA',
+      title: 'MARATHON INFINITY', name: 'Marathon Infinity', short: 'Infinity', year: 1996, data: 'game', map: '/game/Map.sceA',
       about: 'The last chapter, across shifting realities.',
     },
   };

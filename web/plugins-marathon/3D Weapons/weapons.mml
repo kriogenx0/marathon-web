@@ -6,11 +6,14 @@
 -->
 <marathon>
   <opengl>
-    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" x="120" y="298" z="0" scale="2.45">
-      <key sequence="1" part="all" frame="0" x="-15" y="-1" z="0" yaw="58" pitch="32" roll="-49"/>
-      <key sequence="1" part="all" frame="0.9" x="88" y="73" z="0" yaw="141" pitch="52" roll="20"/>
-      <key sequence="1" part="all" frame="1.7" x="88" y="73" z="0" yaw="141" pitch="52" roll="20"/>
-      <key sequence="1" part="all" frame="2.4" x="-15" y="1" z="0" yaw="58" pitch="32" roll="-49"/>
+    <!-- the punch: pull back low, drive the arm forward with the palm turning down, pull back in -->
+    <weapon_model collection="1" file="models/m1_fist.a1w" sequences="6,1" finish="1" x="120" y="298" z="0" scale="2.45">
+      <key sequence="1" part="all" frame="0" x="0" y="0" z="0" yaw="0" pitch="0" roll="0"/>
+      <key sequence="1" part="all" frame="0.6" x="-16" y="-60" z="122" yaw="67" pitch="20" roll="-46"/>
+      <key sequence="1" part="all" frame="1.8" x="98" y="83" z="-114" yaw="104" pitch="71" roll="-45"/>
+      <key sequence="1" part="all" frame="2.5" x="98" y="83" z="-114" yaw="104" pitch="71" roll="-45"/>
+      <key sequence="1" part="all" frame="4.4" x="-16" y="-60" z="122" yaw="67" pitch="20" roll="-46"/>
+      <key sequence="1" part="all" frame="6" x="0" y="0" z="0" yaw="0" pitch="0" roll="0"/>
     </weapon_model>
 
     <weapon_model collection="1" file="models/m1_magnum.a1w" sequences="5,10,0" x="-8" y="78" pitch="1" yaw="0.4" scale="1.27">

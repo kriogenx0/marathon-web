@@ -108,6 +108,7 @@ public:
 		S_LitModel,
 		S_LitClear,
 		S_Liquid,
+		S_BulletHole,
 		NUMBER_OF_SHADER_TYPES
 	};
 

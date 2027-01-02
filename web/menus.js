@@ -22,6 +22,7 @@
     return XBOX;
   }
 
+  const QUICK_LOOKS = 8;
   // The engine's settings by number (marathon_get_setting in page.cpp), and
   // two that the page keeps.
   const SETTINGS = [
@@ -31,6 +32,7 @@
     { id: 4, label: 'Look speed', min: 25, max: 400, step: 25, unit: '%' },
     { id: 7, label: 'Field of view', min: 70, max: 110, step: 5, unit: '°' },
     { id: 5, label: 'Invert up and down' , toggle: true },
+    { id: QUICK_LOOKS, label: 'Quick looks left and right', toggle: true },
     { id: 3, label: 'Frames a second', choices: [[30, '30'], [60, '60'], [120, '120'], [0, 'No limit']] },
     { id: 6, label: 'Difficulty of new games',
       choices: [[0, 'Kindergarten'], [1, 'Easy'], [2, 'Normal'], [3, 'Major Damage'], [4, 'Total Carnage']] },
@@ -39,10 +41,11 @@
     { option: 'voice', label: 'Read terminals aloud', toggle: true },
   ];
 
+  const QUICK_LOOK = 'Quick look left, right';   // listed once turned on
   const KEY_CONTROLS = [
     ['Turn and aim', 'Mouse'], ['Move, sidestep', '[W] [S], [A] [D]'], ['Fire', 'Left click or [Space]'],
     ['Second trigger', 'Right click or [Shift]'], ['Use switches, doors', '[Tab]'],
-    ['Change weapon', 'Mouse wheel or [R] [F]'], ['Run', 'Hold [Ctrl]'], ['Glance left, right', '[Q] [E]'],
+    ['Change weapon', 'Mouse wheel or [R] [F]'], ['Run', 'Hold [Ctrl]'], [QUICK_LOOK, '[Q] [E]'],
     ['Turn, look with keys', 'Arrow keys'], ['Recenter view', '[V]'], ['Map, zoom', '[M], [=] [-]'],
     ['Inventory', '[[] []]'], ['Pause', '[Esc]'],
   ];
@@ -56,7 +59,7 @@
   const padControls = (p) => [
     ['Move, sidestep', 'Left stick'], ['Turn, look', 'Right stick'], ['Fire', p.rt], ['Second trigger', p.lt],
     ['Use switches, doors', p.a], ['Change weapon', `${p.lb}, ${p.rb}`], ['Run', 'Press the left stick'],
-    ['Recenter view', 'Press the right stick'], ['Glance left, right', 'D-pad left, right'], ['Map', p.x],
+    ['Recenter view', 'Press the right stick'], [QUICK_LOOK, 'D-pad left, right'], ['Map', p.x],
     ['Read a terminal', `${p.a} next, D-pad scrolls, ${p.b} closes`], ['Pause', p.start],
   ];
 
@@ -160,7 +163,7 @@
         });
       }
       openSheet('SETTINGS', () => {
-        body.append(...SETTINGS.filter((s) => s.option !== 'voice' || voiced).map(settingRow));
+        body.append(...SETTINGS.filter((s) => (s.option !== 'voice' || voiced) && (s.id !== QUICK_LOOKS || device !== TOUCH)).map(settingRow));
         const more = el('div', { className: 'more' });
         if (!paused) {
           more.append(button('MORE PREFERENCES', engineDialog(() => page.call('marathon_menu_command', 5))));
@@ -190,9 +193,10 @@
     }
     function openControls() {
       openSheet('CONTROLS', () => {
-        const pad = PADS[device];
+        const pad = PADS[device], quickLooks = page.call('marathon_get_setting', QUICK_LOOKS);
+        const rows = pad ? padControls(pad) : device === TOUCH ? TOUCH_CONTROLS : KEY_CONTROLS;
         body.append(el('p', { className: 'device' }, pad ? pad.name : device === TOUCH ? 'Touch screen' : 'Mouse and keyboard'),
-          controlList(pad ? padControls(pad) : device === TOUCH ? TOUCH_CONTROLS : KEY_CONTROLS));
+          controlList(rows.filter(([what]) => what !== QUICK_LOOK || quickLooks)));
         if (device !== TOUCH && !pause.hidden)
           body.append(el('div', { className: 'more' },
             button('CHANGE CONTROLS', engineDialog(() => page.call('marathon_pause_command', 3)))));

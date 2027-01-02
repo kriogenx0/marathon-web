@@ -25,7 +25,7 @@ librendermain_a_SOURCES = AnimatedTextures.h collection_definition.h		   \
   Shaders/sprite_bloom.frag Shaders/sprite.frag								   \
   Shaders/sprite_infravision.frag Shaders/sprite.vert Shaders/wall_bloom.frag  \
   Shaders/wall.frag Shaders/wall_infravision.frag Shaders/wall.vert			   \
-  Shaders/liquid.frag Shaders/liquid.vert Shaders/lit_model.frag Shaders/lit_model.vert							   \
+  Shaders/bullet_hole.frag Shaders/bullet_hole.vert Shaders/liquid.frag Shaders/liquid.vert Shaders/lit_model.frag Shaders/lit_model.vert							   \
   Shaders/weapon_model.frag Shaders/weapon_model.vert						   \
   AnimatedTextures.cpp Crosshairs_SDL.cpp ImageLoader_Shared.cpp			   \
   ImageLoader_SDL.cpp OGL_Faders.cpp GLCapture.cpp GLCapture.h OGL_Model_Def.cpp OGL_Render.cpp		   \

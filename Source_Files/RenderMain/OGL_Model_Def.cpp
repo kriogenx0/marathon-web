@@ -631,6 +631,15 @@ int OGL_CountModels(short Collection)
 
 extern void OGL_ProgressCallback(int);
 
+static OGL_BulletHoles BulletHoles;
+const OGL_BulletHoles& OGL_GetBulletHoles() { return BulletHoles; }
+void parse_mml_opengl_bullet_holes(const InfoTree& root)
+{
+	root.read_attr_bounded<int16>("most", BulletHoles.Most, 0, 1000);
+	root.read_attr_bounded<int16>("size", BulletHoles.Size, 1, 200);
+}
+void reset_mml_opengl_bullet_holes() { BulletHoles = {}; }
+
 static bool ForcingSpriteDepth = false;
 void OGL_ResetForceSpriteDepth() { ForcingSpriteDepth = false; }
 bool OGL_ForceSpriteDepth() { return ForcingSpriteDepth; }

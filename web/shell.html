@@ -108,7 +108,8 @@
   @media (max-width: 30rem) { .setting { grid-template-columns: 1fr 8.5rem 3rem; gap: .5rem; font-size: .85rem; } }
   @media (max-height: 30rem) and (orientation: landscape) {
     #pause .panel { width: min(100%, 40rem); grid-template-columns: 1fr 1fr; }
-    #pause h2 { grid-column: 1 / -1; margin-bottom: 0; }
+    #pause h2, #pause #resume { grid-column: 1 / -1; }
+    #pause h2 { margin-bottom: 0; }
   }
   .controls { display: grid; grid-template-columns: auto auto; gap: .2rem 1.5rem; font-size: .85rem; }
   .controls dt { color: var(--dim); }
@@ -198,14 +199,16 @@
   #mainmenu button.primary .note { color: inherit; }
   #mainmenu button.primary { color: #000; background: var(--accent); border-color: var(--accent); }
   #mainmenu button.primary:hover, #mainmenu button.primary:focus-visible { background: #b8f590; }
-  #mainmenu .secondary { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6rem; }
-  #mainmenu .secondary { margin-top: .6rem; }
+  #mainmenu .secondary { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .6rem; }
   #mainmenu .secondary button { justify-content: center; text-align: center; font-size: .85rem; }
+  #mainmenu .secondary #othergames { grid-column: 1 / -1; justify-content: space-between; text-align: left; font-size: inherit; }
   @media (max-height: 30rem) and (orientation: landscape) {
     #mainmenu .panel { width: min(100%, 40rem); padding: 1rem; }
     #mainmenu h2 { margin-bottom: .75rem; font-size: 1.1rem; }
     #mainmenu ul.main { grid-template-columns: 1fr 1fr; }
     #mainmenu button .note { display: none; }
+    #mainmenu .secondary { grid-template-columns: repeat(3, 1fr); }
+    #mainmenu .secondary #othergames { grid-column: auto; justify-content: center; font-size: .85rem; }
   }
   @media (max-height: 30rem) and (orientation: landscape) {
     #card { max-width: 40rem; padding: 1rem; }
@@ -245,6 +248,7 @@
     <button type="button" class="primary" id="resume">RESUME</button>
     <button type="button" id="pause-settings">SETTINGS</button>
     <button type="button" id="pause-controls">CONTROLS</button>
+    <button type="button" id="pause-games">OTHER GAMES</button>
     <button type="button" id="pause-exit">SAVE AND EXIT</button>
   </div>
 </div>
@@ -262,9 +266,9 @@
       <li><button type="button" data-item="8">REPLAY SAVED FILM</button></li>
     </ul>
     <div class="secondary">
+      <button type="button" id="othergames">OTHER GAMES <span class="note"></span></button>
       <button type="button" data-item="9">CREDITS</button>
       <button type="button" data-item="13">ABOUT</button>
-      <button type="button" id="othergames">OTHER GAMES</button>
     </div>
   </div>
 </nav>
@@ -372,6 +376,8 @@
     document.getElementById('title').textContent = title;
     document.getElementById('mainmenu-title').textContent = title;
     document.getElementById('sub').textContent = `Bungie's ${year} shooter, running on Aleph One in your browser`;
+    document.querySelector('#othergames .note').textContent = Object.values(games.all)
+      .filter((game) => game !== games.current).map((game) => game.short || game.name).join(', ');
     document.getElementById('chosen').hidden = false;
     gameList.classList.add('chosen');
   }
@@ -565,12 +571,13 @@
     return files;
   }
 
-  function saveToHub() {
-    if (!hub.on || !started) return;
-    hub.save(hubFiles, (stamp) => {
+  // Resolves to whether the hub has everything.
+  async function saveToHub() {
+    if (!hub.on || !started) return false;
+    return hub.save(hubFiles, (stamp) => {
       notice('');
       try { kept.setItem(HUB_KEY, stamp); } catch {}
-    }).catch((e) => { console.warn('Could not save to Dance Party Games', e); notice(e.message); });
+    }).then(() => hub.canSave, (e) => { console.warn('Could not save to Dance Party Games', e); notice(e.message); return false; });
   }
 
   // Puts the hub's save in place of this browser's copy, unless that copy is
@@ -611,14 +618,14 @@
   }
 
   // Saved games and preferences live in ~/.alephone; keep them in IndexedDB.
-  let syncing = false;
+  let syncing = null;
   function persist() {
-    if (!runtimeReady || syncing) return;
-    syncing = true;
-    FS.syncfs(false, (err) => {
-      syncing = false;
+    if (!runtimeReady) return null;
+    return syncing ||= new Promise((done) => FS.syncfs(false, (err) => {
+      syncing = null;
       if (err) console.warn('Could not save to browser storage', err);
-    });
+      done();
+    }));
   }
   window.marathonPersist = persist;
 
@@ -808,13 +815,36 @@
     }
     call('marathon_menu_command', item);
   });
-  document.getElementById('othergames').addEventListener('click', () => location.assign(games.address(null)));
+  // To the choice of games, from the main menu or the pause screen, once what
+  // there is to save is saved. If that fails, only when asked again.
+  const SAVE_MS = 5000;
+  const gamesButtons = ['othergames', 'pause-games'].map((id) => document.getElementById(id));
+  const waiting = (on) => { for (const b of gamesButtons) { b.disabled = on; b.setAttribute('aria-busy', on); } };
+  let warnedAt = -Infinity;
+  async function otherGames(e) {
+    const warned = performance.now() - warnedAt < 10000;
+    waiting(true);
+    let kept = saveForResume();
+    // A guest's game is nowhere but on the hub.
+    const onlyOnHub = hub.on && !hub.player && !!savedResume();
+    const onHub = Promise.race([saveToHub(), new Promise((done) => setTimeout(done, SAVE_MS, false))]);
+    const inBrowser = Promise.resolve(syncing).then(persist);
+    await Promise.race([inBrowser, new Promise((done) => setTimeout(done, SAVE_MS))]);
+    if (!await onHub && onlyOnHub) kept = false;
+    if (kept || warned) return location.assign(games.address(null));
+    waiting(false);
+    e.target.focus();
+    warnedAt = performance.now();
+    notice('Your game could not be saved. Choose OTHER GAMES again to leave without it.');
+  }
+  for (const b of gamesButtons) b.addEventListener('click', otherGames);
+  window.addEventListener('pageshow', () => waiting(false));   // back to this page as it was left
   // Keys on the menu stay with the buttons; the engine's own menu is hidden.
   mainMenu.addEventListener('keydown', (e) => {
     e.stopPropagation();
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
-    const shown = menuButtons.filter((b) => !b.hidden);
+    const shown = [...mainMenu.querySelectorAll('button')].filter((b) => !b.hidden);
     const i = shown.indexOf(document.activeElement);
     const next = e.key === 'ArrowDown' ? i + 1 : i - 1;
     shown[(next + shown.length) % shown.length]?.focus();
