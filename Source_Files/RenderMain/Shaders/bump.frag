@@ -65,6 +65,15 @@ vec3 traced_light(float now) {
 	return falls * falls * mix(1.0, own * own, kept.a);
 }
 
+const float PAINTED = 0.65; // how much of the traced light follows the surface's own, so that shadows painted into a map stay
+
+// Squares of brightness add up, as light does.
+vec3 with_traced_light(vec3 own, float now) {
+	vec3 falls = traced_light(now);
+	float bright = dot(own, own) / 3.0 * (1.0 - OWN);
+	return sqrt(own * own * OWN + falls * mix(1.0, bright / max(dot(falls, vec3(1.0 / 3.0)), 0.0001), PAINTED));
+}
+
 varying vec3 viewXY;
 varying vec3 viewDir;
 varying vec4 vertexColor;
@@ -145,7 +154,7 @@ void main (void) {
 	else {
 		// What shines itself is not darker in a corner.
 		float shines = smoothstep(0.75, 1.0, max(color.r, max(color.g, color.b)));
-		if (traced.z > 0.001) { intensity = mix(sqrt(intensity * intensity * OWN + traced_light(vertexColor.r)), intensity, shines); }
+		if (traced.z > 0.001) { intensity = mix(with_traced_light(intensity, vertexColor.r), intensity, shines); }
 		intensity *= mix(openness(), 1.0, shines);
 	}
 	vec3 light = clamp(intensity, glow, 1.0);
