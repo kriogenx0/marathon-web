@@ -1655,7 +1655,8 @@ void render_screen(short ticks_elapsed)
 				Term_Blitter.Load(*Term_Buffer);
 				Term_RenderRequest = false;
 			}
-			Term_Blitter.nearFilter = TxtrTypeInfoList[OGL_Txtr_HUD].NearFilter;
+			// A terminal drawn finer than Bungie's has smooth edges to keep.
+			Term_Blitter.nearFilter = terminal_render_scale > 1 ? GL_LINEAR : TxtrTypeInfoList[OGL_Txtr_HUD].NearFilter;
 			Term_Blitter.Draw(TermRect);
 		}
 

@@ -9,12 +9,12 @@
     <resource type="PICT" id="1002" data="pictures/1002.jpg"/>
     <resource type="PICT" id="1003" data="pictures/1003.jpg"/>
     <resource type="PICT" id="1004" data="pictures/1004.jpg"/>
-    <resource type="PICT" id="1600" data="pictures/1600.jpg"/>
+    <resource type="PICT" id="1600" data="pictures/1600.png"/>
     <resource type="PICT" id="1601" data="pictures/1601.jpg"/>
     <resource type="PICT" id="1602" data="pictures/1602.jpg"/>
-    <resource type="PICT" id="1603" data="pictures/1603.jpg"/>
+    <resource type="PICT" id="1603" data="pictures/1603.png"/>
     <resource type="PICT" id="1604" data="pictures/1604.jpg"/>
-    <resource type="PICT" id="1605" data="pictures/1605.jpg"/>
+    <resource type="PICT" id="1605" data="pictures/1605.png"/>
     <resource type="PICT" id="1608" data="pictures/1608.jpg"/>
     <resource type="PICT" id="1609" data="pictures/1609.jpg"/>
     <resource type="PICT" id="1610" data="pictures/1610.jpg"/>
@@ -29,7 +29,7 @@
     <resource type="PICT" id="1619" data="pictures/1619.jpg"/>
     <resource type="PICT" id="1620" data="pictures/1620.jpg"/>
     <resource type="PICT" id="1621" data="pictures/1621.jpg"/>
-    <resource type="PICT" id="1622" data="pictures/1622.jpg"/>
+    <resource type="PICT" id="1622" data="pictures/1622.png"/>
     <resource type="PICT" id="10008" data="pictures/10008.jpg"/>
     <resource type="PICT" id="10010" data="pictures/10010.jpg"/>
     <resource type="PICT" id="10012" data="pictures/10012.jpg"/>

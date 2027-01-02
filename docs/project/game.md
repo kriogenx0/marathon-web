@@ -12,6 +12,8 @@
 
 - Walls and sprites: 2x AI-upscaled from the game's own textures (web/plugins/HD Textures).
 - Walls of all three games: material maps (normal, roughness, scanned wear) from `tools/texture-upscale/make_material_maps.py`, drawn by `Source_Files/RenderMain/Shaders/bump.frag` with lighting that responds to view angle, a rough-metal highlight from the player's light, and slow variation that breaks up repeating tiles. `add_material_maps.py` adds them to a game's plugin; it keeps the lit screens of switches and terminals as drawn.
+- Terminals and save points in the walls: redrawn by `tools/terminals/fronts.py` with everything where Bungie has it: casings in relief, domed lenses, and dark glass with sharp lit marks that also show in the dark. Bungie's illegible dashes are real names and numbers from the terminals' top and bottom lines.
+- The Marathon logos that open a terminal: vector drawings over Bungie's (`tools/terminals/logos`; Alex, 2027-01-02).
 - Skies: new pictures drawn by `tools/skies` (2048x1024, everything where Bungie's has it); Marathon 1's star tile too.
 - Liquids: `Source_Files/RenderMain/Shaders/liquid.frag` gives water, sewage, goo and Jjaro liquid moving waves, rings from splashes and waders, reflections of the sky or ceiling, kept soft (Alex, 2026-12-31: the highlight was too strong), and depth; lava has a cooling crust (`tools/liquids/lava.py`). Splashes are flying drops and a crown of liquid in 3D instead of the old pictures (`Source_Files/GameWorld/blood.cpp`). Height, currents and swimming are untouched.
 - See-through walls: smooth outlines, rounded bars and material maps from `tools/texture-upscale/grilles.py`. Marathon 2's stone one (18:9) is redrawn as carved, open windows by `windows.py` (Alex, 2026-12-31).
