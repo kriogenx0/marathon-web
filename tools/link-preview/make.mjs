@@ -4,7 +4,8 @@
 //   node tools/link-preview/make.mjs URL [OUT.jpg]     (default web/dpg/link-preview.jpg)
 //
 // URL: the site, live or local. CHROME_PATH: a Chrome to use. SCENE=file.png:
-// use that picture instead of staging one. KEEP=dir: save the staged pictures there.
+// use that picture instead of staging one. KEEP=dir: save 40 staged pictures there,
+// to pick one where a gun flashes and give it as SCENE.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,9 +45,9 @@ async function stage() {
   await sleep(4000);                                                                 // the 3D models come after the start
   let shot;
   if (process.env.KEEP) mkdirSync(process.env.KEEP, { recursive: true });
-  for (let i = 0; i < (process.env.KEEP ? 12 : 1); i++) {
+  for (let i = 0; i < (process.env.KEEP ? 40 : 1); i++) {
     shot = await page.screenshot(process.env.KEEP ? { path: join(process.env.KEEP, `${i}.png`) } : {});
-    await sleep(120);
+    await sleep(40);
   }
   await page.close();
   return shot;

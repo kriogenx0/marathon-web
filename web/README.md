@@ -144,7 +144,8 @@ and social sites show with a link to the game. `tools/link-preview/make.mjs`
 stages it in the running game and puts the title on it:
 
 ```sh
-node tools/link-preview/make.mjs https://marathon.dancepartygames.com/
+KEEP=shots node tools/link-preview/make.mjs https://marathon.dancepartygames.com/
+SCENE=shots/3.png node tools/link-preview/make.mjs -     # the one you like best
 ```
 
 Those sites keep the old picture for days under the same address. Give a new
