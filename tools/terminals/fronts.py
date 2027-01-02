@@ -638,8 +638,7 @@ def ship(f, pics, game):
     f.line([(83, 29.6), (105.8, 29.6), (105.8, 22)], (18, 170, 34), .4)
     for y, t in ((22.2, "3.1"), (24.8, "0.7"), (27.4, "9.2")):
         f.text(107.4, y, 110.6, y + 1.5, t, (160, 14, 10))
-    f.text(75.6, 33.2, 114, 36.5, "PATTERN ANALYSIS", (20, 200, 40))
-    f.text(81, 38.2, 107.4, 41.4, "SUCCESSFUL", (205, 18, 12))
+    # Bungie's "PATTERN ANALYSIS SUCCESSFUL" is left out (Alex, 2027-01-02: "not sure this text is necessary").
 
     # The terminal: a keypad behind a square collar, two lockers, and the screen.
     bracket = [(45, 70), (50.6, 70), (50.6, 121.8), (26, 121.8), (26, 111), (45, 111)]
