@@ -121,7 +121,23 @@ struct Room {
 	bool stale = true;
 };
 
+// Where a bullet went into a wall, floor or ceiling.
+struct Hole {
+	int16_t polygon, edge;   // edge: NONE if it is no wall
+	Vec at, normal, up;
+	float size, low, high;   // low, high: from where to where the wall goes
+	uint8_t shape;
+};
+struct Pierced {
+	std::vector<uint32_t> holes;
+	std::vector<BloodMesh> meshes;
+	bool stale = true;
+};
+
 std::vector<BloodKind> kinds;
+std::map<uint32_t, Hole> holes; // the oldest first
+uint32_t next_hole;
+std::unordered_map<int16_t, Pierced> pierced; // by polygon
 std::vector<Drop> drops, sprayed;
 std::vector<Crown> crowns;
 std::map<uint32_t, Splat> splats; // the oldest first
@@ -680,15 +696,84 @@ void update_splats()
 	}
 }
 
+// ---- bullet holes ----
+
+// Moves the middle of a hole so that all of it lies within its polygon. A few units are too little to notice.
+bool fit_in(const polygon_data& polygon, Vec& at, float size)
+{
+	for (int tries = 0; tries < 4; ++tries)
+	{
+		bool fits = true;
+		for (int i = 0; i < polygon.vertex_count; ++i)
+		{
+			const Vec a = corner(polygon, i), side = (corner(polygon, i + 1) - a).unit(), in{-side.y, side.x, 0};
+			const float far = Vec{at.x - a.x, at.y - a.y, 0}.dot(in);
+			if (far >= size - 0.5f) continue;
+			at = at + in * (size - far);
+			fits = false;
+		}
+		if (fits) return true;
+	}
+	return false;
+}
+
+void remove_hole(std::map<uint32_t, Hole>::iterator it)
+{
+	const auto in = pierced.find(it->second.polygon);
+	auto& ids = in->second.holes;
+	ids.erase(std::remove(ids.begin(), ids.end(), it->first), ids.end());
+	in->second.stale = true;
+	if (ids.empty()) pierced.erase(in);
+	holes.erase(it);
+}
+
+// A hole in a door, a lift or what stands on one moves along, as their pictures do, and goes where they go.
+void update_holes()
+{
+	for (auto it = holes.begin(); it != holes.end();)
+	{
+		const auto here = it++;
+		auto& hole = here->second;
+		const auto& polygon = *get_polygon_data(hole.polygon);
+		if (hole.edge == NONE)
+		{
+			if (polygon.floor_height >= polygon.ceiling_height) remove_hole(here);
+			continue;
+		}
+		const auto& line = *get_line_data(polygon.line_indexes[hole.edge]);
+		if (!LINE_IS_VARIABLE_ELEVATION(&line) && polygon.type != _polygon_is_platform) continue;
+
+		// What hangs down ends at its lower edge, and what stands up at its upper one.
+		const float floor = polygon.floor_height, ceiling = polygon.ceiling_height;
+		const float step = std::clamp<float>(line.highest_adjacent_floor, floor, ceiling), lintel = std::clamp<float>(line.lowest_adjacent_ceiling, floor, ceiling);
+		const bool hangs = hole.low > floor + 1 || (hole.high >= ceiling - 1 && hole.low != step && lintel < ceiling);
+		float moved = 0;
+		if (hangs && lintel != hole.low)
+		{
+			moved = lintel - hole.low;
+			hole.low = lintel;
+		}
+		else if (!hangs && hole.high < ceiling - 1 && step != hole.high)
+		{
+			moved = step - hole.high;
+			hole.high = step;
+		}
+		if (moved == 0) continue;
+		hole.at.z += moved;
+		pierced[hole.polygon].stale = true;
+	}
+}
+
 // ---- shapes in the air ----
 
 BloodMesh& mesh_for(std::vector<BloodMesh>& meshes, uint8_t kind, int16_t light, BloodMesh::Follows follows = BloodMesh::nothing, float height = 0)
 {
-	const auto shape = kinds[kind].shape;
+	const auto shape = kind < kinds.size() ? kinds[kind].shape : shape_descriptor(UNONE); // a hole is of no kind
+	const bool liquid = kind < kinds.size() && kinds[kind].liquid;
 	for (auto& mesh : meshes)
 		if (mesh.shape == shape && mesh.light == light && mesh.follows == follows && mesh.height == height && mesh.vertices.size() < 60000) return mesh;
 	static uint32_t last_id = 0;
-	meshes.push_back({++last_id, shape, light, kinds[kind].liquid, follows, height, {}, {}});
+	meshes.push_back({++last_id, shape, light, liquid, follows, height, {}, {}});
 	return meshes.back();
 }
 
@@ -934,6 +1019,8 @@ void init_blood()
 	sprayed.clear();
 	splats.clear();
 	rooms.clear();
+	holes.clear();
+	pierced.clear();
 	flying.clear();
 	crowns.clear();
 	standing.clear();
@@ -1070,9 +1157,85 @@ void splash_up(const world_point3d& at, int16_t polygon_index, const BloodKind& 
 	}
 }
 
+void pierce(const world_point3d& from, int16_t polygon_index, const world_point3d& to, float size, size_t most)
+{
+	if (polygon_index == NONE || !most) return;
+	const Vec start{float(from.x), float(from.y), float(from.z)}, end{float(to.x), float(to.y), float(to.z)};
+	const Vec way = end - start;
+	if (way.length() < 1) return;
+	const Hit hit = fly(polygon_index, start, end + way.unit() * 40);
+	if (hit.what == Hit::air || hit.what == Hit::gone || (hit.at - end).length() > 80) return;
+
+	const auto& polygon = *get_polygon_data(hit.polygon);
+	Dice dice(new_seed());
+	Hole hole{hit.polygon, NONE, hit.at, {0, 0, hit.what == Hit::floor ? 1.f : -1.f}, {}, size * dice(0.8f, 1.2f), 0, 0, uint8_t(dice(0, 63.99f))};
+	if (hit.what == Hit::wall)
+	{
+		const int16_t side = polygon.side_indexes[hit.edge];
+		Section section;
+		// Screens and switches stay readable.
+		if (side == NONE || SIDE_IS_CONTROL_PANEL(get_side_data(side)) || !find_section(polygon, hit.edge, hit.at.z, section)) return;
+		const Vec a = corner(polygon, hit.edge), along = corner(polygon, hit.edge + 1) - a, one = along.unit();
+		if (along.length() < 2 * hole.size || section.high - section.low < 2 * hole.size) return;
+		const float at = std::clamp(Vec{hit.at.x - a.x, hit.at.y - a.y, 0}.dot(one), hole.size, along.length() - hole.size);
+		hole.at = a + one * at;
+		hole.at.z = std::clamp(hit.at.z, section.low + hole.size, section.high - hole.size);
+		hole.edge = int16_t(hit.edge);
+		hole.normal = {-one.y, one.x, 0};
+		hole.up = {0, 0, 1};
+		hole.low = section.low;
+		hole.high = section.high;
+	}
+	else
+	{
+		const float a = dice(0, TAU);
+		hole.up = {std::cos(a), std::sin(a), 0};
+		if (!fit_in(polygon, hole.at, hole.size)) return;
+	}
+
+	auto& in = pierced[hit.polygon];
+	// Right in another one there is nothing left to break.
+	for (uint32_t id : in.holes)
+		if (const auto& other = holes.at(id); other.edge == hole.edge && (other.at - hole.at).length() < size * 0.2f) return;
+	in.holes.push_back(next_hole);
+	in.stale = true;
+	holes.emplace(next_hole++, hole);
+	while (holes.size() > most) remove_hole(holes.begin());
+}
+
+const std::vector<BloodMesh>& bullet_holes(int16_t polygon_index)
+{
+	static const std::vector<BloodMesh> none;
+	const auto it = pierced.find(polygon_index);
+	if (it == pierced.end()) return none;
+	auto& in = it->second;
+	if (!in.stale) return in.meshes;
+
+	in.stale = false;
+	in.meshes.clear();
+	const auto& polygon = *get_polygon_data(polygon_index);
+	for (uint32_t id : in.holes)
+	{
+		const auto& hole = holes.at(id);
+		const bool rides = polygon.type == _polygon_is_platform && hole.edge == NONE;
+		auto& mesh = mesh_for(in.meshes, 0, 0, !rides ? BloodMesh::nothing : hole.normal.z > 0 ? BloodMesh::floor : BloodMesh::ceiling, rides ? hole.at.z : 0);
+		const Vec across = hole.up.cross(hole.normal);
+		const auto first = uint16_t(mesh.vertices.size());
+		static const float corners[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+		for (const auto& c : corners)
+		{
+			const Vec p = hole.at + hole.normal + (across * c[0] + hole.up * c[1]) * hole.size;
+			mesh.vertices.push_back({{p.x, p.y, p.z}, {hole.normal.x, hole.normal.y, hole.normal.z}, {c[0] + 4 * (hole.shape % 8), c[1] + 4 * (hole.shape / 8)}});
+		}
+		for (int v : {0, 1, 2, 0, 2, 3}) mesh.triangles.push_back(uint16_t(first + v));
+	}
+	return in.meshes;
+}
+
 void update_blood()
 {
 	++now;
+	if (!holes.empty()) update_holes();
 	standing.clear();
 	if (drops.empty() && splats.empty() && crowns.empty()) return;
 	clear_landed();
@@ -1104,7 +1267,7 @@ void update_blood()
 
 bool blood_in_polygon(int16_t polygon_index)
 {
-	return flying.count(polygon_index) || rooms.count(polygon_index);
+	return flying.count(polygon_index) || pierced.count(polygon_index) || rooms.count(polygon_index);
 }
 
 bool splash_in_polygon(int16_t polygon_index)

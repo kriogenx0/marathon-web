@@ -168,6 +168,13 @@ void OGL_LoadModels(short Collection);
 void OGL_UnloadModels(short Collection);
 bool OGL_LoadArrivedModel(); // loads one model that was fetched after its level started; false if there is none
 
+// The holes that bullets leave in walls: at most so many at a time, and how far each reaches, in world units
+class InfoTree;
+struct OGL_BulletHoles { short Most = 0, Size = 30; };
+const OGL_BulletHoles& OGL_GetBulletHoles();
+void parse_mml_opengl_bullet_holes(const InfoTree& root);
+void reset_mml_opengl_bullet_holes();
+
 // for managing the sprite depth-buffer override (see ForceSpriteDepth above)
 void OGL_ResetForceSpriteDepth();  // to clear before calling OGL_LoadModels
 bool OGL_ForceSpriteDepth();

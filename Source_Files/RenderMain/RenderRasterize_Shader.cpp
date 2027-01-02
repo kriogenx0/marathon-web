@@ -318,7 +318,8 @@ void RenderRasterize_Shader::render_tree() {
 		Shader::get(Shader::S_SpriteInfravision),
 		Shader::get(Shader::S_LitModel),
 		Shader::get(Shader::S_LitClear),
-		Shader::get(Shader::S_Liquid)
+		Shader::get(Shader::S_Liquid),
+		Shader::get(Shader::S_BulletHole)
 	};
 	
 	for (auto s : fog_mode_shaders) {
@@ -1343,12 +1344,17 @@ void RenderRasterize_Shader::render_node_blood(sorted_node_data *node, RenderSte
 	for (auto window = node->clipping_windows; window; window = window->next_window)
 	{
 		clip_to_window(window);
+		// Platforms move between ticks.
+		const auto risen = [&](const BloodMesh& mesh) -> float {
+			return mesh.follows == BloodMesh::floor ? polygon->floor_height - mesh.height
+				: mesh.follows == BloodMesh::ceiling ? polygon->ceiling_height - mesh.height : 0;
+		};
+		if (renderStep != kGlow)
+			for (const auto& mesh : bullet_holes(index)) RenderHoles(mesh, risen(mesh));
 		for (const auto meshes : {&landed, &flying})
 			for (const auto& mesh : *meshes)
 			{
-				// Platforms move between ticks.
-				const float rises = mesh.follows == BloodMesh::floor ? polygon->floor_height - mesh.height
-					: mesh.follows == BloodMesh::ceiling ? polygon->ceiling_height - mesh.height : 0;
+				const float rises = risen(mesh);
 				RenderBlood(mesh, rises, weaponFlare, selfLuminosity, meshes == &landed, renderStep == kGlow);
 			}
 	}

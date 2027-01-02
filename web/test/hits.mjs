@@ -1,7 +1,7 @@
 // Checks that one sees where bullets hit in the first game, in headless
 // Chromium: a script shoots at walls in several rooms, and the hits' yellow must
 // show on each. Their flat pictures stand right at the wall, and once sank into
-// it. Then it shoots every kind of creature of the level many times: none of
+// it. The first wall must still have its bullet hole when the player is back. Then it shoots every kind of creature of the level many times: none of
 // those hits may stay in the engine's list of effects, which has room for only
 // 128, or later ones don't show.
 //
@@ -66,12 +66,12 @@ function Triggers.idle()
   since = since + 1
   if button and not held then stage = stage + 1 since = 0 print("HITS PART " .. stage) end
   held = button
-  local w = walls[math.max(1, math.min(stage, WALLS))]
+  local w = walls[stage >= 1 and stage <= WALLS and stage or 1]
   p:position(w.x, w.y, w.q.floor.height, w.q)
   p.yaw = math.deg(math.atan2(w.dy, w.dx)) % 360
   p.pitch = 0
   if stage >= 1 and stage <= WALLS then shoot(w, 0.5, 0.6) end
-  if stage > WALLS then
+  if stage > WALLS + 1 then
     local kind, t = kinds[math.floor(since / 40) + 1], since % 40
     if t == 0 and creature and creature.valid then creature:delete() end
     if kind then
@@ -124,6 +124,20 @@ const yellow = (png) => page.evaluate(async (b64) => {
   return n;
 }, png.toString('base64'));
 
+// How many pixels in the middle of a picture are much darker than before.
+const darker = (before, after) => page.evaluate(async (pictures) => {
+  const [a, b] = await Promise.all(pictures.map(async (b64) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+    const context = new OffscreenCanvas(160, 160).getContext('2d');
+    context.drawImage(image, -(image.width - 160) / 2, -(image.height - 160) / 2);
+    return context.getImageData(0, 0, 160, 160).data;
+  }));
+  const bright = (d, i) => d[i] + d[i + 1] + d[i + 2];
+  let n = 0;
+  for (let i = 0; i < a.length; i += 4) if (bright(b, i) < 0.55 * bright(a, i)) n++;
+  return n;
+}, [before.toString('base64'), after.toString('base64')]);
+
 try {
   await page.goto(URL);
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 180_000 });
@@ -141,6 +155,8 @@ try {
   for (let i = 0; i < 120 && !ready; i++) { await page.keyboard.press('Enter'); await sleep(1_000); }   // chapter pictures
   await begun;
 
+  await sleep(1_000);
+  const whole = await page.screenshot();
   const shows = [];
   for (let wall = 1; wall <= WALLS; wall++) {
     await nextPart(wall);
@@ -150,8 +166,13 @@ try {
   }
   check(shows.every((n) => n > 150), `hits show on every wall (yellow pixels: ${shows.join(', ')})`);
 
+  await nextPart(WALLS + 1);                                 // back at the first wall, and no more shots
+  await sleep(2_000);
+  const holed = await darker(whole, await page.screenshot({ path: `${SHOTS}/21-bullet-hole.png` }));
+  check(holed > 12 && holed < 1_500, `a bullet hole stays on the wall (${holed} darker pixels)`);
+
   const left = said('EFFECTS LEFT');
-  await nextPart(WALLS + 1);
+  await nextPart(WALLS + 2);
   const words = await left;
   check(/EFFECTS LEFT 0 /.test(words), `no hit on a creature stays behind (${words.trim().toLowerCase()})`);
   check(!(await page.evaluate(() => ABORT)), 'engine still running');

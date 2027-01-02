@@ -131,7 +131,8 @@ const char* Shader::_shader_names[NUMBER_OF_SHADER_TYPES] =
 	"weapon_model",
 	"lit_model",
 	"lit_clear",
-	"liquid"
+	"liquid",
+	"bullet_hole"
 };
 
 
@@ -668,6 +669,12 @@ void initDefaultPrograms() {
 	;
 	defaultFragmentPrograms["liquid"] =
 		#include "Shaders/liquid.frag"
+	;
+	defaultVertexPrograms["bullet_hole"] =
+		#include "Shaders/bullet_hole.vert"
+	;
+	defaultFragmentPrograms["bullet_hole"] =
+		#include "Shaders/bullet_hole.frag"
 	;
 }
 
