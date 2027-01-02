@@ -90,6 +90,40 @@ def well(w, d, depth=2.5, colour="0b0b0c", bevel=.9):
     w.up(d, -depth, bevel).paint(grow(d, -.25), colour, mat="cast", bare=.3)
 
 
+def recess(w, d, floor, depth=2.4, rails=None, bright=1.5):
+    """An opening to look into: the earlier picture's inside on a coloured
+    floor, in the shadow of its upper left edges, never plain black. rails: x
+    of the rails that something slides on."""
+    w.up(d, -depth, .7)
+    p = np.maximum(before(w) * bright, rgb(floor) * (.85 + .1 * noise(w.n(77), 6, 120, .7))[..., None])
+    down, side = Y - Y[d < 0].min(), X - X[d < 0].min()
+    shade = (1 - .62 * np.exp(-np.maximum(down, 0) / 2.2)) * (1 - .4 * np.exp(-np.maximum(side, 0) / 1.1))
+    w.paint(grow(d, -.15), np.clip(p * shade[..., None], 0, 1), mat="cast", bare=.25)
+    w.ignore(d)
+    for x in rails or ():
+        rail = both(box(x - .45, 0, x + .45, 128, .1), grow(d, -.3))
+        w.h += 1.1 * np.clip(-rail / .4, 0, 1)
+        w.paint(rail, np.clip(rgb(floor) * 2.6 * shade[..., None], 0, 1), mat="steel", bare=.5, edge=False)
+
+
+def notch(w, x, y, a, to):
+    """A cut in a dial, deepest at its round inner end, that runs out to the
+    rim. a: where it starts, to: where it points, in degrees round the dial."""
+    a, to = np.radians(a), np.radians(to)
+    x0, y0, x1, y1 = x + 6.6 * np.cos(a), y + 6.6 * np.sin(a), x + 11.7 * np.cos(to), y + 11.7 * np.sin(to)
+    along = np.clip(((X - x0) * (x1 - x0) + (Y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
+    d = np.hypot(X - x0 - along * (x1 - x0), Y - y0 - along * (y1 - y0)) - (2.1 + .5 * along)
+    d = both(d, disc(x, y, 11.9))
+    gy, gx = np.gradient(d)
+    lit_side = (.55 * gx + .83 * gy) / np.maximum(np.hypot(gx, gy), 1e-4)      # the far wall faces the light
+    w.h -= (3 - 2.1 * along) * np.sin(np.clip(-d / 1.1, 0, 1) * np.pi / 2)
+    w.edge(d)
+    dark = rgb("060707") * (1 - along[..., None] ** 1.5) + rgb("2a3234") * along[..., None] ** 1.5
+    w.paint(d, dark, mat="steel", bare=.2)
+    bevel = step(.95, .45, abs(d - .35))
+    w.paint(both(d - .9, disc(x, y, 11.9)), np.clip(rgb("8f9294") * (.62 + .62 * lit_side)[..., None], 0, 1), a=bevel * inside(-d, .1), bare=.3, edge=False)
+
+
 def tube(w, points, wide, colour, mat="gloss", h=None, smooth=True, straight=False):
     """A round pipe or cable."""
     d = smooth_path(points, wide) if smooth and len(points) > 2 else path(points, wide)
@@ -283,9 +317,9 @@ def alien_switches(w, on):
         w.up(disc(c, 31, 17), -1.4, 2.5, area=False)
         w.dome(c, 31, 14.6, 5, "8a8986", mat="steel")
         w.paint(ring(c, 31, 12.4, 1.1), "e01a14", mat="glass", bare=0)
-        for a in ((-45, -8, 22, 155) if on else (-135, -92, -50, 120)):
-            a = np.radians(a)
-            w.hole(disc(c + 8 * np.cos(a), 31 + 8 * np.sin(a), 2.5), 2.5)
+        # Bungie's dial turns by a quarter. Each notch runs out toward a line.
+        for a, to in ((-48, -57), (1, 0), (48, 52), (210, 222)) if on else ((-138, -133), (-89, -90), (-42, -55), (120, 132)):
+            notch(w, c, 31, a, to)
         if not on:
             w.dents((x + 43, 51.5, 1.8), (x + 50, 51.5, 1.8), depth=1.2)
     # Three pods over a stepped eye.
@@ -635,7 +669,19 @@ def star(w, on, octagon):
         w.light = np.maximum(w.light, .7 * k[..., 0] * inside(star_))
     else:
         w.paint(star_, "0c0d0d", mat="glass", bare=.3)
-        w.up(ring(cx, cy, 4, 1.2), .6, .5, area=False).up(disc(cx, cy, 1.4), -.6, .6, area=False)
+    # A round hub in the middle: a collar that catches the light from above
+    # left, and a polished boss with a glint. It shows through the green too.
+    far = np.hypot(x, y)
+    lean = -(.6 * x + .8 * y) / np.maximum(far, .1)
+    collar = np.sqrt(np.clip(1 - ((far - 4.7) / 1.35) ** 2, 0, 1))
+    boss = np.sqrt(np.clip(1 - (far / 2.3) ** 2, 0, 1))
+    w.h += 1.5 * collar + 2 * boss - .9 * step(.5, 0, abs(far - 2.85))
+    glint = np.exp(-((x + .75) ** 2 + (y + .85) ** 2) / .7)
+    shine = collar * (.1 + .34 * np.clip(lean, 0, 1) ** 1.3) + boss * (.13 + .12 * np.clip(lean * far / 2.3, 0, 1)) + (.75 if on else 1) * glint
+    shadow = 1 - .55 * step(.75, 0, abs(far - 2.85)) - .4 * step(1, 0, abs(far - 6.4)) * np.clip(.35 - lean, 0, 1)
+    tint = rgb("6fe878") if on else rgb("d9dde0")
+    w.ink = np.clip(w.ink * shadow[..., None] + tint * shine[..., None], 0, 1)
+    w.ignore(far - 6.2)
 
 
 def tendons(w, on, posts):
@@ -700,10 +746,12 @@ pair(INFINITY, 21, 0, 1, "hide", tone=2.2, keep=.8, drip=0)(lambda w, on: flesh(
 
 
 # -- Infinity --
-def eye_(w, on, x, y, r=10.5, rust="5b2f1c"):
+def eye_(w, on, x, y, r=10.5, rust="5b2f1c", rings=False):
     """A lamp in a deep round socket."""
     part(w, disc(x, y, r), 1.4, 1.2, rust, "cast")
     w.up(disc(x, y, r - 1.8), -2.6, 1.6, area=False).paint(disc(x, y, r - 2), "15110f", mat="cast")
+    if rings:       # the stepped rings of the earlier picture
+        old(w, less(disc(x, y, r - 1.9), disc(x, y, 6)), .8, 1.25, mat="cast")
     if on:
         w.up(disc(x, y, 5.8), 2, 1.6, area=False)
         lit(w, disc(x, y, 5.6), LIT_WHITE)
@@ -712,18 +760,27 @@ def eye_(w, on, x, y, r=10.5, rust="5b2f1c"):
         w.hole(disc(x, y, 2.5), 2.4)
 
 
-def framed_eye(w, on, x, colour):
+def framed_eye(w, on, x, colour, see=False):
+    """see: the two slots are recesses to look into, not plain dark."""
     w.up(box(x + 1, 1, x + 63, 62.5, .8), 1.8, 2)
     ring_ = less(box(x + 6, 5, x + 57.8, 56.3, .6), box(x + 13.3, 12.3, x + 50, 48.8, .4))
     gap = box(x + 51, 13.3, x + 57, 40.3, .3)
     part(w, less(ring_, gap), 1.6, 1.1, colour, "paint", wear=.1)
-    well(w, gap, 2)
+    if see:
+        well(w, gap, 2)
+        bare = box(x + 51.1, 26.5, x + 56.9, 40.2, .3) if on else box(x + 51.1, 13.4, x + 56.9, 27.1, .3)
+        recess(w, bare, "4a4519", .4, rails=(x + 52.1, x + 56.1))
+    else:
+        well(w, gap, 2)
     y = 14 if on else 27.3
     part(w, box(x + 51, y, x + 57.3, y + 12.3, .4), 3.4, 1, colour, "paint")
     part(w, box(x + 13.3, 12.3, x + 50, 48.8, .4), -1.4, 1, None)
     part(w, box(x + 17, 16.5, x + 23.3, 45.5, .5), -.8, .7)
-    lit(w, box(x + 18.8, 18.8, x + 21.5, 43, .9), LIT_WHITE, on, .07)
-    eye_(w, on, x + 31.7, 31)
+    if see and not on:
+        recess(w, box(x + 17.4, 16.9, x + 22.9, 45.1, .4), "454015", 1.6)
+    else:
+        lit(w, box(x + 18.8, 18.8, x + 21.5, 43, .9), LIT_WHITE, on, .07)
+    eye_(w, on, x + 31.7, 31, rings=see)
 
 
 def machinery(w, on, d, knob, boxes, slide):
@@ -745,7 +802,7 @@ def infinity_water(w, on):
     part(w, box(9.5, 9.5, 54.5, 53, .6), -1.6, 1, None, "cast")
     pins(w, (21.5, 27, 32, 37.5, 43), (23.5, 29, 35, 41), (16, 17, 49, 46), (10.5, 10.5, 53.5, 52), False)
     chip(w, on, 17, 18, 48, 45)
-    framed_eye(w, on, 64, "dcd40c")
+    framed_eye(w, on, 64, "dcd40c", see=True)
     wires(w, on)
 
 
