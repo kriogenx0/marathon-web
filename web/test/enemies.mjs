@@ -355,6 +355,8 @@ try {
   await page.screenshot({ path: `${SHOTS}/13-enemy-beside-a-wall.png` });
   check(beside > 0.7 && beside < 0.97, `beside a wall it is drawn a little off it (${beside.toFixed(3)} ahead instead of 1)`);
   // Many pictures follow: small ones, for machines without a graphics card.
+  await page.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
+  await sleep(1_000);
   await page.setViewportSize({ width: 400, height: 250 });
   await nextPart('SIDE BY SIDE');
   await sleep(2_000);
