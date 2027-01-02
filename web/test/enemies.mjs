@@ -135,12 +135,10 @@ page.setDefaultTimeout(120_000);
 const problems = [];
 page.on('pageerror', (e) => problems.push(e.message));
 // Tells the level's script to go on, and waits until it says that it has.
-// With hold, the game's clock stands still from then on.
-async function nextPart(said, hold = false) {
+async function nextPart(said) {
   const heard = page.waitForEvent('console', (m) => m.text().includes(said));
   await page.keyboard.down('Backquote');                     // the microphone button
   await heard;
-  if (hold) await page.evaluate(() => window.holdClock(true));
   await page.keyboard.up('Backquote');
 }
 
@@ -151,13 +149,22 @@ await page.addInitScript(() => {
   Element.prototype.requestPointerLock = () => {};
   window.draws = {};
   window.uploaded = 0;
-  // The game's clock, which holdClock() stops and step() moves on.
-  const real = performance.now.bind(performance), date = Date.now.bind(Date), start = date() - real();
-  let held = null;
-  performance.now = () => held ?? real();
+  // The game's clock, which holdClock() stops and step() moves on. Afterwards
+  // it goes on from there.
+  const real = performance.now.bind(performance), start = Date.now() - real();
+  let held = null, behind = 0;
+  performance.now = () => held ?? real() - behind;
   Date.now = () => Math.floor(start + performance.now());
-  window.holdClock = (on) => { held = on ? real() : null; };
+  window.holdClock = (on) => {
+    if (on) held = performance.now(); else { behind = real() - held; held = null; }
+  };
   window.step = (ms) => { held += ms; };
+  // What the level's script has said.
+  window.said = '';
+  for (const kind of ['log', 'info', 'warn', 'error']) {
+    const tell = console[kind].bind(console);
+    console[kind] = (...words) => { window.said += `${words.join(' ')}\n`; tell(...words); };
+  }
   for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
     if (!type) continue;
     const { drawElements, bufferData } = type.prototype;
@@ -259,17 +266,23 @@ function keepModels() {
     }
   };
 }
-// Draws `count` pictures, about a sixtieth of a second apart, and gives the
-// farthest that any corner of a fighter moved from one to the next, in world
-// units, leaving out the hundredth part that moved the most.
-function farthestMove(count) {
-  return page.evaluate(async (count) => {
+// Tells the level's script to go on, and draws pictures about a sixtieth of a
+// second apart until `count` after it says that it has. Gives the farthest that
+// any corner of a fighter moved from one to the next, in world units, leaving
+// out the hundredth part that moved the most. The game's clock stands still
+// before and after, so a slow machine misses nothing.
+async function farthestMove(said, count) {
+  await page.evaluate(() => window.holdClock(true));
+  await page.keyboard.down('Backquote');
+  const farthest = await page.evaluate(async ({ said, count }) => {
     const where = ({ shape, view: m }) => shape.map((_, i) => {
       const v = i - i % 3, k = i % 3;
       return m[k] * shape[v] + m[4 + k] * shape[v + 1] + m[8 + k] * shape[v + 2] + m[12 + k];
     });
     let most = 0, before = null;
-    for (let n = 0; n <= count; n++) {
+    for (let n = 0, after = 0; after < count; n++) {
+      if (n > count + 300) throw new Error(`the level never said ${said}`);
+      if (window.said.includes(said)) after++;
       // The game draws once its clock has moved on.
       const last = window.pictures;
       window.step(17);
@@ -286,7 +299,9 @@ function farthestMove(count) {
       before = now;
     }
     return most / 1024;
-  }, count);
+  }, { said, count });
+  await page.keyboard.up('Backquote');
+  return farthest;
 }
 // How much the two least alike of the bodies differ, in world units.
 function leastAlike() {
@@ -361,19 +376,17 @@ try {
   await nextPart('SIDE BY SIDE');
   await sleep(2_000);
   await page.evaluate((n) => { window.shapesOf = n; }, indices);
-  await sleep(500);
+  await page.waitForFunction(() => window.shapes?.length >= 5);
   // The one that died first may lie in view: only those that stand count.
   await page.evaluate(() => {
     const height = ({ shape }) => shape.reduce((top, at, i) => (i % 3 === 2 && at > top ? at : top), 0);
     window.others = window.shapes.filter((one) => height(one) < 512);
   });
-  await nextPart('ONE IS HIT', true);
-  const hit = await farthestMove(40);
+  const hit = await farthestMove('ONE IS HIT', 40);
   check(hit > 0.02 && hit < 0.25, `hit, it moves there instead of jumping (at most ${hit.toFixed(2)} from one picture to the next)`);
   await page.evaluate(() => window.holdClock(false));
   await sleep(1_000);
-  await nextPart('ALL DIE', true);
-  const dying = await farthestMove(150);
+  const dying = await farthestMove('ALL DIE', 150);
   check(dying > 0.02 && dying < 0.25, `it falls, and lies still, without a jump (at most ${dying.toFixed(2)})`);
   await page.screenshot({ path: `${SHOTS}/14-five-bodies.png` });
   const { bodies, most } = await leastAlike();
