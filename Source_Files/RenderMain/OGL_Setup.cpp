@@ -543,6 +543,7 @@ void reset_mml_opengl()
 	reset_mml_opengl_model();
 	reset_mml_opengl_shader();
 	reset_mml_opengl_weapon_models();
+	reset_mml_opengl_bullet_holes();
 	
 	if (OriginalFogData) {
 		for (unsigned i = 0; i < OGL_NUMBER_OF_FOG_TYPES; i++)
@@ -580,6 +581,11 @@ void parse_mml_opengl(const InfoTree& root)
 			parse_mml_opengl_model(v.second);
 		else if (v.first == "model_clear")
 			parse_mml_opengl_model_clear(v.second);
+	}
+	
+	for (const InfoTree &holes : root.children_named("bullet_holes"))
+	{
+		parse_mml_opengl_bullet_holes(holes);
 	}
 	
 	for (const InfoTree &weapon : root.children_named("weapon_model"))

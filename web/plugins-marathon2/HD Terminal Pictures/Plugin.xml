@@ -2,13 +2,13 @@
         description="Terminal pictures upscaled to twice their size, for the sharper terminals">
   <map_patch>
     <checksum>762432692</checksum>
-    <resource type="PICT" id="1600" data="pictures/1600.jpg"/>
+    <resource type="PICT" id="1600" data="pictures/1600.png"/>
     <resource type="PICT" id="1601" data="pictures/1601.jpg"/>
     <resource type="PICT" id="1602" data="pictures/1602.jpg"/>
-    <resource type="PICT" id="1603" data="pictures/1603.jpg"/>
+    <resource type="PICT" id="1603" data="pictures/1603.png"/>
     <resource type="PICT" id="1604" data="pictures/1604.jpg"/>
-    <resource type="PICT" id="1605" data="pictures/1605.jpg"/>
-    <resource type="PICT" id="1607" data="pictures/1607.jpg"/>
+    <resource type="PICT" id="1605" data="pictures/1605.png"/>
+    <resource type="PICT" id="1607" data="pictures/1607.png"/>
     <resource type="PICT" id="1608" data="pictures/1608.jpg"/>
     <resource type="PICT" id="1609" data="pictures/1609.jpg"/>
     <resource type="PICT" id="1610" data="pictures/1610.jpg"/>

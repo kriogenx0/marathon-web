@@ -4118,6 +4118,7 @@ InfoTree input_preferences_tree()
 	root.put_attr("sens_vertical", input_preferences->sens_vertical);
 	root.put_attr("classic_vertical_aim", input_preferences->classic_vertical_aim);
 	root.put_attr("classic_aim_speed_limits", input_preferences->classic_aim_speed_limits);
+	root.put_attr("quick_looks", input_preferences->quick_looks);
 	root.put_attr("mouse_accel_type", input_preferences->mouse_accel_type);
 	root.put_attr("mouse_accel_scale", input_preferences->mouse_accel_scale);
 	root.put_attr("raw_mouse_input", input_preferences->raw_mouse_input);
@@ -4456,6 +4457,9 @@ static void default_input_preferences(input_preferences_data *preferences)
 	preferences->modifiers = _inputmod_use_button_sounds;
 #ifdef __EMSCRIPTEN__
 	preferences->modifiers |= _inputmod_dont_auto_recenter;	// the view stays where the player looks
+	preferences->quick_looks = false;	// Q and E are easy to press by accident
+#else
+	preferences->quick_looks = true;
 #endif
 
 	preferences->sens_horizontal = FIXED_ONE / 4;
@@ -5054,6 +5058,7 @@ void parse_input_preferences(InfoTree root, std::string version)
 		input_preferences->classic_vertical_aim = false;
 	root.read_attr("classic_vertical_aim", input_preferences->classic_vertical_aim);
 	
+	root.read_attr("quick_looks", input_preferences->quick_looks);
 	if (!root.read_attr("classic_aim_speed_limits", input_preferences->classic_aim_speed_limits))
 	{
 		// Assume users with older prefs with "mouse_max_speed" above its default value don't want classic limits

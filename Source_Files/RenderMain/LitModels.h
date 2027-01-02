@@ -152,6 +152,7 @@ bool RenderLitModel(const rectangle_definition& rect, OGL_ModelData& model, shor
 // Blood in the skin of the model that it belongs to, higher than its mesh says by rises.
 // The graphics card keeps each mesh for as long as it is in view.
 struct BloodMesh;
+void RenderHoles(const BloodMesh& mesh, float rises);
 void RenderBlood(const BloodMesh& mesh, float rises, float flare, float self_luminosity, bool landed, bool glow_pass);
 void ForgetUnseenBlood(); // once a frame
 void ForgetBlood(bool delete_buffers);

@@ -238,6 +238,14 @@ void leave_wound(int16_t object_index, const world_point3d& at, shape_descriptor
 #endif
 }
 
+void leave_hole(const world_point3d& from, int16_t polygon_index, const world_point3d& to)
+{
+#ifdef HAVE_OPENGL
+	const auto& wanted = OGL_GetBulletHoles();
+	pierce(from, polygon_index, to, wanted.Size, wanted.Most);
+#endif
+}
+
 void remove_ephemera(int16_t ephemera_index)
 {
 	remove_ephemera_from_polygon(ephemera_index);

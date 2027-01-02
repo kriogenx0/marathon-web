@@ -51,6 +51,7 @@ enum {
 	_setting_invert_look,
 	_setting_difficulty,	// 0-4
 	_setting_field_of_view,	// degrees across a 16:9 screen
+	_setting_quick_looks,
 	NUMBER_OF_WEB_SETTINGS
 };
 
@@ -71,6 +72,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE int marathon_get_setting(int setting)
 		case _setting_invert_look: return TEST_FLAG(input_preferences->modifiers, _inputmod_invert_mouse) ? 1 : 0;
 		case _setting_difficulty: return player_preferences->difficulty_level;
 		case _setting_field_of_view: return static_cast<int>(std::lround(View_FOV_Normal()));
+		case _setting_quick_looks: return input_preferences->quick_looks ? 1 : 0;
 		default: return 0;
 	}
 }
@@ -135,6 +137,9 @@ static void apply_setting(int setting, int value)
 			graphics_preferences->screen_mode.fov = std::clamp(value, 60, 120);
 			if (get_game_state() == _game_in_progress)
 				UpdateFieldOfView();
+			break;
+		case _setting_quick_looks:
+			input_preferences->quick_looks = value != 0;
 			break;
 	}
 }

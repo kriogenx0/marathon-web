@@ -7,21 +7,27 @@
 - **Games:** Marathon Infinity, plus Marathon 1 and 2 (see web/README.md).
 
 - **View:** slightly wider than the original (90° on a 16:9 screen) and with true perspective when looking up and down, and it stays where the player looks (Alex, 2027-01-01: field of view and looking around "slightly" better). Aiming limits, turning speed and the guns on screen are unchanged.
+- **Quick looks** (the glance left/right keys, Q and E or the D-pad) are off until turned on in Settings (Alex, 2027-01-02).
 
 ### Realistic look so far
 
 - Walls and sprites: 2x AI-upscaled from the game's own textures (web/plugins/HD Textures).
 - Walls of all three games: material maps (normal, roughness, scanned wear) from `tools/texture-upscale/make_material_maps.py`, drawn by `Source_Files/RenderMain/Shaders/bump.frag` with lighting that responds to view angle, a rough-metal highlight from the player's light, and slow variation that breaks up repeating tiles. `add_material_maps.py` adds them to a game's plugin; it keeps the lit screens of switches and terminals as drawn.
+- Marathon 1's walls: drawn anew as real materials at 1024 pixels by `tools/walls-marathon` (Alex, 2027-01-01: "the wall textures could be remastered more for marathon 1"). Same layout, colours and lettering as Bungie's; terminals, recharge stations, stars, slime and lava are not part of it.
+- Switches, chip slots and breakable wire panels of all three games: drawn anew the same way by `tools/walls-marathon/switches.py` (Alex, 2027-01-02: "Switches need remastering too"). On and off differ as in Bungie's pictures.
+- Terminals and save points in the walls: redrawn by `tools/terminals/fronts.py` with everything where Bungie has it: casings in relief, domed lenses, and dark glass with sharp lit marks that also show in the dark. Bungie's illegible dashes are real names and numbers from the terminals' top and bottom lines.
+- The Marathon logos that open a terminal: vector drawings over Bungie's (`tools/terminals/logos`; Alex, 2027-01-02).
 - Skies: new pictures drawn by `tools/skies` (2048x1024, everything where Bungie's has it); Marathon 1's star tile too.
 - Liquids: `Source_Files/RenderMain/Shaders/liquid.frag` gives water, sewage, goo and Jjaro liquid moving waves, rings from splashes and waders, reflections of the sky or ceiling, kept soft (Alex, 2026-12-31: the highlight was too strong), and depth; lava has a cooling crust (`tools/liquids/lava.py`). Splashes are flying drops and a crown of liquid in 3D instead of the old pictures (`Source_Files/GameWorld/blood.cpp`). Height, currents and swimming are untouched.
 - See-through walls: smooth outlines, rounded bars and material maps from `tools/texture-upscale/grilles.py`. Marathon 2's stone one (18:9) is redrawn as carved, open windows by `windows.py` (Alex, 2026-12-31).
 - On-screen display: a glass-fronted motion sensor and lit health and oxygen tubes, drawn by `tools/hud/hud.py`. The sensor sits in the bottom-left corner with the tubes beside it (Alex, 2026-12-31); same readings.
+- Bullet holes: bullets leave holes in walls, floors, ceilings and doors, and these stay (Alex, 2027-01-01: "itd be cool if bullet holes stuck around even though that wasnt a thing either"). The newest 300 in a level are kept; they are not saved with the game. `pierce()` in `Source_Files/GameWorld/blood.cpp` places them, `Shaders/bullet_hole.frag` draws them, and `holes.mml` in each game's 3D Enemies plugin sets how many and how large. Fists, energy weapons and explosions leave none, nor do bullets in creatures, scenery, liquids, skies, screens and switches.
 - Guns and enemies: 3D models (web/plugins/3D Weapons, 3D enemies).
 - Creatures beside a wall: a 3D body reaches farther than the flat picture that the game was made for, so it is drawn a little off the wall, and limbs that still reach it are held back (`keep_off_walls` in `Source_Files/RenderMain/LitModels.cpp`, `Shaders/lit_model.vert`; Alex, 2027-01-01: "Make sure characters arent in the wall"). Only the drawing moves: where a creature is, walks and can be hit stays Bungie's.
 
 ### Known gaps against the realistic rules
 
-- Base textures still carry the original painted-in shading, and lights come from the engine's per-surface light levels, not placed lamps, so there are no cast shadows or bounced light.
+- Base textures (other than Marathon 1's walls) still carry the original painted-in shading, and lights come from the engine's per-surface light levels, not placed lamps, so there are no cast shadows or bounced light.
 - Level geometry is the original blocky map geometry, kept on purpose.
 - Water, sewage and the alien liquids still show the original patterns, upscaled, under the new waves and reflections.
 - The liquids' surfaces stay flat planes; waves are in the light, not the shape, so the waterline on a wall is straight.

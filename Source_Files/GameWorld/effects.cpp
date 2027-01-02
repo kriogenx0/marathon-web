@@ -243,8 +243,13 @@ void update_effects(
 			}
 			else
 			{
-				/* update our object’s animation */
+				/* update our object’s animation. one that is hidden because a 3D model shows it instead has to end like any other,
+					or it would take up its place in the list until the end of the level, and soon there would be no room for more */
+				const bool hidden= OBJECT_IS_INVISIBLE(object);
+				
+				SET_OBJECT_INVISIBILITY(object, false);
 				animate_object(effect->object_index);
+				SET_OBJECT_INVISIBILITY(object, hidden);
 				
 				/* if the effect’s animation has terminated and we’re supposed to deactive it, do so */
 				if (((GET_OBJECT_ANIMATION_FLAGS(object)&_obj_last_frame_animated)&&(definition->flags&_end_when_animation_loops)) ||
